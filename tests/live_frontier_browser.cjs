@@ -1674,6 +1674,11 @@ async function walletPaths(browser, language, width) {
     assert.match(await page.locator('#goal-submit').innerText(), /Activate FRONTIER Ω|Activer FRONTIER Ω/u);
     assert.ok([goalInput, goalSubmit].every(box => box.y >= 0 && box.y + box.height <= dimensions(width).height));
     await capture(page, language, width, 'arrival-token');
+    await page.locator('.mf-frontier-paths a[href="#mv-earlier"]').press('Enter');
+    assert.equal(await page.locator('#mv-earlier').isVisible(), true);
+    assert.equal(await page.locator('#my-intelligence').isVisible(), false);
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'mv-earlier-title');
+    await page.locator('.mf-destinations a[href="#my-frontier"]').press('Enter');
     await doubleFlywheel(page, language, width, false);
     await ownerConnectionJourney(page, language, width);
     if (width === (language === 'fr' ? 390 : 1440)) {
