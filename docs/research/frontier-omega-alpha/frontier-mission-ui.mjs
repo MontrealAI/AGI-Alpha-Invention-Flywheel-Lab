@@ -1,4 +1,5 @@
 import {downloadJSON} from './frontier-goals.mjs';
+import {renderReturn} from './economic-workspace.mjs';
 import {browserModelAvailability, runBrowserStarter} from './frontier-browser-model.mjs';
 import {setupExecution} from './frontier-execution.mjs';
 import {
@@ -789,6 +790,7 @@ export function setupMissionConsole(member, shell) {
     }));
     execution.updateControls();
     if (!mission) {
+      renderReturn(node('mission-economic-return'),'');
       renderDeliverables();
       text('mission-deliverable-feedback', '');
       delete panel.dataset.state;
@@ -812,6 +814,8 @@ export function setupMissionConsole(member, shell) {
     text('mission-route', words.routes[route]);
     text('mission-objective', report?.objective);
     renderAssistedWork(node('mission-work'), report?.work);
+    const originalResearch=report?.artifacts?.find(file=>['assisted-original','assisted-text'].includes(file.kind));
+    renderReturn(node('mission-economic-return'), originalResearch?.content ?? '', {fr:language==='fr', onContinue: next=>{if(!active()||!mission)return;const field=node('mission-follow-up');if(next)field.value=next.slice(0,1800);field.focus();field.scrollIntoView({block:'nearest'});}});
     show('mission-work-panel', Boolean(report?.work));
     show('mission-continue-assisted', report?.provider === 'assisted' && state === 'review');
     const inspection = renderDeliverables(report);
@@ -1196,7 +1200,8 @@ export function setupMissionConsole(member, shell) {
     accept({...receipt, work, artifacts:[artifact]}, mission.run.id);
     if (workInspection(currentReport()).missing.length) node('mission-deliverables').open = true;
     const workPanel = node('mission-work-panel');
-    const target = workInspection(currentReport()).missing.length ? node('mission-deliverable-import') : workPanel.querySelector('summary');
+    const economic=node('mission-economic-return');
+    const target=economic?.dataset.actionable==='true'&&!economic.hidden ? economic : workInspection(currentReport()).missing.length ? node('mission-deliverable-import') : workPanel.querySelector('summary');
     if (target.getClientRects().length) {
       target.focus({preventScroll:true});
       target.scrollIntoView({block:'nearest', behavior:'instant'});

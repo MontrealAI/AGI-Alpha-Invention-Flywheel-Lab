@@ -985,3 +985,27 @@ body:has(#member:not([hidden]):not([data-public-view])) #main > :not(#member) { 
 }
 
 .df .df-chamber-output .df-signal-now{padding-top:.24rem;color:#ffe5a7;font-size:clamp(.95rem,2vw,1.15rem);font-weight:750}
+
+/* Economic Opportunity Studio · member shell */
+.mf-destinations{flex-wrap:wrap;gap:clamp(.35rem,1.5vw,1.3rem);}
+.economic-studio{margin-bottom:1rem;}
+.economic-studio h2{font:400 clamp(2rem,4.5vw,3.5rem)/1.1 var(--serif);color:var(--ink);}
+.economic-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-block:1rem;}
+.economic-card,.economic-return,.economic-model{background:#21142c;border:1px solid #80698c;border-radius:.65rem;padding:clamp(.8rem,2vw,1.35rem);min-width:0;}
+.economic-return,.economic-model{margin-block:1rem;}
+.economic-card h3,.economic-card h5,.economic-studio h3,.economic-return h4{color:#ffe0a8;margin:.3rem 0 .7rem;}
+.economic-card a.entry-button{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;}
+.economic-copy,.economic-original{white-space:pre-wrap;overflow-wrap:anywhere;}
+.economic-original{max-height:20rem;overflow:auto;}
+.economic-studio textarea{width:100%;min-height:8rem;background:#100b19;color:var(--ink);border:1px solid #806d92;padding:.75rem;font:inherit;border-radius:.35rem;}
+.economic-studio .form-grid,.economic-return .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-block:.9rem;}
+.economic-studio .form-grid label,.economic-return .form-grid label{display:grid;gap:.3rem;color:#f4d49c;font-size:.9rem;min-width:0;}
+.economic-studio input[type=number],.economic-return input[type=number]{width:100%;min-width:0;min-height:44px;background:#100b19;color:var(--ink);border:1px solid #806d92;border-radius:.35rem;padding:.45rem;font:inherit;}
+.economic-studio .button-row,.economic-return .button-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-block:.8rem;}
+.economic-studio .button,.economic-return .button{min-height:44px;border:1px solid #e7bc7c;border-radius:.35rem;padding:.55rem .8rem;background:#20112a;color:#ffe0a5;font:inherit;cursor:pointer;}
+.economic-studio .metrics,.economic-return .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;}
+.economic-studio .metric,.economic-return .metric{border:1px solid #715478;border-radius:.4rem;padding:.6rem;display:grid;gap:.3rem;}
+.economic-studio .metric-label,.economic-return .metric-label{font-size:.8rem;color:#e1d1e7;overflow-wrap:anywhere;}
+.economic-studio .metric-value,.economic-return .metric-value{color:#f4ce89;font:400 clamp(1.7rem,4vw,2.8rem)/1 var(--serif);font-variant-numeric:tabular-nums;}
+.economic-studio .capacity-output table,.economic-return .capacity-output table{width:100%;font-variant-numeric:tabular-nums;}
+@media(max-width:650px){.mf-destinations{grid-template-columns:repeat(3,minmax(0,1fr));}.economic-cards{grid-template-columns:1fr;}.economic-studio .metrics,.economic-return .metrics{gap:.3rem;}.economic-studio .metric,.economic-return .metric{padding:.45rem;}}
