@@ -1,0 +1,153 @@
+{
+  "schema": "frontier/independent-ac-topology-review/v1",
+  "tolerance_pu": 1e-06,
+  "checks": [
+    {
+      "file": "switch63-unity.json",
+      "witness_sha256": "36faca87490b357c9c67d8492a109dde6deace2a797caa15c352d4f34ec9a572",
+      "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+      "removed_branches": [
+        63
+      ],
+      "power_factor": 1.0,
+      "target_mw": 1151.0221937061228,
+      "helper_mw": 0,
+      "checks": {
+        "nodal_balance_pu": 3.1857963140579036e-11,
+        "voltage_pu": 0,
+        "generator_pu": 0,
+        "thermal_pu": 0,
+        "angle_rad": 0,
+        "negative_active_loss_pu": 0
+      },
+      "active_losses_mw": 35.93191454030657,
+      "baseline_loads_preserved": true,
+      "native_generator_voltage_thermal_angle_shunt_constraints": true,
+      "verdict": "AC_FEASIBLE_NUMERICAL_WITNESS",
+      "global_optimum": false,
+      "physical_qualification": false
+    },
+    {
+      "file": "switch63-pf095.json",
+      "witness_sha256": "92dc2af536098cc346f699d4bf8d04a55429685d99735a704d1d3dead9796295",
+      "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+      "removed_branches": [
+        63
+      ],
+      "power_factor": 0.95,
+      "target_mw": 1102.8426191302008,
+      "helper_mw": 0,
+      "checks": {
+        "nodal_balance_pu": 1.3453525888803452e-08,
+        "voltage_pu": 0,
+        "generator_pu": 0,
+        "thermal_pu": 0,
+        "angle_rad": 0,
+        "negative_active_loss_pu": 0
+      },
+      "active_losses_mw": 36.48985503568818,
+      "baseline_loads_preserved": true,
+      "native_generator_voltage_thermal_angle_shunt_constraints": true,
+      "verdict": "AC_FEASIBLE_NUMERICAL_WITNESS",
+      "global_optimum": false,
+      "physical_qualification": false
+    },
+    {
+      "file": "04h-baseline-unity.json",
+      "witness_sha256": "2940e3df8a0a00829d3f1fd12723ad0ad6e3ee50059fa13f083c7800fed61d8f",
+      "source_sha256": "378bb05267d9b8e9bdd5bda4e8f4e96c5ae8ce60033b83fc4e2e0d6c26b6d7ed",
+      "removed_branches": [],
+      "power_factor": 1.0,
+      "target_mw": 812.4676201527532,
+      "helper_mw": 0,
+      "checks": {
+        "nodal_balance_pu": 1.6712885516977098e-08,
+        "voltage_pu": 0,
+        "generator_pu": 0,
+        "thermal_pu": 0,
+        "angle_rad": 0,
+        "negative_active_loss_pu": 0
+      },
+      "active_losses_mw": 20.399978752551974,
+      "baseline_loads_preserved": true,
+      "native_generator_voltage_thermal_angle_shunt_constraints": true,
+      "verdict": "AC_FEASIBLE_NUMERICAL_WITNESS",
+      "global_optimum": false,
+      "physical_qualification": false
+    },
+    {
+      "file": "04h-baseline-pf095.json",
+      "witness_sha256": "752b50392faf88322091b6846b637f15e3b4db7363ebaca397ba70f97ea63b2b",
+      "source_sha256": "378bb05267d9b8e9bdd5bda4e8f4e96c5ae8ce60033b83fc4e2e0d6c26b6d7ed",
+      "removed_branches": [],
+      "power_factor": 0.95,
+      "target_mw": 787.3358287181718,
+      "helper_mw": 0,
+      "checks": {
+        "nodal_balance_pu": 1.538130344402956e-08,
+        "voltage_pu": 0,
+        "generator_pu": 0,
+        "thermal_pu": 0,
+        "angle_rad": 0,
+        "negative_active_loss_pu": 0
+      },
+      "active_losses_mw": 21.08818705691258,
+      "baseline_loads_preserved": true,
+      "native_generator_voltage_thermal_angle_shunt_constraints": true,
+      "verdict": "AC_FEASIBLE_NUMERICAL_WITNESS",
+      "global_optimum": false,
+      "physical_qualification": false
+    },
+    {
+      "file": "04h-switch63-unity.json",
+      "witness_sha256": "d4107c946ffca51ad4cc55bf1cf039225bf6e65874289a6607611a0332a7865f",
+      "source_sha256": "378bb05267d9b8e9bdd5bda4e8f4e96c5ae8ce60033b83fc4e2e0d6c26b6d7ed",
+      "removed_branches": [
+        63
+      ],
+      "power_factor": 1.0,
+      "target_mw": 1035.5489332999891,
+      "helper_mw": 0,
+      "checks": {
+        "nodal_balance_pu": 1.0784121925630656e-08,
+        "voltage_pu": 0,
+        "generator_pu": 0,
+        "thermal_pu": 0,
+        "angle_rad": 0,
+        "negative_active_loss_pu": 0
+      },
+      "active_losses_mw": 21.083826742436347,
+      "baseline_loads_preserved": true,
+      "native_generator_voltage_thermal_angle_shunt_constraints": true,
+      "verdict": "AC_FEASIBLE_NUMERICAL_WITNESS",
+      "global_optimum": false,
+      "physical_qualification": false
+    },
+    {
+      "file": "04h-switch63-pf095.json",
+      "witness_sha256": "41a67540250396589343383a1b78fa2adc18faeaa6c8eca3a925763746283804",
+      "source_sha256": "378bb05267d9b8e9bdd5bda4e8f4e96c5ae8ce60033b83fc4e2e0d6c26b6d7ed",
+      "removed_branches": [
+        63
+      ],
+      "power_factor": 0.95,
+      "target_mw": 1033.6880441575481,
+      "helper_mw": 0,
+      "checks": {
+        "nodal_balance_pu": 8.052652090974326e-09,
+        "voltage_pu": 0,
+        "generator_pu": 0,
+        "thermal_pu": 0,
+        "angle_rad": 0,
+        "negative_active_loss_pu": 0
+      },
+      "active_losses_mw": 22.9447157032424,
+      "baseline_loads_preserved": true,
+      "native_generator_voltage_thermal_angle_shunt_constraints": true,
+      "verdict": "AC_FEASIBLE_NUMERICAL_WITNESS",
+      "global_optimum": false,
+      "physical_qualification": false
+    }
+  ],
+  "scope": "Independent native-source full-admittance replay. Numerical AC feasible points; no global optimum, security or physical approval."
+}

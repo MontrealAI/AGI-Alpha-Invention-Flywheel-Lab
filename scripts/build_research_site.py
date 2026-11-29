@@ -131,6 +131,8 @@ ECONOMIC_LAB_PAGES = tuple('frontier-omega-alpha/economic-lab/' + name for name 
     'capital-release-fr.html',
     'capacity-genesis.html',
     'capacity-genesis-fr.html',
+    'connection-discovery.html',
+    'connection-discovery-fr.html',
 ))
 ECONOMIC_LAB_ASSETS = tuple('frontier-omega-alpha/economic-lab/' + name for name in (
     'asset-factory.css',
@@ -152,6 +154,14 @@ ECONOMIC_LAB_ASSETS = tuple('frontier-omega-alpha/economic-lab/' + name for name
     'capacity-genesis-core.js',
     'capacity-genesis-data.js',
     'CAPACITY-GENESIS-SOURCE.json',
+    'connection-discovery.css',
+    'connection-observatory.webp',
+    'connection-discovery.js',
+    'connection-discovery-core.js',
+    'connection-discovery-data.js',
+    'capacity-topology-patch.js',
+    'CONNECTION-DISCOVERY-SOURCE.json',
+    'CONNECTION-DISCOVERY.zip',
 ))
 PAGES += ECONOMIC_LAB_PAGES
 ASSETS += ECONOMIC_LAB_ASSETS
@@ -462,6 +472,8 @@ def validate(source, *, staged=False):
                     PUBLIC_SITE + 'frontier-omega-alpha/fr.html#my-frontier',
                 )
                 economic_reference = name in ECONOMIC_LAB_PAGES and link in (
+                    'https://huggingface.co/datasets/microsoft/GridSFM_US_power_grid',
+                    'https://pages.cs.wisc.edu/~ferris/TransSwitch/Fisher_PESTrans2008.pdf',
                     'https://arxiv.org/html/2306.01711v3',
                     'https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/',
                     'https://www.driveworks.co.uk/solutions/design-automation/',

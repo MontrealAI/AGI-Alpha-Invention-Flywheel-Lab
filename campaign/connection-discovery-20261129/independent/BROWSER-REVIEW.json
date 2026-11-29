@@ -1,0 +1,50 @@
+{
+  "schema": "frontier/independent-browser-connection-review/v1",
+  "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+  "offer_sha256": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+  "witness_sha256": "6e4d993beb25cc9a456c15930fcf721a233ed550558191dd22cf6d578b535026",
+  "reviewed_files_sha256": {
+    "connection-discovery-core.js": "31a49401c46762e19a632c580c28d265025b196a8ea36ac06b19f4567d116491",
+    "connection-discovery-data.js": "4ccf09a0957f11953d12c5bf5da85a6a5949d31fd80f79f435e4017b576181ec",
+    "capacity-genesis-data.js": "f6ea8ea2356529e830bbafdc21b96b7d85d13f2861e74203050409fcd011dc65",
+    "tests/connection-discovery.test.cjs": "e85e5b39f808a41a37a3fb9fb906318c81cb87e46806e069b95ef4de670d3243"
+  },
+  "independent_python_receipt_sha256": "422265ee4582f2d8e680a5e435acf138814c628c659b82759cebd80ec28d54a1",
+  "source_model_match": {
+    "buses": 165,
+    "branches": 385,
+    "generators": 27,
+    "shunts": 147,
+    "exact_native_fields": true,
+    "baseline_p_q_loads": true
+  },
+  "request_mode_comparisons": 48,
+  "feasible_dispatch_replays": 36,
+  "asynchronous_mutation": {
+    "attempted": [
+      "disallowed relocation choice",
+      "1250 MW request",
+      "new permission set",
+      "different source identity",
+      "relaxed generator bound"
+    ],
+    "verdict": "PASS immutable input snapshot preserves original switch-63,1000 MW and exact source",
+    "receipt": {
+      "status": "verified-dc-research",
+      "mode": "switch-63",
+      "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+      "offer_sha256": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+      "target_mw": 1000,
+      "helper_mw": 0,
+      "checks": {
+        "max_balance_mw": 1.7564616427989677e-11,
+        "max_ohm_mw": 9.944045586962602e-12,
+        "max_bound_violation_mw": 0,
+        "max_angle_violation_rad": 0
+      },
+      "scope": "Source-bound linear DC construction. AC feasibility, contingency security and real grid permission require separate evidence."
+    }
+  },
+  "verdict": "PASS final browser core and exact raw-source model within the retained linear-DC research scope.",
+  "limits": "Numerical source-bound model replay. No AC interpolation, real operating authority, privacy proof, field capacity, market value, or algorithmic novelty established."
+}

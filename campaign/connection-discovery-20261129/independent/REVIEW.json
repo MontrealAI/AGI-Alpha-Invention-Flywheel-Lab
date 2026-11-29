@@ -1,0 +1,3828 @@
+{
+  "schema": "frontier/independent-offer-review/v1",
+  "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+  "offer_sha256": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+  "reviewed_files_sha256": {
+    "constructor.py": "c069b6cc973c3dc1b9c336d4bbc1cad79784c48397ea35af25de34cfe29e0904",
+    "reproduce.py": "8389ef3d483222796af7340786d0841601c72447d9717fceeae56979f993aa22",
+    "operator-witnesses.json": "6e4d993beb25cc9a456c15930fcf721a233ed550558191dd22cf6d578b535026"
+  },
+  "vertex_count": 22,
+  "facet_count": 22,
+  "projection_checks": [
+    {
+      "mode": "original",
+      "vertex_checks": [
+        {
+          "id": "original:0",
+          "checks": {
+            "equalities_mw": 1.130762150580722e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "original:1",
+          "checks": {
+            "equalities_mw": 1.3877787807814457e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "original:2",
+          "checks": {
+            "equalities_mw": 1.3200551762793111e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "original:3",
+          "checks": {
+            "equalities_mw": 1.1546319456101628e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "original:4",
+          "checks": {
+            "equalities_mw": 5.745404152435185e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "original:5",
+          "checks": {
+            "equalities_mw": 6.746825320647076e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "original:6",
+          "checks": {
+            "equalities_mw": 8.686940056179537e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "original:7",
+          "checks": {
+            "equalities_mw": 8.70470362457354e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "original:8",
+          "checks": {
+            "equalities_mw": 2.6345592374354965e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "original:9",
+          "checks": {
+            "equalities_mw": 1.3877787807814457e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        }
+      ],
+      "facet_checks": [
+        {
+          "normal": [
+            -1.0,
+            -0.0
+          ],
+          "offset": 0.0,
+          "support_gap_mw": 0.0,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              0.0,
+              0.0
+            ],
+            "objective_upper_bound_mw": -0.0,
+            "checks": {
+              "equalities_mw": 6.517009154549669e-12,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 0.0,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 0.0
+            }
+          }
+        },
+        {
+          "normal": [
+            0.7136987193783175,
+            0.7004528092296795
+          ],
+          "offset": -903.2304390932364,
+          "support_gap_mw": -1.2164491636212915e-11,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              399.85263961884164,
+              882.0810111914647
+            ],
+            "objective_upper_bound_mw": 903.2304390932243,
+            "checks": {
+              "equalities_mw": 3.848310559106949e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 3.2507330161024584e-12,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 5.329070518200751e-13
+            }
+          }
+        },
+        {
+          "normal": [
+            -0.0,
+            -1.0
+          ],
+          "offset": 0.0,
+          "support_gap_mw": 0.0,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              0.0,
+              0.0
+            ],
+            "objective_upper_bound_mw": -0.0,
+            "checks": {
+              "equalities_mw": 6.517009154549669e-12,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 0.0,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 0.0
+            }
+          }
+        },
+        {
+          "normal": [
+            -0.5260138224289128,
+            0.8504760188351721
+          ],
+          "offset": -544.7750677085049,
+          "support_gap_mw": -1.3642420526593924e-12,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              0.0,
+              640.5531204214765
+            ],
+            "objective_upper_bound_mw": 544.7750677085036,
+            "checks": {
+              "equalities_mw": 1.878497357665765e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 1.6009416015094757e-13,
+              "dual_sign": 9.992007221626409e-16,
+              "duality_gap_mw": 2.6645352591003757e-13
+            }
+          }
+        },
+        {
+          "normal": [
+            -0.49351226324310604,
+            0.8697388378293034
+          ],
+          "offset": -569.8479324029387,
+          "support_gap_mw": -1.2505552149377763e-12,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              286.7019372072775,
+              817.8763823927259
+            ],
+            "objective_upper_bound_mw": 569.8479324029374,
+            "checks": {
+              "equalities_mw": 1.4865886299730846e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 7.960299086562372e-14,
+              "dual_sign": 1.1384122811097797e-14,
+              "duality_gap_mw": 5.329070518200751e-13
+            }
+          }
+        },
+        {
+          "normal": [
+            0.6857832123717496,
+            -0.7278058708399403
+          ],
+          "offset": -578.5372140284596,
+          "support_gap_mw": 1.6257217794191092e-11,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              1043.8996785754157,
+              188.720188228643
+            ],
+            "objective_upper_bound_mw": 578.5372140284759,
+            "checks": {
+              "equalities_mw": 1.779687508474126e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 1.6910917111090384e-12,
+              "dual_sign": 5.932450411124173e-15,
+              "duality_gap_mw": 1.545430450278218e-11
+            }
+          }
+        },
+        {
+          "normal": [
+            0.5661458317385296,
+            -0.8243050995869725
+          ],
+          "offset": -438.21765477811863,
+          "support_gap_mw": 9.663381206337363e-13,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              774.0367061123345,
+              0.0
+            ],
+            "objective_upper_bound_mw": 438.2176547781196,
+            "checks": {
+              "equalities_mw": 1.6553425297161084e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 9.947598300641403e-14,
+              "dual_sign": 8.237854842718662e-14,
+              "duality_gap_mw": 8.881784197001252e-14
+            }
+          }
+        },
+        {
+          "normal": [
+            0.5689233180723261,
+            -0.8223905751852796
+          ],
+          "offset": -440.55658638721127,
+          "support_gap_mw": 1.4210854715202004e-12,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              1006.4112952894922,
+              160.52502431051164
+            ],
+            "objective_upper_bound_mw": 440.5565863872127,
+            "checks": {
+              "equalities_mw": 1.2112533198660458e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 7.105427357601002e-14,
+              "dual_sign": 1.579279591896129e-14,
+              "duality_gap_mw": 1.7763568394002505e-13
+            }
+          }
+        },
+        {
+          "normal": [
+            0.5686218809936404,
+            -0.8225990253186871
+          ],
+          "offset": -440.23878742474903,
+          "support_gap_mw": 2.1600499167107046e-12,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              802.7058774680951,
+              19.690442131915198
+            ],
+            "objective_upper_bound_mw": 440.2387874247512,
+            "checks": {
+              "equalities_mw": 1.1401990462900358e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 3.7282850418041136e-13,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 1.7763568394002505e-13
+            }
+          }
+        },
+        {
+          "normal": [
+            0.5686968669709231,
+            -0.8225471861829303
+          ],
+          "offset": -440.3035434567234,
+          "support_gap_mw": 2.3874235921539366e-12,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              834.6822193181819,
+              41.79410028182389
+            ],
+            "objective_upper_bound_mw": 440.3035434567258,
+            "checks": {
+              "equalities_mw": 1.850741782050136e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 9.214851104388799e-14,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 2.6645352591003757e-13
+            }
+          }
+        }
+      ],
+      "complete_projection_to_numerical_tolerance": true
+    },
+    {
+      "mode": "switch-63",
+      "vertex_checks": [
+        {
+          "id": "switch-63:0",
+          "checks": {
+            "equalities_mw": 1.630917623174355e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "switch-63:1",
+          "checks": {
+            "equalities_mw": 2.0616841567289157e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "switch-63:2",
+          "checks": {
+            "equalities_mw": 6.746825320647076e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "switch-63:3",
+          "checks": {
+            "equalities_mw": 3.5810243659284424e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "switch-63:4",
+          "checks": {
+            "equalities_mw": 1.9684254226604025e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 8.881784197001252e-16
+          }
+        },
+        {
+          "id": "switch-63:5",
+          "checks": {
+            "equalities_mw": 1.5537571229629066e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        }
+      ],
+      "facet_checks": [
+        {
+          "normal": [
+            -0.0,
+            -1.0
+          ],
+          "offset": 0.0,
+          "support_gap_mw": 0.0,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              0.0,
+              0.0
+            ],
+            "objective_upper_bound_mw": -0.0,
+            "checks": {
+              "equalities_mw": 7.760458942129844e-12,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 0.0,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 0.0
+            }
+          }
+        },
+        {
+          "normal": [
+            0.7071067811865531,
+            0.7071067811865419
+          ],
+          "offset": -932.7504379087541,
+          "support_gap_mw": -6.139089236967266e-12,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              30.899751337837838,
+              1288.2085682621646
+            ],
+            "objective_upper_bound_mw": 932.7504379087479,
+            "checks": {
+              "equalities_mw": 6.250555628639631e-12,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 3.398641912117841e-14,
+              "dual_sign": 4.39648317751562e-14,
+              "duality_gap_mw": 1.5987211554602254e-12
+            }
+          }
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0
+          ],
+          "offset": -0.0,
+          "support_gap_mw": -0.0,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              0.0,
+              0.0
+            ],
+            "objective_upper_bound_mw": -0.0,
+            "checks": {
+              "equalities_mw": 7.760458942129844e-12,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 0.0,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 0.0
+            }
+          }
+        },
+        {
+          "normal": [
+            -3.6792152946021906e-14,
+            1.0
+          ],
+          "offset": -1288.208568262164,
+          "support_gap_mw": 9.094947017729282e-13,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              0.0,
+              1288.208568262165
+            ],
+            "objective_upper_bound_mw": 1288.2085682621648,
+            "checks": {
+              "equalities_mw": 8.115730310009894e-12,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 2.842170943040401e-14,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 1.7763568394002505e-13
+            }
+          }
+        },
+        {
+          "normal": [
+            0.7724285231577032,
+            0.6351017057231146
+          ],
+          "offset": -910.610100969107,
+          "support_gap_mw": 3.524291969370097e-11,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              616.588249236696,
+              683.890070363318
+            ],
+            "objective_upper_bound_mw": 910.6101009691422,
+            "checks": {
+              "equalities_mw": 1.9895196601282805e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 3.032886441989291e-13,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 3.197442310920451e-12
+            }
+          }
+        },
+        {
+          "normal": [
+            0.7598338199898845,
+            0.6501173478685058
+          ],
+          "offset": -913.1134035565674,
+          "support_gap_mw": 6.59383658785373e-12,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              506.19747603156844,
+              812.9108435684508
+            ],
+            "objective_upper_bound_mw": 913.113403556574,
+            "checks": {
+              "equalities_mw": 1.504352198367087e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 5.897504706808832e-13,
+              "dual_sign": 1.4139800441625994e-12,
+              "duality_gap_mw": 1.5987211554602254e-12
+            }
+          }
+        }
+      ],
+      "complete_projection_to_numerical_tolerance": true
+    },
+    {
+      "mode": "relocate-20",
+      "vertex_checks": [
+        {
+          "id": "relocate-20:0",
+          "checks": {
+            "equalities_mw": 7.782663402622347e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "relocate-20:1",
+          "checks": {
+            "equalities_mw": 2.9937163859017346e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "relocate-20:2",
+          "checks": {
+            "equalities_mw": 1.9029222642075183e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "relocate-20:3",
+          "checks": {
+            "equalities_mw": 1.5537571229629066e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "relocate-20:4",
+          "checks": {
+            "equalities_mw": 1.4459267116961882e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        },
+        {
+          "id": "relocate-20:5",
+          "checks": {
+            "equalities_mw": 1.1546319456101628e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0
+          }
+        }
+      ],
+      "facet_checks": [
+        {
+          "normal": [
+            -0.0,
+            -1.0
+          ],
+          "offset": 0.0,
+          "support_gap_mw": 0.0,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              0.0,
+              0.0
+            ],
+            "objective_upper_bound_mw": -0.0,
+            "checks": {
+              "equalities_mw": 8.382183835919932e-12,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 0.0,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 0.0
+            }
+          }
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0
+          ],
+          "offset": -0.0,
+          "support_gap_mw": -0.0,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              0.0,
+              0.0
+            ],
+            "objective_upper_bound_mw": -0.0,
+            "checks": {
+              "equalities_mw": 8.382183835919932e-12,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 0.0,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 0.0
+            }
+          }
+        },
+        {
+          "normal": [
+            0.707106781186578,
+            0.707106781186517
+          ],
+          "offset": -932.7504379087732,
+          "support_gap_mw": -2.523847797419876e-11,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              717.3981634435385,
+              601.7101561564344
+            ],
+            "objective_upper_bound_mw": 932.7504379087479,
+            "checks": {
+              "equalities_mw": 2.6451063561694355e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 7.456863382702559e-13,
+              "dual_sign": 1.1168843627729075e-13,
+              "duality_gap_mw": 1.1901590823981678e-11
+            }
+          }
+        },
+        {
+          "normal": [
+            0.04305177276035336,
+            0.9990728426206924
+          ],
+          "offset": -639.9592268690405,
+          "support_gap_mw": -1.5916157281026244e-12,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              0.0,
+              640.5531204214765
+            ],
+            "objective_upper_bound_mw": 639.959226869039,
+            "checks": {
+              "equalities_mw": 1.878497357665765e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 1.6275869541004795e-13,
+              "dual_sign": 3.95516952522712e-16,
+              "duality_gap_mw": 2.6645352591003757e-13
+            }
+          }
+        },
+        {
+          "normal": [
+            0.11565633246580281,
+            0.9932892895629951
+          ],
+          "offset": -680.6438940330535,
+          "support_gap_mw": -1.3642420526593924e-12,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              696.3130625310151,
+              604.1652570689666
+            ],
+            "objective_upper_bound_mw": 680.6438940330521,
+            "checks": {
+              "equalities_mw": 1.8368639942423215e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 5.565443939037351e-13,
+              "dual_sign": 1.9095836023552692e-14,
+              "duality_gap_mw": 5.5067062021407764e-12
+            }
+          }
+        },
+        {
+          "normal": [
+            0.0730886289265356,
+            0.9973254495507669
+          ],
+          "offset": -653.4419536532962,
+          "support_gap_mw": -1.9326762412674725e-12,
+          "certificate": {
+            "status": 0,
+            "feasible": true,
+            "demand_mw": [
+              484.92129452612255,
+              619.6570250738807
+            ],
+            "objective_upper_bound_mw": 653.4419536532943,
+            "checks": {
+              "equalities_mw": 1.1979306435705439e-11,
+              "inequalities_rad": 0.0,
+              "bounds_pu": 0.0,
+              "stationarity": 1.0469403122215226e-13,
+              "dual_sign": 0.0,
+              "duality_gap_mw": 3.552713678800501e-13
+            }
+          }
+        }
+      ],
+      "complete_projection_to_numerical_tolerance": true
+    }
+  ],
+  "request_count": 48,
+  "request_checks": [
+    {
+      "target_mw": 0,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 0.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 1.0
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 0.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            0.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 9.270362255620057e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 0,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 0.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 1.0
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 0.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 0.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            0.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 9.270362255620057e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            0.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 5.2735593669694936e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 0,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 0.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 1.0
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 0.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 0.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 0.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            0.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 9.270362255620057e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            0.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 5.2735593669694936e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            0.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 9.270362255620057e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 1.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 0.9987080716042233
+          },
+          {
+            "vertex": "original:5",
+            "weight": 0.001291928395776716
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 7.582823258189819e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 1.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 0.9987080716042233
+          },
+          {
+            "vertex": "original:5",
+            "weight": 0.001291928395776716
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 7.582823258189819e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.2734258092450546e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 1.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 0.9987080716042233
+          },
+          {
+            "vertex": "original:5",
+            "weight": 0.001291928395776716
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 7.582823258189819e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.2734258092450546e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 9.536815781530095e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 500,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 500.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 0.354035802111642
+          },
+          {
+            "vertex": "original:5",
+            "weight": 0.645964197888358
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 500.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            500.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 7.849276784099857e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 500,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 500.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 0.354035802111642
+          },
+          {
+            "vertex": "original:5",
+            "weight": 0.645964197888358
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 500.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 500.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            500.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 7.849276784099857e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            500.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 8.204548151979907e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 500,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 500.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 0.354035802111642
+          },
+          {
+            "vertex": "original:5",
+            "weight": 0.645964197888358
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 500.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 500.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 500.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            500.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 7.849276784099857e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            500.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 8.204548151979907e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            500.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 8.865130851631875e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 774.0367061123345,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 774.0367061123345,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 0.0
+          },
+          {
+            "vertex": "original:5",
+            "weight": 1.0
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 774.0367061123345,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            774.0367061123345,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 5.717648576819556e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 6.06736882957648e-14,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 774.0367061123345,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 774.0367061123345,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 0.0
+          },
+          {
+            "vertex": "original:5",
+            "weight": 1.0
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 774.0367061123345,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 774.0367061123345,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            774.0367061123345,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 5.717648576819556e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 6.06736882957648e-14,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            774.0367061123345,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 8.29336599394992e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 774.0367061123345,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 774.0367061123345,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "original:4",
+            "weight": 0.0
+          },
+          {
+            "vertex": "original:5",
+            "weight": 1.0
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 774.0367061123345,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 774.0367061123345,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 774.0367061123345,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            774.0367061123345,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 5.717648576819556e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 6.06736882957648e-14,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            774.0367061123345,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 8.29336599394992e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            774.0367061123345,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.2177064911966795e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 800,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 800.0,
+        "helper_bus": "80",
+        "helper_mw": 17.832002519540566,
+        "weights": [
+          {
+            "vertex": "original:5",
+            "weight": 0.0943828279692055
+          },
+          {
+            "vertex": "original:6",
+            "weight": 0.9056171720307945
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 800.0,
+            "helper_bus": "80",
+            "helper_mw": 17.832002519540566
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            800.0,
+            17.832002519538825
+          ],
+          "objective_upper_bound_mw": -17.83200251953856,
+          "checks": {
+            "equalities_mw": 5.540012892879531e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.041700142285663e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 2.6645352591003757e-13
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 800,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 800.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.32139692073641235
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.6786030792635876
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 800.0,
+            "helper_bus": "80",
+            "helper_mw": 17.832002519540566
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 800.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            800.0,
+            17.832002519538825
+          ],
+          "objective_upper_bound_mw": -17.83200251953856,
+          "checks": {
+            "equalities_mw": 5.540012892879531e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.041700142285663e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 2.6645352591003757e-13
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            800.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 8.759659664292485e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 800,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 800.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.32139692073641235
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.6786030792635876
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 800.0,
+            "helper_bus": "80",
+            "helper_mw": 17.832002519540566
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 800.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 800.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            800.0,
+            17.832002519538825
+          ],
+          "objective_upper_bound_mw": -17.83200251953856,
+          "checks": {
+            "equalities_mw": 5.540012892879531e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.041700142285663e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 2.6645352591003757e-13
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            800.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 8.759659664292485e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            800.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.463829057968269e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 900,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 900.0,
+        "helper_bus": "80",
+        "helper_mw": 86.95384048301989,
+        "weights": [
+          {
+            "vertex": "original:7",
+            "weight": 0.6196463510190209
+          },
+          {
+            "vertex": "original:8",
+            "weight": 0.38035364898097906
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 900.0,
+            "helper_bus": "80",
+            "helper_mw": 86.95384048301989
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            900.0,
+            86.95384048301821
+          ],
+          "objective_upper_bound_mw": -86.95384048301848,
+          "checks": {
+            "equalities_mw": 7.815970093361102e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.204902926905561e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 2.6645352591003757e-13
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 900,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 900.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.2365715358284638
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.7634284641715362
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 900.0,
+            "helper_bus": "80",
+            "helper_mw": 86.95384048301989
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 900.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            900.0,
+            86.95384048301821
+          ],
+          "objective_upper_bound_mw": -86.95384048301848,
+          "checks": {
+            "equalities_mw": 7.815970093361102e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.204902926905561e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 2.6645352591003757e-13
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            900.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 8.248957072964913e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 900,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 900.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.2365715358284638
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.7634284641715362
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 900.0,
+            "helper_bus": "80",
+            "helper_mw": 86.95384048301989
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 900.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 900.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            900.0,
+            86.95384048301821
+          ],
+          "objective_upper_bound_mw": -86.95384048301848,
+          "checks": {
+            "equalities_mw": 7.815970093361102e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.204902926905561e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 2.6645352591003757e-13
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            900.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 8.248957072964913e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            900.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.2861933740282439e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1000,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 1000.0,
+        "helper_bus": "80",
+        "helper_mw": 156.09235028815195,
+        "weights": [
+          {
+            "vertex": "original:7",
+            "weight": 0.03733377853009512
+          },
+          {
+            "vertex": "original:8",
+            "weight": 0.9626662214699049
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 156.09235028815195
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1000.0,
+            156.0923502881515
+          ],
+          "objective_upper_bound_mw": -156.0923502881515,
+          "checks": {
+            "equalities_mw": 1.9484414082171497e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.204902926905561e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1000,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1000.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.15174615092051535
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.8482538490794846
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 156.09235028815195
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1000.0,
+            156.0923502881515
+          ],
+          "objective_upper_bound_mw": -156.0923502881515,
+          "checks": {
+            "equalities_mw": 1.9484414082171497e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.204902926905561e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1000.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.3178347302300608e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1000,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1000.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.15174615092051535
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.8482538490794846
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 156.09235028815195
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1000.0,
+            156.0923502881515
+          ],
+          "objective_upper_bound_mw": -156.0923502881515,
+          "checks": {
+            "equalities_mw": 1.9484414082171497e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.204902926905561e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1000.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.3178347302300608e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1000.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 7.64555085908114e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1034,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 1034.0,
+        "helper_bus": "80",
+        "helper_mw": 179.61067278317933,
+        "weights": [
+          {
+            "vertex": "original:8",
+            "weight": 0.030660257081655318
+          },
+          {
+            "vertex": "original:9",
+            "weight": 0.9693397429183447
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1034.0,
+            "helper_bus": "80",
+            "helper_mw": 179.61067278317933
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1034.0,
+            179.61067278317753
+          ],
+          "objective_upper_bound_mw": -179.61067278317745,
+          "checks": {
+            "equalities_mw": 1.566524687746096e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.786659791809143e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 8.881784197001252e-14
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1034,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1034.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.12290552005181288
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.8770944799481871
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1034.0,
+            "helper_bus": "80",
+            "helper_mw": 179.61067278317933
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1034.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1034.0,
+            179.61067278317753
+          ],
+          "objective_upper_bound_mw": -179.61067278317745,
+          "checks": {
+            "equalities_mw": 1.566524687746096e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.786659791809143e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 8.881784197001252e-14
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1034.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.078026556911027e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1034,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1034.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.12290552005181288
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.8770944799481871
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1034.0,
+            "helper_bus": "80",
+            "helper_mw": 179.61067278317933
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1034.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1034.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1034.0,
+            179.61067278317753
+          ],
+          "objective_upper_bound_mw": -179.61067278317745,
+          "checks": {
+            "equalities_mw": 1.566524687746096e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 2.786659791809143e-13,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 8.881784197001252e-14
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1034.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.078026556911027e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1034.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 8.587019983963273e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1062,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 1062.0,
+        "helper_bus": "80",
+        "helper_mw": 205.77541829595197,
+        "weights": [
+          {
+            "vertex": "original:9",
+            "weight": 0.02984597784606824
+          },
+          {
+            "vertex": "original:0",
+            "weight": 0.9701540221539318
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1062.0,
+            "helper_bus": "80",
+            "helper_mw": 205.77541829595197
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1062.0,
+            205.77541829595168
+          ],
+          "objective_upper_bound_mw": -205.77541829595188,
+          "checks": {
+            "equalities_mw": 2.0017321133991572e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 1.7763568394002505e-13
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1062,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1062.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.09915441227758737
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9008455877224126
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1062.0,
+            "helper_bus": "80",
+            "helper_mw": 205.77541829595197
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1062.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1062.0,
+            205.77541829595168
+          ],
+          "objective_upper_bound_mw": -205.77541829595188,
+          "checks": {
+            "equalities_mw": 2.0017321133991572e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 1.7763568394002505e-13
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1062.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 2.0106138975961585e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1062,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1062.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.09915441227758737
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9008455877224126
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1062.0,
+            "helper_bus": "80",
+            "helper_mw": 205.77541829595197
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1062.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1062.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1062.0,
+            205.77541829595168
+          ],
+          "objective_upper_bound_mw": -205.77541829595188,
+          "checks": {
+            "equalities_mw": 2.0017321133991572e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 1.7763568394002505e-13
+          }
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1062.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 2.0106138975961585e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1062.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 6.746825320647076e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1100,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1100.0,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    },
+    {
+      "target_mw": 1100,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1100.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.06692076601256691
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9330792339874331
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1100.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1100.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.2290168882600483e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1100,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1100.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.06692076601256691
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9330792339874331
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1100.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1100.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1100.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.2290168882600483e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1100.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 6.465938895416912e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1150,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1150.0,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    },
+    {
+      "target_mw": 1150,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1150.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.024508073558592636
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9754919264414074
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1150.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1150.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.0241807402167069e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1150,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1150.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.024508073558592636
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9754919264414074
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1150.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1150.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1150.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 1.0241807402167069e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1150.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 6.465938895416912e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1178,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1178.0,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    },
+    {
+      "target_mw": 1178,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1178.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.0007569657843671251
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9992430342156329
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1178.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1178.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 6.339373470609644e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1178,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1178.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.0007569657843671251
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9992430342156329
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1178.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1178.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1178.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 6.339373470609644e-12,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1178.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 6.746825320647076e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1200,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1200.0,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    },
+    {
+      "target_mw": 1200,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1200.0,
+        "allowed_modes": [
+          "original",
+          "switch-63"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    },
+    {
+      "target_mw": 1200,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "relocate-20",
+        "target_bus": "20",
+        "target_mw": 1200.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "relocate-20:0",
+            "weight": 0.09029457083258619
+          },
+          {
+            "vertex": "relocate-20:1",
+            "weight": 0.9097054291674138
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1200.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1200.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 6.746825320647076e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1250,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1250.0,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    },
+    {
+      "target_mw": 1250,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1250.0,
+        "allowed_modes": [
+          "original",
+          "switch-63"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    },
+    {
+      "target_mw": 1250,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "relocate-20",
+        "target_bus": "20",
+        "target_mw": 1250.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "relocate-20:0",
+            "weight": 0.05239017795061063
+          },
+          {
+            "vertex": "relocate-20:1",
+            "weight": 0.9476098220493894
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1250.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1250.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 3.648747970430577e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1319,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1319.0,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    },
+    {
+      "target_mw": 1319,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1319.0,
+        "allowed_modes": [
+          "original",
+          "switch-63"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    },
+    {
+      "target_mw": 1319,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "relocate-20",
+        "target_bus": "20",
+        "target_mw": 1319.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "relocate-20:0",
+            "weight": 8.211577348438137e-05
+          },
+          {
+            "vertex": "relocate-20:1",
+            "weight": 0.9999178842265156
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1319.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "relocate-20",
+          "status": 0,
+          "feasible": true,
+          "demand_mw": [
+            1319.0,
+            0.0
+          ],
+          "objective_upper_bound_mw": -0.0,
+          "checks": {
+            "equalities_mw": 2.2987167724863866e-11,
+            "inequalities_rad": 0.0,
+            "bounds_pu": 0.0,
+            "stationarity": 0.0,
+            "dual_sign": 0.0,
+            "duality_gap_mw": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "target_mw": 1320,
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1320.0,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    },
+    {
+      "target_mw": 1320,
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1320.0,
+        "allowed_modes": [
+          "original",
+          "switch-63"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    },
+    {
+      "target_mw": 1320,
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1320.0,
+        "allowed_modes": [
+          "original",
+          "switch-63",
+          "relocate-20"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "status": 2,
+          "feasible": false
+        },
+        {
+          "mode": "relocate-20",
+          "status": 2,
+          "feasible": false
+        }
+      ]
+    }
+  ],
+  "adversarial_rejections": [
+    "nan-branch_mw",
+    "inf-branch_mw",
+    "bool-branch_mw",
+    "str-branch_mw",
+    "nan-angles_rad",
+    "inf-angles_rad",
+    "bool-angles_rad",
+    "str-angles_rad",
+    "nan-generation_mw",
+    "inf-generation_mw",
+    "bool-generation_mw",
+    "str-generation_mw",
+    "zero-demand-substitution",
+    "wrong-target",
+    "wrong-helper",
+    "wrong-mode",
+    "wrong-bus",
+    "wrong-helper-bus",
+    "nan-weight",
+    "infinite-weight",
+    "negative-weight",
+    "wrong-mass",
+    "duplicate-vertex",
+    "mixed-topology",
+    "empty-weights",
+    "changed-witness-digest",
+    "mutated-verified-offer"
+  ],
+  "verdict": "PASS source-bound linear-DC numerical projection, minimum-helper selection and request-bound retained-dispatch replay for this pinned input.",
+  "scope": "Known convex projection and optimal-transmission-switching methods. No novel algorithm, AC convexity, information-theoretic privacy, operator authorization, security-constrained dispatch, market value or physical qualification established."
+}

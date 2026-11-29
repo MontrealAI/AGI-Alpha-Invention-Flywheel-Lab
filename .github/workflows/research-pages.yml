@@ -5,6 +5,10 @@ on:
       - 'docs/research/**'
       - 'experiments/frontier-conclave/**'
       - 'scripts/build_research_site.py'
+      - 'scripts/build_connection_discovery_package.py'
+      - 'campaign/capacity-genesis-20261129/**'
+      - 'campaign/capacity-topology-20261129/**'
+      - 'campaign/connection-discovery-20261129/**'
       - 'scripts/frontier_public_watch.py'
       - 'scripts/frontier_atlas.py'
       - 'scripts/frontier_opportunity_capture.py'
@@ -51,6 +55,8 @@ on:
       - 'tests/live_frontier_browser.cjs'
       - 'tests/test_research_site.py'
       - 'tests/capacity-genesis.test.cjs'
+      - 'tests/connection-discovery.test.cjs'
+      - 'tests/test_connection_discovery_package.py'
       - 'tests/test_alpha_site.cjs'
       - 'tests/test_surf_reader.cjs'
       - '.github/workflows/research-pages.yml'
@@ -63,6 +69,10 @@ on:
       - 'docs/research/**'
       - 'experiments/frontier-conclave/**'
       - 'scripts/build_research_site.py'
+      - 'scripts/build_connection_discovery_package.py'
+      - 'campaign/capacity-genesis-20261129/**'
+      - 'campaign/capacity-topology-20261129/**'
+      - 'campaign/connection-discovery-20261129/**'
       - 'scripts/frontier_public_watch.py'
       - 'scripts/frontier_atlas.py'
       - 'scripts/frontier_opportunity_capture.py'
@@ -109,6 +119,8 @@ on:
       - 'tests/live_frontier_browser.cjs'
       - 'tests/test_research_site.py'
       - 'tests/capacity-genesis.test.cjs'
+      - 'tests/connection-discovery.test.cjs'
+      - 'tests/test_connection_discovery_package.py'
       - 'tests/test_alpha_site.cjs'
       - 'tests/test_surf_reader.cjs'
       - '.github/workflows/research-pages.yml'
@@ -142,6 +154,10 @@ jobs:
             docs/research
             experiments/frontier-conclave
             scripts/build_research_site.py
+            scripts/build_connection_discovery_package.py
+            campaign/capacity-genesis-20261129
+            campaign/capacity-topology-20261129
+            campaign/connection-discovery-20261129
             scripts/frontier_public_watch.py
             scripts/frontier_atlas.py
             scripts/frontier_opportunity_capture.py
@@ -191,6 +207,8 @@ jobs:
             tests/test_frontier_evidence_packets.py
             tests/test_research_site.py
             tests/capacity-genesis.test.cjs
+            tests/connection-discovery.test.cjs
+            tests/test_connection_discovery_package.py
             tests/test_alpha_site.cjs
             tests/test_surf_reader.cjs
             events/alpha-genesis-live
@@ -332,7 +350,34 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_research_site.py' -v
       - name: Check interactive research calculations and decisions
         if: github.event_name != 'schedule' || steps.frontier_watch.outputs.changed == 'true'
-        run: node --test tests/test_alpha_site.cjs tests/test_surf_reader.cjs tests/capacity-genesis.test.cjs
+        run: node --test tests/test_alpha_site.cjs tests/test_surf_reader.cjs tests/capacity-genesis.test.cjs tests/connection-discovery.test.cjs
+      - name: Qualify the exact portable connection instrument
+        if: github.event_name != 'schedule' || steps.frontier_watch.outputs.changed == 'true'
+        run: python3 -m unittest discover -s tests -p 'test_connection_discovery_package.py' -v
+      - name: Replay retained connection evidence against pinned native sources
+        if: github.event_name != 'schedule' || steps.frontier_watch.outputs.changed == 'true'
+        shell: bash
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          # Retained AC states and finite DC offers only: no AC optimization or exhaustive discovery scan.
+          python3 -m pip install --target "$RUNNER_TEMP/frontier-grid" --only-binary=:all: -r campaign/connection-discovery-20261129/requirements.txt
+          export PYTHONPATH="$RUNNER_TEMP/frontier-grid"
+          python3 campaign/capacity-topology-20261129/fetch_sources.py
+          python3 campaign/capacity-topology-20261129/verify_retained.py
+          python3 campaign/capacity-topology-20261129/independent/review_transfer.py \
+            --input campaign/capacity-topology-20261129/.cache/04h-maryland_model.json \
+            --out "$RUNNER_TEMP/connection-transfer.json"
+          python3 campaign/connection-discovery-20261129/independent/review_offer.py \
+            --source campaign/capacity-topology-20261129/.cache/16h-maryland_model.json \
+            --subject campaign/connection-discovery-20261129 \
+            --out "$RUNNER_TEMP/connection-independent.json"
+          node campaign/connection-discovery-20261129/independent/review_browser.cjs \
+            campaign/capacity-topology-20261129/.cache/16h-maryland_model.json \
+            docs/research/frontier-omega-alpha/economic-lab \
+            "$RUNNER_TEMP/connection-independent.json" "$RUNNER_TEMP/connection-browser.json"
       - name: Reproduce OUT-ACCELERATE exact worked example
         if: github.event_name != 'schedule' || steps.frontier_watch.outputs.changed == 'true'
         run: |
@@ -399,6 +444,9 @@ jobs:
             scripts/qualify_frontier_member.py
             scripts/frontier_public_watch.py
             scripts/build_research_site.py
+            scripts/build_connection_discovery_package.py
+            campaign/capacity-genesis-20261129/DATASET-LICENSE.txt
+            docs/research/frontier-omega-alpha/economic-lab
             docs/research/frontier-omega-alpha/decision-editions/verify.py
             docs/research/frontier-omega-alpha/decision-editions/index.json
             tests/live_frontier_browser.cjs
@@ -465,4 +513,9 @@ jobs:
           done
           cmp docs/research/frontier-omega-alpha/decision-editions/index.json "$editions/index.json"
           python3 docs/research/frontier-omega-alpha/decision-editions/verify.py all --directory "$editions" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          connection="$packages/CONNECTION-DISCOVERY.zip"
+          curl --fail --silent --show-error --retry 2 --max-time 20 --max-filesize 500000 \
+            "$origin/economic-lab/CONNECTION-DISCOVERY.zip" --output "$connection"
+          python3 scripts/build_connection_discovery_package.py --check --output "$connection" \
             | tee -a "$GITHUB_STEP_SUMMARY"

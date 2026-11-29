@@ -6,6 +6,7 @@ import {
   recordJudgment, recordChallenge, reopenQueue, linkedAssets, portfolioSummary,
   buildInvestigationPrompt, buildChallengePrompt,
 } from '../docs/research/frontier-omega-alpha/opportunity-portfolio-core.mjs';
+import {seedPortfolio} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-seed.mjs';
 
 const inference = {
   id:'capacity', title:'Capacity rights', outcome:'Make more useful inference achievable with an existing fleet.',
@@ -29,6 +30,49 @@ const freshSignal = {
   sourceUrl:'https://example.org/paper', observedAt:'2026-11-29', capabilities:['inference'],
   provenance:'source-reported', effect:'enables',
 };
+
+test('bilingual discovery seed advances existing identities while preserving prior evidence and portfolio counts', () => {
+  const repo='https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab';
+  const original=repo+'/tree/5f812f84532375702c4702c38d499375cff68b80/campaign/capacity-genesis-20261129';
+  const current=repo+'/tree/main/campaign/connection-discovery-20261129';
+  for(const lang of ['en','fr']) {
+    const state=seedPortfolio(lang);
+    assert.deepEqual(state.opportunities.map(x=>x.id),['capacity-rights','adaptive-engineering','regenerating-software','capacity-genesis']);
+    assert.equal(state.assets.length,5);
+    const opportunity=state.opportunities.find(x=>x.id==='capacity-genesis');
+    const asset=state.assets.find(x=>x.id==='capacity-genesis-instrument');
+    assert.equal(opportunity.title,'CONNECTION DISCOVERY Ω');
+    assert.equal(opportunity.revision,2);assert.equal(asset.revision,2);
+    assert.equal(opportunity.status,'investigate');assert.equal(opportunity.evidenceKind,'local-experiment');
+    assert.deepEqual(opportunity.assetIds,['capacity-genesis-instrument']);
+    assert.deepEqual(asset.opportunityIds,['capacity-genesis']);
+    assert.equal(asset.maturity,'tested');assert.equal(asset.access,'public-reusable');
+    assert.equal(asset.sourceUrl,current);
+    assert.ok(opportunity.sources.includes(original));assert.ok(opportunity.sources.includes(current));
+    const suffix=lang==='fr'?'-fr':'';
+    assert.ok(opportunity.sources.some(x=>x.endsWith('/economic-lab/connection-discovery'+suffix+'.html')));
+    assert.ok(opportunity.sources.some(x=>x.endsWith('/economic-lab/capacity-genesis'+suffix+'.html')));
+    assert.deepEqual(parsePortfolio(exportPortfolio(state)),state);
+  }
+});
+
+test('discovery handoff carries the updated constructor and experiment without upgrading its evidence status', () => {
+  for(const lang of ['en','fr']) {
+    const state=seedPortfolio(lang),prior=exportPortfolio(state);
+    const prompt=buildInvestigationPrompt(state,'capacity-genesis',{lang});
+    assert.ok(new TextEncoder().encode(prompt).length<=MAX_PROMPT_BYTES);
+    const handoff=JSON.parse(prompt.slice(prompt.indexOf('\n\n{')+2));
+    assert.equal(handoff.opportunity.id,'capacity-genesis');
+    assert.equal(handoff.opportunity.title,'CONNECTION DISCOVERY Ω');
+    assert.equal(handoff.opportunity.status,'investigate');
+    assert.equal(handoff.opportunity.evidenceKind,'local-experiment');
+    assert.ok(handoff.opportunity.decisiveExperiment);
+    assert.ok(handoff.opportunity.strongestAlternative);
+    assert.deepEqual(handoff.retainedMeans.map(x=>x.id),['capacity-genesis-instrument']);
+    assert.match(handoff.retainedMeans[0].sourceUrl,/\/tree\/main\/campaign\/connection-discovery-20261129$/);
+    assert.equal(exportPortfolio(state),prior);
+  }
+});
 
 test('recognition is possible without sales, money, production, or a claimed breakthrough', () => {
   const initial = createPortfolio({opportunities:[inference, engineering]});
