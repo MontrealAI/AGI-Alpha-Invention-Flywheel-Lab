@@ -1,0 +1,114 @@
+{
+  "schema": "frontier-economic-opportunity-observation/v1",
+  "observed": "2026-11-29",
+  "scope": "Transcribed organizer-published aggregate benchmark observations; not our runs, invoices, accepted engineering work, complete costs, or a historical all-model replay.",
+  "watch": {
+    "ref": "frontier-watch-public",
+    "file": "publication/frontier-watch-refs.json",
+    "blob": "4e309f9abe5d9580cdb1fcf26f8ec86623a7cb9e",
+    "source": "https://arxiv.org/abs/2611.34646v1",
+    "published": "2026-11-25",
+    "claim": "Authors report AI research agents exceeding expert reference solutions on 86% and 81% of 100 benchmark tasks. Does not establish physical engineering reliability, demand, or profit."
+  },
+  "source": "https://ple-bench.com/leaderboard",
+  "sample": "Overall 56 hidden tasks; means over three runs per pair; selected exact displayed score and cost rows only, not all pairs.",
+  "model_releases": [
+    {
+      "model": "Gemini 4 Carbon",
+      "date": "2026-11-10",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/"
+    },
+    {
+      "model": "Gemini 4 Neon",
+      "date": "2026-11-18",
+      "url": "https://deepmind.google/models/model-cards/gemini-4-neon/"
+    }
+  ],
+  "rows": [
+    {
+      "model": "Gemini 4 Argon",
+      "harness": "agy",
+      "score_milli": 406,
+      "cost_usd_minor": 770
+    },
+    {
+      "model": "Gemini 4 Carbon",
+      "harness": "agy",
+      "score_milli": 468,
+      "cost_usd_minor": 716
+    },
+    {
+      "model": "Claude Opus 5.5",
+      "harness": "claude-code",
+      "score_milli": 483,
+      "cost_usd_minor": 1712
+    },
+    {
+      "model": "Gemini 4 Neon",
+      "harness": "claude-code",
+      "score_milli": 519,
+      "cost_usd_minor": 1071
+    },
+    {
+      "model": "Gemini 4 Neon",
+      "harness": "hermes",
+      "score_milli": 525,
+      "cost_usd_minor": 1813
+    },
+    {
+      "model": "Claude Opus 5.5",
+      "harness": "openhands",
+      "score_milli": 486,
+      "cost_usd_minor": 1487
+    },
+    {
+      "model": "Gemini 4 Hydrogen",
+      "harness": "hermes",
+      "score_milli": 437,
+      "cost_usd_minor": 774
+    },
+    {
+      "model": "GPT 6 Astra",
+      "harness": "codex",
+      "score_milli": 458,
+      "cost_usd_minor": 953
+    },
+    {
+      "model": "Gemini 4 Neon",
+      "harness": "agy",
+      "score_milli": 507,
+      "cost_usd_minor": 1013
+    }
+  ],
+  "candidates": [
+    {
+      "id": "physical-engineering",
+      "organizer": "Google",
+      "source": "https://www.kaggle.com/competitions/physical-engineerings-last-exam",
+      "prize_pool_usd": 400000,
+      "terms": "https://www.kaggle.com/competitions/physical-engineerings-last-exam/rules",
+      "decision": "FIRST_PROBE_HOLD",
+      "reason": "Most direct test of the actual HARNESS on valuable engineering outputs; gated development inputs, applicable terms, eligible model and independent licensed-engineer acceptance unresolved; scores do not equal accepted designs."
+    },
+    {
+      "id": "quantum-compilation",
+      "organizer": "Google Quantum AI",
+      "source": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/",
+      "prize_pool_usd": 150000,
+      "decision": "PARALLEL_CANDIDATE_HOLD",
+      "reason": "Real fusion, decoding and molecular-simulation resource bottlenecks; open reference verifier, but current strongest public and private alternatives, actual qualified circuit, eligibility and monetization rights unresolved."
+    },
+    {
+      "id": "geothermal-mapping",
+      "organizer": "U.S. Department of Energy",
+      "source": "https://www.drivendata.org/competitions/306/competition-doe-gems/",
+      "prize_pool_usd": 300000,
+      "decision": "HOLD",
+      "reason": "Publicly funded geophysical need; eligibility not confirmed, imminent deadline Dec 3 2026, ground-truth and commercial-use terms unresolved."
+    }
+  ],
+  "economic_verdict": "NOT_ESTABLISHED",
+  "earned_revenue_minor": null,
+  "complete_cost_profit_minor": null,
+  "qualified_asset": null
+}
