@@ -85,6 +85,7 @@ async function publicAtlas(browser, language, width) {
     const count = await inventory.count();
     assert.ok(count >= 8);
     assert.equal(await page.locator('#member').isVisible(), false);
+    assert.equal(await page.locator('#frontier-terminal').isVisible(), false);
     assert.equal(await page.locator('#my-frontier').isVisible(), false);
     if(await page.locator('#economic-discovery-lab').count()) assert.equal(await page.locator('#economic-discovery-lab').isVisible(), false);
     assert.equal(await page.locator('#double-flywheel').isVisible(), false);
@@ -348,7 +349,7 @@ async function memberIntentJourney(browser, language, width) {
     await untouched();
     await cleared();
     await token.click();
-    await landed('my-frontier', 'workspace-title');
+    await landed('frontier-terminal', 'terminal-title');
     await page.locator('#lock').click();
     await lab.click();
     assert.match(await status.innerText(), language === 'fr' ? /découverte économique/i : /Economic Discovery Lab Ω/u);
@@ -356,7 +357,7 @@ async function memberIntentJourney(browser, language, width) {
     await cleared();
     assert.equal(await page.locator(':focus').getAttribute('id'), 'title');
     await token.click();
-    await landed('my-frontier', 'workspace-title');
+    await landed('frontier-terminal', 'terminal-title');
     await page.locator('#lock').click();
     await frontier.click();
     assert.match(await status.innerText(), /My Frontier|Ma frontière/i);
@@ -371,7 +372,7 @@ async function memberIntentJourney(browser, language, width) {
     await page.locator('#member-nav').click();
     await cleared();
     await token.click();
-    await landed('my-frontier', 'workspace-title');
+    await landed('frontier-terminal', 'terminal-title');
     await page.locator('#lock').click();
     await lab.click();
     await untouched();
@@ -390,10 +391,289 @@ async function memberIntentJourney(browser, language, width) {
     checks.push({kind:'member-destination-intent',language,viewport:width,provider:'isolated declared test wallet',
       destinations:['my-frontier','economic-workspace','economic-discovery-lab'],
       requiresVerifiedEntry:true,canceledRetry:true,deniedRetry:true,explicitClear:true,
-      genericAccessReset:true,navigationReset:true,lockReset:true,verifiedPublicReturn:true});
+      genericAccessReset:true,navigationReset:true,lockReset:true,verifiedPublicReturn:true,defaultTerminal:true});
   } finally {
     await page.close();
   }
+}
+
+const terminalAssets = [
+  'frontier-terminal.mjs', 'frontier-terminal-core.mjs', 'frontier-terminal-editorial.mjs',
+  'frontier-terminal.css', 'experience-visuals/terminal-observatory.webp'
+];
+const terminalStorage = 'frontier.terminal.watchlist.v1';
+
+async function terminalRelease(page) {
+  const releaseResponse=await page.request.get(base+'atlas-release.json');
+  assert.equal(releaseResponse.status(),200);
+  const release=await releaseResponse.json();
+  assert.deepEqual(Object.keys(release.terminal_asset_sha256 ?? {}).sort(),[...terminalAssets].sort());
+  for(const name of terminalAssets){
+    const response=await page.request.get(base+name);assert.equal(response.status(),200,name);
+    assert.equal(createHash('sha256').update(await response.body()).digest('hex'),release.terminal_asset_sha256[name],name);
+  }
+  const response=await page.request.get(base+'frontier-feed.json');assert.equal(response.status(),200);
+  const raw=await response.body();assert.equal(createHash('sha256').update(raw).digest('hex'),release.terminal_feed_sha256);
+  const feed=JSON.parse(raw.toString('utf8'));
+  assert.equal(feed.schema,'frontier-omega-alpha/terminal-feed-v1');
+  assert.equal(feed.source_commit,release.source_commit);assert.equal(feed.workflow_run,release.workflow_run);
+  assert.ok(['complete','partial','unavailable','empty'].includes(feed.status));
+  assert.equal(feed.counts.selected,feed.records.length);
+  assert.ok(feed.records.every(row=>Date.parse(row.source_checked_at)<=Date.parse(feed.checked_at)));
+  return {release,feed,raw};
+}
+
+async function terminalJourney(browser, language, width) {
+  const page=await browser.newPage({viewport:dimensions(width),reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  const unexpected=[];
+  page.on('request',request=>{
+    const url=new URL(request.url());
+    if(request.method()==='POST'||(/^https?:$/u.test(url.protocol)&&url.origin!==new URL(base).origin))unexpected.push(request.url());
+  });
+  try {
+    await page.addInitScript(fakeWallet);
+    const response=await page.goto(base+(language==='fr'?'fr.html':''),{waitUntil:'networkidle'});
+    assert.equal(response.status(),200);
+    const root=page.locator('#frontier-terminal'),member=page.locator('#member');
+    assert.equal(await root.isVisible(),false);
+    assert.equal(await page.locator('#frontier-preview .ft-preview-card').count(),3);
+    assert.equal(await page.locator('#frontier-preview [data-member-intent="frontier-terminal"]').count(),4);
+    assert.deepEqual(await page.evaluate(()=>window.walletScenario.methods),[]);
+    const {release,feed}=await terminalRelease(page);
+    const edition=await page.evaluate(async()=>{
+      const {terminalEdition}=await import(new URL('frontier-terminal-editorial.mjs',location.href));
+      return terminalEdition;
+    });
+    const byId=new Map(edition.signals.map(row=>[row.id,row]));
+    const focused=async id=>page.waitForFunction(value=>document.activeElement?.id===value,id);
+    const refresh=async()=>{
+      await page.locator('#terminal-refresh').click();
+      await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
+    };
+    const setTab=async key=>{await page.locator('#terminal-tab-'+key).click();assert.equal(await page.locator('#terminal-tab-'+key).getAttribute('aria-selected'),'true');};
+    const select=async id=>{
+      const back=page.locator('#terminal-back');if(await back.isVisible())await back.click();
+      await page.locator(`#terminal-feed-list [data-signal-id="${id}"]`).click();
+      assert.equal(await page.locator(`#terminal-feed-list [data-signal-id="${id}"]`).getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('#terminal-detail-title').innerText(),byId.get(id).headline[language]);
+      if(width===390)await focused('terminal-detail-title');
+    };
+    const exportPortfolio=async()=>{
+      const download=page.waitForEvent('download');await page.locator('#portfolio-export').click();
+      return JSON.parse(await readFile(await (await download).path(),'utf8'));
+    };
+    await page.locator('#frontier-preview .entry-button').click();
+    assert.equal(await member.isVisible(),false);
+    assert.match(await page.locator('#entry-intent-status').innerText(),/Terminal/i);
+    await page.locator('[data-connect="token"]').click();
+    await member.waitFor({state:'visible'});await focused('terminal-title');
+    assert.equal(await root.isVisible(),true);
+    assert.equal(await page.locator('[data-member-view]:visible').count(),1);
+    assert.equal(await page.locator('.mf-destinations [aria-current="page"]').getAttribute('href'),'#frontier-terminal');
+    await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
+    assert.equal(await page.locator('#terminal-count-opportunities').innerText(),String(edition.signals.length));
+    assert.equal(await page.locator('#terminal-count-sources').innerText(),String(feed.records.length));
+    assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),edition.signals.length);
+    assert.equal(await page.locator('#terminal-count-saved').innerText(),'0');
+    const searchBox=await page.locator('#terminal-search').boundingBox();
+    assert.ok(searchBox&&searchBox.y>=0&&searchBox.y+searchBox.height<=dimensions(width).height,'Terminal search must be available on arrival');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
+    await page.locator('.ft-mast img').evaluate(node=>node.decode());
+    await capture(page,language,width,'terminal-arrival');
+
+    await page.locator('#terminal-tab-opportunities').focus();await page.keyboard.press('End');
+    await focused('terminal-tab-saved');assert.equal(await page.locator('#terminal-tab-saved').getAttribute('aria-selected'),'true');
+    assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),0);
+    await page.keyboard.press('Home');await focused('terminal-tab-opportunities');
+    await page.locator('#terminal-title').focus();await page.keyboard.press('/');await focused('terminal-search');
+    await page.locator('#terminal-search').fill('spectrum-recovery');
+    assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),1);
+    await page.locator('#terminal-domain').selectOption('compute');
+    assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),0);
+    assert.equal(await page.locator('#terminal-investigate').count(),0,'an empty filtered result cannot retain an old capture action');
+    await page.locator('#terminal-domain').selectOption('');await page.locator('#terminal-search').fill('');
+    await select('connection-construction');
+    assert.equal(await page.locator('#terminal-capture a[href^="economic-lab/"]').getAttribute('href'),`economic-lab/connection-discovery${language==='fr'?'-fr':''}.html`);
+    await capture(page,language,width,'terminal-discovery-dossier');
+
+    await destination(page,'economic-workspace');
+    const originalPortfolio=await exportPortfolio();
+    await destination(page,'frontier-terminal');await setTab('opportunities');await select('connection-construction');
+    await page.locator('#terminal-portfolio').click();
+    assert.equal(await page.locator('#economic-workspace').isVisible(),true);
+    assert.deepEqual(await exportPortfolio(),originalPortfolio,'a retained stable opportunity keeps its existing evidence, assets and history');
+    await destination(page,'frontier-terminal');await setTab('opportunities');await select('spectrum-recovery');
+    const selected=byId.get('spectrum-recovery');
+    const briefDownload=page.waitForEvent('download');await page.locator('#terminal-download-brief').click();
+    const downloaded=await briefDownload;assert.equal(downloaded.suggestedFilename(),`FRONTIER-OMEGA-spectrum-recovery-${language}.txt`);
+    const brief=await readFile(await downloaded.path(),'utf8');
+    for(const field of ['reported','possibility','strongestAlternative','nextAction','limits'])assert.ok(brief.includes(selected[field][language]),field);
+    assert.ok(brief.includes(selected.source.url));assert.ok(brief.includes(selected.sourceDate));
+    await page.locator('#terminal-investigate').click();
+    assert.equal(await page.locator('#my-frontier').isVisible(),true);
+    assert.equal(await page.locator('#goal-text').inputValue(),brief);
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(),false,'capture prepares an editable brief without running a model');
+    await destination(page,'frontier-terminal');await select('spectrum-recovery');
+    await page.locator('#terminal-portfolio').click();
+    const capturedPortfolio=await exportPortfolio();
+    assert.equal(capturedPortfolio.opportunities.length,originalPortfolio.opportunities.length+1);
+    const retained=capturedPortfolio.opportunities.find(row=>row.id===selected.opportunityId);
+    assert.equal(retained.title,selected.headline[language]);assert.equal(retained.evidenceKind,'source-reported');
+    assert.deepEqual(retained.assetIds,[]);assert.ok(retained.sources.includes(selected.source.url));
+    assert.deepEqual(capturedPortfolio.judgments,originalPortfolio.judgments);
+    assert.deepEqual(capturedPortfolio.assets,originalPortfolio.assets);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('frontier.opportunity-portfolio.v1')),null,'terminal capture does not silently save the portfolio');
+    await destination(page,'my-frontier');assert.equal(await page.locator('#goal-text').inputValue(),brief);
+
+    await destination(page,'frontier-terminal');await select('spectrum-recovery');
+    await page.locator('.ft-judgment > summary').click();
+    await page.locator('#terminal-judgment').selectOption('pass');
+    const note='Browser review fixture <img src=x onerror="window.terminalInjected=true">';
+    await page.locator('#terminal-note').fill(note);await page.locator('#terminal-note').press('/');
+    assert.equal(await page.locator('#terminal-note').inputValue(),note+'/','typing slash inside a note must not trigger search');
+    await page.locator('#terminal-save').click();
+    assert.equal(await page.locator('#terminal-count-saved').innerText(),'1');
+    const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),terminalStorage);
+    assert.equal(saved.entries[0].judgment,'pass');assert.equal(saved.entries[0].note,note+'/');
+    assert.equal(await page.evaluate(()=>window.terminalInjected),undefined);
+    await page.locator('#terminal-note').fill('Unsaved review draft must survive a source refresh.');
+    await page.locator('#terminal-judgment').selectOption('pursue');
+    await refresh();
+    assert.equal(await page.locator('#terminal-note').inputValue(),'Unsaved review draft must survive a source refresh.');
+    assert.equal(await page.locator('#terminal-judgment').inputValue(),'pursue');
+    assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),terminalStorage),saved,'a source refresh cannot save a draft');
+    await setTab('saved');await select('spectrum-recovery');
+    assert.equal(await page.locator('#terminal-note').inputValue(),'Unsaved review draft must survive a source refresh.','switching terminal views preserves the open draft');
+    const savedDownload=page.waitForEvent('download');await page.locator('#terminal-export-saved').click();
+    assert.deepEqual(JSON.parse(await readFile(await (await savedDownload).path(),'utf8')),saved);
+    await capture(page,language,width,'terminal-saved');
+
+    if(language==='en'&&width===1440){
+      await page.evaluate(()=>{
+        window.terminalStorageRemove=Storage.prototype.removeItem;
+        Storage.prototype.removeItem=function(key){if(key==='frontier.terminal.watchlist.v1')throw new DOMException('Blocked for test','SecurityError');return window.terminalStorageRemove.call(this,key);};
+      });
+      await page.locator('#terminal-forget-saved').click();
+      assert.match(await page.locator('#terminal-action-status').innerText(),/could not erase/i);
+      assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),terminalStorage),saved,'storage refusal cannot be reported as device deletion');
+      await page.evaluate(()=>{Storage.prototype.removeItem=window.terminalStorageRemove;delete window.terminalStorageRemove;});
+    }
+
+    await page.locator('#lock').click();await member.waitFor({state:'hidden'});
+    assert.equal(await page.locator('#terminal-note').inputValue(),'');
+    assert.equal(await page.locator('#terminal-count-saved').textContent(),'0');
+    assert.equal((await page.locator('#frontier-preview').textContent()).includes(note),false);
+    assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),terminalStorage),saved,'explicitly saved records survive a lock');
+    await page.locator('[data-connect="token"]').click();await focused('terminal-title');
+    assert.equal(await page.locator('#terminal-count-saved').innerText(),'1');
+    await setTab('saved');await select('spectrum-recovery');assert.equal(await page.locator('#terminal-note').inputValue(),note+'/');
+    await page.locator('#terminal-forget-saved').click();
+    assert.equal(await page.locator('#terminal-count-saved').innerText(),'0');
+    assert.equal(await page.locator('#terminal-detail-title').count(),0);
+
+    const earlier={schema:'frontier/terminal-watchlist-v1',entries:[{id:'spectrum-recovery',judgment:'watch',note:'Earlier whole-second timestamp',savedAt:'2026-11-29T12:00:00Z'}]};
+    await page.locator('#terminal-import-saved').setInputFiles(content('terminal-earlier.json',earlier));
+    await page.waitForFunction(()=>document.getElementById('terminal-count-saved')?.textContent==='1');
+    const later=structuredClone(earlier);later.entries[0].note='Chronologically later fractional timestamp';later.entries[0].savedAt='2026-11-29T12:00:00.100Z';
+    await page.locator('#terminal-import-saved').setInputFiles(content('terminal-later.json',later));
+    await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).entries[0].note==='Chronologically later fractional timestamp',terminalStorage);
+    await page.locator('#terminal-import-saved').setInputFiles(content('terminal-older-again.json',earlier));
+    await page.waitForFunction(()=>/imported|importés/i.test(document.getElementById('terminal-action-status').textContent));
+    assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).entries[0].note,terminalStorage),later.entries[0].note);
+
+    await page.evaluate(()=>{
+      window.terminalOriginalFileText=File.prototype.text;
+      File.prototype.text=function(){if(!this.name.startsWith('terminal-delayed-'))return window.terminalOriginalFileText.call(this);return new Promise(resolve=>{window.terminalResolveFile=resolve;});};
+    });
+    await page.locator('#terminal-import-saved').setInputFiles(content('terminal-delayed-forget.json',later));
+    await page.waitForFunction(()=>typeof window.terminalResolveFile==='function');
+    await page.locator('#terminal-forget-saved').click();
+    await page.evaluate(async raw=>{window.terminalResolveFile(raw);await Promise.resolve();await Promise.resolve();delete window.terminalResolveFile;},JSON.stringify(later));
+    assert.equal(await page.locator('#terminal-count-saved').innerText(),'0','a late import cannot undo Forget saved');
+    assert.ok(await page.evaluate(key=>{const raw=localStorage.getItem(key);return !raw||JSON.parse(raw).entries.length===0;},terminalStorage));
+    await page.locator('#terminal-import-saved').setInputFiles(content('terminal-delayed-refresh.json',later));
+    await page.waitForFunction(()=>typeof window.terminalResolveFile==='function');
+    await refresh();
+    await page.evaluate(async raw=>{window.terminalResolveFile(raw);await Promise.resolve();await Promise.resolve();delete window.terminalResolveFile;},JSON.stringify(later));
+    await page.waitForFunction(()=>document.getElementById('terminal-count-saved')?.textContent==='1');
+    await page.locator('#terminal-forget-saved').click();
+    await page.locator('#terminal-import-saved').setInputFiles(content('terminal-delayed-lock.json',later));
+    await page.waitForFunction(()=>typeof window.terminalResolveFile==='function');
+    await page.locator('#lock').click();await member.waitFor({state:'hidden'});
+    await page.evaluate(async()=>{window.terminalResolveFile('invalid JSON');await Promise.resolve();await Promise.resolve();File.prototype.text=window.terminalOriginalFileText;delete window.terminalOriginalFileText;delete window.terminalResolveFile;});
+    assert.equal(await page.locator('#terminal-action-status').textContent(),'','a rejected read from a locked session cannot write into the cleared UI');
+    await page.locator('[data-connect="token"]').click();await focused('terminal-title');
+    assert.equal(await page.locator('#terminal-count-saved').innerText(),'0');
+
+    await setTab('frontier');
+    assert.equal(await page.locator('#terminal-domain').isDisabled(),true);
+    assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),feed.records.length);
+    if(feed.records.length){
+      const row=feed.records[0];await page.locator(`#terminal-feed-list [data-signal-id="live-${row.id}"]`).click();
+      assert.equal(await page.locator('#terminal-detail-title').innerText(),row.title|| (language==='fr'?'Source indisponible':'Source unavailable'));
+      assert.ok((await page.locator('#terminal-detail').innerText()).includes(language==='fr'?'ne reproduit pas':'does not reproduce'));
+      assert.equal(await page.locator('#terminal-portfolio').count(),0,'raw metadata does not become a qualified opportunity');
+      await capture(page,language,width,'terminal-primary-source');
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+    checks.push({kind:'frontier-terminal-ui',language,viewport:width,sourceCommit:release.source_commit,
+      provider:'isolated declared test wallet',editorialRecords:edition.signals.length,sourceRecords:feed.records.length,
+      releaseAssetsMatched:true,sourceSnapshotHashMatched:true,defaultArrival:true,publicIntent:true,
+      keyboardSearchAndTabs:true,emptyFilterClearsCapture:true,workingInstrument:true,sourceBoundBriefDownload:true,
+      missionStagedOnly:true,stablePortfolioPreserved:true,explicitPortfolioCapture:true,localJudgmentExport:true,
+      refreshPreservesDraft:true,chronologicalImportMerge:true,delayedImportForgetRejected:true,
+      refreshDoesNotCancelImport:true,lockedImportRejected:true,lockClearsOpenPreferences:true,
+      storageDenialHonest:language==='en'&&width===1440,noExternalRequests:true,mobileDetailReturn:width===390});
+  } finally { await page.close(); }
+}
+
+async function terminalSourceRecovery(browser) {
+  const page=await browser.newPage({viewport:dimensions(1440),reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  try{
+    await page.addInitScript(fakeWallet);
+    const {release,feed,raw:originalBytes}=await terminalRelease(page);
+    const old=structuredClone(feed);
+    const checked=new Date(Date.now()-4*60*60*1000).toISOString().replace(/\.\d{3}Z$/,'Z');
+    old.checked_at=checked;
+    if(old.inbox.observed_at&&Date.parse(old.inbox.observed_at)>Date.parse(checked))old.inbox.observed_at=checked;
+    for(const row of old.records){
+      row.source_checked_at=checked;
+      if(row.source_fetched_at&&Date.parse(row.source_fetched_at)>Date.parse(checked))row.source_fetched_at=checked;
+      if(row.intake_observed_at&&Date.parse(row.intake_observed_at)>Date.parse(checked))row.intake_observed_at=checked;
+    }
+    const oldBytes=Buffer.from(JSON.stringify(old));
+    const oldRelease={...release,terminal_feed_sha256:createHash('sha256').update(oldBytes).digest('hex')};
+    let mode='tampered';
+    await page.route('**/atlas-release.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(mode==='stale'?oldRelease:release)}));
+    // The healthy fixture must use the exact deployed bytes, including formatting.
+    await page.route('**/frontier-feed.json',route=>route.fulfill({status:200,contentType:'application/json',body:mode==='stale'?oldBytes:mode==='tampered'?Buffer.from('{}'):originalBytes}));
+    await page.goto(base,{waitUntil:'networkidle'});
+    await page.locator('[data-connect="token"]').click();
+    await page.waitForFunction(()=>document.getElementById('member')?.hidden===false&&document.getElementById('terminal-refresh')?.disabled===false);
+    assert.match(await page.locator('#terminal-feed-status').innerText(),/snapshot unavailable/i);
+    assert.equal(await page.locator('#terminal-count-opportunities').innerText(),'7');
+    await page.locator('#terminal-tab-frontier').click();
+    assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),0);
+    assert.equal(await page.locator('#terminal-investigate').count(),0);
+    mode='stale';await page.locator('#terminal-refresh').click();
+    await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
+    assert.match(await page.locator('#terminal-feed-status').innerText(),/snapshot is stale/i);
+    assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),old.records.length);
+    mode='healthy';await page.locator('#terminal-refresh').click();
+    await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
+    assert.doesNotMatch(await page.locator('#terminal-feed-status').innerText(),/Refresh unavailable|snapshot unavailable/i);
+    assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),feed.records.length);
+    mode='tampered';await page.locator('#terminal-refresh').click();
+    await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
+    assert.match(await page.locator('#terminal-feed-status').innerText(),/Refresh unavailable; showing last checked snapshot/i);
+    assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),feed.records.length);
+    assert.deepEqual(errors,[]);
+    checks.push({kind:'frontier-terminal-source-recovery',viewport:1440,fixture:'declared synthetic source-response mutation in isolated browser page',
+      invalidHashRejected:true,editorialRemainsUsable:true,oldSnapshotMarkedStale:true,healthyRecovery:true,lastGoodSnapshotRetained:true});
+  }finally{await page.close();}
 }
 
 async function foundryJourney(page, language, width) {
@@ -1149,7 +1429,7 @@ async function memberWorkbench(page, language) {
   assert.equal(await page.locator('.mf-verified').isVisible(), true);
   assert.match(await page.locator('.mf-disclosure').innerText(), /public/);
   assert.deepEqual(await page.locator('.mv-nav a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))),
-    ['#my-frontier', '#my-intelligence', '#mv-tools', '#economic-workspace', '#mv-results']);
+    ['#frontier-terminal', '#my-frontier', '#my-intelligence', '#mv-tools', '#economic-workspace', '#mv-results']);
   await destination(page, 'mv-earlier');
   assert.equal(await page.locator(':focus').getAttribute('id'), 'mv-earlier-title');
   const featured = page.locator('#mf-edition');
@@ -2506,7 +2786,7 @@ async function walletPaths(browser, language, width) {
     const started = performance.now();
     await token.click();
     await member.waitFor({ state: 'visible' });
-    assert.equal(await page.locator(':focus').getAttribute('id'), 'workspace-title');
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'terminal-title');
     assert.equal(await page.locator('#access').isVisible(), false);
     assert.equal(await page.locator('#member-preview').isVisible(), false);
     assert.equal(await page.locator('#member-nav').getAttribute('href'), '#member');
@@ -2515,13 +2795,14 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('#possibility-shifts').isVisible(), false);
     assert.equal(await page.locator('#mf-edition').isVisible(), false);
     assert.equal(await page.locator('[data-member-view]:visible').count(), 1);
-    assert.equal(await page.locator('.mf-destinations [aria-current="page"]').getAttribute('href'), '#my-frontier');
+    assert.equal(await page.locator('.mf-destinations [aria-current="page"]').getAttribute('href'), '#frontier-terminal');
     assert.equal(await page.locator('#mf-quick-run').isVisible(), false);
     assert.deepEqual(await page.locator('#goal-form + .mv-links a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))),
       ['#mv-earlier', '#economic-workspace', '#economic-discovery-lab', '#opportunity-capture']);
     assert.equal(await page.locator('#goal-form + .mv-links #economic-lab-entry').getAttribute('href'), '#economic-discovery-lab');
     assert.match(await page.locator('#goal-submit').innerText(), /Activate FRONTIER Ω|Activer FRONTIER Ω/u);
     await capture(page, language, width, 'arrival-token');
+    await destination(page, 'my-frontier');
     const goalInput = await page.locator('#goal-text').boundingBox();
     const goalSubmit = await page.locator('#goal-submit').boundingBox();
     const arrivalViewport = dimensions(width);
@@ -2584,7 +2865,7 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('#possibility-shifts').isVisible(), true);
     assert.equal(await member.isVisible(), false);
     await page.locator('#member-nav').click();
-    assert.equal(await page.locator('#my-frontier').isVisible(), true);
+    assert.equal(await page.locator('#frontier-terminal').isVisible(), true);
     assert.equal(await page.locator('#goal-result').getAttribute('data-record'), admitted.id);
 
     await page.evaluate(() => {
@@ -2652,6 +2933,7 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('#portfolio-import-review').evaluate(node => node.hidden), true, 'a read started before lock cannot enter the new member session');
     assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 4);
     await capture(page, language, width, 'arrival-club');
+    await destination(page, 'my-frontier');
     await doubleFlywheel(page, language, width, true);
     await page.locator('a[href="#opportunity-capture"]').press('Enter');
     const opportunity = page.locator('#opportunity-capture');
@@ -2738,10 +3020,14 @@ async function walletPaths(browser, language, width) {
   try {
     if (process.argv.includes('--connection-discovery-only')) {
       await connectionDiscoveryOnly(browser);
+    } else if (process.argv.includes('--terminal-only')) {
+      for (const language of ['en','fr']) for (const width of [1440,390]) await terminalJourney(browser,language,width);
+      await terminalSourceRecovery(browser);
     } else for (const language of ['en', 'fr']) {
       for (const width of [1440,390]) {
         await publicAtlas(browser, language, width);
         await memberIntentJourney(browser, language, width);
+        await terminalJourney(browser, language, width);
         await walletPaths(browser, language, width);
       }
       await compactPublicEntrance(browser, language);
@@ -2750,6 +3036,7 @@ async function walletPaths(browser, language, width) {
       await revokedSourceRetry(browser, language);
       await pairedStatusRecovery(browser, language);
     }
+    if(!process.argv.includes('--terminal-only')&&!process.argv.includes('--connection-discovery-only')) await terminalSourceRecovery(browser);
     process.stdout.write(JSON.stringify(checks, null, 2) + '\n');
   } finally {
     await browser.close();

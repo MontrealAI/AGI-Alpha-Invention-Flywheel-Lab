@@ -3,6 +3,7 @@ import {fingerprint, freezeScreen, outcome, verifyOutcome} from './outcome-recei
 import {downloadJSON, setupGoals} from './frontier-goals.mjs';
 import {setupMissionConsole} from './frontier-mission-ui.mjs';
 import {setupEconomicWorkspace} from './economic-workspace.mjs';
+import {setupFrontierTerminal} from './frontier-terminal.mjs';
 
 const id = key => document.getElementById(key);
 const member = id('member');
@@ -48,13 +49,15 @@ const words = fr ? {
 function setupShell() {
   const views = [...member.querySelectorAll('[data-member-view]')];
   const destinations = [...member.querySelectorAll('.mf-destinations a, .mf-intelligence-link')];
-  const home = id('my-frontier');
+  const home = id('frontier-terminal');
   const intentStatus = id('entry-intent-status');
   const intentClear = id('entry-intent-clear');
   const intentLabels = fr ? {
+    'frontier-terminal':'Terminal Frontier',
     'my-frontier':'Ma frontière', 'economic-workspace':'Portefeuille Ω',
     'economic-discovery-lab':'Laboratoire de découverte économique Ω',
   } : {
+    'frontier-terminal':'Frontier Terminal',
     'my-frontier':'My Frontier', 'economic-workspace':'Portfolio Ω',
     'economic-discovery-lab':'Economic Discovery Lab Ω',
   };
@@ -83,6 +86,7 @@ function setupShell() {
     const within = member.contains(target);
     const view = within ? target.closest('[data-member-view]') || home : null;
     member.toggleAttribute('data-public-view', !view);
+    if (view?.getAttribute('aria-labelledby')) member.setAttribute('aria-labelledby', view.getAttribute('aria-labelledby'));
     for (const section of views) section.hidden = section !== view;
     for (const link of destinations) {
       const destination = view?.id === 'mv-earlier' ? 'my-intelligence' : view?.id;
@@ -500,4 +504,5 @@ if (id('member-value')) {
   setupEconomicWorkspace(member);
   const mission = setupMissionConsole(member, shell);
   setupGoals(member, setupRunner(shell), shell, mission);
+  setupFrontierTerminal(member);
 }

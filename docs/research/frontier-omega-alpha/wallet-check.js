@@ -265,7 +265,9 @@ function mount(){
       route.textContent=s[path==='club'?'clubVerified':'tokenVerified'];
       member.hidden=false;
       window.dispatchEvent(new Event('frontier:member-enter'));
-      el('workspace-title').focus({preventScroll:true});
+      const activeView=member.querySelector?.('[data-member-view]:not([hidden])');
+      const activeHeading=activeView && el(activeView.getAttribute('aria-labelledby'));
+      (activeHeading || el('workspace-title')).focus({preventScroll:true});
       window.scrollTo({top:0,behavior:'instant'});
       timer=setTimeout(lock,sessionLifetime);
     }catch(e){

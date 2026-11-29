@@ -2,6 +2,8 @@
 
 Start with [AGENTS.md](../../AGENTS.md). Reuse the canonical enterprise and existing mechanisms; do not build a parallel framework or ledger. This map distinguishes executable code, qualified operation, economic advantage and the broader mission.
 
+The [FRONTIER Ω Terminal guide](FRONTIER_TERMINAL.md) describes the member home, source-checked hourly watch, selected opportunity edition and capture handoffs. It reuses My Frontier and Portfolio Ω, preserves existing evidence and access, and separates source availability, editorial judgment and independently reproduced findings.
+
 ### Customer HARNESS application
 
 The scoped [ALPHA GENESIS HARNESS](../../products/alpha-genesis-harness/README.md) continues the existing browser application with private model adapters, explicit ChatGPT-plan authorization, a separate Codex engineering path, and persistent bounded construction workflows. Its [operator guide](../../products/alpha-genesis-harness/docs/OPERATOR.md) and [workflow guide](../../products/alpha-genesis-harness/docs/AGENTIC-WORKFLOWS.md) document the actual call paths. It does not replace the native enterprise account or grant financial authority.

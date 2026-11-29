@@ -608,7 +608,7 @@ class ResearchSiteTests(unittest.TestCase):
             template = (ROOT / 'products' / 'frontier-member-tools' / f'member.{language}.html').read_text()
             page = (self.source / 'frontier-omega-alpha' / name).read_text().replace('<!-- FRONTIER_MEMBER_VALUE -->', template)
             self.assertIn('src="wallet-check.js"', page)
-            self.assertIn('connect-src http://127.0.0.1:38461/v1/chat/completions http://127.0.0.1:11434/api/chat '
+            self.assertIn("connect-src 'self' http://127.0.0.1:38461/v1/chat/completions http://127.0.0.1:11434/api/chat "
                           'http://127.0.0.1:38463/api/frontier-missions/;', page)
             self.assertIn('data-connect="club" disabled', page)
             self.assertIn('data-connect="token" disabled', page)
@@ -622,6 +622,11 @@ class ResearchSiteTests(unittest.TestCase):
             {name for name in site.FILES if name.startswith('frontier-omega-alpha/')},
             {'frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html',
              'frontier-omega-alpha/frontier.css', 'frontier-omega-alpha/carina.webp',
+             'frontier-omega-alpha/frontier-terminal.mjs',
+             'frontier-omega-alpha/frontier-terminal-core.mjs',
+             'frontier-omega-alpha/frontier-terminal-editorial.mjs',
+             'frontier-omega-alpha/frontier-terminal.css',
+             'frontier-omega-alpha/experience-visuals/terminal-observatory.webp',
              'frontier-omega-alpha/double-flywheel.mjs', 'frontier-omega-alpha/double-flywheel-cover.webp',
              'frontier-omega-alpha/double-flywheel-finale.webp',
              'frontier-omega-alpha/conclave-door.mjs',
