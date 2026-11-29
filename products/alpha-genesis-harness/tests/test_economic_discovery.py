@@ -4,7 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from bridge.economic_discovery import discover,validate_feed,FIELDS
+from bridge.economic_discovery import discover,validate_feed,FIELDS,ATTEMPT_LIMIT
 from bridge.workflow_demo import FixtureRuntime
 from bridge.workflows import WorkflowService
 
@@ -34,13 +34,137 @@ class DiscoveryTests(unittest.TestCase):
                 service.close()
     def test_reject_invented_source(self):
         with tempfile.TemporaryDirectory() as d:
-            service=WorkflowService(FixtureRuntime([response(True)]),Path(d))
+            runtime=FixtureRuntime([response(True) for _ in range(ATTEMPT_LIMIT)])
+            service=WorkflowService(runtime,Path(d))
             try:
                 r=discover(service,FEED,ROUTE)
                 self.assertEqual(r["status"],"HOLD_INVALID_PROPOSAL")
                 self.assertEqual(r["proposals"],[])
+                self.assertEqual(r["model_calls"],ATTEMPT_LIMIT)
+                self.assertEqual(len(r["request_costs"]),ATTEMPT_LIMIT)
+                self.assertTrue(all(a["status"]=="HOLD_INVALID_PROPOSAL" for a in r["attempts"]))
+                self.assertEqual(r,discover(service,FEED,ROUTE))
+                self.assertEqual(len(runtime.calls),ATTEMPT_LIMIT)
             finally:
                 service.close()
+    def test_semantic_repair_preserves_failed_attempt_costs_and_reopens(self):
+        with tempfile.TemporaryDirectory() as d:
+            runtime=FixtureRuntime([response(True),response()])
+            service=WorkflowService(runtime,Path(d))
+            try:
+                r=discover(service,FEED,ROUTE)
+                self.assertEqual(r["status"],"HYPOTHESES_READY_FOR_INDEPENDENT_TEST_REGISTRATION")
+                self.assertEqual(r["model_calls"],2)
+                self.assertEqual(len(r["request_costs"]),2)
+                self.assertTrue(all(c["cost_uncertain"] for c in r["request_costs"]))
+                self.assertEqual(len({c["run_id"] for c in r["request_costs"]}),2)
+                failed,accepted=r["attempts"]
+                self.assertEqual(failed["status"],"HOLD_INVALID_PROPOSAL")
+                self.assertEqual(failed["workflow_status"],"complete")
+                self.assertIn("Use only the supplied public observation IDs",runtime.calls[1]["prompt"])
+                self.assertIn(failed["export_sha256"],runtime.calls[1]["prompt"])
+                self.assertEqual(service.export(failed["run_id"])["sha256"],failed["export_sha256"])
+                self.assertNotEqual(failed["run_id"],accepted["run_id"])
+                self.assertEqual(r["economic_mvp"],"OPEN")
+            finally:
+                service.close()
+            reopened_runtime=FixtureRuntime([])
+            reopened=WorkflowService(reopened_runtime,Path(d))
+            try:
+                self.assertEqual(discover(reopened,FEED,ROUTE),r)
+                self.assertEqual(reopened_runtime.calls,[])
+                self.assertEqual(reopened.export(failed["run_id"])["sha256"],failed["export_sha256"])
+            finally:
+                reopened.close()
+    def test_repairs_malformed_json_and_missing_document_within_same_budget(self):
+        malformed=response()
+        malformed["actions"][0]["content"]='{"candidates": '+" "*100
+        missing={"summary":"No document","actions":[],"done":True}
+        with tempfile.TemporaryDirectory() as d:
+            runtime=FixtureRuntime([malformed,missing,response()])
+            service=WorkflowService(runtime,Path(d))
+            try:
+                r=discover(service,FEED,ROUTE)
+                self.assertEqual(r["status"],"HYPOTHESES_READY_FOR_INDEPENDENT_TEST_REGISTRATION")
+                self.assertEqual(r["model_calls"],ATTEMPT_LIMIT)
+                self.assertEqual(len(r["request_costs"]),ATTEMPT_LIMIT)
+                self.assertEqual([a["status"] for a in r["attempts"][:2]],["HOLD_INVALID_PROPOSAL"]*2)
+                self.assertEqual(r["attempts"][1]["workflow_status"],"exhausted")
+            finally:
+                service.close()
+    def test_uncertain_request_requires_explicit_recovery_not_repair_dispatch(self):
+        class FailedRequest(FixtureRuntime):
+            def generate(self,data):
+                self.calls.append(data)
+                raise RuntimeError("Transport failed after possible dispatch")
+        with tempfile.TemporaryDirectory() as d:
+            runtime=FailedRequest([])
+            service=WorkflowService(runtime,Path(d))
+            try:
+                r=discover(service,FEED,ROUTE)
+                self.assertEqual(r["status"],"paused")
+                self.assertEqual(r["model_calls"],1)
+                self.assertEqual(len(r["attempts"]),1)
+                self.assertTrue(r["request_costs"][0]["cost_uncertain"])
+                self.assertEqual(r,discover(service,FEED,ROUTE))
+                self.assertEqual(len(runtime.calls),1)
+            finally:
+                service.close()
+    def test_public_probe_keeps_discovery_evidence_separate_from_core_policies(self):
+        import contextlib
+        import importlib.util
+        import subprocess
+        import sys
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        path=Path(__file__).resolve().parents[1]/"scripts/probe_local_workflows.py"
+        spec=importlib.util.spec_from_file_location("discovery_probe_fixture",path)
+        probe=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(probe)
+        def calculator():
+            return {"summary":"Authored probe fixture","actions":[{"tool":"construct_instrument","name":"calculator.json",
+                    "spec":{"inputs":["x"],"outputs":{"result":{"op":"mul","args":[{"field":"x"},2]}}}}],"done":True}
+        class ProbeRuntime(FixtureRuntime):
+            def __init__(self,config):
+                super().__init__([response(True),response(),calculator(),calculator(),
+                                 {"verdict":"accept","feedback":"Frozen cases pass."},calculator(),calculator()])
+            def generate(self,data,**kwargs):
+                return super().generate(data)
+        class Process:
+            def poll(self): return None
+            def terminate(self): pass
+            def wait(self,timeout=None): return 0
+        @contextlib.contextmanager
+        def health(*args,**kwargs):
+            yield SimpleNamespace(status=200)
+        with tempfile.TemporaryDirectory() as d:
+            directory=Path(d)
+            binary,weights,output=directory/"fixture-server",directory/"fixture-weights",directory/"output"
+            binary.write_bytes(b"Authored fixture; never a model server")
+            weights.write_bytes(b"Authored fixture; never model weights")
+            # Only inference/server startup are fixtures. Canonical workspaces,
+            # exports and execution of their portable calculators are real.
+            fake_process=SimpleNamespace(Popen=lambda *a,**kw:Process(),run=subprocess.run,
+                                         TimeoutExpired=subprocess.TimeoutExpired,STDOUT=subprocess.STDOUT)
+            with patch.object(probe,"Runtime",ProbeRuntime),patch.object(probe,"urlopen",health),\
+                 patch.object(probe,"subprocess",fake_process),\
+                 patch.object(sys,"argv",["probe","--server",str(binary),"--model",str(weights),"--output",str(output)]):
+                probe.main()
+            record=json.loads((output/"RESULT.json").read_text())
+            discovery=record["economic_discovery"]
+            self.assertEqual(discovery["status"],"HYPOTHESES_READY_FOR_INDEPENDENT_TEST_REGISTRATION")
+            self.assertEqual(discovery["model_calls"],2)
+            self.assertEqual(len(discovery["observations"]),2)
+            self.assertTrue(discovery["source_unchanged"])
+            self.assertGreaterEqual(discovery["wall_seconds"],0)
+            self.assertIn("unknown",discovery["cost_scope"])
+            self.assertTrue(all(o["response"]["qualification"]=="AUTHORED_FIXTURE_NOT_LIVE_MODEL" for o in discovery["observations"]))
+            self.assertTrue({"bridge/economic_discovery.py","bridge/economic_capture.py","examples/economic-discovery-feed.json"}<=record["source_sha256"].keys())
+            self.assertEqual(len(record["runs"]),3)
+            self.assertTrue(all(r["status"]=="complete" for r in record["runs"]))
+            self.assertTrue(record["source_unchanged"])
+            self.assertNotIn("workspace_key",json.dumps(record))
+            self.assertNotIn("hmac_key",json.dumps(record))
     def test_reject_future_source(self):
         feed=copy.deepcopy(FEED)
         feed["sources"][0]["observed_on"]="2027-01-01"

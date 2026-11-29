@@ -11,7 +11,7 @@ import argparse
 import hashlib
 import json
 import re
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -116,6 +116,7 @@ def delivery(index, row, operator, reviewer):
             "contract_sha256": contract["sha256"], "acceptance_sha256": accept["sha256"]}
 
 def assess(packet, receipt, directory):
+    """Check structure and arithmetic only; this entry point authenticates no reviewer."""
     exact(packet, {"schema", "scope", "currency", "campaign_sha256", "receipt_sha256", "candidate",
                    "operator", "reviewer", "reviewed_at", "attestation", "evidence", "advance",
                    "s1", "s2", "comparisons_s1", "comparisons_s2", "minimum_advantage_minor",
@@ -130,6 +131,8 @@ def assess(packet, receipt, directory):
     candidate = next((c for c in receipt["candidates"] if c["candidate"] == packet["candidate"]), None)
     require(candidate is not None and all(technical(candidate.get(a, {})) for a in ("s1", "s2_inherited")),
             "Both constructed and inherited technical arms must pass.")
+    require(packet["currency"] == candidate["commercial_plan"]["currency"],
+            "Closeout currency must match the frozen campaign; no currency conversion is implied.")
     require(candidate["s2_inherited"]["inherited_from"] == candidate["s1"]["id"], "Missing canonical inheritance.")
     # Identical retained bytes must be present in the accepted S2 outcome. Modified
     # descendants may be valuable, but this closeout only qualifies exact reuse.
@@ -155,10 +158,16 @@ def assess(packet, receipt, directory):
     require(all(v is True for v in flags.values()), "Reviewer has not confirmed all acceptance predicates.")
     advance = packet["advance"]
     exact(advance, {"source", "provenance", "published_at", "before_advance_control"}, "advance")
-    source(index, advance["source"], "advance", excluded=(packet["operator"], reviewer))
+    advance_record = source(index, advance["source"], "advance", excluded=(packet["operator"], reviewer))
     source(index, advance["provenance"], "inference_provenance", excluded=(reviewer,))
     require(advance["before_advance_control"] == "pre_advance"
-            and time(advance["published_at"]) <= time(a["contracted_at"]), "Advance timing or baseline mismatch.")
+            and time(advance["published_at"]) <= time(a["contracted_at"])
+            and time(advance["published_at"]).date() == date.fromisoformat(candidate["source"]["published"]),
+            "Advance timing or frozen source date mismatch.")
+    frozen_source = candidate["source"]["evidence_sha256"]
+    if frozen_source is not None or packet["scope"] == "actual":
+        require(frozen_source is not None and advance_record["sha256"] == frozen_source,
+                "Actual advance evidence must match the source bytes frozen before campaign execution.")
     s1 = delivery(index, a, packet["operator"], reviewer)
     s2 = delivery(index, b, packet["operator"], reviewer)
     require(a["settlement_id"] != b["settlement_id"] and s1["settlement_sha256"] != s2["settlement_sha256"]
@@ -198,11 +207,17 @@ def assess(packet, receipt, directory):
     # Only this known configured live response label can pass the software gate;
     # the independent reviewer must still establish the actual inference provenance.
     fixture = packet["scope"] == "fixture" or any(not qs or any(q != "LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION" for q in qs) for qs in qualifications)
-    return {"economic_mvp": "OPEN_FIXTURE_OR_UNCONFIRMED_INFERENCE" if fixture else "REVIEWER_ATTESTED_COMPLETE_CYCLE",
+    return {"economic_mvp": "OPEN_FIXTURE_OR_UNCONFIRMED_INFERENCE" if fixture else "OPEN_UNSIGNED_ATTESTATION",
             "currency": packet["currency"], "s1": s1, "s2": s2, "investment_minor": inv["amount_minor"],
-            "combined_net_minor": s1["net_minor"]+s2["net_minor"], "reviewer": reviewer,
-            "receipt_sha256": digest(receipt), "external_action_authorized": False,
-            "scope": "Authenticated reviewer attestation; independently observed commercial reality depends on the trusted reviewer. Not a guarantee of general economic asymmetry or future returns."}
+            "combined_net_minor": s1["net_minor"]+s2["net_minor"],
+            # S2 costs already include the earned-funded investment. Subtracting
+            # that transfer again would understate the two-delivery surplus.
+            "combined_available_surplus_minor": s1["available_minor"]+s2["available_minor"],
+            "controlled_asset_sha256": sorted({a["artifact_sha256"], b["artifact_sha256"]}),
+            "asset_valuation_minor": None, "reviewer": reviewer,
+            "receipt_sha256": digest(receipt), "reviewer_signature_verified": False,
+            "external_action_authorized": False,
+            "scope": "Unsigned structure and arithmetic assessment only; no reviewer authentication or independently observed commercial reality."}
 
 def review(raw, signature, public_key, trusted_key_sha256, receipt, directory):
     sha(trusted_key_sha256)
@@ -213,7 +228,15 @@ def review(raw, signature, public_key, trusted_key_sha256, receipt, directory):
         Ed25519PublicKey.from_public_bytes(public_key).verify(signature, raw)
     except InvalidSignature:
         raise ValueError("Independent reviewer signature rejected.") from None
-    return assess(strict_json(raw), receipt, directory)
+    result = assess(strict_json(raw), receipt, directory)
+    result["reviewer_signature_verified"] = True
+    if result["economic_mvp"] == "OPEN_UNSIGNED_ATTESTATION":
+        result["economic_mvp"] = "REVIEWER_ATTESTED_COMPLETE_CYCLE"
+    result["scope"] = ("Authenticated reviewer attestation; independently observed commercial reality, asset control and funding causality "
+                       "depend on the trusted reviewer's reconciliation of actual source records, including other funding and uses of earnings. "
+                       "Reported surplus is not an audited current account balance. Asset control does not imply exclusive ownership or valuation. "
+                       "Not a guarantee of general economic asymmetry or future returns.")
+    return result
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)

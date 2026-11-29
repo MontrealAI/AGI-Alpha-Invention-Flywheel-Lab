@@ -123,6 +123,25 @@ class CaptureTests(unittest.TestCase):
                 with self.assertRaises(Exception):
                     validate(m)
 
+    def test_reject_numerically_identical_holdouts(self):
+        for change in ("development_as_float", "duplicate_as_float", "negative_zero"):
+            with self.subTest(change=change):
+                m = campaign()
+                c = m["candidates"][0]
+                if change == "development_as_float":
+                    c["first_holdout"] = copy.deepcopy(c["first"]["acceptance"])
+                    for row in c["first_holdout"]:
+                        row["input"] = {key: float(value) for key, value in row["input"].items()}
+                elif change == "duplicate_as_float":
+                    c["first_holdout"][1] = copy.deepcopy(c["first_holdout"][0])
+                    c["first_holdout"][1]["input"] = {
+                        key: float(value) for key, value in c["first_holdout"][1]["input"].items()}
+                else:
+                    c["first_holdout"][0] = copy.deepcopy(c["first"]["acceptance"][1])
+                    c["first_holdout"][0]["input"]["x"] = -0.0
+                with self.assertRaises(Exception):
+                    validate(m)
+
     def test_frozen_manifest_tamper(self):
         with tempfile.TemporaryDirectory() as tmp:
             service = WorkflowService(FixtureRuntime([]), Path(tmp))

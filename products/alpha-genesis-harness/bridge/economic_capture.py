@@ -20,7 +20,7 @@ from .instruments import evaluate, validate_instrument
 from .proof_to_market import assess
 from .services import AccessRuntime
 from .workflows import (WorkflowService, _atomic, _regular, digest, encoded,
-                        equivalent, filename, require, TERMINAL)
+                        equivalent, filename, portable_digest, require, TERMINAL)
 
 SCHEMA = "frontier-economic-capture/v1"
 ID = re.compile(r"[a-z][a-z0-9-]{0,63}\Z")
@@ -71,7 +71,9 @@ def checks(items, label):
                 and isinstance(item["expected"], dict) and bool(item["expected"]),
                 "Instrument cases require independent expected outputs.")
         filename(item["artifact"])
-        key = digest([item["artifact"], item["input"]])
+        # Match the evaluator's numerical equality: 1, 1.0 and negative zero
+        # cannot turn a disclosed development input into an unseen holdout.
+        key = portable_digest([item["artifact"], item["input"]])
         require(key not in ids, "Duplicate " + label + " input.")
         ids.add(key)
     return ids

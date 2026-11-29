@@ -4,7 +4,7 @@
 
 The owner's stated purpose is the controlling outcome: anticipate newly attainable economic activity, own the means, operate and capture real returns, then use the inherited assets and those returns to reach the next opportunity. Source-reported changes in score/cost are a lead, not our realized economic result.
 
-## Real external demand signals and selection
+## External funding signals and selection
 
 The public watch has a recent [research-agent comparison](https://arxiv.org/abs/2611.34646v1). On November 25 its authors reported that two frontier systems beat established expert references on most of 100 research tasks. This motivates examining productive opportunities rather than claiming the result transfers.
 
@@ -14,7 +14,7 @@ Compare three currently funded, distinct opportunities (not additive income or a
 | --- | ---: | --- |
 | [Google Physical-Engineering's Last Exam](https://www.kaggle.com/competitions/physical-engineerings-last-exam) | USD 400,000 | First flagship probe: actual HARNESS, realistic professional engineering outputs and an external evaluation. HOLD entry/qualification. |
 | [Google Quantum AI verifiable circuit compilation](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/) | USD 150,000 | Second probe: verified reductions in quantum computation resource requirements for fusion, combinatorial optimization and chemistry. HOLD until strongest current competitor and official verifier are exercised. |
-| [DOE GEMS geothermal mapping](https://www.drivendata.org/competitions/306/competition-doe-gems/) | USD 300,000 | HOLD: eligibility and data/commercial rights not established; December 3 deadline. |
+| [DOE GEMS geothermal mapping](https://www.drivendata.org/competitions/306/competition-doe-gems/) | USD 300,000 | HOLD: no eligible entrant established. Official rules require a US citizen/permanent resident for an individual entry, or a private entity incorporated and primarily based in the US; team requirements also apply. December 3, 22:00 UTC deadline. |
 
 Each is a competitive contingent reward; no prize is awarded, no customer contract has been executed, and no prize is counted as repeat business or funding. Eligibility/entry rights must be verified before entering. The first target is prioritized for architecture fit rather than the largest notional revenue.
 
@@ -36,7 +36,13 @@ The compact [source observations](asymmetry-observations.json) include additiona
 
 ## The next actual productive operation (not another evidence platform)
 
-Use the [official competition guide](https://ple-bench.com/competition/guide) and [official kit](https://github.com/google-research/ple). The development dataset requires consent and authenticated access; the contest supplies its own model for eligible entries, and the currently displayed eligible model list does **not** include Carbon or Neon. The local paid proxy is not authorized by AGENTS.md. Do not acquire a key or invoke paid APIs. No external submission, rules acceptance, or claim of entry has occurred.
+Use the [official competition guide](https://ple-bench.com/competition/guide) and [official kit](https://github.com/google-research/ple). The development dataset requires consent and authenticated access. **Correction after source recheck on November 29:** the website guide still lists eight models, but the official kit [added Carbon, Neon and Hydrogen on November 23](https://github.com/google-research/ple/commit/5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2); its [pinned model specification](https://github.com/google-research/ple/blob/5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2/docs/models.md) supports all eleven. Carbon/Neon eligibility is therefore not an established blocker. Sponsored evaluation access, lawful development inputs and actual entry acceptance remain unestablished. Local self-hosted models are supported for development only; the documented local Google proxy is billed to the participant's project and is not authorized by AGENTS.md. No key acquisition, paid invocation, external submission or rules acceptance has occurred.
+
+The [GEMS official rules, section 1.3](https://docs.nlr.gov/docs/fy26osti/96647.pdf) establish concrete US eligibility conditions. The posted prize pool must not be treated as an available capture route for MONTREAL.AI without an eligible entrant. The original funding observation remains valid; eligibility is now better specified.
+
+For the quantum alternative, [QArena's public recomputation report](https://qarena.ai/api/v0/kaggle_public/invsqrt) records 74,797.3553859174 resource units against 2,076,774.233715282 for the reference, with 200,540,928 simulated shots and 44 qubits. Its circuit hash is `3b8c457e1378c8e19da2a851cd3ae8ab59fb7a62e94f7a50c0260ce20404755c`; the report is dated November 17 and is not the current Kaggle leaderboard. The same artifact occurs in five notebooks, so these are not five independent discoveries. QArena is independent of Google and Kaggle. Its verifier page retains an inconsistent sentence saying no result was recomputed; the dated JSON reports the actual published recomputations. This is external reported evidence, not a FRONTIER run. The [official kickmix simulator](https://pypi.org/project/kickmix/1.0.0/) is publicly installable; the task verifier and a strong current comparison still need to be acquired and exercised through authorized sources.
+
+A fresh, unauthenticated retrieval of the [public circuit manifest](https://www.kaggle.com/api/v1/datasets/download/manwithacat/vqcc-apache-public-circuits/manifest.csv) on November 29 returned 796 circuit records, including 141 inverse-square-root circuits. The lowest reported inverse-square-root cost was **60,658.39082379929 at 37 qubits**, attributed to Kydyrbek Kozykorpesh, with circuit hash `353ca11c604aae0ff8256808a55c827ba89b10b232556bb5ad84d18632a8db51`. This is a dataset-reported local verifier result, not an independent rerun by FRONTIER or the current private leaderboard. It is a stronger current comparator to exercise before claiming an improvement; the older QArena result remains a dated independent-site observation. The compact JSON records the retrieved manifest hash and byte count. Public access to these circuit artifacts does not supply the official verifier or authorize contest entry.
 
 Once lawful inputs and permitted local/sponsored model access exist:
 
@@ -48,4 +54,4 @@ Once lawful inputs and permitted local/sponsored model access exist:
 
 **Required verdict:** demonstration of a newly economically attainable complete outcome, owned and operated capability, independently established actual returns and a stronger earned-funded successor. Neither PR CI nor a high leaderboard score nor source-reported model costs closes the gate.
 
-No entry, purchase, paid model use, financial transfer, buyer engagement, public engineering deployment or qualification is claimed. Current PR has only registered-workflow orchestration; autonomous discovery and economic settlement integration remain unimplemented. Do not treat this selection record as the machine having performed discovery autonomously.
+No entry, purchase, paid model use, financial transfer, buyer engagement, public engineering deployment or qualification is claimed. Current PR includes canonical registered-workflow orchestration, model-led proposals from a frozen reviewed feed, and a signed private-evidence closeout. The closeout verifies supplied records; it does not execute settlement or establish their commercial truth without a trusted independent reviewer. Continuous open-world discovery, accepted productive operation, actual returns and earned-funded expansion remain unestablished. This assistant-reviewed source selection is not autonomous discovery.

@@ -88,7 +88,7 @@
       "prize_pool_usd": 400000,
       "terms": "https://www.kaggle.com/competitions/physical-engineerings-last-exam/rules",
       "decision": "FIRST_PROBE_HOLD",
-      "reason": "Most direct test of the actual HARNESS on valuable engineering outputs; gated development inputs, applicable terms, eligible model and independent licensed-engineer acceptance unresolved; scores do not equal accepted designs."
+      "reason": "Most direct test of the actual HARNESS on valuable engineering outputs. Official kit commit 5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2 supports Carbon and Neon despite the stale website guide. Gated development inputs, applicable terms, sponsored access and independent beneficiary acceptance remain unresolved; scores do not equal accepted designs."
     },
     {
       "id": "quantum-compilation",
@@ -104,11 +104,44 @@
       "source": "https://www.drivendata.org/competitions/306/competition-doe-gems/",
       "prize_pool_usd": 300000,
       "decision": "HOLD",
-      "reason": "Publicly funded geophysical need; eligibility not confirmed, imminent deadline Dec 3 2026, ground-truth and commercial-use terms unresolved."
+      "reason": "Official rules section 1.3 requires US citizenship/permanent residence for an individual entry, US incorporation and primary place of business for private entities, or the specified eligible team arrangement. No eligible entrant is established. Posted deadline: 2026-12-03T22:00:00Z; data and commercial-use terms remain unresolved."
     }
   ],
   "economic_verdict": "NOT_ESTABLISHED",
   "earned_revenue_minor": null,
   "complete_cost_profit_minor": null,
-  "qualified_asset": null
+  "qualified_asset": null,
+  "source_recheck": {
+    "observed": "2026-11-29",
+    "scope": "Rechecked public primary sources and the public QArena recomputation report. Original November 29 benchmark rows remain organizer observations, not our measurements.",
+    "ple_kit_commit": "5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2",
+    "ple_models_url": "https://github.com/google-research/ple/blob/5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2/docs/models.md",
+    "ple_models_blob": "735569d27e8fd01741d189470a2c93e4647afaa9",
+    "ple_model_eligibility_correction": "Official kit added Carbon, Neon and Hydrogen on November 23; website guide still lists eight models. Do not treat Carbon/Neon absence from the website guide as current kit ineligibility.",
+    "gems_rules_url": "https://docs.nlr.gov/docs/fy26osti/96647.pdf",
+    "gems_rules_section": "1.3",
+    "quantum_report_url": "https://qarena.ai/api/v0/kaggle_public/invsqrt",
+    "quantum_report_generated_at": "2026-11-17T05:41:57Z",
+    "quantum_report_scope": "Independent-site recomputation, not current Kaggle private leaderboard or FRONTIER achievement. Its verifier description contains a stale no-recomputation sentence; the dated JSON supplies the reported results.",
+    "quantum_reference_cost": 2076774.233715282,
+    "quantum_public_cost": 74797.3553859174,
+    "quantum_artifact_sha256": "3b8c457e1378c8e19da2a851cd3ae8ab59fb7a62e94f7a50c0260ce20404755c",
+    "quantum_same_artifact_notebooks": 5,
+    "quantum_verified_shots_reported": 200540928,
+    "quantum_current_public_manifest": {
+      "url": "https://www.kaggle.com/api/v1/datasets/download/manwithacat/vqcc-apache-public-circuits/manifest.csv",
+      "retrieved_on": "2026-11-29",
+      "bytes": 907702,
+      "sha256": "906aa75cb07a62971057165d66066becd67d203b03155e2cbbda731f60d4cd47",
+      "total_rows": 796,
+      "invsqrt_rows": 141,
+      "best_reported_invsqrt_cost": 60658.39082379929,
+      "reported_qubits": 37,
+      "artifact_sha256": "353ca11c604aae0ff8256808a55c827ba89b10b232556bb5ad84d18632a8db51",
+      "author": "Kydyrbek Kozykorpesh",
+      "source_notebook_url": "https://www.kaggle.com/code/kozykappa/vqcc-tests",
+      "release_date_as_reported": "2026-11-29 05:45",
+      "evidence_scope": "Dataset author labels local official verifier, default salt; not independently rerun here, not a private-leaderboard score, and not FRONTIER output."
+    }
+  }
 }

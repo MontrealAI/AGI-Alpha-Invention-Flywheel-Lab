@@ -15,12 +15,15 @@ from bridge.workflow_demo import FixtureRuntime
 from bridge.workflows import WorkflowService, digest, encoded
 from test_economic_capture import campaign, answers
 
+ADVANCE_RECORD = b"AUTHORED TEST ONLY: frozen advance source"
+
 def build(root, receipt):
     c = receipt["candidates"][0]
     rows = []
-    def src(role, origin):
+    def src(role, origin, raw=None):
         ident = "e"+str(len(rows))
-        raw = ("AUTHORED TEST ONLY: "+role+" "+ident).encode()
+        if raw is None:
+            raw = ("AUTHORED TEST ONLY: "+role+" "+ident).encode()
         (root/ident).write_bytes(raw)
         rows.append(dict(id=ident, file=ident, sha256=hashlib.sha256(raw).hexdigest(), role=role, origin=origin))
         return ident
@@ -45,8 +48,8 @@ def build(root, receipt):
         return dict(accepted=accepted,cost_minor=cost,elapsed_seconds=7200,source=src("matched_comparison","outside-evaluator"))
     first = {k: control(k!="pre_advance", 180) for k in ("pre_advance","human_conventional","direct_current_ai","other_best")}
     second = {k: control(k!="without_earned_funds",180) for k in ("fresh","ordinary_reuse","without_earned_funds")}
-    adv = dict(source=src("advance","publisher"), provenance=src("inference_provenance","auditor"),
-               published_at="2026-11-10T10:00:00+00:00",before_advance_control="pre_advance")
+    adv = dict(source=src("advance","publisher",ADVANCE_RECORD), provenance=src("inference_provenance","auditor"),
+               published_at=c["source"]["published"]+"T10:00:00+00:00",before_advance_control="pre_advance")
     investment = dict(amount_minor=90,spent_at="2026-11-15T10:00:00+00:00",source=src("earned_investment","bank"),
                       causal_source=src("causal_comparison","outside-evaluator"),from_settlement_id=d1["settlement_id"],
                       included_s2_cost_category="construction")
@@ -63,7 +66,10 @@ class CloseoutTests(unittest.TestCase):
             root = Path(tmp)
             service = WorkflowService(FixtureRuntime(answers()),root/"workspace")
             try:
-                ident = register(service,campaign())
+                manifest = campaign()
+                for candidate in manifest["candidates"]:
+                    candidate["source"]["evidence_sha256"] = hashlib.sha256(ADVANCE_RECORD).hexdigest()
+                ident = register(service,manifest)
                 incomplete=run(service,ident,read_only=True)
                 self.assertEqual(incomplete["candidates"][0]["s1"]["status"],"not_executed")
                 self.assertEqual(len(service.runtime.calls),0)
@@ -80,18 +86,43 @@ class CloseoutTests(unittest.TestCase):
                     return review(raw,key.sign(raw),public,pin,r,root)
                 result=verify(packet)
                 self.assertEqual(result["economic_mvp"],"OPEN_FIXTURE_OR_UNCONFIRMED_INFERENCE")
+                self.assertTrue(result["reviewer_signature_verified"])
                 self.assertEqual(result["combined_net_minor"],800)
+                self.assertEqual(result["combined_available_surplus_minor"],800)
+                self.assertEqual(result["controlled_asset_sha256"], [packet["s1"]["artifact_sha256"]])
+                self.assertIsNone(result["asset_valuation_minor"])
                 self.assertEqual(result["investment_minor"],90)
+                reserved = copy.deepcopy(packet)
+                reserved["s1"]["reserved_obligations_minor"] = 70
+                reserved["s2"]["restricted_minor"] = 30
+                self.assertEqual(verify(reserved)["combined_available_surplus_minor"],700)
                 marked=copy.deepcopy(packet)
                 marked["scope"]="actual"
                 self.assertEqual(verify(marked)["economic_mvp"],"OPEN_FIXTURE_OR_UNCONFIRMED_INFERENCE")
+                # Even a caller forging live labels in an in-memory receipt cannot
+                # make the unsigned API report an authenticated reviewer decision.
+                forged_receipt = copy.deepcopy(receipt)
+                for arm in ("s1", "s2_inherited"):
+                    forged_receipt["candidates"][0][arm]["inference_qualifications"] = ["LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION"]
+                unsigned_packet = copy.deepcopy(marked)
+                unsigned_packet["receipt_sha256"] = digest(forged_receipt)
+                unsigned = assess(unsigned_packet, forged_receipt, root)
+                self.assertEqual(unsigned["economic_mvp"], "OPEN_UNSIGNED_ATTESTATION")
+                self.assertFalse(unsigned["reviewer_signature_verified"])
+                unbound = copy.deepcopy(receipt)
+                unbound["candidates"][0]["source"]["evidence_sha256"] = None
+                unbound_packet = copy.deepcopy(marked)
+                unbound_packet["receipt_sha256"] = digest(unbound)
+                with self.assertRaises(Exception):
+                    verify(unbound_packet, unbound)
                 raw=encoded(packet)
                 for signature,fingerprint in [(b"x"*64,pin),(key.sign(raw),"0"*64)]:
                     with self.assertRaises(Exception):
                         review(raw,signature,public,fingerprint,receipt,root)
                 for change in ("receipt","artifact","cost_unknown","cost_negative","budget","duplicate_settlement",
                                "chronology","incumbent_feasible","direct_tie","earned_funds","unearned","overinvestment",
-                               "missing_evidence","false_flag","different_outcome"):
+                               "missing_evidence","false_flag","different_outcome","currency",
+                               "advance_date","advance_replacement"):
                     with self.subTest(change=change):
                         p=copy.deepcopy(packet)
                         if change=="receipt": p["receipt_sha256"]="0"*64
@@ -109,6 +140,14 @@ class CloseoutTests(unittest.TestCase):
                         elif change=="missing_evidence": p["evidence"].pop()
                         elif change=="false_flag": p["attestation"]["complete_costs"]=False
                         elif change=="different_outcome": p["s2"]["outcome"]=p["s1"]["outcome"]
+                        elif change=="currency": p["currency"]="USD"
+                        elif change=="advance_date": p["advance"]["published_at"]="2026-01-02T10:00:00+00:00"
+                        elif change=="advance_replacement":
+                            raw_replacement = b"AUTHORED TEST ONLY: a different advance"
+                            (root/"replacement").write_bytes(raw_replacement)
+                            row = next(row for row in p["evidence"] if row["id"] == p["advance"]["source"])
+                            row["file"] = "replacement"
+                            row["sha256"] = hashlib.sha256(raw_replacement).hexdigest()
                         with self.assertRaises(Exception): verify(p)
                 failed=copy.deepcopy(receipt)
                 failed["candidates"][0]["s2_inherited"]["holdout"]["passed"]=False
