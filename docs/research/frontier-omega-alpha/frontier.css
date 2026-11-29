@@ -623,6 +623,7 @@ body:has(#member:not([hidden]):not([data-public-view])) #main > :not(#member) { 
 .mv-timeline time { display: inline-block; font: .83rem var(--mono); color: var(--gold); margin-inline-end: .6rem; }
 .mv-timeline a { text-underline-offset: .2em; }
 .mv-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); text-underline-offset: .22em; }
+#economic-discovery-lab .mv-links a.entry-button { color: #271925; text-decoration: none; }
 .mv-links { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin-top: .7rem; }
 .mv-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 1rem; margin-block: 1rem; }
 .mv-decision, .mv-tool, .mv-runner { padding: clamp(.85rem, 2.4vw, 1.4rem); border: 1px solid var(--line); border-top-color: #a08462; border-radius: 6px; background: #191224; min-width: 0; }

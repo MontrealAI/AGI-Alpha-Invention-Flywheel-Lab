@@ -1,0 +1,34 @@
+{
+  "schema": "frontier/capacity-genesis-search/v1",
+  "cases": [
+    {
+      "case": "rhode_island",
+      "buses": 11,
+      "single_solves": 11,
+      "pair_solves": 110,
+      "dual_excluded_pairs": 0,
+      "largest_screening_gain_mw": 0.0,
+      "material_gain_found": false
+    },
+    {
+      "case": "delaware",
+      "buses": 33,
+      "single_solves": 33,
+      "pair_solves": 1056,
+      "dual_excluded_pairs": 0,
+      "largest_screening_gain_mw": 2.984279490192421e-11,
+      "material_gain_found": false
+    },
+    {
+      "case": "maryland",
+      "buses": 165,
+      "single_solves": 165,
+      "pair_solves": 451,
+      "dual_excluded_pairs": 26609,
+      "largest_screening_gain_mw": 288.7978447001267,
+      "material_gain_found": true
+    }
+  ],
+  "relocation_bus": "20",
+  "selection": "Largest absolute target-capacity gain after the Maryland scan; exploratory, not held out."
+}

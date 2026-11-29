@@ -34,6 +34,7 @@ async function publicAtlas(browser, language, width) {
     assert.ok(count >= 8);
     assert.equal(await page.locator('#member').isVisible(), false);
     assert.equal(await page.locator('#my-frontier').isVisible(), false);
+    if(await page.locator('#economic-discovery-lab').count()) assert.equal(await page.locator('#economic-discovery-lab').isVisible(), false);
     assert.equal(await page.locator('#double-flywheel').isVisible(), false);
     assert.equal(await page.locator('#mf-edition').isVisible(), false);
     assert.equal(await page.locator('#foundry-cascade-results').isVisible(), false);
@@ -498,6 +499,148 @@ async function ambitionInput(page) {
   if (!await input.isVisible()) await page.locator('#mission-revise').click();
   await input.waitFor({state:'visible'});
   return input;
+}
+
+
+async function economicLab(page, language, width) {
+  const lab = page.locator('#economic-discovery-lab');
+  // Legacy live revisions do not have the lab; every staged new release does.
+  const release = await (await page.request.get(base + 'atlas-release.json')).json();
+  if (!release.economic_lab_sha256) { assert.equal(await lab.count(),0); return; }
+  assert.equal(await lab.isVisible(),false);
+  await page.locator('#economic-lab-entry').click();
+  assert.equal(await lab.isVisible(),true);
+  assert.equal(await page.locator('#my-frontier').isVisible(),false);
+  assert.equal(await page.locator(':focus').getAttribute('id'),'economic-lab-title');
+  assert.equal(await page.locator('#possibility-shifts #economic-discovery-lab').count(),0);
+  const suffix=language==='fr'?'-fr':'';
+  const links=[['economic-asset-factory','asset-factory'+suffix+'.html'],['economic-capital-release','capital-release'+suffix+'.html'],['economic-capacity-genesis','capacity-genesis'+suffix+'.html']];
+  for(const [id,name] of links) {
+    const link=page.locator('#'+id);
+    assert.equal(await link.getAttribute('href'),'economic-lab/'+name);
+    const contrast=await link.evaluate(node=>{
+      const style=getComputedStyle(node);
+      const luminance=color=>{const channels=color.match(/[\d.]+/g).slice(0,3).map(v=>Number(v)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);return channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722;};
+      const text=luminance(style.color);
+      const backgrounds=style.backgroundImage.match(/rgba?\([^)]*\)/g)||[style.backgroundColor];
+      return Math.min(...backgrounds.map(color=>{const background=luminance(color);return (Math.max(text,background)+0.05)/(Math.min(text,background)+0.05);}));
+    });
+    assert.ok(contrast>=4.5,`${id} text contrast ${contrast.toFixed(2)} is below 4.5:1`);
+  }
+  // Exercise the actual linked pages, without leaving the member session.
+  const allowed=new URL(base).origin;
+  for (const [id,name] of links) {
+    // The member page uses browser.newPage(), whose owned context cannot accept
+    // another page. A fresh context also keeps its test wallet and clock out of
+    // these independently usable public applications.
+    const toolContext=await page.context().browser().newContext({viewport:dimensions(width),acceptDownloads:true});
+    const tool=await toolContext.newPage();
+    const errors=[],outside=[];
+    tool.on('pageerror',e=>errors.push(e.message));
+    await tool.route('**/*',route=>{const url=new URL(route.request().url());if(!['http:','https:'].includes(url.protocol)||url.origin===allowed)return route.continue();outside.push(url.href);return route.abort();});
+    try{
+      const response=await tool.goto(base+'economic-lab/'+name);
+      assert.equal(response.status(),200);
+      await tool.setViewportSize(dimensions(width));
+      assert.equal(await tool.locator('html').getAttribute('lang'),language);
+      if(id==='economic-asset-factory'){
+        await tool.locator('#geometry svg').waitFor();
+        assert.equal(await tool.locator('#finish-day').textContent(),'5');
+        await tool.locator('#expand-capacity').click();
+        assert.equal(await tool.locator('#finish-day').textContent(),'3');
+        assert.equal(await tool.locator('#on-time').textContent(),'3 / 3');
+        const downloadPromise=tool.waitForEvent('download');await tool.locator('#export-design-app').click();
+        const download=await downloadPromise;assert.match(download.suggestedFilename(),/\.html$/i);
+      }else if(id==='economic-capital-release'){
+        await tool.locator('#run-example').click();
+        await tool.locator('#result').waitFor({state:'visible'});
+        assert.equal(await tool.locator('#initial').textContent(),'54');
+        assert.equal(await tool.locator('#greedy').textContent(),'43');
+        assert.equal(await tool.locator('#candidate').textContent(),'40');
+        assert.match(await tool.locator('#proof').textContent(),/192/);
+        const dp=tool.waitForEvent('download');await tool.locator('#save-result').click();
+        const d=await dp;const receipt=JSON.parse(await readFile(await d.path(),'utf8'));
+        assert.equal(receipt.proof.minimum,40);
+        const option=receipt.output.successor.single_machine_outage_options[0];
+        await tool.locator('#machine').selectOption(String(option.unavailable));
+        assert.equal(await tool.locator('#save-option').isDisabled(),false);
+        // An incomplete new request must not leave the preceding result usable.
+        await tool.locator('#run-own').click();
+        assert.equal(await tool.locator('#result').isVisible(),false);
+        assert.equal(await tool.locator('#save-result').isDisabled(),true);
+        assert.equal(await tool.locator('#save-option').isDisabled(),true);
+        // Independently authored new input, not another copy of Behnke46.
+        await tool.locator('#instance').setInputFiles({name:'fresh.fjs',mimeType:'text/plain',buffer:Buffer.from('2 2 2.0\n1 2 1 2 2 2\n1 2 1 2 2 2')});
+        await tool.locator('#schedule').setInputFiles({name:'fresh.sched',mimeType:'text/plain',buffer:Buffer.from('makespan 4\n0 0 0 0 2\n1 0 1 2 4')});
+        await tool.locator('#run-own').click();
+        await tool.waitForFunction(()=>document.getElementById('candidate').textContent==='1');
+        assert.equal(await tool.locator('#initial').textContent(),'2');
+        assert.equal(await tool.locator('#released').textContent(),'1');
+        assert.match(await tool.locator('#proof').textContent(),language==='fr'?/Aucun certificat/:/No independent/);
+        // Malformed duplicate operation must clear old results.
+        await tool.locator('#schedule').setInputFiles({name:'bad.sched',mimeType:'text/plain',buffer:Buffer.from('makespan 4\n0 0 0 0 2\n0 0 1 2 4')});
+        await tool.locator('#run-own').click();
+        await tool.waitForFunction(()=>/Duplicate schedule operation/.test(document.getElementById('status').textContent));
+        assert.equal(await tool.locator('#result').isVisible(),false);
+      }else{
+        const readMW=async id=>{const value=(await tool.locator(id).textContent()).replace(/\s/g,'');return Number(language==='fr'?value.replace(',','.'):value.replace(/,/g,''));};
+        assert.equal(await readMW('#target-mw'),774.04);
+        assert.equal(await readMW('#helper-mw'),0);
+        assert.equal(await tool.locator('#save-opportunity').isDisabled(),true);
+        assert.equal(await tool.locator('#network circle').count()>165,true);
+        await tool.locator('#mode-pair').click();
+        assert.equal(await readMW('#target-mw'),1062.83);
+        assert.equal(await readMW('#helper-mw'),206.56);
+        assert.equal(await tool.locator('#mode-pair').getAttribute('aria-pressed'),'true');
+        await tool.locator('#test-dependency').click();
+        assert.match(await tool.locator('#dependency-status').textContent(),/288[.,]80/);
+        await tool.locator('#mode-relocation').click();
+        assert.equal(await readMW('#target-mw'),1319.11);
+        assert.equal(await readMW('#helper-mw'),0);
+        await tool.locator('#mode-pair').click();
+        await tool.locator('#verify-discovery').click();
+        const verified=language==='fr'?/Vérification réussie/:/Verification passed/;
+        assert.match(await tool.locator('#verification-status').textContent(),verified);
+        assert.equal(await tool.locator('#save-opportunity').isDisabled(),true);
+        await tool.locator('#verify-ac').click();
+        assert.match(await tool.locator('#ac-status').textContent(),verified);
+        assert.equal(await tool.locator('#save-opportunity').isDisabled(),false);
+        await tool.locator('#experiment-title').scrollIntoViewIfNeeded();
+        await capture(tool,language,width,id+'-result');
+        await tool.locator('input[name="judgment"][value="pursue"]').check();
+        const judgment='Qualification fixture: investigate representative conditions.';
+        await tool.locator('#judgment-reason').fill(judgment);
+        const opportunityPromise=tool.waitForEvent('download');
+        await tool.locator('#save-opportunity').click();
+        const opportunity=await opportunityPromise;
+        assert.equal(opportunity.suggestedFilename(),'CAPACITY-GENESIS-opportunity.json');
+        const retained=JSON.parse(await readFile(await opportunity.path(),'utf8'));
+        assert.equal(retained.schema,'frontier/retained-opportunity/v1');
+        assert.equal(retained.language,language);
+        assert.equal(retained.selection.judgment,'pursue');
+        assert.equal(retained.selection.reason,judgment);
+        assert.equal(retained.evidence.source.sha256,'d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410');
+        assert.deepEqual(Object.keys(retained.verification.dc),['single','pair','relocation']);
+        assert.deepEqual(Object.keys(retained.verification.ac),['single','pair','single_pf095','pair_pf095']);
+        assert.ok(Math.abs(retained.verification.dc.pair.targetMW-1062.8345508124764)<1e-7);
+        const briefPromise=tool.waitForEvent('download');
+        await tool.locator('#save-next-brief').click();
+        const brief=await briefPromise;
+        assert.equal(brief.suggestedFilename(),language==='fr'?'CAPACITY-GENESIS-prochain-mandat.txt':'CAPACITY-GENESIS-next-discovery.txt');
+        assert.match(await readFile(await brief.path(),'utf8'),/d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410/);
+      }
+      const layout=await tool.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
+        overflowing:[...document.querySelectorAll('body *')].filter(node=>{const r=node.getBoundingClientRect();return r.width&&r.right>document.documentElement.clientWidth+1;})
+          .slice(0,10).map(node=>({tag:node.tagName,id:node.id,className:node.getAttribute('class'),right:Math.round(node.getBoundingClientRect().right)}))}));
+      await capture(tool,language,width,id);
+      assert.ok(layout.scroll<=layout.width+1,`${name} ${language} ${width}: ${JSON.stringify(layout)}`);
+      assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
+    }finally{await toolContext.close();}
+  }
+  await capture(page,language,width,'economic-discovery-lab');
+  await page.locator('#economic-discovery-lab a[href="#my-frontier"]').click();
+  assert.equal(await page.locator('#my-frontier').isVisible(),true);
+  checks.push({kind:'economic-discovery-lab',language,width,assetFactory:true,capitalRelease:true,capacityGenesis:true,dcAndAcWitnesses:true,retainedJudgment:true,localFiles:true,downloads:true,noOutsideNetwork:true});
 }
 
 async function memberWorkbench(page, language) {
@@ -1643,9 +1786,28 @@ async function productivePortfolioJourney(page, language, width) {
   try {
     assert.equal(await root.isVisible(), true);
     assert.deepEqual(await root.locator('[data-opportunity-id]').evaluateAll(nodes => nodes.map(node => node.dataset.opportunityId)),
-      ['capacity-rights', 'adaptive-engineering', 'regenerating-software']);
+      ['capacity-rights', 'adaptive-engineering', 'regenerating-software', 'capacity-genesis']);
     assert.equal(await page.evaluate(() => localStorage.getItem('frontier.opportunity-portfolio.v1')), null);
 
+    await root.locator('[data-opportunity-id="capacity-genesis"]').click();
+    await page.locator('#portfolio-investigate').click();
+    const discoveryBrief = await page.locator('#portfolio-brief').inputValue();
+    const discovery = JSON.parse(discoveryBrief.slice(discoveryBrief.indexOf('\n\n{') + 2));
+    assert.equal(discovery.opportunity.id, 'capacity-genesis');
+    assert.equal(discovery.opportunity.evidenceKind, 'local-experiment');
+    assert.deepEqual(discovery.opportunity.capabilities, ['engineering','science','verification','coordination']);
+    assert.deepEqual(discovery.opportunity.assetIds, ['capacity-genesis-instrument']);
+    assert.deepEqual(discovery.retainedMeans.map(asset => [asset.id,asset.maturity,asset.access]),
+      [['capacity-genesis-instrument','tested','public-reusable']]);
+    assert.match(discovery.retainedMeans[0].sourceUrl, /\/tree\/5f812f84532375702c4702c38d499375cff68b80\/campaign\/capacity-genesis-20261129/);
+    assert.ok(discovery.opportunity.sources.includes(discovery.retainedMeans[0].sourceUrl));
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(), false);
+    await page.locator('#portfolio-use-frontier').click();
+    assert.equal(await page.locator('#my-frontier').isVisible(), true);
+    assert.equal(await page.locator('#goal-text').inputValue(), discoveryBrief);
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(), false, 'a seeded discovery handoff prepares research without running a mission');
+    await page.locator('.mf-destinations a[href="#economic-workspace"]').click();
+    await root.locator('[data-opportunity-id="capacity-rights"]').click();
     await page.locator('#portfolio-tab-frontier').click();
     await page.locator('#portfolio-signal-title').fill('Browser fixture: native inference advance');
     await page.locator('#portfolio-signal-summary').fill('Authored workflow fixture: native adoption could remove a capture advantage. No external result is asserted.');
@@ -1672,12 +1834,12 @@ async function productivePortfolioJourney(page, language, width) {
     await page.locator('#portfolio-asset-limits').fill('Fixture only. No observed transfer or right is established.');
     await page.locator('#portfolio-asset-opportunities input[value="capacity-rights"]').check();
     await page.locator('#portfolio-asset-save').click();
-    assert.equal(await page.locator('#portfolio-assets [data-asset-id]').count(), 5);
+    assert.equal(await page.locator('#portfolio-assets [data-asset-id]').count(), 6);
     const retainedAssetId = await page.locator('#portfolio-assets [data-asset-id]').last().getAttribute('data-asset-id');
     await page.locator(`#portfolio-assets [data-asset-id="${retainedAssetId}"] .mv-actions button`).click();
     await page.locator('#portfolio-asset-description').fill('Revised browser fixture replay procedure: preserve this same record and its opportunity link.');
     await page.locator('#portfolio-asset-save').click();
-    assert.equal(await page.locator('#portfolio-assets [data-asset-id]').count(), 5, 'editing retained means must update its existing identity');
+    assert.equal(await page.locator('#portfolio-assets [data-asset-id]').count(), 6, 'editing retained means must update its existing identity');
     assert.match(await page.locator(`#portfolio-assets [data-asset-id="${retainedAssetId}"]`).innerText(), /Revised browser fixture replay procedure/);
 
     await page.locator('#portfolio-tab-opportunities').click();
@@ -1688,7 +1850,7 @@ async function productivePortfolioJourney(page, language, width) {
     const inert = 'A fresh fixture outcome <img src=x onerror="window.__portfolioInjected=1">';
     await page.locator('#portfolio-outcome').fill(inert);
     await page.locator('#portfolio-opportunity-save').click();
-    assert.equal(await root.locator('[data-opportunity-id]').count(), 4);
+    assert.equal(await root.locator('[data-opportunity-id]').count(), 5);
     const successorId = await root.locator('[data-opportunity-id][aria-pressed="true"]').getAttribute('data-opportunity-id');
     assert.equal(await root.locator('img[src="x"]').count(), 0);
     assert.equal(await page.evaluate(() => window.__portfolioInjected), undefined);
@@ -1714,8 +1876,10 @@ async function productivePortfolioJourney(page, language, width) {
     await page.locator('#portfolio-export').click();
     const portfolio = JSON.parse((await readFile(await (await download).path())).toString());
     assert.equal(portfolio.schema, 'frontier/opportunity-portfolio-v1');
-    assert.equal(portfolio.opportunities.length, 4);
-    assert.equal(portfolio.assets.length, 5);
+    assert.equal(portfolio.opportunities.length, 5);
+    assert.equal(portfolio.assets.length, 6);
+    assert.deepEqual(portfolio.opportunities.find(record => record.id === 'capacity-genesis'), discovery.opportunity);
+    assert.deepEqual(portfolio.assets.find(record => record.id === 'capacity-genesis-instrument'), discovery.retainedMeans[0]);
     const retainedAsset = portfolio.assets.find(record => record.id === retainedAssetId);
     assert.equal(retainedAsset.description, 'Revised browser fixture replay procedure: preserve this same record and its opportunity link.');
     assert.ok(retainedAsset.opportunityIds.includes('capacity-rights'));
@@ -1740,10 +1904,10 @@ async function productivePortfolioJourney(page, language, width) {
     await page.locator('#portfolio-import-confirm').waitFor({state:'visible'});
     assert.equal(await root.locator('[data-opportunity-id]').count(), 0, 'restore is reviewed before replacing the open portfolio');
     await page.locator('#portfolio-import-confirm').click();
-    assert.equal(await root.locator('[data-opportunity-id]').count(), 4);
+    assert.equal(await root.locator('[data-opportunity-id]').count(), 5);
     await page.locator('#portfolio-file').setInputFiles(content('unsupported.json', {...portfolio, revenue:1000000}));
     await page.waitForFunction(() => /unchanged|inchangé/u.test(document.getElementById('portfolio-status').textContent));
-    assert.equal(await root.locator('[data-opportunity-id]').count(), 4);
+    assert.equal(await root.locator('[data-opportunity-id]').count(), 5);
     await page.locator('#portfolio-file').setInputFiles(content('portfolio.json', portfolio));
     await page.locator('#portfolio-import-confirm').waitFor({state:'visible'});
     await page.locator('#portfolio-import-confirm').click();
@@ -1768,7 +1932,7 @@ async function productivePortfolioJourney(page, language, width) {
       await page.evaluate(async raw => { window.portfolioPendingReads[0].resolve(raw); await Promise.resolve(); }, JSON.stringify(empty));
       assert.equal(await page.locator('#portfolio-import-review').innerText(), pendingReview);
       await page.locator('#portfolio-import-confirm').click();
-      assert.equal(await root.locator('[data-opportunity-id]').count(), 4);
+      assert.equal(await root.locator('[data-opportunity-id]').count(), 5);
     } finally {
       await page.evaluate(() => {
         File.prototype.text = window.portfolioNativeFileText;
@@ -1796,7 +1960,7 @@ async function productivePortfolioJourney(page, language, width) {
     assert.deepEqual(requests, []);
     assert.deepEqual(errors, []);
     checks.push({kind:'productive-opportunity-portfolio',language,width,
-      seededCandidates:3,signalReopensWithoutAutomaticJudgment:true,retainedMeansAndSuccessor:true,
+      seededCandidates:4,sourceBackedDiscoveryHandoff:true,signalReopensWithoutAutomaticJudgment:true,retainedMeansAndSuccessor:true,
       challengeSnapshots:true,portableImportExport:true,explicitDeviceSaveRestore:true,
       inertImportedText:true,unsupportedImportPreservesWork:true,orderedAsyncImport:true,
       staleBriefInvalidated:true,stagedMissionWithoutExecution:true});
@@ -1876,13 +2040,13 @@ async function walletPaths(browser, language, width) {
     assert.deepEqual(await page.locator('#economic-review .metric-value').allTextContents(),['7','13','72']);
     await page.locator('#economic-review [data-portfolio-retain]').first().click();
     assert.equal(await page.locator('#portfolio-title').inputValue(), 'RESOURCE CAPACITY Ω');
-    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 4, 'returned research is staged before retention');
+    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 5, 'returned research is staged before retention');
     await page.locator('#portfolio-opportunity-save').click();
-    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 5);
+    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 6);
     await page.locator('#economic-clear').click();
     assert.equal(await page.locator('#economic-research-input').inputValue(),'');
     assert.equal(await page.locator('#economic-review').isVisible(),false);
-    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 5, 'clearing pasted research preserves its explicitly retained opportunity');
+    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 6, 'clearing pasted research preserves its explicitly retained opportunity');
     const factoryLink=await page.locator('#economic-workspace a[href^="economic-tools/asset-factory.html"]').getAttribute('href');
     const factoryPage=await browser.newPage({viewport:dimensions(width)});
     try{const result=await factoryPage.goto(base+factoryLink);assert.equal(result.status(),200);await factoryPage.waitForFunction(()=>document.getElementById('panel-count')?.textContent!=='—');assert.equal(await factoryPage.locator('html').getAttribute('lang'),language);assert.ok(await factoryPage.locator('#geometry svg').count());await factoryPage.locator('#retain-recipe').click();assert.notEqual(await factoryPage.locator('#recipe-identity').textContent(),'—');await factoryPage.locator('#expand-capacity').click();assert.notEqual(await factoryPage.locator('#finish-day').textContent(),'—');}finally{await factoryPage.close();}
@@ -1892,6 +2056,7 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('#my-intelligence').isVisible(), false);
     assert.equal(await page.locator(':focus').getAttribute('id'), 'mv-earlier-title');
     await page.locator('.mf-destinations a[href="#my-frontier"]').press('Enter');
+    await economicLab(page, language, width);
     await doubleFlywheel(page, language, width, false);
     await ownerConnectionJourney(page, language, width);
     if (width === (language === 'fr' ? 390 : 1440)) {
@@ -1983,7 +2148,7 @@ async function walletPaths(browser, language, width) {
       delete window.portfolioLateRead;
     });
     assert.equal(await page.locator('#portfolio-import-review').evaluate(node => node.hidden), true, 'a read started before lock cannot enter the new member session');
-    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 3);
+    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 4);
     await capture(page, language, width, 'arrival-club');
     await doubleFlywheel(page, language, width, true);
     await page.locator('a[href="#opportunity-capture"]').press('Enter');

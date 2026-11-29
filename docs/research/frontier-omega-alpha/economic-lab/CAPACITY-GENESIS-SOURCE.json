@@ -1,0 +1,55 @@
+{
+  "schema": "frontier/capacity-genesis-source/v1",
+  "title": "CAPACITY GENESIS Ω — Productive complements",
+  "status": "Modeled opportunity; DC numerical optimality certificates and AC feasibility witnesses; no established exceptional commercial asset",
+  "source": {
+    "dataset": "microsoft/GridSFM_US_power_grid",
+    "revision": "2d770f48cb79cd8e5eae662a780edcb3ecec6c14",
+    "path": "16h/maryland_model.json",
+    "sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+    "snapshot": "2024-07-15T16:00",
+    "url": "https://huggingface.co/datasets/microsoft/GridSFM_US_power_grid/blob/2d770f48cb79cd8e5eae662a780edcb3ecec6c14/16h/maryland_model.json",
+    "license": "MIT",
+    "license_text": "MIT License\n\nCopyright (c) Microsoft Corporation.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED *AS IS*, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+  },
+  "original_code_license": "Apache-2.0; see LICENSE and NOTICE",
+  "reproduction": "campaign/capacity-genesis-20261129/README.md in the exact site source revision",
+  "methods": {
+    "discovery": "Assistant-selected question, conventional SciPy/HiGHS DC search and PYPOWER/PIPS AC optimization",
+    "dc_review": "Independently constructed explicit branch-flow primal/dual formulation; numerical, not formal rational proof",
+    "ac_review": "Independent full-Ybus Python review and browser complex-admittance verifier",
+    "browser": "Local deterministic replay; no external model call; not online autonomous opportunity generation"
+  },
+  "comparison": {
+    "fixed_target_bus": "82",
+    "companion_bus": "80",
+    "strong_alternative": "Free DC relocation to bus20 supports1319.1083196MW, more than pair aggregate1269.3963339MW. No fixed-site need is established.",
+    "ac_scope": "Feasible nonconvex solutions, not certified global optima",
+    "other_conditions": "Single historical model hour; source inferred parameters retained; no contingency/dynamic/temporal/grid-approval evidence"
+  },
+  "retained_assets": [
+    "generic conventional complement search constructor",
+    "model and source provenance",
+    "DC primal/dual witnesses",
+    "four AC operating witnesses",
+    "independent verifiers",
+    "informed opportunity judgment and next-discovery brief"
+  ],
+  "boundaries": [
+    "No electricity created",
+    "No physical site or power right owned by this software",
+    "No customer, revenue, full-cost profit or unique algorithm claim",
+    "No production or payment prerequisite for recognizing a promising opportunity"
+  ],
+  "references": [
+    "https://arxiv.org/html/2306.01711v3",
+    "https://www.microsoft.com/en-us/research/blog/building-realistic-electric-transmission-grid-dataset-at-scale-a-pipeline-from-open-dataset/",
+    "https://doi.org/10.1109/TPWRS.2023.3324246",
+    "https://www.emeraldai.co/blog/nvidia-dsx-pilot-framework"
+  ],
+  "browser_sha256": {
+    "capacity-genesis-core.js": "532694836d89d65d2720caace3e79c72a619de52759c3926039e2742a75e20fa",
+    "capacity-genesis-data.js": "f6ea8ea2356529e830bbafdc21b96b7d85d13f2861e74203050409fcd011dc65",
+    "capacity-genesis.js": "9fbebb234347c1a7629070f928da60db2f5a4cc9e064e8d480be4ae06af5c41a"
+  }
+}
