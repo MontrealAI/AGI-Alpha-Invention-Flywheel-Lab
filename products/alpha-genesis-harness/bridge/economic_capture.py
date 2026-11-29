@@ -146,14 +146,18 @@ def register(service, manifest):
 def arm_id(campaign, candidate, arm):
     return "wf_" + digest([SCHEMA, campaign, candidate, arm])[:24]
 
-def execute(service, campaign, candidate, arm, spec, resume=False):
+def execute(service, campaign, candidate, arm, spec, resume=False, *, read_only=False):
     ident = arm_id(campaign, candidate, arm)
     state_path = service.root / ident / "state.json"
     if state_path.exists():
         state = service.get(ident)
         require(state["spec"] == spec, "Run does not match frozen arm.", "WORKFLOW_INTEGRITY")
     else:
+        if read_only:
+            return None, {"id": ident, "status": "not_executed"}
         state = service.create(spec, _identity=ident)
+    if read_only and state["status"] not in TERMINAL:
+        return None, {"id": ident, "status": state["status"]}
     if state["status"] in {"paused", "interrupted"}:
         if not resume:
             return None, {"id": ident, "status": state["status"], "requires_explicit_resume": True}
@@ -175,6 +179,8 @@ def execute(service, campaign, candidate, arm, spec, resume=False):
             "artifact_sha256": {n: m["sha256"] for n, m in state["artifacts"].items() if m["kind"] == "instrument"},
             "model_calls": state["model_calls"], "actions": state["actions"],
             "request_costs": service._request_costs(state),
+            "inference_qualifications": [e["detail"].get("qualification") for e in state["events"]
+                                        if e["kind"] == "model_completed"],
             "inherited_from": spec.get("inherited_capability")}
 
 def probe(programs, cases, operations):
@@ -197,7 +203,7 @@ def probe(programs, cases, operations):
 def technical(arm):
     return arm.get("status") == "complete" and arm.get("development_passed") is True and arm.get("holdout", {}).get("passed") is True
 
-def run(service, ident, *, resume=False):
+def run(service, ident, *, resume=False, read_only=False):
     with service._lock("economic-capture:" + ident):
         folder = campaign_dir(service, ident)
         raw = _regular(folder / "manifest.json", LIMIT)
@@ -207,8 +213,8 @@ def run(service, ident, *, resume=False):
         results, graph, next_tests = [], [], []
         for c in manifest["candidates"]:
             first_spec, next_spec = frozen_spec(c["first"]), frozen_spec(c["successor"])
-            first, a = execute(service, ident, c["id"], "s1", first_spec, resume)
-            result = {"candidate": c["id"], "outcome": c["outcome"], "source": c["source"],
+            first, a = execute(service, ident, c["id"], "s1", first_spec, resume, read_only=read_only)
+            result = {"candidate": c["id"], "outcome": c["outcome"], "successor_outcome": c["successor_outcome"], "source": c["source"],
                       "obstruction": c["obstruction"], "missing_means": c["missing_means"],
                       "incumbent_description": c["incumbent_description"], "s1": a,
                       "commercial_plan": assess(c["market"])}
@@ -225,8 +231,8 @@ def run(service, ident, *, resume=False):
             # S1's exact, authenticated, completed artifact is retained in the canonical capability store.
             inherited_spec = dict(next_spec, inherited_capability=a["id"])
             # Same S2 spec, cases, roles, limits, and permissions, without inheritance.
-            fresh, b = execute(service, ident, c["id"], "s2-fresh", next_spec, resume)
-            inherited, d = execute(service, ident, c["id"], "s2-inherited", inherited_spec, resume)
+            fresh, b = execute(service, ident, c["id"], "s2-fresh", next_spec, resume, read_only=read_only)
+            inherited, d = execute(service, ident, c["id"], "s2-inherited", inherited_spec, resume, read_only=read_only)
             result.update(s2_fresh=b, s2_inherited=d)
             graph.extend([{"from": a["id"], "to": d["id"], "relation": "canonical_capability_inheritance"},
                           {"from": b["id"], "to": d["id"], "relation": "matched_fresh_control"}])
@@ -253,7 +259,8 @@ def run(service, ident, *, resume=False):
                    "economic_mvp": "OPEN", "verified_earned_revenue_minor": None,
                    "verified_complete_cost_profit_minor": None, "earned_funded_successor": "NOT_ESTABLISHED",
                    "scope": "Canonical bounded construction and private technical comparisons only; no economic authority or verified commerce."}
-        _atomic(folder / "receipt.json", encoded(receipt))
+        if not read_only:
+            _atomic(folder / "receipt.json", encoded(receipt))
         return receipt
 
 def main():
