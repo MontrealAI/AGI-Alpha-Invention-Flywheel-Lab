@@ -444,6 +444,8 @@ def prepare(output, revision, event, run, request=source_with_retry):
         name.removeprefix('frontier-omega-alpha/'): fingerprint
         for name, fingerprint in files if name in site.DECISION_EDITION_ASSETS
     }
+    release['economic_workspace_sha256'] = {name.removeprefix('frontier-omega-alpha/'): fingerprint
+        for name, fingerprint in files if name in site.ECONOMIC_FILES}
     accepted = [version for versions in references.values() for version in versions]
     if accepted:
         newest = max(accepted, key=lambda version: version['observed_at'])
@@ -523,6 +525,12 @@ def verify_live(expected, revision, run, request=source_with_retry):
     for name, fingerprint in editions.items():
         if digest(request(watch.SITE + name, 500_000)) != fingerprint:
             raise ValueError('Live historical edition bytes do not match')
+    economic = release.get('economic_workspace_sha256')
+    if economic is not None:
+        if set(economic) != {name.removeprefix('frontier-omega-alpha/') for name in site.ECONOMIC_FILES}:
+            raise ValueError('Unexpected economic workspace asset set')
+        if any(digest(request(watch.SITE + name, 500_000)) != fingerprint for name, fingerprint in economic.items()):
+            raise ValueError('Live economic workspace bytes do not match')
     for path in ('', 'fr.html'):
         html = request(watch.SITE + path, LEDGER_LIMIT).decode()
         parser = site.Links()
@@ -535,6 +543,11 @@ def verify_live(expected, revision, run, request=source_with_retry):
             raise ValueError('Expected public records outside the wallet gate')
         entrance, _, reader = html.partition('<section id="member" class="frame workspace" hidden')
         workspace, _, preview = reader.partition('id="member-preview"')
+        if economic is not None and ('id="economic-workspace"' not in workspace
+                or 'id="mission-economic-return"' not in workspace
+                or 'id="opportunity-portfolio"' not in workspace
+                or 'id="economic-workspace"' in atlas or 'id="opportunity-portfolio"' in atlas):
+            raise ValueError('Live economic workspace is not in the member navigation')
         if context_markup and context_markup not in workspace:
             raise ValueError('Live mission context markup does not match the public inputs')
         preview = preview.partition('id="possibility-shifts"')[0]

@@ -42,6 +42,8 @@ async function publicAtlas(browser, language, width) {
     assert.equal(await page.locator('#possibility-shifts #foundry-factory-results').count(), 0);
     assert.equal(await page.locator('#opportunity-capture').isVisible(), false);
     assert.equal(await page.locator('#possibility-shifts #opportunity-capture').count(), 0);
+    assert.equal(await page.locator('#opportunity-portfolio').isVisible(), false);
+    assert.equal(await page.locator('#possibility-shifts #opportunity-portfolio').count(), 0);
     assert.equal(await page.locator('#club-form').isVisible(), false);
     assert.match(await page.locator('h1').innerText(), /Member First Ω/i);
     assert.equal(await page.locator('.entry-pillars li').count(), 4);
@@ -504,7 +506,8 @@ async function memberWorkbench(page, language) {
   assert.match(await page.locator('.mf-brand').innerText(), /Member First Ω/i);
   assert.equal(await page.locator('.mf-verified').isVisible(), true);
   assert.match(await page.locator('.mf-disclosure').innerText(), /public/);
-  assert.equal(await page.locator('.mv-nav a').count(), 4);
+  assert.deepEqual(await page.locator('.mv-nav a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))),
+    ['#my-frontier', '#my-intelligence', '#mv-tools', '#economic-workspace', '#mv-results']);
   await destination(page, 'mv-earlier');
   assert.equal(await page.locator(':focus').getAttribute('id'), 'mv-earlier-title');
   const featured = page.locator('#mf-edition');
@@ -672,13 +675,17 @@ async function ownerConnectionJourney(page, language, width) {
   assert.equal(await page.locator('#mission-dialogue-list li').last().textContent(), 'Use the comparator output as the next piece of evidence.');
   await prompt.waitFor({state:'visible'});
   assert.ok((await prompt.inputValue()).includes('Use the comparator output as the next piece of evidence.'));
-  const fileText = 'A result to verify\n<script>throw new Error("inert")</script>\n';
+  const fileText = 'A result to verify\n<script>throw new Error("inert")</script>\n'+ "Research\n1. A new direction worth investigating\nA new arrangement may improve productive capacity.\nI propose the research designation:\nRESOURCE CAPACITY Ω\nNormal computational capacity per interval\t100 units\nConstrained computational capacity\t70 units\nExisting protected workload\t40 units\nRecurring constrained intervals\t3 out of every 12\nComputational work per new job\t4 units\nEssential immediate work\t1 unit\nPermitted completion delay\t2 intervals\n5. Four opportunities\n01 — RESOURCE CAPACITY Ω\nIncrease useful work.\nRetain: outcome contracts.\n02 — SOFTWARE REGENERATION Ω\nPreserve behavior.\nRetain: executable tests.\n8. Proposed next operation\nMeasure a real workload.\n9. Judgment\nSynthetic example.";
   await page.locator('#mission-import-artifact').setInputFiles({name:'working-note.md',mimeType:'text/markdown', buffer:Buffer.from(fileText)});
   const artifact = page.locator('#mission-returned-files li');
   await artifact.waitFor({state:'visible'});
   assert.equal(await artifact.locator('summary').textContent(), 'working-note.md');
   assert.equal(await artifact.locator('pre').textContent(), fileText);
   assert.equal(await artifact.locator('script').count(), 0);
+  await page.locator('#mission-economic-return').waitFor({state:'visible'});
+  assert.equal(await page.locator('#mission-economic-return .economic-card').count(),2);
+  assert.deepEqual(await page.locator('#mission-economic-return .metric-value').allTextContents(),['7','13','72']);
+  assert.equal(await page.locator('#mission-economic-return script').count(),0);
   await destination(page, 'mv-results');
   if (!await page.locator('#mission-keeper').evaluate(item => item.open)) await page.locator('#mission-keeper summary').click();
   const downloading = page.waitForEvent('download');
@@ -1621,6 +1628,184 @@ async function conclaveDoor(browser, language) {
   }finally{await page.close();}
 }
 
+async function productivePortfolioJourney(page, language, width) {
+  const root = page.locator('#opportunity-portfolio');
+  const requests = [];
+  const errors = [];
+  const origin = new URL(base).origin;
+  const observe = request => {
+    const url = new URL(request.url());
+    if (request.method() === 'POST' || (/^https?:$/u.test(url.protocol) && url.origin !== origin)) requests.push(request.url());
+  };
+  const error = event => errors.push(event.message);
+  page.on('request', observe);
+  page.on('pageerror', error);
+  try {
+    assert.equal(await root.isVisible(), true);
+    assert.deepEqual(await root.locator('[data-opportunity-id]').evaluateAll(nodes => nodes.map(node => node.dataset.opportunityId)),
+      ['capacity-rights', 'adaptive-engineering', 'regenerating-software']);
+    assert.equal(await page.evaluate(() => localStorage.getItem('frontier.opportunity-portfolio.v1')), null);
+
+    await page.locator('#portfolio-tab-frontier').click();
+    await page.locator('#portfolio-signal-title').fill('Browser fixture: native inference advance');
+    await page.locator('#portfolio-signal-summary').fill('Authored workflow fixture: native adoption could remove a capture advantage. No external result is asserted.');
+    await page.locator('#portfolio-signal-date').fill('2026-11-29');
+    await page.locator('#portfolio-signal-effect').selectOption('challenges');
+    await page.locator('#portfolio-signal-capabilities input[value="inference"]').check();
+    await page.locator('#portfolio-signal-save').click();
+    assert.deepEqual(await root.locator('[data-reopen-id]').evaluateAll(nodes => nodes.map(node => node.dataset.reopenId)), ['capacity-rights']);
+    await root.locator('[data-reopen-id="capacity-rights"] button').click();
+    assert.equal(await page.locator('#portfolio-decision').inputValue(), 'investigate', 'a new signal must not silently choose the judgment');
+    await page.locator('#portfolio-decision').selectOption('park');
+    await page.locator('#portfolio-reason').fill('Fixture judgment: inspect direct native adoption before preferring this construction.');
+    await page.locator('#portfolio-exceptional').fill('Repeatable transformation could help a different successor.');
+    await page.locator('#portfolio-weakness').fill('The strongest native alternative may already deliver the same outcome.');
+    await page.locator('#portfolio-reviewed-signals input').check();
+    await page.locator('#portfolio-judge').click();
+    await page.locator('#portfolio-tab-frontier').click();
+    assert.equal(await root.locator('[data-reopen-id]').count(), 0);
+
+    await page.locator('#portfolio-tab-means').click();
+    await page.locator('#portfolio-new-asset').click();
+    await page.locator('#portfolio-asset-title').fill('Browser fixture replay procedure');
+    await page.locator('#portfolio-asset-description').fill('A proposed matched replay recipe entered solely to exercise retention.');
+    await page.locator('#portfolio-asset-limits').fill('Fixture only. No observed transfer or right is established.');
+    await page.locator('#portfolio-asset-opportunities input[value="capacity-rights"]').check();
+    await page.locator('#portfolio-asset-save').click();
+    assert.equal(await page.locator('#portfolio-assets [data-asset-id]').count(), 5);
+    const retainedAssetId = await page.locator('#portfolio-assets [data-asset-id]').last().getAttribute('data-asset-id');
+    await page.locator(`#portfolio-assets [data-asset-id="${retainedAssetId}"] .mv-actions button`).click();
+    await page.locator('#portfolio-asset-description').fill('Revised browser fixture replay procedure: preserve this same record and its opportunity link.');
+    await page.locator('#portfolio-asset-save').click();
+    assert.equal(await page.locator('#portfolio-assets [data-asset-id]').count(), 5, 'editing retained means must update its existing identity');
+    assert.match(await page.locator(`#portfolio-assets [data-asset-id="${retainedAssetId}"]`).innerText(), /Revised browser fixture replay procedure/);
+
+    await page.locator('#portfolio-tab-opportunities').click();
+    await root.locator('[data-opportunity-id="capacity-rights"]').click();
+    await page.locator('#portfolio-successor').click();
+    assert.equal(await page.locator('#portfolio-asset-links input:checked').count(), 3);
+    await page.locator('#portfolio-title').fill('Browser fixture successor');
+    const inert = 'A fresh fixture outcome <img src=x onerror="window.__portfolioInjected=1">';
+    await page.locator('#portfolio-outcome').fill(inert);
+    await page.locator('#portfolio-opportunity-save').click();
+    assert.equal(await root.locator('[data-opportunity-id]').count(), 4);
+    const successorId = await root.locator('[data-opportunity-id][aria-pressed="true"]').getAttribute('data-opportunity-id');
+    assert.equal(await root.locator('img[src="x"]').count(), 0);
+    assert.equal(await page.evaluate(() => window.__portfolioInjected), undefined);
+    await page.locator('#portfolio-investigate').click();
+    const prepared = await page.locator('#portfolio-brief').inputValue();
+    assert.ok(prepared.includes('Browser fixture successor'));
+    assert.ok(prepared.includes('Browser fixture replay procedure'));
+    assert.equal(await page.locator('#portfolio-brief').evaluate(node => node.readOnly), true);
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(), false);
+
+    await page.locator('#portfolio-tab-compete').click();
+    await page.locator('#portfolio-incumbent').selectOption('capacity-rights');
+    await page.locator('#portfolio-challenger').selectOption(successorId);
+    await page.locator('#portfolio-challenge-comparison').fill('Compare the same useful outcome and give both routes the same workload and ordinary reuse.');
+    await page.locator('#portfolio-challenge-verdict').selectOption('unresolved');
+    await page.locator('#portfolio-challenge-reason').fill('This browser fixture records a comparison; it does not declare a winner.');
+    await page.locator('#portfolio-challenge-save').click();
+    assert.equal(await page.locator('#portfolio-challenge-history article').count(), 1);
+    assert.equal(await page.locator('#portfolio-brief-panel').isVisible(), false, 'a changed portfolio invalidates the earlier prepared brief');
+    assert.equal(await page.evaluate(() => localStorage.getItem('frontier.opportunity-portfolio.v1')), null, 'edits are not silently persisted');
+
+    const download = page.waitForEvent('download');
+    await page.locator('#portfolio-export').click();
+    const portfolio = JSON.parse((await readFile(await (await download).path())).toString());
+    assert.equal(portfolio.schema, 'frontier/opportunity-portfolio-v1');
+    assert.equal(portfolio.opportunities.length, 4);
+    assert.equal(portfolio.assets.length, 5);
+    const retainedAsset = portfolio.assets.find(record => record.id === retainedAssetId);
+    assert.equal(retainedAsset.description, 'Revised browser fixture replay procedure: preserve this same record and its opportunity link.');
+    assert.ok(retainedAsset.opportunityIds.includes('capacity-rights'));
+    assert.equal(portfolio.signals.length, 1);
+    assert.equal(portfolio.judgments.length, 1);
+    assert.equal(portfolio.challenges.length, 1);
+    const successor = portfolio.opportunities.find(record => record.id === successorId);
+    assert.equal(successor.outcome, inert);
+    assert.deepEqual(successor.parentIds, ['capacity-rights']);
+    assert.equal(portfolio.opportunities.find(record => record.id === 'capacity-rights').status, 'park');
+    assert.equal(portfolio.challenges[0].verdict, 'unresolved');
+
+    await page.locator('#portfolio-save-device').click();
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('frontier.opportunity-portfolio.v1'))), portfolio);
+    await page.locator('#portfolio-restore').click();
+    await page.locator('#portfolio-import-confirm').waitFor({state:'visible'});
+    await page.locator('#portfolio-clear').click();
+    await page.locator('#portfolio-clear-confirm').click();
+    assert.equal(await root.locator('[data-opportunity-id]').count(), 0);
+    assert.equal(await page.locator('#portfolio-import-review').evaluate(node => node.hidden), true, 'clear cancels any earlier import confirmation');
+    await page.locator('#portfolio-restore').click();
+    await page.locator('#portfolio-import-confirm').waitFor({state:'visible'});
+    assert.equal(await root.locator('[data-opportunity-id]').count(), 0, 'restore is reviewed before replacing the open portfolio');
+    await page.locator('#portfolio-import-confirm').click();
+    assert.equal(await root.locator('[data-opportunity-id]').count(), 4);
+    await page.locator('#portfolio-file').setInputFiles(content('unsupported.json', {...portfolio, revenue:1000000}));
+    await page.waitForFunction(() => /unchanged|inchangé/u.test(document.getElementById('portfolio-status').textContent));
+    assert.equal(await root.locator('[data-opportunity-id]').count(), 4);
+    await page.locator('#portfolio-file').setInputFiles(content('portfolio.json', portfolio));
+    await page.locator('#portfolio-import-confirm').waitFor({state:'visible'});
+    await page.locator('#portfolio-import-confirm').click();
+    assert.equal(await page.locator('#portfolio-challenge-history article').count(), 1);
+    // File reads can finish in a different order from the member's selection.
+    // The newer selection owns the pending review; the older result is inert.
+    await page.evaluate(() => {
+      window.portfolioNativeFileText = File.prototype.text;
+      window.portfolioPendingReads = [];
+      File.prototype.text = function() {
+        return new Promise(resolve => window.portfolioPendingReads.push({name:this.name,resolve}));
+      };
+    });
+    try {
+      const empty = {schema:portfolio.schema,opportunities:[],assets:[],signals:[],judgments:[],challenges:[]};
+      await page.locator('#portfolio-file').setInputFiles(content('older.json', empty));
+      await page.locator('#portfolio-file').setInputFiles(content('newer.json', portfolio));
+      await page.waitForFunction(() => window.portfolioPendingReads.length === 2);
+      await page.evaluate(raw => window.portfolioPendingReads[1].resolve(raw), JSON.stringify(portfolio));
+      await page.locator('#portfolio-import-confirm').waitFor({state:'visible'});
+      const pendingReview = await page.locator('#portfolio-import-review').innerText();
+      await page.evaluate(async raw => { window.portfolioPendingReads[0].resolve(raw); await Promise.resolve(); }, JSON.stringify(empty));
+      assert.equal(await page.locator('#portfolio-import-review').innerText(), pendingReview);
+      await page.locator('#portfolio-import-confirm').click();
+      assert.equal(await root.locator('[data-opportunity-id]').count(), 4);
+    } finally {
+      await page.evaluate(() => {
+        File.prototype.text = window.portfolioNativeFileText;
+        delete window.portfolioNativeFileText;
+        delete window.portfolioPendingReads;
+      });
+    }
+    await root.locator('.portfolio-storage summary').click();
+    await page.locator('#portfolio-forget').click();
+    assert.equal(await page.evaluate(() => localStorage.getItem('frontier.opportunity-portfolio.v1')), null);
+
+    await page.locator('#portfolio-tab-opportunities').click();
+    await root.locator(`[data-opportunity-id="${successorId}"]`).click();
+    await page.locator('#portfolio-investigate').click();
+    const handoff = await page.locator('#portfolio-brief').inputValue();
+    await page.locator('#portfolio-use-frontier').click();
+    assert.equal(await page.locator('#my-frontier').isVisible(), true);
+    assert.equal(await page.locator('#goal-text').inputValue(), handoff);
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(), false, 'preparation must not run or replace a mission');
+    await page.locator('.mf-destinations a[href="#economic-workspace"]').click();
+    await page.locator('#portfolio-tab-opportunities').click();
+    await root.scrollIntoViewIfNeeded();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    await capture(page, language, width, 'productive-portfolio');
+    assert.deepEqual(requests, []);
+    assert.deepEqual(errors, []);
+    checks.push({kind:'productive-opportunity-portfolio',language,width,
+      seededCandidates:3,signalReopensWithoutAutomaticJudgment:true,retainedMeansAndSuccessor:true,
+      challengeSnapshots:true,portableImportExport:true,explicitDeviceSaveRestore:true,
+      inertImportedText:true,unsupportedImportPreservesWork:true,orderedAsyncImport:true,
+      staleBriefInvalidated:true,stagedMissionWithoutExecution:true});
+  } finally {
+    page.off('request', observe);
+    page.off('pageerror', error);
+  }
+}
+
 async function walletPaths(browser, language, width) {
   const page = await browser.newPage({ viewport:dimensions(width), reducedMotion:'reduce' });
   try {
@@ -1668,12 +1853,40 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('#mf-edition').isVisible(), false);
     assert.equal(await page.locator('[data-member-view]:visible').count(), 1);
     assert.equal(await page.locator('.mf-destinations [aria-current="page"]').getAttribute('href'), '#my-frontier');
-    const goalInput = await page.locator('#goal-text').boundingBox();
-    const goalSubmit = await page.locator('#goal-submit').boundingBox();
     assert.equal(await page.locator('#mf-quick-run').isVisible(), false);
     assert.match(await page.locator('#goal-submit').innerText(), /Activate FRONTIER Ω|Activer FRONTIER Ω/u);
-    assert.ok([goalInput, goalSubmit].every(box => box.y >= 0 && box.y + box.height <= dimensions(width).height));
     await capture(page, language, width, 'arrival-token');
+    const goalInput = await page.locator('#goal-text').boundingBox();
+    const goalSubmit = await page.locator('#goal-submit').boundingBox();
+    const arrivalViewport = dimensions(width);
+    assert.ok([goalInput, goalSubmit].every(box => box && box.y >= 0 && box.y + box.height <= arrivalViewport.height),
+      `Member arrival controls must fit within the viewport: ${JSON.stringify({language, viewport:arrivalViewport, goalInput, goalSubmit})}`);
+    await page.locator('.mf-destinations a[href="#economic-workspace"]').click();
+    await page.locator('#economic-workspace').waitFor({state:'visible'});
+    await productivePortfolioJourney(page, language, width);
+    await page.locator('.portfolio-instruments > summary').click();
+    assert.deepEqual(await page.locator('#economic-example-model .metric-value').allTextContents(),['7','13','72']);
+    await page.locator('#economic-example-model input[type=number]').nth(5).fill('0');
+    await page.locator('#economic-example-model button').first().click();
+    assert.deepEqual(await page.locator('#economic-example-model .metric-value').allTextContents(),['7','7','0']);
+    await page.locator('#economic-example-model button').nth(1).click();
+    await page.locator('#economic-research-input').fill("Research\n1. A new direction worth investigating\nA new arrangement may improve productive capacity.\nI propose the research designation:\nRESOURCE CAPACITY Ω\nNormal computational capacity per interval\t100 units\nConstrained computational capacity\t70 units\nExisting protected workload\t40 units\nRecurring constrained intervals\t3 out of every 12\nComputational work per new job\t4 units\nEssential immediate work\t1 unit\nPermitted completion delay\t2 intervals\n5. Four opportunities\n01 — RESOURCE CAPACITY Ω\nIncrease useful work.\nRetain: outcome contracts.\n02 — SOFTWARE REGENERATION Ω\nPreserve behavior.\nRetain: executable tests.\n8. Proposed next operation\nMeasure a real workload.\n9. Judgment\nSynthetic example.");
+    await page.locator('#economic-analyze').click();
+    assert.equal(await page.locator('#economic-review .economic-card').count(),2);
+    assert.deepEqual(await page.locator('#economic-review .metric-value').allTextContents(),['7','13','72']);
+    await page.locator('#economic-review [data-portfolio-retain]').first().click();
+    assert.equal(await page.locator('#portfolio-title').inputValue(), 'RESOURCE CAPACITY Ω');
+    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 4, 'returned research is staged before retention');
+    await page.locator('#portfolio-opportunity-save').click();
+    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 5);
+    await page.locator('#economic-clear').click();
+    assert.equal(await page.locator('#economic-research-input').inputValue(),'');
+    assert.equal(await page.locator('#economic-review').isVisible(),false);
+    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 5, 'clearing pasted research preserves its explicitly retained opportunity');
+    const factoryLink=await page.locator('#economic-workspace a[href^="economic-tools/asset-factory.html"]').getAttribute('href');
+    const factoryPage=await browser.newPage({viewport:dimensions(width)});
+    try{const result=await factoryPage.goto(base+factoryLink);assert.equal(result.status(),200);await factoryPage.waitForFunction(()=>document.getElementById('panel-count')?.textContent!=='—');assert.equal(await factoryPage.locator('html').getAttribute('lang'),language);assert.ok(await factoryPage.locator('#geometry svg').count());await factoryPage.locator('#retain-recipe').click();assert.notEqual(await factoryPage.locator('#recipe-identity').textContent(),'—');await factoryPage.locator('#expand-capacity').click();assert.notEqual(await factoryPage.locator('#finish-day').textContent(),'—');}finally{await factoryPage.close();}
+    await page.locator('.mf-destinations a[href="#my-frontier"]').click();
     await page.locator('.mf-frontier-paths a[href="#mv-earlier"]').press('Enter');
     assert.equal(await page.locator('#mv-earlier').isVisible(), true);
     assert.equal(await page.locator('#my-intelligence').isVisible(), false);
@@ -1707,6 +1920,17 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('#my-frontier').isVisible(), true);
     assert.equal(await page.locator('#goal-result').getAttribute('data-record'), admitted.id);
 
+    await page.evaluate(() => {
+      window.portfolioLockFileText = File.prototype.text;
+      File.prototype.text = function() {
+        if (this.name !== 'portfolio-after-lock.json') return window.portfolioLockFileText.call(this);
+        return new Promise(resolve => { window.portfolioLateRead = resolve; });
+      };
+    });
+    await page.locator('#portfolio-file').setInputFiles(content('portfolio-after-lock.json', {
+      schema:'frontier/opportunity-portfolio-v1',opportunities:[],assets:[],signals:[],judgments:[],challenges:[],
+    }));
+    await page.waitForFunction(() => typeof window.portfolioLateRead === 'function');
     await page.clock.fastForward(301_000);
     await member.waitFor({ state: 'hidden' });
     assert.equal(await brief.textContent(), '');
@@ -1714,6 +1938,7 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('#mv-screen-result').textContent(), '');
     assert.equal(await page.locator('#mv-consent').isChecked(), false);
     assert.equal(await page.locator('#goal-text').inputValue(), '');
+    assert.equal(await page.locator('#opportunity-portfolio').textContent(), '');
     assert.equal(await page.locator('#frontier-mission-panel').isVisible(), false);
     assert.equal(await page.locator('#mission-ambition').textContent(), '');
     assert.equal(await page.locator('#foundry-objective').inputValue(), '');
@@ -1750,6 +1975,15 @@ async function walletPaths(browser, language, width) {
     await club.click();
     await member.waitFor({ state: 'visible' });
     assert.match(await page.locator('#member-route').innerText(), /AGI CLUB/);
+    await page.evaluate(async () => {
+      File.prototype.text = window.portfolioLockFileText;
+      window.portfolioLateRead(JSON.stringify({schema:'frontier/opportunity-portfolio-v1',opportunities:[],assets:[],signals:[],judgments:[],challenges:[]}));
+      await Promise.resolve();
+      delete window.portfolioLockFileText;
+      delete window.portfolioLateRead;
+    });
+    assert.equal(await page.locator('#portfolio-import-review').evaluate(node => node.hidden), true, 'a read started before lock cannot enter the new member session');
+    assert.equal(await page.locator('#portfolio-opportunities [data-opportunity-id]').count(), 3);
     await capture(page, language, width, 'arrival-club');
     await doubleFlywheel(page, language, width, true);
     await page.locator('a[href="#opportunity-capture"]').press('Enter');

@@ -2,6 +2,7 @@ import {screen, validate} from './endpoint-screen.mjs';
 import {fingerprint, freezeScreen, outcome, verifyOutcome} from './outcome-receipt.mjs';
 import {downloadJSON, setupGoals} from './frontier-goals.mjs';
 import {setupMissionConsole} from './frontier-mission-ui.mjs';
+import {setupEconomicWorkspace} from './economic-workspace.mjs';
 
 const id = key => document.getElementById(key);
 const member = id('member');
@@ -439,6 +440,7 @@ ${current.rows.length} ${words.rows} · ${words.floor} ${current.minimum_tokens_
 if (id('member-value')) {
   const shell = setupShell();
   setupExplorer();
+  setupEconomicWorkspace(member);
   const mission = setupMissionConsole(member, shell);
   setupGoals(member, setupRunner(shell), shell, mission);
 }
