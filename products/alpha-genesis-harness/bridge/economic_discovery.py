@@ -73,12 +73,12 @@ def discover(service, feed, route, *, resume=False):
                  "and a distinct successor. Don't assert revenue, access rights, consent, verified source bytes, or qualification. "
                  "Write exactly one plain-text document opportunities.txt containing a strict JSON object with key candidates; "
                  "each candidate must have exactly these keys: " + ", ".join(sorted(FIELDS)) +
-                 ". source_ids is an array of strings; all other fields are concise strings. "
+                 ". source_ids is an array of strings; all other fields are concise strings, one short sentence each. "
                  "Do not wrap the document content in Markdown. All proposals are unverified hypotheses.")
     spec = {"objective":objective, "context":encoded(feed).decode(), "roles":{"builder":route},
             "strategy":"single-model", "tool_permissions":["write_document","read_artifact"],
             "acceptance":[{"kind":"document","artifact":"opportunities.txt","contains":["\"candidates\""],"min_chars":100}],
-            "max_iterations":3,"max_actions":6,"max_output_tokens":3072,"max_operations":10000,"local_only":True}
+            "max_iterations":3,"max_actions":6,"max_output_tokens":2048,"max_operations":10000,"local_only":True}
     run_id = "wf_" + digest([SCHEMA,spec])[:24]
     with service._lock("frontier-discovery:"+run_id):
         if (service.root/run_id/"state.json").exists():
