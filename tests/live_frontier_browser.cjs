@@ -570,7 +570,11 @@ async function economicLab(page, language, width) {
         await tool.waitForFunction(()=>/Duplicate schedule operation/.test(document.getElementById('status').textContent));
         assert.equal(await tool.locator('#result').isVisible(),false);
       }
-      assert.equal(await tool.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),true);
+      const layout=await tool.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
+        overflowing:[...document.querySelectorAll('body *')].filter(node=>{const r=node.getBoundingClientRect();return r.width&&r.right>document.documentElement.clientWidth+1;})
+          .slice(0,10).map(node=>({tag:node.tagName,id:node.id,className:node.getAttribute('class'),right:Math.round(node.getBoundingClientRect().right)}))}));
+      await capture(tool,language,width,id);
+      assert.ok(layout.scroll<=layout.width+1,`${name} ${language} ${width}: ${JSON.stringify(layout)}`);
       assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
     }finally{await toolContext.close();}
   }
