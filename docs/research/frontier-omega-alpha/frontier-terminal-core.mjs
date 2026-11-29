@@ -3,6 +3,7 @@
 export const WATCH_SCHEMA = 'frontier/terminal-watchlist-v1';
 export const FEED_SCHEMA = 'frontier-omega-alpha/terminal-feed-v1';
 export const MAX_FEED_BYTES = 1024 * 1024;
+export const MAX_WATCH_BYTES = 512 * 1024;
 const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,159}$/;
 // Published release tags may contain semantic-version build metadata.
@@ -80,7 +81,7 @@ export function searchSignals(rows, {query='',domain='',saved=null,lang='en'} = 
 export function emptyWatchlist() { return {schema:WATCH_SCHEMA,entries:[]}; }
 export function parseWatchlist(input) {
   const raw = typeof input === 'string' ? input : JSON.stringify(input);
-  if (!raw || new TextEncoder().encode(raw).length > 512*1024) throw Error('Saved list is too large');
+  if (!raw || new TextEncoder().encode(raw).length > MAX_WATCH_BYTES) throw Error('Saved list is too large');
   const value = JSON.parse(raw);
   if (!value || value.schema !== WATCH_SCHEMA || !Array.isArray(value.entries) || value.entries.length > 500 || Object.keys(value).some(k=>!['schema','entries'].includes(k))) throw Error('Invalid saved list');
   const ids = new Set();
@@ -89,6 +90,12 @@ export function parseWatchlist(input) {
     ids.add(row.id);
   }
   return value;
+}
+export function exportWatchlist(state) {
+  const normalized = parseWatchlist(state);
+  const readable = JSON.stringify(normalized, null, 2);
+  // Keep every judgment importable under the same UTF-8 byte guard.
+  return new TextEncoder().encode(readable).length <= MAX_WATCH_BYTES ? readable : JSON.stringify(normalized);
 }
 export function saveJudgment(state, entry) {
   const current = parseWatchlist(state);

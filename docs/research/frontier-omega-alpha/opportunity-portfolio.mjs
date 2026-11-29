@@ -2,7 +2,7 @@
 import {
   CAPABILITIES, DECISIONS, EVIDENCE_KINDS, ASSET_KINDS, ACCESS_KINDS, SIGNAL_EFFECTS, MAX_BYTES,
   createPortfolio, parsePortfolio, exportPortfolio, upsertOpportunity, upsertAsset, addSignal,
-  recordJudgment, recordChallenge, reopenQueue, portfolioSummary, linkedAssets, buildInvestigationPrompt, buildChallengePrompt,
+  recordJudgment, recordChallenge, reopenQueue, portfolioSummary, buildInvestigationPrompt, buildChallengePrompt,
   createExperiment, recordExperimentResult, experimentCharterDigest, normalizeExperimentMissionReceipt, verifyExperimentReceiptBindings,
 } from './opportunity-portfolio-core.mjs';
 import {seedPortfolio} from './opportunity-portfolio-seed.mjs';
@@ -30,6 +30,9 @@ export function setupOpportunityPortfolio(member) {
   let state = seedPortfolio(lang), selected = state.opportunities[0]?.id, tab = 'opportunities';
   let editing, editingAsset, pendingImport, epoch = 0, importSerial = 0, initialized = false, brief = '';
   const missionReturns=new Map();
+  const experimentDrafts=new Map(), outcomeDrafts=new Map();
+  let portfolioFocus;
+  let assetIndexState,assetIndex=new Map();
   const charterKey=experiment=>JSON.stringify(Object.fromEntries(Object.entries(experiment).filter(([key])=>key!=='results')));
   const active = () => !member.hidden;
   const tell = message => { if (by('portfolio-status')) by('portfolio-status').textContent = message; };
@@ -65,6 +68,46 @@ export function setupOpportunityPortfolio(member) {
   function saveText(text,name,type='application/json') {
     const href=URL.createObjectURL(new Blob([text],{type})),a=n('a');a.href=href;a.download=name;doc.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);
   }
+  function clearDrafts(){experimentDrafts.clear();outcomeDrafts.clear();portfolioFocus=undefined;assetIndexState=undefined;assetIndex.clear();}
+  function assetsFor(opportunityId){
+    if(assetIndexState!==state){
+      // State has already passed the canonical boundary. Index both link directions
+      // once, rather than revalidating the entire portfolio for every rendered card.
+      const targets=new Map(state.assets.map(asset=>[asset.id,new Set(asset.opportunityIds)]));
+      for(const opportunity of state.opportunities)for(const id of opportunity.assetIds)targets.get(id).add(opportunity.id);
+      assetIndex=new Map(state.opportunities.map(opportunity=>[opportunity.id,[]]));
+      for(const asset of state.assets)for(const id of targets.get(asset.id))assetIndex.get(id).push(asset);
+      assetIndexState=state;
+    }
+    return assetIndex.get(opportunityId)||[];
+  }
+  function retainDraft(form,disclosure,store,key,binding,fields){
+    const token=epoch;
+    const remember=()=>{
+      if(!active()||token!==epoch||!form.isConnected)return;
+      store.set(key,{binding,open:disclosure.open,values:Object.fromEntries(fields.map(id=>[id,form.elements.namedItem(id).value]))});
+    };
+    form.addEventListener('input',remember);form.addEventListener('change',remember);disclosure.addEventListener('toggle',remember);
+  }
+  function focusPortfolio(request){
+    if(request!==portfolioFocus||!active()||request.epoch!==epoch)return;
+    const target=by(request.id),view=target?.closest('[data-member-view]');
+    if(!target||view?.hidden)return;
+    if(!target.hasAttribute('tabindex')&&!target.matches('input,textarea,select,button,a'))target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    const offset=member.querySelector('.mf-bar')?.getBoundingClientRect().height||0;
+    const anchor=target.closest('label')||target;
+    window.scrollTo({top:Math.max(0,anchor.getBoundingClientRect().top+window.scrollY-offset-14),behavior:'instant'});
+  }
+  function revealPortfolio(id){
+    const request=portfolioFocus={id,epoch};
+    if(location.hash!=='#economic-workspace')location.hash='economic-workspace';
+    else queueMicrotask(()=>focusPortfolio(request));
+  }
+  window.addEventListener('frontier:member-view',event=>{
+    if(event.detail!=='economic-workspace'){portfolioFocus=undefined;return;}
+    const request=portfolioFocus;if(request)queueMicrotask(()=>focusPortfolio(request));
+  });
   function change(next,message) {state=next;epoch++;importSerial++;brief='';if(by('portfolio-brief'))by('portfolio-brief').value='';render();if(message)tell(message);window.dispatchEvent(new CustomEvent('frontier:portfolio-change'));}
   function showTab(value,focus=false) {
     tab=value;
@@ -91,7 +134,7 @@ export function setupOpportunityPortfolio(member) {
     const importReview=n('section',undefined,'portfolio-notice');importReview.id='portfolio-import-review';importReview.hidden=true;root.append(importReview);
     const clearReview=n('section',undefined,'portfolio-notice');clearReview.id='portfolio-clear-review';clearReview.hidden=true;
     clearReview.append(n('p',t('Clear the open portfolio? Export it first if you want to keep this work. Your saved device copy will remain.','Vider le portefeuille ouvert? Exportez-le d’abord pour conserver ce travail. Votre copie enregistrée sur l’appareil restera disponible.')),
-      actions(button(t('Clear open portfolio','Vider le portefeuille ouvert'),'portfolio-clear-confirm',()=>{editing=editingAsset=pendingImport=undefined;missionReturns.clear();selected=undefined;brief='';by('portfolio-import-review').hidden=true;by('portfolio-import-review').replaceChildren();change(createPortfolio(),t('Empty portfolio ready.','Portefeuille vide prêt.'));clearReview.hidden=true;}),button(t('Keep working','Continuer'),'portfolio-clear-cancel',()=>{clearReview.hidden=true;})));root.append(clearReview);
+      actions(button(t('Clear open portfolio','Vider le portefeuille ouvert'),'portfolio-clear-confirm',()=>{editing=editingAsset=pendingImport=undefined;missionReturns.clear();clearDrafts();selected=undefined;brief='';by('portfolio-import-review').hidden=true;by('portfolio-import-review').replaceChildren();change(createPortfolio(),t('Empty portfolio ready.','Portefeuille vide prêt.'));clearReview.hidden=true;}),button(t('Keep working','Continuer'),'portfolio-clear-cancel',()=>{clearReview.hidden=true;})));root.append(clearReview);
     const tabs=n('div',undefined,'portfolio-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',t('Portfolio views','Vues du portefeuille'));
     for(const [id,en,frText] of [['opportunities','Opportunities','Pistes'],['experiments','Experiments','Expériences'],['means','Productive means','Moyens productifs'],['frontier','Frontier changes','Avancées'],['compete','Compete to surpass','Chercher mieux']]){
       const b=button(t(en,frText),'portfolio-tab-'+id,()=>showTab(id));b.dataset.portfolioTab=id;b.setAttribute('role','tab');b.setAttribute('aria-controls','portfolio-panel-'+id);
@@ -111,7 +154,7 @@ export function setupOpportunityPortfolio(member) {
     importSerial++;pendingImport=parsed;const el=by('portfolio-import-review');el.replaceChildren();el.hidden=false;
     const sum=portfolioSummary(parsed);el.append(n('h4',t('Review portfolio import','Examiner le portefeuille à importer')),n('p',`${sum.opportunities} ${t('opportunities','pistes')} · ${sum.assets} ${t('productive means','moyens productifs')} · ${sum.judgments} ${t('judgments','jugements')}`),
       n('p',t('Import replaces the open portfolio. Labels and judgments remain the author’s records; importing does not verify them.','L’importation remplace le portefeuille ouvert. Étiquettes et jugements restent les déclarations de leur auteur; l’importation ne les vérifie pas.')),
-      actions(button(t('Use this portfolio','Utiliser ce portefeuille'),'portfolio-import-confirm',()=>{if(!pendingImport)return;const next=pendingImport;pendingImport=undefined;missionReturns.clear();editing=editingAsset=undefined;selected=next.opportunities[0]?.id;brief='';change(next,t('Portfolio restored for your review.','Portefeuille restauré pour examen.'));el.hidden=true;}),button(t('Cancel','Annuler'),'portfolio-import-cancel',()=>{importSerial++;pendingImport=undefined;el.hidden=true;})));el.scrollIntoView({block:'nearest'});
+      actions(button(t('Use this portfolio','Utiliser ce portefeuille'),'portfolio-import-confirm',()=>{if(!pendingImport)return;const next=pendingImport;pendingImport=undefined;missionReturns.clear();clearDrafts();editing=editingAsset=undefined;selected=next.opportunities[0]?.id;brief='';change(next,t('Portfolio restored for your review.','Portefeuille restauré pour examen.'));el.hidden=true;}),button(t('Cancel','Annuler'),'portfolio-import-cancel',()=>{importSerial++;pendingImport=undefined;el.hidden=true;})));el.scrollIntoView({block:'nearest'});
   }
   function showBrief(text){brief=text;const el=by('portfolio-brief-panel');by('portfolio-brief').value=text;el.hidden=false;el.scrollIntoView({block:'start'});by('portfolio-brief').focus({preventScroll:true});}
   function investigate(id){showBrief(buildInvestigationPrompt(state,id,{lang}));}
@@ -121,17 +164,17 @@ export function setupOpportunityPortfolio(member) {
     const panel=by('portfolio-panel-opportunities');panel.replaceChildren();
     const grid=n('div',undefined,'portfolio-layout'),list=n('div',undefined,'portfolio-list');list.id='portfolio-opportunities';
     for(const o of state.opportunities){const card=button('','',()=>choose(o.id),'portfolio-opportunity');card.dataset.opportunityId=o.id;card.setAttribute('aria-pressed',String(o.id===selected));
-      card.append(n('span',label(o.status),'portfolio-badge'),n('strong',o.title),n('span',o.outcome),n('small',`${label(o.evidenceKind)} · ${linkedAssets(state,o.id).length} ${t('linked means','moyens liés')}`));list.append(card);}
+      card.append(n('span',label(o.status),'portfolio-badge'),n('strong',o.title),n('span',o.outcome),n('small',`${label(o.evidenceKind)} · ${assetsFor(o.id).length} ${t('linked means','moyens liés')}`));list.append(card);}
     if(!state.opportunities.length)list.append(n('p',t('Start with an important outcome that could become attainable.','Partez d’un résultat important qui pourrait devenir accessible.')));
     const detail=n('article',undefined,'portfolio-detail');detail.id='portfolio-detail';detail.tabIndex=-1;const o=state.opportunities.find(item=>item.id===selected);
     if(o){
       detail.append(n('p',t('RECOGNIZE → INVESTIGATE → SURPASS','RECONNAÎTRE → APPROFONDIR → DÉPASSER'),'packet-meta'),n('h4',o.title),n('p',o.outcome,'portfolio-outcome'));
       detail.append(actions(button(t('Investigate with My Frontier','Approfondir avec My Frontier'),'portfolio-investigate',()=>investigate(o.id),'entry-button'),button(t('Edit opportunity','Modifier la piste'),'portfolio-edit',()=>openEditor(o)),
-        button(t('Construct a successor','Construire une suite'),'portfolio-successor',()=>openEditor({title:t('Successor: ','Suite : ')+o.title,outcome:o.nextPossibility,productiveMeans:o.productiveMeans,assetIds:linkedAssets(state,o.id).map(a=>a.id),parentIds:[o.id],capabilities:o.capabilities})),
+        button(t('Construct a successor','Construire une suite'),'portfolio-successor',()=>openEditor({title:t('Successor: ','Suite : ')+o.title,outcome:o.nextPossibility,productiveMeans:o.productiveMeans,assetIds:assetsFor(o.id).map(a=>a.id),parentIds:[o.id],capabilities:o.capabilities})),
         button(t('Challenge this candidate','Contester ce candidat'),'portfolio-challenge-selected',()=>{showTab('compete');if(by('portfolio-incumbent')){by('portfolio-incumbent').value=o.id;renderComparison();}})));
       const dl=n('dl',undefined,'portfolio-facts');for(const [title,key] of [[t('What blocks the valuable outcome?','Qu’est-ce qui bloque le résultat utile?'),'constraint'],[t('What do we retain?','Que conservons-nous?'),'productiveMeans'],[t('How could we capture value?','Comment pourrions-nous capter la valeur?'),'capturePath'],[t('What changes with intelligence?','Qu’est-ce qui change avec l’intelligence?'),'frontierDependency'],[t('Strongest complete alternative','Meilleure solution complète'),'strongestAlternative'],[t('Next decisive experiment','Prochain essai décisif'),'decisiveExperiment'],[t('What could this enable next?','Que pourrait rendre possible cette étape?'),'nextPossibility']])dl.append(datum(title,o[key]));detail.append(dl);
       if(o.parentIds.length){const lineage=n('p',t('Inherits from: ','Hérite de : '));for(const id of o.parentIds)lineage.append(button(state.opportunities.find(x=>x.id===id).title,'',()=>choose(id)));detail.append(lineage);}
-      const assets=linkedAssets(state,o.id);if(assets.length){const links=n('div',undefined,'portfolio-linked');links.append(n('h5',t('Reusable means','Moyens réutilisables')));for(const a of assets)links.append(button(a.title+' · '+label(a.maturity),'',()=>{showTab('means');openAssetEditor(a);}));detail.append(links);}
+      const assets=assetsFor(o.id);if(assets.length){const links=n('div',undefined,'portfolio-linked');links.append(n('h5',t('Reusable means','Moyens réutilisables')));for(const a of assets)links.append(button(a.title+' · '+label(a.maturity),'',()=>{showTab('means');openAssetEditor(a);}));detail.append(links);}
       const evidence=n('details',undefined,'portfolio-evidence');evidence.append(n('summary',t('Evidence and sources · ','Preuves et sources · ')+label(o.evidenceKind)),n('p',o.evidenceNote||t('No evidence note yet.','Aucune note de preuve.')));for(const [i,url] of o.sources.entries())evidence.append(link(`${t('Source','Source')} ${i+1} ↗`,url));detail.append(evidence);
       const judge=n('details',undefined,'portfolio-judgment');judge.id='portfolio-judgment';judge.append(n('summary',t('Record your judgment','Consigner votre jugement')));
       const form=n('form');select(form,'portfolio-decision',t('What deserves the next step?','Qu’est-ce qui mérite la prochaine étape?'),DECISIONS,o.status);
@@ -224,9 +267,9 @@ export function setupOpportunityPortfolio(member) {
     const history=n('div',undefined,'fe-experiment-history');history.id='portfolio-experiments';
     for(const exp of (state.experiments||[]).filter(item=>item.opportunityId===o.id)){
       const card=n('article',undefined,'fe-experiment');card.dataset.experimentId=exp.id;
-      card.append(n('span',t('FROZEN PLAN','PLAN FIXÉ')+' · '+exp.id+' · v'+exp.opportunityRevision,'portfolio-badge'),n('h5',exp.question));
+      card.append(n('span',t('FROZEN PLAN','PLAN FIXÉ')+' · '+exp.id+' · v'+exp.opportunityRevision,'portfolio-badge'),n('h5',exp.opportunitySnapshot.title));
       const charter=n('details');charter.append(n('summary',t('Inspect the original test plan','Examiner le plan d’origine')));
-      for(const [title,key]of [[t('Protocol','Protocole'),'protocol'],[t('Acceptance','Acceptation'),'acceptance'],[t('Strongest complete alternative','Meilleure solution complète'),'strongestAlternative'],[t('Complete cost scope','Périmètre des coûts complets'),'costScope']]){const item=n('div',undefined,'fe-charter-field');item.append(n('strong',title),n('p',exp[key]));charter.append(item);}
+      for(const [title,key]of [[t('Question','Question'),'question'],[t('Protocol','Protocole'),'protocol'],[t('Acceptance','Acceptation'),'acceptance'],[t('Strongest complete alternative','Meilleure solution complète'),'strongestAlternative'],[t('Complete cost scope','Périmètre des coûts complets'),'costScope']]){const item=n('div',undefined,'fe-charter-field');item.append(n('strong',title),n('p',exp[key]));charter.append(item);}
       for(const source of exp.sourceSnapshot||[])charter.append(link(source.url,source.url));card.append(charter);
       const runBrief=[t('Execute this frozen FRONTIER Ω experiment within the permissions of my existing mission.','Exécutez cette expérience FRONTIER Ω figée dans les permissions de ma mission existante.'),t('Keep the acceptance criteria and strongest complete alternative unchanged. Report failures and unknown costs. Do not infer verification or a commercial result from a source report. Return the observation, evidence/artifact locations, complete costs, reuse limits and next discriminating move.','Conservez les critères d’acceptation et la meilleure solution complète. Consignez les échecs et coûts inconnus. Ne déduisez pas une vérification ou un résultat commercial d’une source. Retournez les observations, preuves et artefacts, coûts complets, limites de réutilisation et prochaine action discriminante.'),JSON.stringify({experimentId:exp.id,opportunity:exp.opportunitySnapshot.title,question:exp.question,protocol:exp.protocol,acceptance:exp.acceptance,strongestAlternative:exp.strongestAlternative,costScope:exp.costScope,sources:exp.sourceSnapshot},null,2)].join('\n\n');
       const downloadPlan=()=>saveText(JSON.stringify(exp,null,2),'FRONTIER-OMEGA-'+exp.id+'.json');
@@ -235,26 +278,33 @@ export function setupOpportunityPortfolio(member) {
       const resultLabels={supported:t('Supports the tested claim','Appuie l’affirmation testée'),challenged:t('Challenges the tested claim','Conteste l’affirmation testée'),inconclusive:t('Inconclusive','Non concluant')};
       for(const result of exp.results){const row=n('div',undefined,'fe-result');row.append(n('strong',resultLabels[result.outcome]),n('p',result.observation),n('p',t('Costs · ','Coûts · ')+result.costNote));for(const url of result.evidenceUrls)row.append(link(t('Evidence ↗','Preuve ↗'),url));if(result.retainedAssetSnapshot)row.append(n('p',t('Retained means · ','Moyen conservé · ')+result.retainedAssetSnapshot.title));if(result.reuseLimits)row.append(n('p',t('Reuse limits · ','Limites de réutilisation · ')+result.reuseLimits));if(result.missionReceipt){const receipt=n('details',undefined,'fe-return-receipt');receipt.append(n('summary',t('Original report and files','Rapport et fichiers d’origine')),n('p',result.missionReceipt.provider+' · '+result.missionReceipt.model),n('code',result.missionReceipt.reportSha256));for(const file of result.missionReceipt.retainedFiles)receipt.append(n('p',file.name+' · '+file.bytes+' bytes'),n('code',file.sha256));receipt.append(n('p',t('These identities link back to the mission. Keep its full export for the report and actual file contents.','Ces identités renvoient à la mission. Conservez son exportation complète pour le rapport et le contenu réel des fichiers.')));row.append(receipt);}card.append(row);}
       const retainedReturn=missionReturns.get(exp.id),returned=retainedReturn?.charterKey===charterKey(exp)?retainedReturn:null;
+      const resultBinding=charterKey(exp)+'\n'+(returned?.missionReceipt.reportSha256||'');
+      const savedDraft=outcomeDrafts.get(exp.id),draft=savedDraft?.binding===resultBinding?savedDraft:null;
       const resultDetails=n('details',undefined,'fe-result-form');resultDetails.id='portfolio-result-form-'+exp.id;resultDetails.append(n('summary',t('Record an outcome','Consigner un résultat')));const resultForm=n('form');const prefix='portfolio-result-'+exp.id;
+      resultDetails.open=draft?.open||false;
+      const value=(key,fallback='')=>draft?.values[prefix+'-'+key]??fallback;
       if(returned){const receipt=n('div',undefined,'fe-return-receipt');receipt.append(n('strong',t('Returned to this exact frozen plan','Retour lié à ce plan d’origine')),n('p',t('The report identity and retained file hashes stay with this observation. Review the result and select its meaning before saving.','L’identité du rapport et les empreintes des fichiers conservés restent liées à cette observation. Examinez le résultat et choisissez sa signification avant de conserver.')),n('code',returned.missionReceipt.reportSha256));resultForm.append(receipt);}
-      select(resultForm,prefix+'-outcome',t('What did the test establish?','Qu’a établi l’essai?'),Object.entries(resultLabels),'inconclusive');
-      field(resultForm,prefix+'-observation',t('Observation and comparison','Observation et comparaison'),{value:returned?.observation||'',area:true,required:true,max:4000});
-      field(resultForm,prefix+'-evidence',t('Evidence / artifact URLs, one per line','URL des preuves / artefacts, une par ligne'),{value:returned?.evidenceUrls?.join('\n')||'',area:true,max:12000});
-      field(resultForm,prefix+'-cost',t('Complete costs, effort and unknowns','Coûts complets, effort et inconnues'),{area:true,required:true,max:2400});
-      select(resultForm,prefix+'-asset',t('Link retained means, if available','Relier un moyen conservé, si disponible'),[['',t('No asset linked','Aucun actif lié')],...linkedAssets(state,o.id).map(a=>[a.id,a.title])],'');
-      field(resultForm,prefix+'-reuse',t('Where the result can be reused; what invalidates it','Où réutiliser le résultat; ce qui l’invalide'),{area:true,max:2400});
-      submit(resultForm,t('Keep this observation','Conserver cette observation'),prefix+'-save',()=>{const next=recordExperimentResult(state,exp.id,{outcome:by(prefix+'-outcome').value,observation:by(prefix+'-observation').value,evidenceUrls:by(prefix+'-evidence').value.split('\n').map(v=>v.trim()).filter(Boolean),costNote:by(prefix+'-cost').value,retainedAssetId:by(prefix+'-asset').value||undefined,reuseLimits:by(prefix+'-reuse').value,recordedAt:new Date().toISOString(),...(returned?{missionReceipt:returned.missionReceipt}:{})});missionReturns.delete(exp.id);change(next,t('Observation appended. The original test plan and earlier outcomes are preserved. Save or export the portfolio to keep this record.','Observation ajoutée. Le plan d’origine et les résultats antérieurs sont conservés. Enregistrez ou exportez le portefeuille pour garder cette fiche.'));});
+      select(resultForm,prefix+'-outcome',t('What did the test establish?','Qu’a établi l’essai?'),Object.entries(resultLabels),value('outcome','inconclusive'));
+      field(resultForm,prefix+'-observation',t('Observation and comparison','Observation et comparaison'),{value:value('observation',returned?.observation||''),area:true,required:true,max:4000});
+      field(resultForm,prefix+'-evidence',t('Evidence / artifact URLs, one per line','URL des preuves / artefacts, une par ligne'),{value:value('evidence',returned?.evidenceUrls?.join('\n')||''),area:true,max:12000});
+      field(resultForm,prefix+'-cost',t('Complete costs, effort and unknowns','Coûts complets, effort et inconnues'),{value:value('cost'),area:true,required:true,max:2400});
+      select(resultForm,prefix+'-asset',t('Link retained means, if available','Relier un moyen conservé, si disponible'),[['',t('No asset linked','Aucun actif lié')],...assetsFor(o.id).map(a=>[a.id,a.title])],value('asset'));
+      field(resultForm,prefix+'-reuse',t('Where the result can be reused; what invalidates it','Où réutiliser le résultat; ce qui l’invalide'),{value:value('reuse'),area:true,max:2400});
+      retainDraft(resultForm,resultDetails,outcomeDrafts,exp.id,resultBinding,['outcome','observation','evidence','cost','asset','reuse'].map(key=>prefix+'-'+key));
+      submit(resultForm,t('Keep this observation','Conserver cette observation'),prefix+'-save',()=>{const next=recordExperimentResult(state,exp.id,{outcome:by(prefix+'-outcome').value,observation:by(prefix+'-observation').value,evidenceUrls:by(prefix+'-evidence').value.split('\n').map(v=>v.trim()).filter(Boolean),costNote:by(prefix+'-cost').value,retainedAssetId:by(prefix+'-asset').value||undefined,reuseLimits:by(prefix+'-reuse').value,recordedAt:new Date().toISOString(),...(returned?{missionReceipt:returned.missionReceipt}:{})});missionReturns.delete(exp.id);outcomeDrafts.delete(exp.id);change(next,t('Observation appended. The original test plan and earlier outcomes are preserved. Save or export the portfolio to keep this record.','Observation ajoutée. Le plan d’origine et les résultats antérieurs sont conservés. Enregistrez ou exportez le portefeuille pour garder cette fiche.'));});
       resultDetails.append(resultForm);card.append(resultDetails);history.append(card);
     }
     panel.append(history);
-    const create=n('details',undefined,'portfolio-editor');create.id='portfolio-experiment-editor';create.open=!history.childElementCount;create.append(n('summary',t('Prepare a decisive experiment','Préparer une expérience décisive')));const form=n('form');
-    field(form,'portfolio-experiment-question',t('The question this test must resolve','La question que l’essai doit trancher'),{value:o.outcome,area:true,required:true,max:2400});
-    field(form,'portfolio-experiment-protocol',t('Inputs, procedure and observations','Entrées, procédure et observations'),{value:o.decisiveExperiment,area:true,required:true,max:4000});
-    field(form,'portfolio-experiment-acceptance',t('Acceptance and falsification criteria','Critères d’acceptation et de réfutation'),{area:true,required:true,max:4000});
-    field(form,'portfolio-experiment-alternative',t('Strongest complete alternative under the same permissions','Meilleure solution complète avec les mêmes permissions'),{value:o.strongestAlternative,area:true,required:true,max:2400});
-    field(form,'portfolio-experiment-costs',t('Costs and effort the comparison must include','Coûts et effort à inclure dans la comparaison'),{value:t('Construction, failed attempts, data and rights, execution, checking, human intervention, adaptation and maintenance. Record unknown costs explicitly.','Construction, essais échoués, données et droits, exécution, vérification, intervention humaine, adaptation et entretien. Consigner explicitement les coûts inconnus.'),area:true,required:true,max:2400});
+    const draft=experimentDrafts.get(o.id),value=(key,fallback='')=>draft?.values['portfolio-experiment-'+key]??fallback;
+    const create=n('details',undefined,'portfolio-editor');create.id='portfolio-experiment-editor';create.open=draft?.open??!history.childElementCount;create.append(n('summary',t('Prepare a decisive experiment','Préparer une expérience décisive')));const form=n('form');
+    field(form,'portfolio-experiment-question',t('The question this test must resolve','La question que l’essai doit trancher'),{value:value('question',o.outcome),area:true,required:true,max:2400});
+    field(form,'portfolio-experiment-protocol',t('Inputs, procedure and observations','Entrées, procédure et observations'),{value:value('protocol',o.decisiveExperiment),area:true,required:true,max:4000});
+    field(form,'portfolio-experiment-acceptance',t('Acceptance and falsification criteria','Critères d’acceptation et de réfutation'),{value:value('acceptance'),area:true,required:true,max:4000});
+    field(form,'portfolio-experiment-alternative',t('Strongest complete alternative under the same permissions','Meilleure solution complète avec les mêmes permissions'),{value:value('alternative',o.strongestAlternative),area:true,required:true,max:2400});
+    field(form,'portfolio-experiment-costs',t('Costs and effort the comparison must include','Coûts et effort à inclure dans la comparaison'),{value:value('costs',t('Construction, failed attempts, data and rights, execution, checking, human intervention, adaptation and maintenance. Record unknown costs explicitly.','Construction, essais échoués, données et droits, exécution, vérification, intervention humaine, adaptation et entretien. Consigner explicitement les coûts inconnus.')),area:true,required:true,max:2400});
+    retainDraft(form,create,experimentDrafts,o.id,o.id,['question','protocol','acceptance','alternative','costs'].map(key=>'portfolio-experiment-'+key));
     form.append(n('p',t('The opportunity’s current source URLs and revision are kept with this plan. Freezing a plan does not start execution.','Les URL sources et la version actuelle de la piste sont conservées avec ce plan. Fixer le plan ne lance pas l’exécution.'),'packet-meta'));
-    submit(form,t('Freeze test plan','Fixer le plan d’essai'),'portfolio-experiment-create',()=>{change(createExperiment(state,o.id,{question:by('portfolio-experiment-question').value,protocol:by('portfolio-experiment-protocol').value,acceptance:by('portfolio-experiment-acceptance').value,strongestAlternative:by('portfolio-experiment-alternative').value,costScope:by('portfolio-experiment-costs').value,sources:o.sources,createdAt:new Date().toISOString()}),t('Test plan frozen. Use your intelligence to execute it, then retain the actual result.','Plan d’essai fixé. Utilisez votre intelligence pour l’exécuter, puis conservez le résultat réel.'));showTab('experiments');});create.append(form);panel.append(create);
+    submit(form,t('Freeze test plan','Fixer le plan d’essai'),'portfolio-experiment-create',()=>{const next=createExperiment(state,o.id,{question:by('portfolio-experiment-question').value,protocol:by('portfolio-experiment-protocol').value,acceptance:by('portfolio-experiment-acceptance').value,strongestAlternative:by('portfolio-experiment-alternative').value,costScope:by('portfolio-experiment-costs').value,sources:o.sources,createdAt:new Date().toISOString()});experimentDrafts.delete(o.id);change(next,t('Test plan frozen. Use your intelligence to execute it, then retain the actual result.','Plan d’essai fixé. Utilisez votre intelligence pour l’exécuter, puis conservez le résultat réel.'));showTab('experiments');});create.append(form);panel.append(create);
   }
   function render(){
     if(!initialized)buildShell();if(!state.opportunities.some(o=>o.id===selected))selected=state.opportunities[0]?.id;
@@ -289,11 +339,11 @@ export function setupOpportunityPortfolio(member) {
       const receipt=normalizeExperimentMissionReceipt(input.missionReceipt);
       if(receipt.experiment.charterSha256!==digest||receipt.experiment.id!==exp.id||receipt.experiment.opportunityId!==exp.opportunityId||receipt.experiment.opportunityRevision!==exp.opportunityRevision)throw Error('Experiment receipt mismatch');
       if(typeof input.observation!=='string'||input.observation.length>4000||!Array.isArray(input.evidenceUrls)||input.evidenceUrls.length>30||input.evidenceUrls.some(value=>{if(typeof value!=='string'||value.length>2048)return true;try{const url=new URL(value);return !['http:','https:'].includes(url.protocol)||!!url.username||!!url.password;}catch{return true;}}))throw Error('Invalid returned observation');
-      missionReturns.set(exp.id,{charterKey:charterKey(exp),observation:input.observation,evidenceUrls:input.evidenceUrls,missionReceipt:receipt});selected=exp.opportunityId;render();showTab('experiments');by('portfolio-result-form-'+exp.id).open=true;location.hash='economic-workspace';
+      missionReturns.set(exp.id,{charterKey:charterKey(exp),observation:input.observation,evidenceUrls:input.evidenceUrls,missionReceipt:receipt});selected=exp.opportunityId;render();showTab('experiments');by('portfolio-result-form-'+exp.id).open=true;revealPortfolio('portfolio-result-'+exp.id+'-observation');
       tell(t('Returned report matched the frozen plan. Review the observation, record costs and choose the outcome before keeping it.','Le rapport correspond au plan d’origine. Examinez l’observation, consignez les coûts et choisissez le résultat avant de conserver.'));
     }catch(error){if(active()&&token===epoch){location.hash='economic-workspace';tell(error.message);}}
   });
-  window.addEventListener('frontier:member-lock',()=>{epoch++;importSerial++;missionReturns.clear();state=createPortfolio();selected=editing=editingAsset=pendingImport=undefined;brief='';root.replaceChildren();initialized=false;});
+  window.addEventListener('frontier:member-lock',()=>{epoch++;importSerial++;missionReturns.clear();clearDrafts();state=createPortfolio();selected=editing=editingAsset=pendingImport=undefined;brief='';root.replaceChildren();initialized=false;});
   window.addEventListener('frontier:member-enter',()=>{if(!initialized){state=seedPortfolio(lang);selected=state.opportunities[0]?.id;tab='opportunities';render();}});
   render();
   // A single guarded controller keeps the terminal and portfolio on the same
@@ -302,8 +352,8 @@ export function setupOpportunityPortfolio(member) {
     read(){return active()?parsePortfolio(exportPortfolio(state)):null;},
     apply(fn){if(!active())throw Error('Member workspace is locked');change(fn(parsePortfolio(exportPortfolio(state))));return parsePortfolio(exportPortfolio(state));},
     capture(record){if(!active())throw Error('Member workspace is locked');const prior=state.opportunities.find(o=>o.id===record.id);if(!prior)change(upsertOpportunity(state,record));return (prior||state.opportunities.find(o=>o.id===record.id)||state.opportunities.at(-1)).id;},
-    open(id,view='opportunities'){if(!active())return;if(id)selected=id;render();showTab(view);location.hash='economic-workspace';},
-    investigate(id){if(!active())return;selected=id;render();investigate(id);location.hash='economic-workspace';},
-    experiment(id){if(!active())return;selected=id;render();showTab('experiments');location.hash='economic-workspace';by('portfolio-experiment-question')?.focus({preventScroll:true});},
+    open(id,view='opportunities'){if(!active())return;if(id)selected=id;render();showTab(view);revealPortfolio(view==='opportunities'?'portfolio-detail':'portfolio-panel-'+view);},
+    investigate(id){if(!active())return;selected=id;render();investigate(id);revealPortfolio('portfolio-brief');},
+    experiment(id){if(!active())return;selected=id;render();showTab('experiments');const editor=by('portfolio-experiment-editor');if(editor)editor.open=true;revealPortfolio('portfolio-experiment-question');},
   };
 }
