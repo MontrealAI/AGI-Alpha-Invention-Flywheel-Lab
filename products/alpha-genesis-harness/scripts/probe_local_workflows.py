@@ -75,6 +75,16 @@ def main():
                     observations.append(observation)
         runtime = ObservedRuntime(config)
         service = WorkflowService(runtime, args.output / "workspace")
+        # Separate, actual local model discovery on reviewed public economic signals.
+        # Do not change the registered core arithmetic acceptance or release gate.
+        from bridge.economic_discovery import discover
+        feed = json.loads((ROOT / "examples/economic-discovery-feed.json").read_text())
+        record["economic_discovery"] = {"status":"NOT_TESTED","economic_mvp":"OPEN"}
+        try:
+            record["economic_discovery"] = discover(service, feed, {"provider":"local","model":args.alias})
+        except Exception as error:
+            record["economic_discovery"] = {"status":"FAILED","error":type(error).__name__,"economic_mvp":"OPEN"}
+        (args.output / "RESULT.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
         for policy in ["single-model", "actor-critic", "parallel-exploration"]:
             roles = {"builder": {"provider": "local", "model": args.alias}}
             if policy == "actor-critic":

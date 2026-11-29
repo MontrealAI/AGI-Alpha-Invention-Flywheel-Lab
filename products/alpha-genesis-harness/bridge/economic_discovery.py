@@ -1,0 +1,139 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Model-led opportunity discovery from authorized, frozen public frontier observations.
+
+Uses the same private authenticated HARNESS and local-only model boundary.
+No opportunity admission, independent source verification or commerce is inferred.
+"""
+from __future__ import annotations
+import argparse
+from datetime import date
+import hashlib
+import json
+from pathlib import Path
+import re
+
+from .adapters import Runtime, strict_json
+from .services import AccessRuntime
+from .workflows import WorkflowService, _regular, digest, encoded, require, TERMINAL
+from .economic_capture import LIMIT, exact, text, public_url
+
+SCHEMA = "frontier-discovery-feed/v1"
+FIELDS = {"source_ids", "outcome", "beneficiary", "missing_means", "enabling_advance",
+          "economic_hypothesis", "strongest_alternative", "decisive_test", "falsifier",
+          "capture_mechanism", "successor"}
+IDENT = re.compile(r"[a-z][a-z0-9-]{0,63}\Z")
+
+def validate_feed(feed):
+    exact(feed, {"schema", "as_of", "sources"}, "discovery feed")
+    require(feed["schema"] == SCHEMA, "Unknown discovery feed.")
+    as_of = date.fromisoformat(feed["as_of"])
+    require(isinstance(feed["sources"], list) and len(feed["sources"]) >= 3,
+            "Supply at least three reviewed public observations.")
+    ids = set()
+    for source in feed["sources"]:
+        exact(source, {"id", "url", "version", "observed_on", "scope", "observation"}, "frontier observation")
+        sid = source["id"]
+        require(isinstance(sid, str) and IDENT.fullmatch(sid) and sid not in ids, "Duplicate/invalid observation.")
+        ids.add(sid)
+        public_url(source["url"])
+        require(date.fromisoformat(source["observed_on"]) <= as_of, "Future observation.")
+        for name in ("version", "scope", "observation"):
+            text(source[name], name)
+    require(len(encoded(feed)) <= 16000, "Batch the public feed within the local discovery context.")
+    return ids
+
+def validate_proposals(proposals, ids):
+    exact(proposals, {"candidates"}, "opportunity proposal")
+    require(isinstance(proposals["candidates"], list) and 3 <= len(proposals["candidates"]) <= 10,
+            "Propose at least three distinct, bounded opportunities.")
+    outcomes = set()
+    for c in proposals["candidates"]:
+        exact(c, FIELDS, "opportunity hypothesis")
+        refs = c["source_ids"]
+        require(isinstance(refs, list) and refs and all(isinstance(x,str) and x in ids for x in refs)
+                and len(set(refs)) == len(refs), "Use only the supplied public observation IDs.")
+        for k in FIELDS - {"source_ids"}:
+            require(len(text(c[k],k)) <= 1000, "Keep the proposal fields concise.")
+        outcome = " ".join(c["outcome"].casefold().split())
+        require(outcome not in outcomes, "Propose distinct beneficiary outcomes.")
+        outcomes.add(outcome)
+    return proposals["candidates"]
+
+def discover(service, feed, route, *, resume=False):
+    ids = validate_feed(feed)
+    exact(route, {"provider","model"}, "local route")
+    for name in route:
+        text(route[name], name)
+    # Feed, model route and prompt are frozen in the canonical workspace.
+    objective = ("Identify three materially different, high-value productive arrangements unlocked by the advancing AI frontier. "
+                 "Search for missing productive means, not routine advisory work or an invented market. "
+                 "Use only the supplied observation IDs. Distinguish hypotheses from established outcomes. "
+                 "For each propose a beneficiary, concrete outcome, enabling advance, missing means, economic hypothesis, "
+                 "strongest complete alternative, falsifiable decisive test, falsifier, ownership/value capture mechanism, "
+                 "and a distinct successor. Don't assert revenue, access rights, consent, verified source bytes, or qualification. "
+                 "Write exactly one plain-text document opportunities.txt containing a strict JSON object with key candidates; "
+                 "each candidate must have exactly these keys: " + ", ".join(sorted(FIELDS)) +
+                 ". source_ids is an array of strings; all other fields are concise strings. "
+                 "Do not wrap the document content in Markdown. All proposals are unverified hypotheses.")
+    spec = {"objective":objective, "context":encoded(feed).decode(), "roles":{"builder":route},
+            "strategy":"single-model", "tool_permissions":["write_document","read_artifact"],
+            "acceptance":[{"kind":"document","artifact":"opportunities.txt","contains":["\"candidates\""],"min_chars":100}],
+            "max_iterations":3,"max_actions":6,"max_output_tokens":3072,"max_operations":10000,"local_only":True}
+    run_id = "wf_" + digest([SCHEMA,spec])[:24]
+    with service._lock("frontier-discovery:"+run_id):
+        if (service.root/run_id/"state.json").exists():
+            state = service.get(run_id)
+            require(state["spec"] == spec, "Frozen discovery specification changed.")
+        else:
+            state = service.create(spec,_identity=run_id)
+        if state["status"] in {"paused","interrupted"} and resume:
+            state = service.resume(run_id,background=False)
+        while state["status"] == "ready":
+            state = service.step(run_id)
+        result = {"schema":"frontier-discovery-result/v1","run_id":run_id,
+                  "feed_sha256":digest(feed),"status":state["status"],
+                  "model_calls":state["model_calls"],"request_costs":service._request_costs(state),
+                  "inference_qualifications":[e["detail"].get("qualification") for e in state["events"] if e["kind"]=="model_completed"],
+                  "economic_mvp":"OPEN", "proposals":[],
+                  "scope":"Model-proposed economic hypotheses, not independently verified research, acceptance, rights, or earnings."}
+        if state["status"] == "complete":
+            archive=service.export(run_id)
+            result["export_sha256"]=archive["sha256"]
+            raw=archive["files"].get("opportunities.txt","")
+            result["proposal_sha256"]=hashlib.sha256(raw.encode()).hexdigest()
+            try:
+                proposals=validate_proposals(strict_json(raw),ids)
+                result["proposals"]=proposals
+                result["status"]="HYPOTHESES_READY_FOR_INDEPENDENT_TEST_REGISTRATION"
+            except (ValueError, TypeError, KeyError) as err:
+                result["status"]="HOLD_INVALID_PROPOSAL"
+                result["validation_error"]=type(err).__name__
+            except Exception as err:
+                # Canonical validation refusals are BridgeErrors, not results.
+                from .adapters import BridgeError
+                if not isinstance(err,BridgeError):
+                    raise
+                result["status"]="HOLD_INVALID_PROPOSAL"
+                result["validation_error"]=err.code
+        return result
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    for name in ("workspace","config","feed"):
+        parser.add_argument("--"+name,type=Path,required=True)
+    parser.add_argument("--provider",required=True)
+    parser.add_argument("--model",required=True)
+    parser.add_argument("--resume-interrupted",action="store_true")
+    args=parser.parse_args()
+    config=strict_json(_regular(args.config,LIMIT))
+    require(config.get("local_only") is True,"Use explicitly local-only configuration.")
+    service=WorkflowService(AccessRuntime(Runtime(config),config),args.workspace)
+    try:
+        result=discover(service,strict_json(_regular(args.feed,LIMIT)),
+                        {"provider":args.provider,"model":args.model},resume=args.resume_interrupted)
+        print(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False))
+    finally:
+        service.close()
+
+if __name__=="__main__":
+    main()

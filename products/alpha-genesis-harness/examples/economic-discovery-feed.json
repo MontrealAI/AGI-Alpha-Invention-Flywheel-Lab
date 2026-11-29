@@ -1,0 +1,46 @@
+{
+  "schema": "frontier-discovery-feed/v1",
+  "as_of": "2026-11-29",
+  "sources": [
+    {
+      "id": "engineering",
+      "url": "https://www.kaggle.com/competitions/physical-engineerings-last-exam",
+      "version": "public competition overview",
+      "observed_on": "2026-11-29",
+      "scope": "Organizer announcement; reviewed summary, not downloaded dataset or verified entry rights.",
+      "observation": "Google's autonomous physical-engineering harness competition posts a USD 400,000 contingent prize pool. Engineering deliverables span civil, structural, mechanical and electrical work. Access to the 29 development tasks requires consent; 56 hidden tasks are independently evaluated. Neither a prize pool nor benchmark score is revenue."
+    },
+    {
+      "id": "engineering-frontier",
+      "url": "https://ple-bench.com/leaderboard",
+      "version": "observed November 29 organizer table",
+      "observed_on": "2026-11-29",
+      "scope": "Previously transcribed organizer aggregates; not our runs, accepted engineering work or full cost.",
+      "observation": "Same Claude Code harness: Opus 5.5 reported score 0.483 at USD 17.12/task, Gemini 4 Neon 0.519 at USD 10.71/task. New enabling model announced November 18; benchmark score is not a probability of accepted professional work. All current strong alternatives and licensed independent validation are needed."
+    },
+    {
+      "id": "quantum",
+      "url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/",
+      "version": "public competition overview",
+      "observed_on": "2026-11-29",
+      "scope": "Organizer announced terms; no entry, dataset access, submission, prize, or commercial rights verified.",
+      "observation": "Google Quantum AI's USD 150,000 contingent-prize challenge targets reversible inverse-square-root phasing, Reed-Solomon decoding and quantum chemistry block encoding. The new kickmix library verifies very large circuits classically. Complete submissions require actual verified circuits, not mathematical accuracy alone."
+    },
+    {
+      "id": "quantum-incumbent",
+      "url": "https://qarena.ai/b/invsqrt/leaderboard",
+      "version": "2026-11-17 public notebook recomputation",
+      "observed_on": "2026-11-29",
+      "scope": "Independent site re-ran official verifier under its own salt; stale November 17 snapshot; not current private leaderboard or our achievement.",
+      "observation": "For inverse-square-root phases, official reference cost Q*(Toffoli+T/4) 2,076,774; public candidate 74,797.4 (27.77x improvement), 44 qubits, all 200,540,928 shots verified. This is a much stronger comparator than the official reference. Domain x=1..3,133,452; relative phase tolerance 2^-24. Full verifier access is gated."
+    },
+    {
+      "id": "geothermal",
+      "url": "https://www.drivendata.org/competitions/306/competition-doe-gems/",
+      "version": "public competition overview",
+      "observed_on": "2026-11-29",
+      "scope": "Public funding signal; actual eligibility and rights unresolved.",
+      "observation": "DOE GEMS geothermal mapping competition posts USD 300,000 contingent prize funding for resource discovery. Current deadline is December 3, 2026. Real ground-truth validation and useful accepted geophysical outcomes, not public leaderboard scores alone, would be required."
+    }
+  ]
+}

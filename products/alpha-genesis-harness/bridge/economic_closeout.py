@@ -138,6 +138,12 @@ def assess(packet, receipt, directory):
             and a["artifact_sha256"] in candidate["s2_inherited"]["artifact_sha256"].values()
             and b["artifact_sha256"] in candidate["s2_inherited"]["artifact_sha256"].values(),
             "Delivery does not bind the retained and successor assets.")
+    # Require the exact predecessor artifact to be exercised by the accepted
+    # held-out successor, not merely copied into the successor inventory.
+    for arm, expected in (("s1", a["artifact_sha256"]), ("s2_inherited", a["artifact_sha256"]), ("s2_inherited", b["artifact_sha256"])):
+        names = {name for name, h in candidate[arm]["artifact_sha256"].items() if h == expected}
+        exercised = {row["artifact"] for row in candidate[arm]["holdout"]["cases"] if row["passed"] is True}
+        require(bool(names & exercised), "Attested artifact was not exercised by the passed holdout.")
     require(a["outcome"] == candidate["outcome"] and b["outcome"] == candidate["successor_outcome"]
             and a["outcome"] != b["outcome"], "Successor must be a distinct registered accepted activity.")
     index = read_index(directory, packet["evidence"])
