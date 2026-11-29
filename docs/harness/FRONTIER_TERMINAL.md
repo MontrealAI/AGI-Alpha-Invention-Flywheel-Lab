@@ -30,6 +30,8 @@ The mission handoff binds the original experiment ID, opportunity revision and f
 
 Once activated, an experiment-bound assisted brief stays readable and read-only. **Edit as ordinary mission** opens the existing revision flow and detaches the changed work from the frozen comparison; ordinary mission briefs remain editable. If a complete frozen plan exceeds the existing 24 KiB My Frontier brief transport, the interface offers its full download for the member's assistant and later manual outcome recording. It does not silently drop the handoff, truncate acceptance criteria or change the charter to fit.
 
+Continuing without new instructions preserves the frozen experiment binding. Submitting a custom follow-up creates an ordinary detached revision before adding that instruction, even if its wording appears compatible with the plan. The interface explains this beside the field and on submission. It does not infer whether arbitrary prose changes acceptance; earlier bound revisions and reports remain intact.
+
 An opportunity can then propose a successor using linked retained means. Parent relationships describe lineage. They do not prove that the predecessor enabled or financed the successor; that claim still needs a fresh accepted outcome and the appropriate matched comparison. Save or export the portfolio explicitly to preserve opportunities, experiments and observations across sessions.
 
 ## Source watch and freshness

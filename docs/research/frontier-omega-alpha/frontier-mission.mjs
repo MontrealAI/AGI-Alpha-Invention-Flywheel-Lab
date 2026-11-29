@@ -155,9 +155,11 @@ export function reviseMission(mission, ambition, {experiment = null} = {}) {
 
 export function addMissionInstruction(mission, instruction) {
   need(text(instruction, maxInstructionBytes), 'MISSION_INSTRUCTION');
-  const at = timestamp(mission.updatedAt);
-  const turns = [...(mission.turns ?? []), {revision: mission.revision, instruction, at}];
-  return update(continueMission(mission), {turns}, at);
+  // New prose can change the comparison; only no-new-text continuation keeps a frozen charter.
+  const current = missionExperiment(mission) ? reviseMission(mission, mission.ambition) : mission;
+  const at = timestamp(current.updatedAt);
+  const turns = [...(current.turns ?? []), {revision: current.revision, instruction, at}];
+  return update(continueMission(current), {turns}, at);
 }
 
 function validDocuments(value) {

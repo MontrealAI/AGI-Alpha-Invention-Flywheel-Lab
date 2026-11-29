@@ -809,6 +809,57 @@ async function economyMissionReturn(page,experiment) {
   const reportText='Browser test fixture, not an observed discovery. The proposed arrangement has not established its acceptance criteria. Compare the strongest complete alternative before proceeding.';
   await page.locator('#mission-reply').fill(reportText);await page.locator('#mission-import-reply').click();
   await page.waitForFunction(()=>document.getElementById('frontier-mission-panel').dataset.state==='review');
+  const followUpCheckpoint=async()=>{
+    await destination(page,'mv-results');
+    if(!await page.locator('#mission-keeper').evaluate(node=>node.open))await page.locator('#mission-keeper > summary').click();
+    const download=page.waitForEvent('download');await page.locator('#mission-export').click();
+    const value=JSON.parse(await readFile(await (await download).path(),'utf8'));
+    assert.equal(value.sha256,fixtureDigest(value.mission));return value;
+  };
+  const beforeFollowUp=await followUpCheckpoint(),priorBoundReport=beforeFollowUp.mission.reports.at(-1);
+  assert.equal(priorBoundReport.experiment.charterSha256,charterSha256);
+  await destination(page,'my-frontier');assert.equal(await page.locator('#mission-follow-up').inputValue(),'');
+  await page.locator('#mission-continue-assisted').click();await page.locator('#mission-prompt').waitFor({state:'visible'});
+  assert.equal(await page.locator('#mission-prompt').isEditable(),false,'Continue without new instructions preserves the frozen experiment');
+  assert.equal(await page.locator('#mission-technical').isChecked(),false);
+  assert.equal(await page.locator('#mission-history-share').isVisible(),true,'a read-only readable brief retains the explicit history control');
+  const continued=await followUpCheckpoint();
+  assert.equal(continued.mission.revision,beforeFollowUp.mission.revision);
+  assert.equal(continued.mission.revisions.at(-1).experiment.charterSha256,charterSha256);
+  assert.ok(continued.mission.request.context.some(value=>value.startsWith('FRONTIER_EXPERIMENT_BINDING ')&&value.includes(charterSha256)));
+  assert.deepEqual(continued.mission.reports,beforeFollowUp.mission.reports);
+  await destination(page,'my-frontier');
+  assert.equal(await page.locator('#mission-experiment-follow-up-notice').isVisible(),true);
+  const customFollowUp='Browser fixture: replace the acceptance criteria with a different comparison. This custom instruction must open ordinary work outside the frozen experiment.';
+  await page.locator('#mission-follow-up').fill(customFollowUp);await page.locator('#mission-follow-up-form button').click();
+  await page.waitForFunction(value=>document.getElementById('frontier-mission-panel').dataset.state==='waiting'&&document.getElementById('mission-prompt').value.includes(value),customFollowUp);
+  assert.equal(await page.locator('#mission-prompt').isEditable(),true,'a custom follow-up must detach the old frozen instructions');
+  assert.equal(await page.locator('#mission-experiment-binding-notice').isVisible(),true);
+  await page.locator('#mission-reply').fill('Browser fixture only. This later report answers the custom follow-up and is not an observation under the earlier frozen plan.');
+  await page.locator('#mission-import-reply').click();
+  await page.waitForFunction(()=>document.getElementById('frontier-mission-panel').dataset.state==='review');
+  assert.equal(await page.locator('#mission-record-experiment').count(),0);
+  const afterFollowUp=await followUpCheckpoint();
+  assert.equal(afterFollowUp.mission.revision,beforeFollowUp.mission.revision+1);
+  assert.deepEqual(afterFollowUp.mission.revisions.slice(0,beforeFollowUp.mission.revisions.length),beforeFollowUp.mission.revisions);
+  assert.deepEqual(afterFollowUp.mission.reports.slice(0,beforeFollowUp.mission.reports.length),beforeFollowUp.mission.reports);
+  assert.equal(fixtureDigest(afterFollowUp.mission.reports.find(row=>row.runId===priorBoundReport.runId)),fixtureDigest(priorBoundReport));
+  assert.equal(Object.hasOwn(afterFollowUp.mission.revisions.at(-1),'experiment'),false);
+  assert.equal(Object.hasOwn(afterFollowUp.mission.reports.at(-1),'experiment'),false);
+  assert.equal(Object.hasOwn(afterFollowUp.mission.reports.at(-1),'requestId'),false);
+  assert.equal(afterFollowUp.mission.request.context.some(value=>value.startsWith('FRONTIER_EXPERIMENT_BINDING ')),false);
+  await destination(page,'economic-workspace');
+  const afterCustomFollowUp=(await portfolioDownload(page)).experiments.find(row=>row.id===experiment.id);
+  assert.deepEqual(frozenCharter(afterCustomFollowUp),charter);assert.deepEqual(afterCustomFollowUp.results,[]);
+  await destination(page,'my-frontier');await page.locator('#mission-new').click();
+  await page.locator('#frontier-mission-panel').waitFor({state:'hidden'});
+  await destination(page,'economic-workspace');await page.locator('#portfolio-tab-experiments').click();
+  await card.getByRole('button',{name:'Use my intelligence →',exact:true}).click();
+  await page.waitForFunction(value=>document.getElementById('goal-text').value===value,stagedPrompt);
+  await page.locator('#goal-submit').click();await page.locator('#mission-prompt').waitFor({state:'visible'});
+  assert.equal(await page.locator('#mission-prompt').isEditable(),false);
+  await page.locator('#mission-reply').fill(reportText);await page.locator('#mission-import-reply').click();
+  await page.waitForFunction(()=>document.getElementById('frontier-mission-panel').dataset.state==='review');
   const fileText='Browser fixture only\nFrozen acceptance was not met in this authored transport example.\nNo measured economic or scientific outcome is asserted.\n';
   await page.locator('#mission-deliverable-import').setInputFiles({name:'economy-comparison-fixture.txt',mimeType:'text/plain',buffer:Buffer.from(fileText)});
   await page.waitForFunction(()=>document.getElementById('mission-deliverable-list').textContent.includes('economy-comparison-fixture.txt'));
@@ -979,7 +1030,9 @@ async function futureEconomyUI(browser,language,width) {
       exactCustomObjective:true,sourceBoundComposition:true,canonicalPortfolioCapture:true,stableConstructionIdentity:true,explicitPersistence:true,
       frozenCharterPreserved:true,challengedObservationAppended:true,hypothesisEvidencePreserved:true,
       missionRoundTrip:!!missionReturn,editedHandoffUnbound:!!missionReturn,boundPromptReadOnly:!!missionReturn,
-      explicitOrdinaryRevisionUnbound:!!missionReturn,missionReceiptHashesMatched:!!missionReturn,collidingCharterRefused:!!missionReturn,
+      explicitOrdinaryRevisionUnbound:!!missionReturn,noTextContinueKeepsBinding:!!missionReturn,
+      customFollowUpUnbound:!!missionReturn,priorBoundReportPreserved:!!missionReturn,
+      missionReceiptHashesMatched:!!missionReturn,collidingCharterRefused:!!missionReturn,
       lockClearsDrafts:true,explicitRestore:true,noExternalRequests:true,fixture:'Authored browser observations only; no live discovery or economic outcome asserted'});
   } finally { await page.close(); }
 }

@@ -318,6 +318,16 @@ export function setupMissionConsole(member, shell) {
   editBoundBrief.addEventListener('click', () => { if (active()) node('mission-revise').click(); });
   boundBriefNotice.append(boundBriefMessage, editBoundBrief);
   node('mission-prompt').after(boundBriefNotice);
+  const experimentFollowUpNotice = document.createElement('p');
+  experimentFollowUpNotice.id = 'mission-experiment-follow-up-notice';
+  experimentFollowUpNotice.className = 'packet-meta';
+  experimentFollowUpNotice.hidden = true;
+  experimentFollowUpNotice.textContent = language === 'fr'
+    ? 'Une nouvelle consigne ouvre une révision ordinaire, distincte du plan figé. Poursuivre l’enquête sans nouvelle consigne conserve le plan d’origine.'
+    : 'A new instruction opens an ordinary revision, separate from the frozen plan. Continuing the investigation without a new instruction preserves the original plan.';
+  node('mission-follow-up').after(experimentFollowUpNotice);
+  const followUpButton = node('mission-follow-up-form').querySelector('button[type="submit"]');
+  const followUpLabel = followUpButton.textContent;
 
   function showSetup() {
     if (mission) {
@@ -919,6 +929,13 @@ export function setupMissionConsole(member, shell) {
     if (node('mission-files').parentElement !== filesSlot) filesSlot.append(node('mission-files'));
     renderFiles();
     show('mission-follow-up-form', Boolean(mission && mission.status !== 'canceled'));
+    const boundExperiment = Boolean(missionExperiment(mission));
+    experimentFollowUpNotice.hidden = !boundExperiment;
+    followUpButton.textContent = boundExperiment
+      ? language === 'fr' ? 'Poursuivre comme mission ordinaire' : 'Continue as ordinary mission'
+      : followUpLabel;
+    if (boundExperiment) node('mission-follow-up').setAttribute('aria-describedby', experimentFollowUpNotice.id);
+    else node('mission-follow-up').removeAttribute('aria-describedby');
     show('mission-dialogue', Boolean(mission?.turns?.length));
     node('mission-dialogue-list').replaceChildren(...(mission?.turns ?? []).map(turn => {
       const item = document.createElement('li');
@@ -1551,6 +1568,7 @@ export function setupMissionConsole(member, shell) {
   function continueFromHere(instruction) {
     if (!active() || !mission) return;
     try {
+      const detachedExperiment = Boolean(instruction && missionExperiment(mission));
       const next = instruction ? addMissionInstruction(mission, instruction) : continueMission(mission);
       const last = currentReport();
       const preferred = mission.run?.provider === 'assisted' || last?.provider === 'assisted' ? 'assisted' : last?.model;
@@ -1561,6 +1579,14 @@ export function setupMissionConsole(member, shell) {
           mission = continueMission(stopped);
         } else mission = next;
         node('mission-follow-up').value = '';
+        if (detachedExperiment) {
+          clearBindingNotice();
+          node('mission-status').after(bindingNotice);
+          bindingNotice.textContent = language === 'fr'
+            ? 'Cette nouvelle consigne ouvre une révision ordinaire. Le plan figé et ses résultats précédents sont conservés; ce nouveau travail ne lui sera pas associé.'
+            : 'This new instruction opens an ordinary revision. The frozen plan and its earlier results are preserved; this new work will not be attached to it.';
+          bindingNotice.hidden = false;
+        }
         render();
         activateWork({preferred,continuation:true});
       }, {stopWork:true});

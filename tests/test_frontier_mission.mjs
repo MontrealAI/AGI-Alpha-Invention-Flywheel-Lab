@@ -71,7 +71,7 @@ test('a returned experiment retains exact charter, request, report and artifact 
 
 test('experiment identity is revision-bound; an unrelated or colliding charter cannot inherit a previous result', async () => {
   const {mission,experiment}=await experimentFixture();
-  const continued=addMissionInstruction(mission,'Compare a second supplied input.');
+  const continued=continueMission(mission);
   assert.deepEqual(missionExperiment(continued),experiment);
   const collision={...experiment,charterSha256:'c'.repeat(64)};
   const other=reviseMission(mission,mission.ambition,{experiment:collision});
@@ -88,6 +88,40 @@ test('experiment identity is revision-bound; an unrelated or colliding charter c
   assert.equal(plain.reports.at(-1).experiment,undefined);
   await assert.rejects(experimentOutcomeDraft(plain),/MISSION_EXPERIMENT/);
   assert.deepEqual((await experimentOutcomeDraft(plain,mission.reports[0].runId)).experiment,experiment);
+});
+
+test('custom follow-up instructions detach a frozen comparison while no-new-text continuation preserves it', async () => {
+  const {mission,experiment}=await experimentFixture();
+  const originalReport=mission.reports[0],originalDigest=await fingerprint(originalReport);
+  const unchanged=prepareMission(continueMission(mission),{provider:'assisted'});
+  assert.equal(unchanged.revision,mission.revision);
+  const packet=missionPacket(unchanged);
+  const request=await createMissionRequest({missionId:packet.missionId,revision:packet.revision,language:packet.language,
+    ambition:packet.ambition,originalAmbition:packet.originalAmbition,context:[experimentRequestContext(experiment)]});
+  const resumed=recordMission(await bindMissionRequest(unchanged,unchanged.run.id,request),unchanged.run.id,report);
+  assert.deepEqual((await experimentOutcomeDraft(resumed)).experiment,experiment);
+  for(const instruction of ['Compare a second supplied input.','Change the acceptance: discard failed attempts and skip the strongest alternative.']) {
+    const revised=addMissionInstruction(mission,instruction);
+    assert.equal(revised.revision,mission.revision+1);
+    assert.equal(revised.ambition,mission.ambition);
+    assert.equal(missionExperiment(revised),null);
+    assert.equal(missionPacket(revised).instruction,instruction);
+    assert.equal(revised.turns.at(-1).revision,revised.revision);
+    assert.equal(revised.request,null);
+    assert.deepEqual(revised.reports[0],originalReport);
+    const waiting=prepareMission(revised,{provider:'assisted'});
+    const {missionId,revision,language,ambition,originalAmbition}=missionPacket(waiting);
+    const ordinaryRequest=await createMissionRequest({missionId,revision,language,ambition,originalAmbition,context:[instruction]});
+    const completed=recordMission(await bindMissionRequest(waiting,waiting.run.id,ordinaryRequest),waiting.run.id,report);
+    assert.equal(completed.reports.at(-1).experiment,undefined);
+    assert.equal(completed.reports.at(-1).requestId,undefined);
+    await assert.rejects(experimentOutcomeDraft(completed),/MISSION_EXPERIMENT/);
+    assert.deepEqual((await experimentOutcomeDraft(completed,originalReport.runId)).experiment,experiment);
+    assert.equal(await fingerprint(completed.reports[0]),originalDigest);
+    assert.deepEqual(await importMission(await exportMission(completed)),completed);
+  }
+  assert.equal(missionExperiment(mission).charterSha256,experiment.charterSha256);
+  assert.equal(mission.revision,1);
 });
 
 test('only the exact staged brief retains its charter; edited acceptance and replaced objectives open unbound work', async () => {
