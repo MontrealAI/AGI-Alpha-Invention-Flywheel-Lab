@@ -20,6 +20,7 @@ import frontier_public_watch as watch
 import frontier_member_value as member
 import frontier_member_first as editions
 import frontier_opportunity_capture as capture
+import frontier_terminal_feed as terminal
 
 
 INBOX_ANCHOR = '5db5637d42c0f675cc7689674d5db7ceb91930da'
@@ -376,8 +377,10 @@ def mission_context(ledger, opportunity, value, revision, mission_assets):
 def prepare(output, revision, event, run, request=source_with_retry):
     previous, cache = public_checkpoint(request) if event != 'pull_request' else ({}, {})
     holds = watch.parse_holds(watch.HOLDS.read_bytes())
+    inbox_revisions = list(history(BRANCH, INBOX_ANCHOR, watch.INBOX_FILE, 4096))
+    inbox_head = git('rev-parse', BRANCH).decode().strip()
     references, selected, rejected = read_inbox_history(
-        history(BRANCH, INBOX_ANCHOR, watch.INBOX_FILE, 4096), holds, request, cache)
+        inbox_revisions, holds, request, cache)
     editorial = editorial_history(history(revision, EDITORIAL_ANCHOR, EDITORIAL_PATH, site.POSSIBILITY_MAX_BYTES))
     ledger = assemble(editorial, references)
     opportunity_raw, opportunity = capture.source_study()
@@ -387,6 +390,13 @@ def prepare(output, revision, event, run, request=source_with_retry):
         raise ValueError('Public ledger exceeds the supported single-file transfer limit')
     directory = output / 'frontier-omega-alpha'
     sealed = digest(raw)
+    feed = terminal.prepare(inbox_revisions, references, ledger, holds,
+                            revision=revision, run=run, head=inbox_head, request=request,
+                            previous=terminal.checkpoint(previous, request))
+    feed_raw = canonical_json(feed)
+    if len(feed_raw) > terminal.MAX_BYTES:
+        raise ValueError('Selected terminal references exceed the supported transfer size')
+    (directory / terminal.ASSET).write_bytes(feed_raw)
     member_view, member_pages, member_digest = member.prepare(directory, ledger, sealed, run,
         previous.get('member_first'), lambda prior: editions.witnessed_run(prior, request),
         promote=event == 'schedule')
@@ -429,6 +439,8 @@ def prepare(output, revision, event, run, request=source_with_retry):
                'content_updated_at': ledger['updated_at'], 'ledger_sha256': sealed,
                'opportunity_capture_sha256': digest(opportunity_raw),
                'member_value_sha256': member_digest, 'mission_context_sha256': digest(context_raw),
+               'terminal_feed_sha256': digest(feed_raw),
+               'terminal_asset_sha256': terminal.asset_hashes(directory),
                'member_first': member_view['member_first'],
                'public_capability_sha256': {v['download']: v['sha256'] for v in member_view['capabilities'].values()},
                'records': len(ledger['records']), 'states': dict(Counter(row['state'] for row in ledger['records'])),
@@ -460,7 +472,8 @@ def prepare(output, revision, event, run, request=source_with_retry):
         release['latest_accepted_reference'] = {key: newest[key] for key in ('publisher_commit', 'observed_at')}
     site.validate(output, staged=True)
     (directory / RELEASE).write_bytes(canonical_json(release))
-    print(json.dumps({'inbox_head': git('rev-parse', BRANCH).decode().strip(), 'rejected': rejected,
+    print(json.dumps({'inbox_head': inbox_head, 'rejected': rejected,
+                      'terminal_feed_status': feed['status'], 'terminal_feed_counts': feed['counts'],
                       'records': release['records'], 'states': release['states'], 'ledger_sha256': sealed}), file=sys.stderr)
     return release, not same_deployment(release, previous)
 
@@ -475,6 +488,8 @@ def verify_live(expected, revision, run, request=source_with_retry):
     if digest(raw) != expected:
         raise ValueError('Live ledger bytes do not match')
     ledger = json.loads(raw)
+    if revision or 'terminal_feed_sha256' in release or 'terminal_asset_sha256' in release:
+        terminal.verify_release(release, request)
     has_opportunity = 'opportunity_capture_sha256' in release
     if has_opportunity != ('opportunity_capture' in ledger):
         raise ValueError('Opportunity capture release and Atlas disagree')

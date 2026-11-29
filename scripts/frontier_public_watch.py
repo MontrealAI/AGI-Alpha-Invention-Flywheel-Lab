@@ -2,7 +2,7 @@
 """Stage versioned public references from the FRONTIER watch inbox."""
 
 from base64 import b64decode
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from hashlib import sha1, sha256
 from html import escape
 from html.parser import HTMLParser
@@ -177,18 +177,21 @@ class PaperMetadata(HTMLParser):
             self.citation = None
 
 
-def evidence(item, request=fetch):
+def evidence_metadata(item, request=fetch):
+    """Validate an exact public version and retain the primary response identity."""
     source, ref = item['source'], item['ref']
     if source == 'arxiv':
         url = 'https://arxiv.org/abs/' + ref
         metadata = PaperMetadata(ref)
-        metadata.feed(request(url, 256_000).decode('utf-8'))
+        raw = request(url, 256_000)
+        metadata.feed(raw.decode('utf-8'))
         metadata.close()
         record = metadata.fields
         if record['citation_arxiv_id'] not in (ARXIV.fullmatch(ref)[1], ref) or not metadata.version_confirmed:
             raise ValueError('arXiv did not confirm the exact requested version')
         title = record['citation_title']
         published = date.fromisoformat(record['citation_online_date'].replace('/', '-')).isoformat()
+        published_at, precision = published, 'day'
     else:
         repository = SOURCES[source]
         tag = quote(ref, safe='')
@@ -198,13 +201,24 @@ def evidence(item, request=fetch):
         if release['tag_name'] != ref or release['draft'] is not False or not release['published_at']:
             raise ValueError('The release is unavailable or does not match its tag')
         title = f'{repository} · {ref}'
-        published = datetime.fromisoformat(release['published_at']).date().isoformat()
+        when = datetime.fromisoformat(release['published_at'])
+        if when.tzinfo is None:
+            raise ValueError('Release publication time has no timezone')
+        published_at = when.astimezone(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+        published, precision = published_at[:10], 'second'
     if any(category(char) == 'Cf' for char in title):
         raise ValueError('Unexpected source title format')
     title = ' '.join(title.split())
     if not title or len(title) > 250 or any(ord(char) < 32 for char in title):
         raise ValueError('Unexpected source title length')
-    return title, url, published
+    return {'title': title, 'url': url, 'source_date': published,
+            'source_published_at': published_at, 'source_published_precision': precision,
+            'primary_sha256': sha256(raw).hexdigest()}
+
+
+def evidence(item, request=fetch):
+    record = evidence_metadata(item, request)
+    return record['title'], record['url'], record['source_date']
 
 
 def read_inbox(request=fetch):

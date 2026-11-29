@@ -91,6 +91,11 @@ EXPERIENCE_VISUALS_ASSETS = tuple(
 )
 ASSETS += (
     'frontier-omega-alpha/frontier.css',
+    'frontier-omega-alpha/frontier-terminal.mjs',
+    'frontier-omega-alpha/frontier-terminal-core.mjs',
+    'frontier-omega-alpha/frontier-terminal-editorial.mjs',
+    'frontier-omega-alpha/frontier-terminal.css',
+    'frontier-omega-alpha/experience-visuals/terminal-observatory.webp',
     'frontier-omega-alpha/double-flywheel.mjs',
     'frontier-omega-alpha/conclave-door.mjs',
     'frontier-omega-alpha/conclave-edition.mjs',
@@ -184,6 +189,7 @@ POSSIBILITY_PAGES = frozenset({'frontier-omega-alpha/index.html', 'frontier-omeg
 POSSIBILITY_MARKER = '<!-- FRONTIER_POSSIBILITY_RECORDS -->'
 POSSIBILITY_MAX_BYTES = 256_000
 ATLAS_OUTPUTS = frozenset({
+    'frontier-omega-alpha/frontier-feed.json',
     'frontier-omega-alpha/atlas-ledger.json', 'frontier-omega-alpha/atlas-release.json',
     'frontier-omega-alpha/member-value.json', 'frontier-omega-alpha/endpoint-evidence-screen-1.0.0.zip',
     'frontier-omega-alpha/noaa-archive-point-1.0.0.zip',

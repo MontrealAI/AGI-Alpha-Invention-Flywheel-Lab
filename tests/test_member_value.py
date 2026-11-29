@@ -76,9 +76,9 @@ class MemberValueTests(unittest.TestCase):
                 self.assertEqual(html[language].count('href="#opportunity-capture"'), 1)
                 self.assertIn('id="goal-form"', html[language])
                 views = re.findall(r'<section\b[^>]*\bid="([^"]+)"[^>]*\bdata-member-view(?:\s|>)', html[language])
-                self.assertEqual(len(views), 8)
+                self.assertEqual(len(views), 9)
                 self.assertEqual(set(views), {
-                    'my-frontier', 'double-flywheel', 'mv-earlier', 'economic-workspace',
+                    'frontier-terminal', 'my-frontier', 'double-flywheel', 'mv-earlier', 'economic-workspace',
                     'mv-tools', 'my-intelligence', 'mv-results', 'economic-discovery-lab',
                 })
                 self.assertIn('href="#economic-discovery-lab"', html[language])

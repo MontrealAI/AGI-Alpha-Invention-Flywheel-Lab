@@ -218,6 +218,18 @@ export function setupOpportunityPortfolio(member) {
     renderOpportunities();renderMeans();renderFrontier();renderCompete();showTab(tab);
     if(!brief)by('portfolio-brief-panel').hidden=true;
   }
+  window.addEventListener('frontier:terminal-capture',event=>{
+    if(!active())return;
+    try {
+      const incoming=createPortfolio({opportunities:[event.detail?.opportunity]}).opportunities[0];
+      const prior=state.opportunities.find(o=>o.id===incoming.id);
+      if(!prior)change(upsertOpportunity(state,incoming));
+      selected=incoming.id;editing=undefined;showTab('opportunities');render();
+      tell(prior
+        ? t('Opened your existing opportunity. Its evidence, version and judgments are preserved.','Piste existante ouverte. Ses preuves, sa version et vos jugements sont conservés.')
+        : t('Opportunity kept in this session with its sources and proposed capture route. Save or export the portfolio to retain it.','Piste conservée dans cette session avec ses sources et sa voie de création de valeur proposée. Enregistrez ou exportez le portefeuille pour la conserver.'));
+    } catch { tell(t('The opportunity could not be retained. Review its source record.','La piste n’a pas pu être conservée. Examinez sa fiche source.')); }
+  });
   window.addEventListener('frontier:portfolio-retain',event=>{
     if(!active())return;const o=event.detail;if(!o||typeof o.title!=='string'||typeof o.hypothesis!=='string')return;
     openEditor({title:o.title.slice(0,160),outcome:o.hypothesis.slice(0,2400),productiveMeans:typeof o.productiveAsset==='string'?o.productiveAsset.slice(0,2400):'',evidenceKind:'hypothesis',evidenceNote:t('Retained from returned assistant research. Review the original sources and limits.','Conservé depuis une recherche retournée par un assistant. Examinez les sources originales et les limites.')});
