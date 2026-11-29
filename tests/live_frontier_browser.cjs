@@ -47,6 +47,12 @@ async function publicAtlas(browser, language, width) {
     assert.equal(await page.locator('#club-form').isVisible(), false);
     assert.match(await page.locator('h1').innerText(), /Member First Ω/i);
     assert.equal(await page.locator('.entry-pillars li').count(), 4);
+    const vision = page.locator('#productive-intelligence');
+    assert.equal(await vision.locator('.omega-cycle').count(), 2);
+    assert.equal(await vision.locator('.omega-cycle-steps li').count(), 12);
+    assert.deepEqual(await vision.locator('.omega-journey-link').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))), ['#possibility-shifts', '#access', '#access']);
+    assert.equal(await vision.locator('.omega-evidence a').getAttribute('href'), '#research');
+    assert.equal(await vision.locator('.omega-vision-art img').getAttribute('alt'), '');
     const viewport = await page.evaluate(() => {
       const entrance = document.getElementById('access');
       const atlas = document.getElementById('possibility-shifts');
@@ -1854,6 +1860,7 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('[data-member-view]:visible').count(), 1);
     assert.equal(await page.locator('.mf-destinations [aria-current="page"]').getAttribute('href'), '#my-frontier');
     assert.equal(await page.locator('#mf-quick-run').isVisible(), false);
+    assert.deepEqual(await page.locator('#goal-form + .mv-links a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))), ['#mv-earlier', '#economic-workspace', '#opportunity-capture']);
     assert.match(await page.locator('#goal-submit').innerText(), /Activate FRONTIER Ω|Activer FRONTIER Ω/u);
     await capture(page, language, width, 'arrival-token');
     const goalInput = await page.locator('#goal-text').boundingBox();

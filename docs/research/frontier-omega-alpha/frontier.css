@@ -1097,3 +1097,33 @@ body:has(#member:not([hidden]):not([data-public-view])) #main > :not(#member) { 
 @media(max-width:900px){.portfolio-heading{grid-template-columns:1fr;}.portfolio-heading h3{max-width:30ch;}.portfolio-stats{grid-column:1;grid-row:auto;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:.5rem;}.portfolio-stats>div{display:grid;gap:.4rem;align-content:start;}.portfolio-layout{grid-template-columns:1fr;}.portfolio-list{grid-template-columns:repeat(3,minmax(0,1fr));}.portfolio-opportunity{padding:.8rem;}.portfolio-opportunity strong{font-size:1.2rem;}.portfolio-opportunity>span:not(.portfolio-badge){display:none;}}
 @media(max-width:650px){.portfolio-public-grid,.portfolio-asset-grid,.portfolio-form-grid,.portfolio-facts{grid-template-columns:1fr;}.portfolio-public-grid{gap:1.5rem;}.portfolio-tabs{grid-template-columns:repeat(2,minmax(0,1fr));}.portfolio-list{grid-template-columns:1fr;}.portfolio-opportunity{gap:.4rem;}.portfolio-opportunity strong{font-size:1.4rem;}.portfolio-opportunity>span:not(.portfolio-badge){display:block;}.portfolio-heading h3{font-size:2rem;}.portfolio-stats strong{font-size:2.2rem;}.portfolio-stats span{font-size:.73rem;}.opportunity-portfolio .mv-actions{align-items:stretch;}.portfolio-detail>.mv-actions>.entry-button{width:100%;}.opportunity-portfolio{padding:1rem;border-radius:.75rem;}.portfolio-detail{padding:1rem;}.portfolio-public-close{display:block;}.portfolio-public-close a{display:block;margin-top:1rem;}}
 @media(prefers-reduced-motion:reduce){.opportunity-portfolio *{scroll-behavior:auto;}}
+
+
+/* FRONTIER Ω: a readable, no-script explanation of the two compounding loops. */
+.entry-sky{background-image:linear-gradient(0deg,#140e22 0%,#160e24f5 20%,#19102766 80%),radial-gradient(ellipse at 50% 26%,#170d2be3 0%,#180d2c80 49%,#190d2c36 85%),url("../conclave-visuals/arrival.webp");}
+.entry-hook{max-width:76ch;}
+.entry-portal{background:radial-gradient(ellipse at 100% 0,#56326b7a,transparent 65%),linear-gradient(155deg,#291b37,#160f21 78%);border-radius:12px;box-shadow:0 16px 44px #0b071176;}
+.entry-button{border-radius:6px;}
+.omega-vision>h2{max-width:25ch;}
+.omega-vision-art{margin:2rem 0 1rem;border:1px solid #8c695d;border-radius:16px;overflow:hidden;background:#11091c;}
+.omega-vision-art img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center;}
+.omega-vision-art figcaption{padding:.65rem 1rem;color:#d8c8df;font-size:.78rem;}
+.omega-cycles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-block:1.5rem;}
+.omega-cycle{min-width:0;border:1px solid #75558e;border-radius:12px;padding:clamp(1rem,2.5vw,1.7rem);background:radial-gradient(ellipse at 90% 0,#59357550,transparent 70%),#160f24;}
+.omega-cycle-economy{border-color:#96724d;background:radial-gradient(ellipse at 90% 0,#7953304d,transparent 70%),#1c1423;}
+.omega-cycle h3,.omega-journeys-title{font:400 clamp(1.55rem,3vw,2.4rem)/1.15 var(--serif);color:#f9e2b9;}
+.omega-cycle-steps{list-style:none;display:grid;gap:.5rem;padding:0;margin:1rem 0;}
+.omega-cycle-steps li{position:relative;color:#f2e9fb;padding:.65rem .8rem .65rem 1.1rem;border:1px solid #795c9170;background:#100a1d;border-radius:6px;font-size:.91rem;}
+.omega-cycle-economy .omega-cycle-steps li{border-color:#9c754d85;background:#1b1220;}
+.omega-cycle-steps li:not(:last-child)::after{content:"↓";color:#e4ba78;position:absolute;z-index:1;left:1.1rem;bottom:-.82rem;font-size:.85rem;line-height:1;}
+.omega-cycle-steps li:last-child{border-color:#dcb677;color:#ffe1a4;font-weight:650;}
+.omega-cycle p,.omega-coupling{font-size:.92rem;line-height:1.65;color:#e1d2e8;}
+.omega-coupling{margin:1.1rem 0 2.7rem;padding:1rem 1.15rem;border-left:2px solid #dfb777;background:#21162d;}
+.omega-journeys{gap:1rem;margin-block:1.4rem 2rem;}
+.omega-journeys article{display:flex;flex-direction:column;border:1px solid #624d71;border-top-color:#b99566;border-radius:10px;padding:1.15rem;background:#181023;min-width:0;}
+.omega-journeys h4{font:400 clamp(1.35rem,2.5vw,1.8rem)/1.2 var(--serif);margin:.75rem 0;color:#ffedca;}
+.omega-journey-link{display:inline-flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:auto;padding:.8rem 0 0;min-height:44px;color:#f9dca3;font-size:.86rem;line-height:1.4;overflow-wrap:anywhere;}
+.omega-journey-link span{color:inherit;letter-spacing:normal;}
+.omega-evidence{padding:1rem 1.1rem;border:1px solid #5b4768;border-radius:8px;background:#130e1c;margin-bottom:1.5rem;font-size:.9rem;line-height:1.65;color:#dacde3;}
+.omega-evidence a{display:inline-flex;align-items:center;min-height:44px;color:#edca8f;}
+@media(max-width:650px){.omega-cycles{grid-template-columns:1fr;}.omega-vision-art{margin-top:1.3rem;}.omega-journeys article{padding:1rem;}.omega-coupling{margin-bottom:2rem;}.entry-hook{max-width:36ch;}}
