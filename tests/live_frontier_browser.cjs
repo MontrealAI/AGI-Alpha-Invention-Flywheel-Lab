@@ -1673,6 +1673,12 @@ async function productivePortfolioJourney(page, language, width) {
     await page.locator('#portfolio-asset-opportunities input[value="capacity-rights"]').check();
     await page.locator('#portfolio-asset-save').click();
     assert.equal(await page.locator('#portfolio-assets [data-asset-id]').count(), 5);
+    const retainedAssetId = await page.locator('#portfolio-assets [data-asset-id]').last().getAttribute('data-asset-id');
+    await page.locator(`#portfolio-assets [data-asset-id="${retainedAssetId}"] .mv-actions button`).click();
+    await page.locator('#portfolio-asset-description').fill('Revised browser fixture replay procedure: preserve this same record and its opportunity link.');
+    await page.locator('#portfolio-asset-save').click();
+    assert.equal(await page.locator('#portfolio-assets [data-asset-id]').count(), 5, 'editing retained means must update its existing identity');
+    assert.match(await page.locator(`#portfolio-assets [data-asset-id="${retainedAssetId}"]`).innerText(), /Revised browser fixture replay procedure/);
 
     await page.locator('#portfolio-tab-opportunities').click();
     await root.locator('[data-opportunity-id="capacity-rights"]').click();
@@ -1710,6 +1716,9 @@ async function productivePortfolioJourney(page, language, width) {
     assert.equal(portfolio.schema, 'frontier/opportunity-portfolio-v1');
     assert.equal(portfolio.opportunities.length, 4);
     assert.equal(portfolio.assets.length, 5);
+    const retainedAsset = portfolio.assets.find(record => record.id === retainedAssetId);
+    assert.equal(retainedAsset.description, 'Revised browser fixture replay procedure: preserve this same record and its opportunity link.');
+    assert.ok(retainedAsset.opportunityIds.includes('capacity-rights'));
     assert.equal(portfolio.signals.length, 1);
     assert.equal(portfolio.judgments.length, 1);
     assert.equal(portfolio.challenges.length, 1);

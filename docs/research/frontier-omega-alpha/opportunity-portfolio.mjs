@@ -55,7 +55,9 @@ export function setupOpportunityPortfolio(member) {
   function actions(...items) {const el=n('div',undefined,'mv-actions');el.append(...items);return el;}
   function submit(form,text,id,action) {
     const b=button(text,id,null,'entry-button');b.type='submit';form.append(actions(b));
-    form.addEventListener('submit',event=>{event.preventDefault();wrap(action)(event);});
+    // Editors rebuild their fields in the same form. Replace the handler too,
+    // so an earlier draft cannot overwrite a successor or duplicate an asset.
+    form.onsubmit=event=>{event.preventDefault();wrap(action)(event);};
   }
   function saveText(text,name,type='application/json') {
     const href=URL.createObjectURL(new Blob([text],{type})),a=n('a');a.href=href;a.download=name;doc.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);
