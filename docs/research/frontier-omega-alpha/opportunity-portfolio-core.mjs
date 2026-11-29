@@ -367,7 +367,13 @@ export function parsePortfolio(raw) {
   try { value = JSON.parse(raw); } catch { fail('JSON'); }
   return validatePortfolio(value);
 }
-export function exportPortfolio(state) { return JSON.stringify(validatePortfolio(state), null, 2); }
+export function exportPortfolio(state) {
+  const normalized = validatePortfolio(state);
+  const readable = JSON.stringify(normalized, null, 2);
+  // Validation bounds the compact UTF-8 document. Formatting must not turn a
+  // valid saved portfolio into a file that its own restore path rejects.
+  return new TextEncoder().encode(readable).length <= MAX_BYTES ? readable : JSON.stringify(normalized);
+}
 
 function nextId(items, prefix) {
   const used = new Set(items.map(item => item.id));

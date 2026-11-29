@@ -198,7 +198,12 @@ export function parseSourceMemory(raw) {
   let value; try { value = JSON.parse(raw); } catch { fail('memory JSON'); }
   return validateSourceMemory(value);
 }
-export function exportSourceMemory(memory) { return JSON.stringify(validateSourceMemory(memory), null, 2); }
+export function exportSourceMemory(memory) {
+  const normalized = validateSourceMemory(memory);
+  const readable = JSON.stringify(normalized, null, 2);
+  // The stored/exported bytes must fit the same bound used on the next restore.
+  return new TextEncoder().encode(readable).length <= MAX_MEMORY_BYTES ? readable : JSON.stringify(normalized);
+}
 
 function head(row, at, previous) {
   const result = {id: row.id, identity: sourceIdentity(row.url), version: row.source_version,

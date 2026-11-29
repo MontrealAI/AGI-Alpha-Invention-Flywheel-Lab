@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createHash, webcrypto} from 'node:crypto';
 import {
-  WATCH_SCHEMA, FEED_SCHEMA, MAX_FEED_BYTES, safeSourceURL, safeInstrumentURL,
+  WATCH_SCHEMA, FEED_SCHEMA, MAX_FEED_BYTES, MAX_WATCH_BYTES, safeSourceURL, safeInstrumentURL,
   localized, validateEdition, sourceAge, validateFeed, verifyFeedBytes,
-  searchSignals, emptyWatchlist, parseWatchlist, saveJudgment,
+  searchSignals, emptyWatchlist, parseWatchlist, exportWatchlist, saveJudgment,
   captureOpportunity, captureBrief,
 } from '../docs/research/frontier-omega-alpha/frontier-terminal-core.mjs';
 import {terminalEdition} from '../docs/research/frontier-omega-alpha/frontier-terminal-editorial.mjs';
@@ -125,6 +125,23 @@ test('saved judgments are explicit immutable records and reject malformed import
   assert.throws(()=>parseWatchlist({schema:WATCH_SCHEMA,entries:[],secret:'x'}));
   assert.throws(()=>parseWatchlist('{'));
   assert.throws(()=>parseWatchlist(' '.repeat(512*1024+1)));
+});
+
+test('near-limit Unicode saved judgments export within the unchanged import byte guard', () => {
+  const state=emptyWatchlist(),count=200,bytes=value=>new TextEncoder().encode(value).length;
+  state.entries=Array.from({length:count},(_,index)=>({id:'boundary-'+index,judgment:'watch',note:'',savedAt:at}));
+  const repeats=Math.floor((MAX_WATCH_BYTES-bytes(JSON.stringify(state))-128)/(count*bytes('界')));
+  for(const row of state.entries)row.note='界'.repeat(repeats);
+  state.entries.at(-1).note+='x'.repeat(MAX_WATCH_BYTES-1-bytes(JSON.stringify(state)));
+  assert.equal(bytes(JSON.stringify(state)),MAX_WATCH_BYTES-1);
+  assert.ok(bytes(JSON.stringify(state,null,2))>MAX_WATCH_BYTES);
+  const original=clone(state),exported=exportWatchlist(state);
+  assert.ok(bytes(exported)<=MAX_WATCH_BYTES);
+  assert.deepEqual(parseWatchlist(exported),original);
+  assert.deepEqual(state,original);
+  assert.throws(()=>parseWatchlist('  '+exported),/too large/);
+  const oversized=clone(state);oversized.entries.at(-1).note+='界';
+  assert.throws(()=>exportWatchlist(oversized),/too large/);
 });
 
 test('source freshness describes the actual check time, including unavailable and future clocks', () => {

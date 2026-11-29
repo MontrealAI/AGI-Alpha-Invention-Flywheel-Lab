@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 import {terminalEdition} from './frontier-terminal-editorial.mjs';
 import {setupFrontierEconomy} from './frontier-economy.mjs';
-import {validateEdition, localized, safeSourceURL, safeInstrumentURL, sourceAge, verifyFeedBytes, searchSignals, emptyWatchlist, parseWatchlist, saveJudgment, captureOpportunity, captureBrief, MAX_FEED_BYTES} from './frontier-terminal-core.mjs';
+import {validateEdition, localized, safeSourceURL, safeInstrumentURL, sourceAge, verifyFeedBytes, searchSignals, emptyWatchlist, parseWatchlist, exportWatchlist, saveJudgment, captureOpportunity, captureBrief, MAX_FEED_BYTES} from './frontier-terminal-core.mjs';
 
 export function setupFrontierTerminal(member,portfolio) {
   const doc=member.ownerDocument, root=doc.getElementById('frontier-terminal'), preview=doc.getElementById('frontier-preview');
@@ -40,8 +40,9 @@ export function setupFrontierTerminal(member,portfolio) {
   const health=n('div',undefined,'ft-health');const healthText=n('div');healthText.append(n('span','', 'ft-health-dot'));const healthLabel=n('span',t('Reading the published source watch…','Lecture de la veille publiée…'));healthLabel.id='terminal-feed-status';healthLabel.setAttribute('role','status');healthText.append(healthLabel);health.append(healthText);
   const refresh=button(t('Refresh feed','Actualiser le fil'),'terminal-refresh',()=>refreshFeed(true),'ft-text-button');health.append(refresh);root.append(health);
   const stats=n('div',undefined,'ft-stats');
-  for(const [key,label,initial] of [['opportunities',t('Selected opportunities','Possibilités sélectionnées'),entries.length],['sources',t('Watched sources','Sources surveillées'),'—'],['instruments',t('Working instruments','Instruments utilisables'),entries.filter(r=>r.toolHref).length],['saved',t('Saved on this device','Conservées sur cet appareil'),0]]){
-    const item=n('div');const strong=n('strong',String(initial));strong.id='terminal-count-'+key;item.append(strong,n('span',label));stats.append(item);
+  const instrumentCount=entries.filter(r=>r.toolHref).length;
+  for(const [key,label,shortLabel,initial] of [['opportunities',t('Opportunity briefs','Dossiers de possibilités'),t('Briefs','Dossiers'),entries.length],['sources',t('Watched sources','Sources surveillées'),t('Sources','Sources'),'—'],['instruments',t(instrumentCount===1?'Working instrument':'Working instruments',instrumentCount===1?'Instrument utilisable':'Instruments utilisables'),t(instrumentCount===1?'Instrument':'Instruments',instrumentCount===1?'Instrument':'Instruments'),instrumentCount],['saved',t('Saved on this device','Conservées sur cet appareil'),t('Saved','Conservées'),0]]){
+    const item=n('div');const strong=n('strong',String(initial));strong.id='terminal-count-'+key;const labelNode=n('span',label,'ft-stat-full');labelNode.id='terminal-count-label-'+key;const shortNode=n('span',shortLabel,'ft-stat-short');shortNode.id='terminal-count-short-'+key;shortNode.setAttribute('aria-hidden','true');item.append(strong,labelNode,shortNode);stats.append(item);
   }
   root.append(stats);
   const toolbar=n('div',undefined,'ft-toolbar');const tabs=n('div',undefined,'ft-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',t('Terminal views','Vues du terminal'));
@@ -55,7 +56,7 @@ export function setupFrontierTerminal(member,portfolio) {
   const editionLabel=n('p',t('Editorial review · ','Analyse éditoriale · ')+time(edition.checkedAt));editionLabel.className='ft-edition-date';filterbar.append(editionLabel);root.append(filterbar);
   const watchTools=n('div',undefined,'ft-watch-tools');watchTools.id='terminal-watch-tools';watchTools.hidden=true;
   watchTools.append(n('p',t('Your judgments stay on this device. Export a copy to carry them forward.','Vos jugements restent sur cet appareil. Exportez une copie pour les conserver.')));
-  watchTools.append(button(t('Export saved','Exporter la sélection'),'terminal-export-saved',()=>download(JSON.stringify(watchlist,null,2),'FRONTIER-OMEGA-saved.json','application/json')));
+  watchTools.append(button(t('Export saved','Exporter la sélection'),'terminal-export-saved',()=>download(exportWatchlist(watchlist),'FRONTIER-OMEGA-saved.json','application/json')));
   const importLabel=n('label',t('Import saved','Importer une sélection'),'ft-button ft-import');const importInput=n('input');importInput.id='terminal-import-saved';importInput.type='file';importInput.accept='.json,application/json';importLabel.append(importInput);watchTools.append(importLabel);
   watchTools.append(button(t('Forget saved','Effacer la sélection'),'terminal-forget-saved',()=>{importSerial++;drafts.clear();watchlist=emptyWatchlist();let removed=false;try{localStorage.removeItem(storageKey);removed=true;}catch{status(t('The browser could not erase stored data. Use browser site settings to remove it.','Le navigateur n’a pas pu effacer les données. Utilisez les paramètres du site pour les supprimer.'));}renderList();if(removed)status(t('Saved judgments removed from this device.','Jugements conservés effacés de cet appareil.'));}));root.append(watchTools);
   const panel=n('div',undefined,'ft-layout');panel.id='terminal-results';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','terminal-tab-opportunities');
@@ -80,6 +81,9 @@ export function setupFrontierTerminal(member,portfolio) {
   function renderList(){
     const rows=shown();for(const b of tabs.querySelectorAll('[role="tab"]')){b.setAttribute('aria-selected',String(b.dataset.tab===tab));b.tabIndex=b.dataset.tab===tab?0:-1;}
     const future=['economies','revisit'].includes(tab);panel.hidden=future;filterbar.hidden=future;searchLabel.hidden=future;economyHost.setAttribute('aria-labelledby','terminal-tab-'+tab);economy.show(tab);
+    by('terminal-count-opportunities').textContent=String(tab==='economies'?economy.count:entries.length);
+    by('terminal-count-label-opportunities').textContent=tab==='economies'?t('Future economies','Économies futures'):t('Opportunity briefs','Dossiers de possibilités');
+    by('terminal-count-short-opportunities').textContent=tab==='economies'?t('Economies','Économies'):t('Briefs','Dossiers');
     panel.setAttribute('aria-labelledby','terminal-tab-'+tab);select.disabled=tab==='frontier';watchTools.hidden=tab!=='saved';
     by('terminal-count-saved').textContent=String(watchlist.entries.length);by('terminal-count-sources').textContent=feed?String(feed.records.length):'—';
     count.textContent=rows.length+' '+t(rows.length===1?'item':'items',rows.length===1?'élément':'éléments');

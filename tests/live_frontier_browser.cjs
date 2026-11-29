@@ -680,6 +680,8 @@ async function terminalSourceRecovery(browser) {
     await page.locator('[data-connect="token"]').click();
     await page.waitForFunction(()=>document.getElementById('member')?.hidden===false&&document.getElementById('terminal-refresh')?.disabled===false);
     assert.match(await page.locator('#terminal-feed-status').innerText(),/snapshot unavailable/i);
+    assert.equal(await page.locator('#terminal-count-opportunities').innerText(),'4');
+    await page.locator('#terminal-tab-opportunities').click();
     assert.equal(await page.locator('#terminal-count-opportunities').innerText(),'7');
     await page.locator('#terminal-tab-frontier').click();
     assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),0);
@@ -721,6 +723,24 @@ async function portfolioImport(page,value,name='economy-browser-fixture.json') {
   await page.locator('#portfolio-import-confirm').waitFor({state:'visible'});
   await page.locator('#portfolio-import-confirm').click();
   await page.locator('#portfolio-import-review').waitFor({state:'hidden'});
+}
+
+async function focusedBelowMemberBar(page,selector) {
+  await page.waitForFunction(value=>{
+    const node=document.querySelector(value),bar=document.querySelector('.mf-bar');
+    if(!node||!bar||document.activeElement!==node)return false;
+    const target=node.getBoundingClientRect(),header=bar.getBoundingClientRect();
+    const control=node.matches('input,select,textarea'),label=control?(node.closest('label')||node.labels?.[0]):null;
+    return target.height>0&&target.top>=header.bottom-1&&target.bottom<=innerHeight
+      &&(!control||(label&&label.getBoundingClientRect().top>=header.bottom-1));
+  },selector);
+  const bar=await page.locator('.mf-bar').boundingBox(),target=await page.locator(selector).boundingBox();
+  assert.ok(bar&&target,selector+' must be rendered');
+  assert.ok(target.y>=bar.y+bar.height-1,selector+' must clear the sticky member header after focus');
+  assert.ok(target.y+target.height<=page.viewportSize().height,selector+' must be fully visible after focus');
+  const label=await page.locator(selector).evaluate(node=>({control:node.matches('input,select,textarea'),
+    top:(node.closest('label')||node.labels?.[0])?.getBoundingClientRect().top??null}));
+  if(label.control)assert.ok(label.top!==null&&label.top>=bar.y+bar.height-1,selector+' label must also clear the sticky member header');
 }
 
 async function economyMissionReturn(page,experiment) {
@@ -881,6 +901,7 @@ async function economyMissionReturn(page,experiment) {
   await destination(page,'my-frontier');
   await page.locator('#mission-record-experiment').click();
   await page.locator(`#portfolio-result-form-${experiment.id} .fe-return-receipt`).waitFor({state:'visible'});
+  await focusedBelowMemberBar(page,`#portfolio-result-${experiment.id}-observation`);
   assert.equal(await page.locator(`#portfolio-result-${experiment.id}-outcome`).inputValue(),'inconclusive');
   assert.ok((await page.locator(`#portfolio-result-${experiment.id}-observation`).inputValue()).includes(reportText));
   assert.deepEqual((await portfolioDownload(page)).experiments.find(row=>row.id===experiment.id).results,[],
@@ -906,8 +927,18 @@ async function futureEconomyUI(browser,language,width) {
     await page.waitForFunction(()=>document.getElementById('member')?.hidden===false&&document.activeElement?.id==='terminal-title');
     assert.equal(await page.locator('#terminal-tab-economies').getAttribute('aria-selected'),'true');
     assert.deepEqual(await page.locator('#economy-cards [data-economy-id]').evaluateAll(nodes=>nodes.map(node=>node.dataset.economyId)),constructions.map(row=>row.id));
+    assert.equal(await page.locator('#terminal-count-opportunities').innerText(),String(constructions.length),'the active view count describes its four constructions');
     assert.equal(await page.locator('#terminal-results').isVisible(),false);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
+    if(width===390){
+      const firstCard=page.locator('#economy-cards [data-economy-id]').first();
+      const bar=await page.locator('.mf-bar').boundingBox();
+      for(const selector of ['strong','.fe-card-action']){
+        const box=await firstCard.locator(selector).boundingBox();assert.ok(bar&&box);
+        assert.ok(box.y>=bar.y+bar.height-1&&box.y+box.height<=dimensions(width).height,
+          'the first construction title and its action must be visible on mobile arrival: '+selector);
+      }
+    }
     await capture(page,language,width,'future-economies-arrival');
     const belowHeader=async selector=>{
       if(width!==390)return;
@@ -937,7 +968,11 @@ async function futureEconomyUI(browser,language,width) {
     await page.locator('#economy-objective').fill(objective);await page.locator('#economy-beneficiary').fill(beneficiary);await page.locator('#economy-obstruction').fill(obstruction);
     for(const id of signalIds)await page.locator(`#economy-ingredients input[value="${id}"]`).check();
     await page.locator('#economy-construct').click();await page.locator('#economy-constructed').waitFor({state:'visible'});
+    await focusedBelowMemberBar(page,'#economy-constructed h3');
+    await capture(page,language,width,'future-economy-custom-construction');
     assert.equal(await page.locator('#economy-constructed img').count(),0);assert.equal(await page.evaluate(()=>window.economyInjected),undefined);
+    await page.locator('#economy-builder-back').click();await focusedBelowMemberBar(page,'#economy-new');
+    await page.locator('#economy-new').click();assert.equal(await page.locator('#economy-objective').inputValue(),objective);
     const constructedDownload=page.waitForEvent('download');await page.locator('#economy-download-construction').click();
     const constructed=JSON.parse(await readFile(await (await constructedDownload).path(),'utf8'));
     assert.match(constructed.opportunity.id,/^arrangement-[a-f0-9-]+$/u);
@@ -958,15 +993,33 @@ async function futureEconomyUI(browser,language,width) {
     await page.locator(`#economy-cards [data-economy-id="${selected.id}"]`).click();
     await page.locator('#economy-test-top').click();
     await page.locator('#portfolio-panel-experiments').waitFor({state:'visible'});
+    await focusedBelowMemberBar(page,'#portfolio-experiment-question');
     assert.equal(await page.locator('#portfolio-experiment-opportunity').inputValue(),selected.id);
     const acceptance='Browser fixture acceptance: compare equal-scope complete routes on held inputs and retain all failures. This authored test does not assert a scientific result.';
-    await page.locator('#portfolio-experiment-acceptance').fill(acceptance);
+    const planDraft={question:(await page.locator('#portfolio-experiment-question').inputValue())+'\nBrowser fixture: preserve this exact question draft.',
+      protocol:(await page.locator('#portfolio-experiment-protocol').inputValue())+'\nBrowser fixture: preserve this exact procedure draft.',acceptance,
+      alternative:await page.locator('#portfolio-experiment-alternative').inputValue(),costs:await page.locator('#portfolio-experiment-costs').inputValue()};
+    for(const [field,value]of Object.entries(planDraft))await page.locator('#portfolio-experiment-'+field).fill(value);
+    await page.locator('#portfolio-experiment-opportunity').selectOption(custom.id);
+    const otherAcceptance='A separate browser fixture acceptance draft for the custom construction.';
+    await page.locator('#portfolio-experiment-acceptance').fill(otherAcceptance);
+    await page.locator('#portfolio-experiment-opportunity').selectOption(selected.id);
+    for(const [field,value]of Object.entries(planDraft))assert.equal(await page.locator('#portfolio-experiment-'+field).inputValue(),value,'opportunity-specific plan draft: '+field);
+    await page.locator('#portfolio-experiment-opportunity').selectOption(custom.id);
+    assert.equal(await page.locator('#portfolio-experiment-acceptance').inputValue(),otherAcceptance);
+    await page.locator('#portfolio-experiment-opportunity').selectOption(selected.id);
     await page.locator('#portfolio-experiment-create').click();
     const planned=await portfolioDownload(page),experiment=planned.experiments.find(row=>row.opportunityId===selected.id);assert.ok(experiment);
     assert.equal(experiment.acceptance,acceptance);assert.deepEqual(experiment.results,[]);
     assert.equal(experiment.opportunitySnapshot.evidenceKind,'hypothesis');
     assert.equal(experiment.opportunitySnapshot.title,selected.title[language]);
     assert.deepEqual(experiment.sourceSnapshot.map(row=>row.url),experiment.opportunitySnapshot.sources);
+    assert.equal(experiment.question,planDraft.question);assert.equal(experiment.protocol,planDraft.protocol);
+    const frozenCard=page.locator(`#portfolio-experiments [data-experiment-id="${experiment.id}"]`);
+    assert.equal(await frozenCard.locator('h5').innerText(),experiment.opportunitySnapshot.title,'the card uses a concise title rather than the full frozen question');
+    const originalPlan=frozenCard.locator('details').first();await originalPlan.locator(':scope > summary').click();
+    assert.equal(await originalPlan.locator('.fe-charter-field').first().locator('p').innerText(),experiment.question,'the complete original question remains available without changing the charter');
+    await originalPlan.locator(':scope > summary').click();
     const originalCharter=frozenCharter(experiment);
     const missionReturn=language==='en'&&width===1440?await economyMissionReturn(page,experiment):null;
     const resultForm=page.locator(`#portfolio-result-form-${experiment.id}`);
@@ -976,13 +1029,30 @@ async function futureEconomyUI(browser,language,width) {
     const observation='Browser fixture: the proposed combination did not meet the frozen acceptance criteria. The strongest complete alternative remains to compare under the same permissions.';
     await page.locator(prefix+'-outcome').selectOption('challenged');await page.locator(prefix+'-observation').fill(observation);
     await page.locator(prefix+'-evidence').fill(selected.sources[0].url);
-    await page.locator(prefix+'-cost').fill('Authored browser workflow only. No model charges, observed operational costs, sales or economic advantage are established.');
-    await page.locator(prefix+'-reuse').fill('Retain the comparison question; repeat a real test before using the arrangement elsewhere.');
+    const costNote='Authored browser workflow only. No model charges, observed operational costs, sales or economic advantage are established.';
+    const reuseLimits='Retain the comparison question; repeat a real test before using the arrangement elsewhere.';
+    await page.locator(prefix+'-cost').fill(costNote);await page.locator(prefix+'-reuse').fill(reuseLimits);
+    await page.locator('#portfolio-tab-means').click();await page.locator('#portfolio-new-asset').click();
+    const assetTitle='Browser fixture: retained comparison procedure';
+    await page.locator('#portfolio-asset-title').fill(assetTitle);
+    await page.locator('#portfolio-asset-description').fill('Authored browser fixture for linking a reusable procedure while preserving an unfinished outcome draft.');
+    await page.locator('#portfolio-asset-limits').fill('Fixture only; no observed transfer, qualified capability or acquired right is established.');
+    await page.locator(`#portfolio-asset-opportunities input[value="${selected.id}"]`).check();
+    await page.locator('#portfolio-asset-save').click();
+    const retainedAssetId=await page.locator('#portfolio-assets [data-asset-id]').filter({hasText:assetTitle}).getAttribute('data-asset-id');assert.ok(retainedAssetId);
+    await page.locator('#portfolio-tab-experiments').click();
+    assert.equal(await page.locator('#portfolio-experiment-opportunity').inputValue(),selected.id);
+    if(!await resultForm.evaluate(node=>node.open))await resultForm.locator(':scope > summary').click();
+    for(const [field,value]of Object.entries({outcome:'challenged',observation,evidence:selected.sources[0].url,cost:costNote,reuse:reuseLimits}))
+      assert.equal(await page.locator(prefix+'-'+field).inputValue(),value,'a linked-asset update preserves the outcome draft: '+field);
+    await page.locator(prefix+'-asset').selectOption(retainedAssetId);
     await page.locator(prefix+'-save').click();
     let completed=await portfolioDownload(page);
     const recorded=completed.experiments.find(row=>row.id===experiment.id);
     assert.deepEqual(frozenCharter(recorded),originalCharter,'appending an outcome cannot rewrite the frozen charter');
     assert.equal(recorded.results.length,1);assert.equal(recorded.results[0].outcome,'challenged');assert.equal(recorded.results[0].observation,observation);
+    assert.equal(recorded.results[0].costNote,costNote);assert.equal(recorded.results[0].retainedAssetId,retainedAssetId);
+    assert.equal(recorded.results[0].retainedAssetSnapshot.title,assetTitle);
     assert.equal(completed.opportunities.find(row=>row.id===selected.id).evidenceKind,'hypothesis','an authored result cannot upgrade the construction evidence');
     if(missionReturn){
       const receipt=recorded.results[0].missionReceipt;assert.ok(receipt);
@@ -1023,17 +1093,23 @@ async function futureEconomyUI(browser,language,width) {
     const fresh=await portfolioDownload(page);assert.equal(fresh.experiments.length,0);assert.equal(fresh.opportunities.some(row=>row.id===custom.id),false);
     await page.locator('#portfolio-restore').click();await page.locator('#portfolio-import-confirm').click();
     assert.deepEqual(await portfolioDownload(page),completed,'the exact saved experiment history returns only after explicit restore');
+    await page.locator('#portfolio-tab-experiments').click();
+    await page.locator('#portfolio-experiment-opportunity').selectOption(custom.id);
+    assert.equal(await page.locator('#portfolio-experiment-acceptance').inputValue(),'','the earlier uncommitted acceptance draft must not survive lock and explicit restore');
+    assert.equal(await page.locator('#portfolio-experiments [data-experiment-id]').count(),0,'an unsaved plan draft must not become restored experiment history');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
     checks.push({kind:'future-economy-ui',language,viewport:width,sourceCommit:release.source_commit,
       provider:'isolated declared test wallet',constructionCards:4,defaultFutureEconomies:true,mobileReturnAndHeaderClearance:width===390,
+      firstConstructionActionAboveFold:width===390,activeConstructionCount:true,constructorCompletionFocused:true,constructorBackFocused:true,
       exactCustomObjective:true,sourceBoundComposition:true,canonicalPortfolioCapture:true,stableConstructionIdentity:true,explicitPersistence:true,
-      frozenCharterPreserved:true,challengedObservationAppended:true,hypothesisEvidencePreserved:true,
+      experimentPreparationFocused:true,planDraftsSurviveChooser:true,outcomeDraftSurvivesAssetUpdate:true,
+      conciseExperimentTitle:true,fullQuestionPreserved:true,frozenCharterPreserved:true,challengedObservationAppended:true,hypothesisEvidencePreserved:true,
       missionRoundTrip:!!missionReturn,editedHandoffUnbound:!!missionReturn,boundPromptReadOnly:!!missionReturn,
       explicitOrdinaryRevisionUnbound:!!missionReturn,noTextContinueKeepsBinding:!!missionReturn,
       customFollowUpUnbound:!!missionReturn,priorBoundReportPreserved:!!missionReturn,
       missionReceiptHashesMatched:!!missionReturn,collidingCharterRefused:!!missionReturn,
-      lockClearsDrafts:true,explicitRestore:true,noExternalRequests:true,fixture:'Authored browser observations only; no live discovery or economic outcome asserted'});
+      lockClearsDrafts:true,restoredPortfolioExcludesSessionDrafts:true,explicitRestore:true,noExternalRequests:true,fixture:'Authored browser observations only; no live discovery or economic outcome asserted'});
   } finally { await page.close(); }
 }
 

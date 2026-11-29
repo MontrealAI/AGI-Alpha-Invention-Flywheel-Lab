@@ -385,6 +385,28 @@ test('compete-to-surpass records a reasoned comparison and immutable snapshots, 
   assert.throws(() => recordChallenge(state, {incumbentId:'capacity',challengerId:'engineering',verdict:'challenger',reason:'',comparison:'Different possibilities.'}), /REQUIRED/);
 });
 
+test('a near-limit Unicode portfolio exports and restores within the same UTF-8 byte bound', () => {
+  const bytes = value => new TextEncoder().encode(value).length;
+  const count = 200;
+  const state = createPortfolio({opportunities:Array.from({length:count}, (_, index) => ({
+    id:'boundary-'+index, title:'Retained opportunity '+index, outcome:'A useful accepted outcome.',
+  }))});
+  const repeats = Math.floor((MAX_BYTES - bytes(JSON.stringify(state)) - 128) / (count * bytes('界')));
+  for (const item of state.opportunities) item.productiveMeans = '界'.repeat(repeats);
+  state.opportunities.at(-1).productiveMeans += 'x'.repeat(MAX_BYTES - 1 - bytes(JSON.stringify(state)));
+  assert.equal(bytes(JSON.stringify(state)), MAX_BYTES - 1);
+  assert.ok(bytes(JSON.stringify(state, null, 2)) > MAX_BYTES, 'indentation alone exceeds the import bound');
+  const original = structuredClone(state);
+  const exported = exportPortfolio(state);
+  assert.ok(bytes(exported) <= MAX_BYTES, 'the actual exported bytes must be restorable');
+  assert.deepEqual(parsePortfolio(exported), original);
+  assert.deepEqual(state, original, 'export does not shorten or change retained content');
+  assert.throws(() => parsePortfolio('  ' + exported), /TOO_LARGE/, 'the original import guard still applies');
+  const oversized = structuredClone(state);
+  oversized.opportunities.at(-1).productiveMeans += '界';
+  assert.throws(() => exportPortfolio(oversized), /TOO_LARGE/, 'multibyte content cannot exceed the normalized document bound');
+});
+
 test('portable exports round trip and reject unsupported claims, malformed references and unsafe sources', () => {
   const state = createPortfolio({opportunities:[inference,engineering],signals:[freshSignal]});
   assert.deepEqual(parsePortfolio(exportPortfolio(state)), state);

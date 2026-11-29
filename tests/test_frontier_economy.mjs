@@ -5,7 +5,7 @@ import {
   validateEconomyEdition, sourceIdentity, createSourceMemory, observeSourceBytes,
   validateSourceMemory, parseSourceMemory, exportSourceMemory, acknowledgeChanges,
   revisitMatches, recordRevisitSignals, sourceSignalId, coverageForConstruction,
-  captureEconomy, constructArrangement, ARRANGEMENT_LIMITS, CHANGE_HISTORY_LIMIT,
+  captureEconomy, constructArrangement, ARRANGEMENT_LIMITS, CHANGE_HISTORY_LIMIT, MAX_MEMORY_BYTES,
 } from '../docs/research/frontier-omega-alpha/frontier-economy-core.mjs';
 import {terminalEdition} from '../docs/research/frontier-omega-alpha/frontier-terminal-editorial.mjs';
 import {economyEdition} from '../docs/research/frontier-omega-alpha/frontier-economy-editorial.mjs';
@@ -242,6 +242,31 @@ test('asynchronous verification snapshots feed bytes, release and previous memor
   resume();const result=await pending;
   assert.equal(result.changes[0].kind,'version-added');assert.equal(result.memory.sources.length,2);
   assert.equal(result.memory.snapshot.sourceCommit,'a'.repeat(40));
+});
+
+test('near-limit Unicode source history remains fully restorable without relaxing its byte guard',async()=>{
+  const baseline=await observe(createSourceMemory(),envelope());
+  const memory=clone(baseline.memory),count=1000,bytes=value=>new TextEncoder().encode(value).length;
+  const first=memory.sources[0];
+  memory.sources=Array.from({length:count},(_,index)=>{
+    const ref='2601.'+String(index).padStart(5,'0');
+    return {...first,id:'arxiv:'+ref+'v1',identity:'arxiv:'+ref,version:ref+'v1',
+      url:'https://arxiv.org/abs/'+ref+'v1',title:'',selected:false};
+  });
+  const repeats=Math.floor((MAX_MEMORY_BYTES-bytes(JSON.stringify(memory))-128)/(count*bytes('界')));
+  for(const row of memory.sources)row.title='界'.repeat(repeats);
+  const padding=Math.floor((MAX_MEMORY_BYTES-1-bytes(JSON.stringify(memory)))/count);
+  for(const row of memory.sources)row.title+='x'.repeat(padding);
+  memory.sources.at(-1).title+='x'.repeat(MAX_MEMORY_BYTES-1-bytes(JSON.stringify(memory)));
+  assert.equal(bytes(JSON.stringify(memory)),MAX_MEMORY_BYTES-1);
+  assert.ok(bytes(JSON.stringify(memory,null,2))>MAX_MEMORY_BYTES);
+  const original=clone(memory),exported=exportSourceMemory(memory);
+  assert.ok(bytes(exported)<=MAX_MEMORY_BYTES);
+  assert.deepEqual(parseSourceMemory(exported),original);
+  assert.deepEqual(memory,original);
+  assert.throws(()=>parseSourceMemory('  '+exported),/memory bytes/);
+  const oversized=clone(memory);oversized.sources.at(-1).title+='界';
+  assert.throws(()=>exportSourceMemory(oversized),/portable input bytes/);
 });
 
 test('malformed memory, incomplete receipts and a fictitious future acknowledgment fail closed',async()=>{
