@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 import copy
+import csv
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
-from bridge.economic_discovery import discover,validate_feed,FIELDS,ATTEMPT_LIMIT
+from bridge.economic_discovery import discover,validate_feed,parse_proposals,FIELDS,COLUMNS,ARTIFACT,ATTEMPT_LIMIT
 from bridge.workflow_demo import FixtureRuntime
 from bridge.workflows import WorkflowService
 
@@ -14,9 +16,17 @@ def response(bad=False):
     candidates=[]
     for i in range(3):
         c={k:"Fixture "+k+" "+str(i) for k in FIELDS-{"source_ids"}}
-        c["source_ids"]=["invented-source" if bad else FEED["sources"][i]["id"]]
+        c["source_ids"]="invented-source" if bad else FEED["sources"][i]["id"]
         candidates.append(c)
-    return {"summary":"Authored fixture","actions":[{"tool":"write_document","name":"opportunities.txt","content":json.dumps({"candidates":candidates})}],"done":True}
+    return {"summary":"Authored fixture","actions":[{"tool":"write_dataset","name":ARTIFACT,
+            "columns":list(COLUMNS),"rows":[[c[k] for k in COLUMNS] for c in candidates]}],"done":True}
+
+def csv_text(columns,rows):
+    stream=io.StringIO(newline="")
+    writer=csv.writer(stream)
+    writer.writerow(columns)
+    writer.writerows(rows)
+    return stream.getvalue()
 
 class DiscoveryTests(unittest.TestCase):
     def test_actual_canonical_service_and_no_duplicate_dispatch(self):
@@ -76,10 +86,36 @@ class DiscoveryTests(unittest.TestCase):
                 self.assertEqual(reopened.export(failed["run_id"])["sha256"],failed["export_sha256"])
             finally:
                 reopened.close()
-    def test_repairs_malformed_json_and_missing_document_within_same_budget(self):
+    def test_repair_uses_frozen_feed_and_route_when_caller_mutates_them(self):
+        feed,route=copy.deepcopy(FEED),dict(ROUTE)
+        class MutatingRuntime(FixtureRuntime):
+            def generate(self,data):
+                result=super().generate(data)
+                if len(self.calls)==1:
+                    feed["sources"][0]["id"]="caller-mutation"
+                    feed["sources"][0]["observation"]="CALLER_MUTATION"
+                    route["model"]="caller-mutated-model"
+                return result
+        with tempfile.TemporaryDirectory() as d:
+            runtime=MutatingRuntime([response(True),response()])
+            service=WorkflowService(runtime,Path(d))
+            try:
+                r=discover(service,feed,route)
+                self.assertEqual(r["status"],"HYPOTHESES_READY_FOR_INDEPENDENT_TEST_REGISTRATION")
+                self.assertEqual(r["model_calls"],2)
+                second=service.get(r["attempts"][1]["run_id"])["spec"]
+                self.assertEqual(second["roles"]["builder"],ROUTE)
+                self.assertEqual(json.loads(second["context"])["feed"],FEED)
+                self.assertNotIn("CALLER_MUTATION",runtime.calls[1]["prompt"])
+                self.assertEqual(runtime.calls[1]["model"],ROUTE["model"])
+                self.assertEqual(feed["sources"][0]["id"],"caller-mutation")
+                self.assertEqual(route["model"],"caller-mutated-model")
+            finally:
+                service.close()
+    def test_repairs_wrong_columns_and_missing_dataset_within_same_budget(self):
         malformed=response()
-        malformed["actions"][0]["content"]='{"candidates": '+" "*100
-        missing={"summary":"No document","actions":[],"done":True}
+        malformed["actions"][0]["columns"]=list(reversed(COLUMNS))
+        missing={"summary":"No dataset","actions":[],"done":True}
         with tempfile.TemporaryDirectory() as d:
             runtime=FixtureRuntime([malformed,missing,response()])
             service=WorkflowService(runtime,Path(d))
@@ -92,6 +128,39 @@ class DiscoveryTests(unittest.TestCase):
                 self.assertEqual(r["attempts"][1]["workflow_status"],"exhausted")
             finally:
                 service.close()
+    def test_csv_preserves_quotes_newlines_unicode_and_literal_backslashes(self):
+        answer=response()
+        action=answer["actions"][0]
+        description='A "quoted", bilingual Québec outcome.\nLiteral C:\\path\\file.'
+        action["rows"][0][COLUMNS.index("outcome")]=description
+        action["rows"][0][COLUMNS.index("source_ids")]='|'.join(s["id"] for s in FEED["sources"][:2])
+        with tempfile.TemporaryDirectory() as d:
+            service=WorkflowService(FixtureRuntime([answer]),Path(d))
+            try:
+                r=discover(service,FEED,ROUTE)
+                self.assertEqual(r["status"],"HYPOTHESES_READY_FOR_INDEPENDENT_TEST_REGISTRATION")
+                self.assertEqual(r["proposals"][0]["outcome"],description)
+                self.assertEqual(r["proposals"][0]["source_ids"],[s["id"] for s in FEED["sources"][:2]])
+                self.assertEqual(service.get(r["run_id"])["artifacts"][ARTIFACT]["kind"],"dataset")
+            finally:
+                service.close()
+    def test_csv_rejects_invalid_shape_references_and_corrupted_text(self):
+        action=response()["actions"][0]
+        columns,rows=action["columns"],action["rows"]
+        ids={s["id"] for s in FEED["sources"]}
+        bad_rows=[]
+        for refs in ("", "|", "invented-source", FEED["sources"][0]["id"]+"|", "|".join([FEED["sources"][0]["id"]]*2)):
+            mutated=copy.deepcopy(rows)
+            mutated[0][COLUMNS.index("source_ids")]=refs
+            bad_rows.append(csv_text(columns,mutated))
+        malformed=[csv_text(columns[:-1],rows),csv_text(columns+["extra"],rows),
+                   csv_text([columns[0]]+columns[:-1],rows),csv_text(list(reversed(columns)),rows),
+                   csv_text(columns,[rows[0][:-1]]+rows[1:]),csv_text(columns,[rows[0]+["extra"]]+rows[1:]),
+                   csv_text(columns,rows)+"\n",csv_text(columns,rows[:2]),
+                   csv_text(columns,[])+ '"unterminated', '{"candidates": '+" "*100]
+        for raw in malformed+bad_rows:
+            with self.subTest(raw=raw[:80]),self.assertRaises((ValueError,csv.Error)):
+                parse_proposals(raw,ids)
     def test_uncertain_request_requires_explicit_recovery_not_repair_dispatch(self):
         class FailedRequest(FixtureRuntime):
             def generate(self,data):
