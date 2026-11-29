@@ -303,6 +303,7 @@ function references(state) {
     maps[key] = new Map(state[key].map(item => [item.id, item]));
   }
   const exists = (key, id, field) => { if (!maps[key].has(id)) fail('MISSING_REFERENCE', field + ' → ' + id); };
+  if (state.focusOpportunityId !== null) exists('opportunities', state.focusOpportunityId, 'focusOpportunityId');
   for (const item of state.opportunities) {
     for (const id of item.assetIds) exists('assets', id, item.id + '.assetIds');
     for (const id of item.parentIds) exists('opportunities', id, item.id + '.parentIds');
@@ -340,8 +341,17 @@ function references(state) {
   for (const item of state.opportunities) visit(item.id);
 }
 
+function compactPortfolio(state) {
+  const full = JSON.stringify(state);
+  if (new TextEncoder().encode(full).length <= MAX_BYTES || state.focusOpportunityId !== null) return full;
+  // A missing optional focus normalizes to null. At the byte boundary, keep
+  // that default implicit so a previously valid v1 file remains portable.
+  const {focusOpportunityId, ...withoutDefaultFocus} = state;
+  return JSON.stringify(withoutDefaultFocus);
+}
+
 export function validatePortfolio(input) {
-  object(input, ['schema','opportunities','assets','signals','judgments','challenges','experiments'], 'portfolio');
+  object(input, ['schema','opportunities','assets','signals','judgments','challenges','experiments','focusOpportunityId'], 'portfolio');
   if (input.schema !== SCHEMA) fail('SCHEMA');
   const state = {
     schema: SCHEMA,
@@ -351,15 +361,23 @@ export function validatePortfolio(input) {
     judgments: list(input.judgments, 'judgments', judgment, MAX_HISTORY),
     challenges: list(input.challenges, 'challenges', challenge, MAX_HISTORY),
     experiments: Object.freeze(list(input.experiments, 'experiments', experiment)),
+    focusOpportunityId: input.focusOpportunityId === undefined || input.focusOpportunityId === null
+      ? null : identifier(input.focusOpportunityId, 'focusOpportunityId'),
   };
   if (state.experiments.reduce((total, item) => total + item.results.length, 0) > MAX_HISTORY) fail('LIST', 'experiment results');
   references(state);
-  if (new TextEncoder().encode(JSON.stringify(state)).length > MAX_BYTES) fail('TOO_LARGE');
+  if (new TextEncoder().encode(compactPortfolio(state)).length > MAX_BYTES) fail('TOO_LARGE');
   return state;
 }
 export function createPortfolio(input = {}) {
-  object(input, ['opportunities','assets','signals'], 'initial portfolio');
-  return validatePortfolio({schema: SCHEMA, opportunities: input.opportunities, assets: input.assets, signals: input.signals, judgments: [], challenges: []});
+  object(input, ['opportunities','assets','signals','focusOpportunityId'], 'initial portfolio');
+  return validatePortfolio({schema: SCHEMA, opportunities: input.opportunities, assets: input.assets, signals: input.signals, judgments: [], challenges: [], focusOpportunityId: input.focusOpportunityId});
+}
+/** An explicit member direction, not adoption, ownership, or an evidence upgrade. */
+export function setPortfolioFocus(input, opportunityId) {
+  const state = validatePortfolio(input);
+  state.focusOpportunityId = opportunityId === null ? null : identifier(opportunityId, 'focusOpportunityId');
+  return validatePortfolio(state);
 }
 export function parsePortfolio(raw) {
   if (typeof raw !== 'string' || new TextEncoder().encode(raw).length > MAX_BYTES) fail('TOO_LARGE');
@@ -372,7 +390,7 @@ export function exportPortfolio(state) {
   const readable = JSON.stringify(normalized, null, 2);
   // Validation bounds the compact UTF-8 document. Formatting must not turn a
   // valid saved portfolio into a file that its own restore path rejects.
-  return new TextEncoder().encode(readable).length <= MAX_BYTES ? readable : JSON.stringify(normalized);
+  return new TextEncoder().encode(readable).length <= MAX_BYTES ? readable : compactPortfolio(normalized);
 }
 
 function nextId(items, prefix) {

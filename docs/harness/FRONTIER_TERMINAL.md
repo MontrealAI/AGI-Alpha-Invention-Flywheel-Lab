@@ -4,10 +4,11 @@ The member home connects frontier evidence to consequential productive arrangeme
 
 ## Published experience
 
-English and French share the existing GitHub Pages URL, wallet access checks and member shell. A verified entry opens **Terminal → Future economies**. Existing explicit destinations still open My Frontier, Portfolio Ω or the Discovery Lab. The public overview uses public editorial content and never reads a saved member judgment.
+English and French share the existing GitHub Pages URL, wallet access checks and member shell. A verified entry opens **Terminal → Today**. Existing explicit destinations still open My Frontier, Portfolio Ω or the Discovery Lab. The public overview uses public editorial content and never reads a saved member judgment or private portfolio focus.
 
-The terminal has five views:
+The terminal has six views:
 
+- **Today:** a morning brief over an explicitly displayed trailing 24-hour window. It separates source publication, public-watch intake, later browser observations and source-check time. Reviewed constructions connect the evidence to a valuable outcome, missing invention, strongest alternative, useful next artifact and possible successor. The member's explicitly chosen portfolio focus can lead the brief; source changes invite reassessment without declaring that an ambition has become attainable.
 - **Future economies:** four proposed constructions combining published capabilities: flexible-power computing commitments, transferable software maintenance, a shared scientific reference asset and portable scientific instrument recipes. Each names the unbuilt connector, participants and outside options, acceptance experiment, retained means and a different successor. The combined arrangement is always a hypothesis; an ingredient keeps its own evidence level.
 - **Opportunities:** a selected bilingual editorial edition. Each record separates the primary-source report from the proposed productive outcome, beneficiary, missing means, strongest alternative, capture route, decisive experiment and reusable asset.
 - **AI Frontier:** the existing public watch's exact selected versions, freshly checked by the Pages job. A successful source check establishes identity and availability, not experimental reproduction or commercial value.
@@ -16,13 +17,23 @@ The terminal has five views:
 
 Investigate stages a source-attributed brief in the ordinary editable My Frontier entry. It does not run a model or activate a mission. Keep in Portfolio adds a new opportunity to the current session, or opens an existing stable ID while preserving its richer evidence, revisions and judgments. Portfolio's existing save/export controls provide persistence. Working instrument links open already published research tools.
 
+## The morning experience
+
+The default opening answers seven practical questions: which dated source events entered the window, which reviewed connections merit attention, why their ingredients matter now, what connector could be invented, which comparison to prepare, which chosen ambition deserves reassessment, and what useful means could support a different successor. Editorial interpretation remains distinct from an observed source event. Stable curated constructions stay available on quiet days; the interface does not manufacture a new discovery each morning or claim that other people have overlooked it.
+
+`focusOpportunityId` is an optional top-level field in the canonical portfolio. Old files and fresh example portfolios default to no focus. Choosing a focus is explicit and does not revise an opportunity, evidence level, frozen experiment or judgment. Existing save/export/restore carries it between sessions. A member can select a retained record or use the existing constructor to define an original outcome, beneficiary, obstruction and source-backed ingredients. No separate daily opportunity ledger or private automatic device save is introduced.
+
+The primary move opens the exact most-recent unfinished frozen experiment for the chosen focus, or prepares the existing experiment form. Neither action starts execution. Reassessment explicitly records matching source changes as uncertain portfolio signals before opening the review queue. Linked means preserve their recorded access, maturity and reuse limits and open the exact asset; without a chosen focus, the brief offers public working instruments without presenting them as the member's owned assets. The downloadable brief includes its dated window, evidence boundaries and explicitly supplied private portfolio context; it is a member-initiated local export.
+
+Availability-only changes never promote a construction as a new capability. A first browser snapshot establishes a baseline, while genuine public-watch intake can still appear as newly added to that watch. Day-only publication dates keep their unknown-hour qualification. Missing, partial, stale, empty and truncated coverage stay visible, and an empty window does not establish that nothing changed elsewhere. Morning comparison reads the same verified source memory as Revisit; it creates no second history store.
+
 ## Construct, test and retain
 
 **Construct your opportunity** takes the member's outcome, beneficiary, current obstruction and selected source-backed ingredients. It deterministically composes an editable research route, sources, component alternatives and unresolved obligations. It does not infer that the ingredients are compatible, invent a missing mechanism, optimize an enterprise or execute the proposed work. Preserve the requested outcome and genuine constraints while investigating whether the stated obstruction can be removed. A more capable direct alternative may win.
 
 The curated constructions in `frontier-economy-editorial.mjs` follow `frontier/economy-editorial/v1`. Ingredient IDs refer to the established terminal signals. Each construction carries bilingual participation terms, outside options, the connector still to build, a complete comparator, a decisive test, retained means, a successor and explicit source watches. `evidence: hypothesis` describes the complete arrangement regardless of an ingredient's reproduced or source-reported result. Proposed participation, access and funding are not consent, rights or received money.
 
-The opening count describes the active view: four future-economy constructions, or the editorial opportunity briefs. On mobile, the first construction and its action appear in the opening viewport. A construction's beneficiary, missing connector and first decisive comparison precede the supporting ingredients. Completing a custom construction or returning to the atlas moves keyboard focus to the relevant result or action.
+The opening count describes the active catalog view: four future-economy constructions, or the editorial opportunity briefs. Today prioritizes the chosen action and dated coverage instead of those catalog counters. On mobile, the morning move and the first Future economies construction have usable opening actions. A construction's beneficiary, missing connector and first decisive comparison precede the supporting ingredients. Completing a custom construction or returning to the atlas moves keyboard focus to the relevant result or action.
 
 Portfolio Ω is the canonical opportunity and asset record; the terminal does not keep a competing opportunity ledger. Its **Experiments** view freezes the opportunity revision and snapshot, question, procedure, acceptance criteria, strongest complete alternative, cost scope and source references. The ordinary interface records URLs; it does not claim to have fetched or hashed the experiment's source contents. Version and digest fields are useful only when supplied and independently established.
 
@@ -46,7 +57,7 @@ Portfolio, saved-judgment and source-history exports keep readable formatting wh
 
 The feed distinguishes publication time, Git intake time, attempted check time and successful fetch time. Invalid or unavailable responses retain only metadata from the same exact version. Historical metadata without a recorded fetch time remains undated until a new successful retrieval. Partial failures remain visible. The publisher does not synthesize an opportunity from a fetched title.
 
-The release manifest pins feed bytes, source commit, workflow run and thirteen terminal/economy/portfolio/mission assets. The reader checks the published feed hash and source/run binding before replacing its last valid snapshot. It polls once per minute while the authorized terminal is visible, pauses when hidden, and offers manual refresh. Refresh retrieves the latest published snapshot; it does not launch a new upstream check. A snapshot older than three hours is labeled stale. Editorial review time remains independent of watch refresh time.
+The release manifest pins feed bytes, source commit, workflow run and sixteen terminal/morning/economy/portfolio/mission assets. The reader checks the published feed hash and source/run binding before replacing its last valid snapshot. It polls once per minute while the authorized terminal is visible, pauses when hidden, and offers manual refresh. Refresh retrieves the latest published snapshot; it does not launch a new upstream check. A snapshot older than three hours is labeled stale. Editorial review time remains independent of watch refresh time.
 
 `frontier-terminal-editorial.mjs` contains the reviewed opportunity edition. Update it when new evidence changes the opportunity or its comparison, preserving a real review timestamp and the source event's own date. Do not automatically promote a source report into reproduced evidence, exclusive rights, a profitable arrangement or a retained-method advantage. An interesting opportunity can deserve investigation before revenue or a quantitative ROI score exists.
 
@@ -60,6 +71,7 @@ Source history is distinct from private portfolio state and saved judgments. It 
 
 - Pure data validation, search, source binding, portable judgments and capture briefs: `frontier-terminal-core.mjs`.
 - Accessible interface, source refresh, local state and existing-shell handoffs: `frontier-terminal.mjs` and `frontier-terminal.css`.
+- Date-aware morning synthesis and explicit briefing export: `frontier-morning-core.mjs`; member opening and responsive presentation: `frontier-morning.mjs` and `frontier-morning.css`.
 - Proposed arrangements, explicit composition, bounded source history and matching: `frontier-economy-editorial.mjs`, `frontier-economy-core.mjs`, `frontier-economy.mjs` and `frontier-economy.css`.
 - Frozen experiments, appended observations and retained-asset links use `opportunity-portfolio-core.mjs` and the existing portfolio interface.
 - Original decorative concept art: `experience-visuals/terminal-observatory.webp`, with provenance in the existing artwork source record.

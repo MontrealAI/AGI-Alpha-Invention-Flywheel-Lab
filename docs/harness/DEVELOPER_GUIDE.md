@@ -2,7 +2,7 @@
 
 Start with [AGENTS.md](../../AGENTS.md). Reuse the canonical enterprise and existing mechanisms; do not build a parallel framework or ledger. This map distinguishes executable code, qualified operation, economic advantage and the broader mission.
 
-The [FRONTIER Ω Terminal guide](FRONTIER_TERMINAL.md) describes the member home, source-checked hourly watch, selected opportunity edition and capture handoffs. It reuses My Frontier and Portfolio Ω, preserves existing evidence and access, and separates source availability, editorial judgment and independently reproduced findings.
+The [FRONTIER Ω Terminal guide](FRONTIER_TERMINAL.md) describes the member morning brief, source-checked hourly watch, selected opportunity edition and capture handoffs. Today connects dated changes to an explicitly selected canonical portfolio focus, a useful next comparison and recorded means for reuse. It reuses My Frontier and Portfolio Ω, preserves existing evidence and access, and separates source availability, editorial judgment and independently reproduced findings.
 
 ### Customer HARNESS application
 
