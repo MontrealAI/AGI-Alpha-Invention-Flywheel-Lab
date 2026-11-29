@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>FRONTIER Ω · The Asset Factory</title>
+  <link rel="stylesheet" href="asset-factory.css">
+  <script defer src="engine.js"></script>
+  <script defer src="asset-factory-core.js"></script>
+  <script defer src="asset-factory.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#create" data-t="skip">Skip to the working products</a>
+  <header class="masthead">
+    <a class="brand" href="../index.html#access"><span class="omega">Ω</span><span>FRONTIER <b>Ω</b><small data-t="brandSub">THE ASSET FACTORY</small></span></a>
+    <div class="mast-actions"><span class="local-pill"><i></i><span data-t="local">Runs on your device</span></span><button id="language" class="language-button" type="button" aria-label="Passer en français">FR</button></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-t="eyebrow">MONTREAL.AI × QUÉBEC.AI · OPPORTUNITY MVP</p>
+        <h1 data-t-html="headline">Build the asset.<br><em>Then build what it makes possible.</em></h1>
+        <p class="hero-intro" data-t="intro">Frontier intelligence creates a useful software product. Its retained knowledge becomes the foundation of a second. Operate both, change the inputs, and take the software with you.</p>
+        <div class="hero-actions"><a class="button primary" href="#create" data-t="try">Operate the first product <span aria-hidden="true">↘</span></a><button class="button ghost" id="export-showcase" type="button" data-t="savePortfolio">Save the capability portfolio</button></div>
+        <p class="quiet" data-t="executionNote">Built with frontier coding assistance. These products run real computations locally; trying them requires no API, account or model.</p>
+      </div>
+      <div class="hero-diagram" aria-label="Productive capability compounds">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="engine-mark">Ω</div>
+        <div class="asset-orbit first"><span class="tiny-index">01</span><strong data-t="firstProduct">Design & quote</strong><small data-t="firstShort">A product-generating tool</small></div>
+        <div class="asset-orbit second"><span class="tiny-index">02</span><strong data-t="secondProduct">Plan & commit</strong><small data-t="secondShort">A new operating capability</small></div>
+        <div class="orbit-label" data-t="retainedLabel">RETAINED KNOWLEDGE</div>
+      </div>
+    </section>
+
+    <section class="thesis-strip" aria-label="The economic opportunity">
+      <div><span class="strip-number">01</span><p><strong data-t="stripCreate">Create useful software.</strong><span data-t="stripCreateCopy">A specialized tool becomes a repeatable product.</span></p></div>
+      <div><span class="strip-number">02</span><p><strong data-t="stripOwn">Keep the productive means.</strong><span data-t="stripOwnCopy">Retain source, recipes and the ability to operate them.</span></p></div>
+      <div><span class="strip-number">03</span><p><strong data-t="stripCompound">Reach a different opportunity.</strong><span data-t="stripCompoundCopy">Reuse what works; construct the next capability.</span></p></div>
+    </section>
+
+    <section class="workspace-section" id="create" aria-labelledby="create-title">
+      <div class="section-heading"><div><p class="eyebrow" data-t="productOne">PRODUCT 01 · ENCLOSURE STUDIO</p><h2 id="create-title" data-t="createTitle">A brief becomes a reusable product.</h2><p data-t="createCopy">Configure a flat-panel equipment enclosure. The geometry, parts, estimate and manufacturing recipe update together.</p></div><button class="button outlined" id="export-design-app" type="button" data-t="exportDesignApp">Download this software ↗</button></div>
+      <div class="design-workspace">
+        <form id="design-form" class="controls panel" autocomplete="off">
+          <div class="panel-label"><span data-t="requirements">Your requirements</span><span class="small-tag">mm</span></div>
+          <label for="width"><span data-t="width">Width</span><output id="width-value">600</output></label><input id="width" name="width" type="range" min="150" max="1600" step="10" value="600">
+          <label for="height"><span data-t="height">Height</span><output id="height-value">800</output></label><input id="height" name="height" type="range" min="150" max="1800" step="10" value="800">
+          <label for="depth"><span data-t="depth">Depth</span><output id="depth-value">400</output></label><input id="depth" name="depth" type="range" min="120" max="1200" step="10" value="400">
+          <div class="two-fields"><div><label for="thickness" data-t="thickness">Panel thickness</label><input id="thickness" name="thickness" type="number" min="1" max="50" step="1" value="18"></div><div><label for="quantity" data-t="quantity">Quantity</label><input id="quantity" name="quantity" type="number" min="1" max="1000" step="1" value="4"></div></div>
+          <details class="scenario-details"><summary data-t="scenarioSettings">Estimate & operation assumptions</summary>
+            <p class="micro" data-t="scenarioScope">Editable illustrative assumptions. The estimate is not an offer or an observed production cost.</p>
+            <label for="materialPricePerM2" data-t="materialPrice">Material · CAD / m²</label><input id="materialPricePerM2" name="materialPricePerM2" type="number" min="0" step="1" value="35">
+            <label for="cutSpeedMmPerMinute" data-t="cutSpeed">Cutting speed · mm / min</label><input id="cutSpeedMmPerMinute" name="cutSpeedMmPerMinute" type="number" min="1" step="100" value="1200">
+            <label for="assemblyMinutesPerUnit" data-t="assemblyTime">Assembly · min / unit</label><input id="assemblyMinutesPerUnit" name="assemblyMinutesPerUnit" type="number" min="1" step="1" value="24">
+            <label for="setupMinutesPerBatch" data-t="setupTime">Cutting setup · min / batch</label><input id="setupMinutesPerBatch" name="setupMinutesPerBatch" type="number" min="0" step="1" value="12">
+            <label for="wastePercent" data-t="waste">Material allowance · %</label><input id="wastePercent" name="wastePercent" type="number" min="0" max="100" step="1" value="10">
+            <label for="cuttingRatePerHour" data-t="cuttingRate">Cutting rate · CAD / hour</label><input id="cuttingRatePerHour" name="cuttingRatePerHour" type="number" min="0" step="1" value="60">
+            <label for="assemblyRatePerHour" data-t="assemblyRate">Assembly rate · CAD / hour</label><input id="assemblyRatePerHour" name="assemblyRatePerHour" type="number" min="0" step="1" value="45">
+            <label for="markupPercent" data-t="markup">Markup on modeled cost · %</label><input id="markupPercent" name="markupPercent" type="number" min="0" max="500" step="1" value="30">
+          </details>
+          <div id="design-error" class="error" role="alert" hidden></div>
+        </form>
+        <div class="model-panel panel">
+          <div class="model-toolbar"><span class="live-label"><i></i><span data-t="liveGeometry">LIVE PARAMETRIC GEOMETRY</span></span><label class="toggle-label"><input id="explode" type="checkbox" checked><span data-t="exploded">Exploded view</span></label></div>
+          <div id="geometry" class="geometry" role="img" aria-label="Computed three-dimensional enclosure"></div>
+          <div class="model-caption"><span id="dimensions-caption"></span><span data-t="panelKit">Six flat panels · butt joints</span></div>
+          <div class="model-actions"><button type="button" id="download-obj" data-t="geometryExport">3D geometry · OBJ</button><button type="button" id="download-svg" data-t="drawingExport">Panel drawing · SVG</button><button type="button" id="download-cutlist" data-t="cutlistExport">Cut list · CSV</button></div>
+        </div>
+        <aside class="result-panel panel">
+          <div class="panel-label" data-t="generatedOutput">Generated output</div>
+          <div class="big-number"><span id="quote-total">—</span><small data-t="scenarioQuote">CAD · illustrative batch estimate</small></div>
+          <dl class="metrics"><div><dt data-t="parts">Panels in batch</dt><dd id="panel-count">—</dd></div><div><dt data-t="material">Planned material</dt><dd id="material-area">—</dd></div><div><dt data-t="cutting">Cutting + setup</dt><dd id="cutting-time">—</dd></div><div><dt data-t="assembly">Assembly</dt><dd id="assembly-time">—</dd></div></dl>
+          <p class="micro" data-t="quoteNote">The scenario estimate includes the displayed material, processing rates and markup. It excludes unmodeled obligations.</p>
+          <button type="button" class="button primary full" id="retain-recipe" data-t="retain">Carry this recipe into Product 02 →</button>
+          <button type="button" class="button text full" id="download-recipe" data-t="recipeExport">Download the portable recipe</button>
+          <div id="retained-notice" class="retained-notice" role="status" aria-live="polite"></div>
+        </aside>
+      </div>
+      <div class="product-note"><span class="small-tag" data-t="scopeTag">DESIGN SCOPE</span><p data-t="physicalScope">A flat-panel design and planning prototype. Joining hardware, strength, thermal behavior, tolerances and fabrication approval require project-specific engineering.</p></div>
+    </section>
+
+    <section class="inheritance-band" aria-labelledby="inheritance-title">
+      <div><p class="eyebrow" data-t="inheritEyebrow">THE ASSET THAT SURVIVES</p><h2 id="inheritance-title" data-t="inheritTitle">Knowledge becomes productive input.</h2></div>
+      <div class="inheritance-flow"><span data-t="designRules">Parametric rules</span><b>→</b><span data-t="manufacturingRecipe">Manufacturing recipe</span><b>→</b><span class="new-capability" data-t="newPlanner">New production planner</span></div>
+      <p data-t="inheritCopy">The second product reads the exact recipe produced by the first. Panel quantities, material and operation times are carried forward and checked on import.</p>
+      <div class="recipe-line"><span data-t="inheritedRecipe">Active inherited recipe</span><code id="recipe-identity">—</code><span class="inheritance-check" id="recipe-check"></span></div>
+    </section>
+
+    <section class="workspace-section" id="compound" aria-labelledby="compound-title">
+      <div class="section-heading"><div><p class="eyebrow" data-t="productTwo">PRODUCT 02 · ORDER & CAPACITY STUDIO</p><h2 id="compound-title" data-t="compoundTitle">Now decide what the shop can deliver.</h2><p data-t="compoundCopy">A different business job: turn several product recipes into a finite production schedule. Change capacity and see which commitments become feasible.</p></div><button class="button outlined" id="export-planner-app" type="button" data-t="exportPlannerApp">Download this software ↗</button></div>
+      <div class="planner-workspace">
+        <div class="planner-main">
+          <div class="panel order-panel"><div class="panel-label"><span data-t="exampleOrders">Illustrative order book</span><label class="file-button"><input type="file" id="import-recipe" accept=".json,application/json"><span data-t="importRecipe">Import a recipe ↗</span></label></div><div class="table-scroll"><table class="orders-table"><thead><tr><th data-t="order">Order / recipe</th><th data-t="quantity">Quantity</th><th data-t="due">Due · day</th><th data-t="delivery">Planned finish</th><th data-t="commitment">Status</th></tr></thead><tbody id="order-rows"></tbody></table></div><p class="micro" data-t="orderNote">Illustrative workdays start at day 1. Cutting must finish before that order's assembly begins. This is a feasible scheduling policy, not an optimality claim.</p></div>
+          <div class="panel schedule-panel"><div class="panel-label"><span data-t="scheduleTitle">Computed production schedule</span><button class="small-button" type="button" id="download-schedule" data-t="scheduleExport">Export schedule · CSV</button></div><div id="schedule-chart" class="schedule-chart"></div><div class="chart-legend"><span><i class="cut-swatch"></i><span data-t="cuttingLegend">Cutting & setup</span></span><span><i class="assembly-swatch"></i><span data-t="assemblyLegend">Assembly</span></span></div></div>
+        </div>
+        <aside class="panel capacity-panel">
+          <div class="panel-label" data-t="capacity">Available capacity</div>
+          <label for="cut-capacity"><span data-t="cuttingDaily">Cutting · min / day</span><output id="cut-capacity-value">240</output></label><input type="range" id="cut-capacity" min="0" max="480" step="15" value="240">
+          <label for="assembly-capacity"><span data-t="assemblyDaily">Assembly · min / day</span><output id="assembly-capacity-value">120</output></label><input type="range" id="assembly-capacity" min="0" max="480" step="15" value="120">
+          <label for="material-stock" data-t="materialStock">Available material · m²</label><input id="material-stock" type="number" min="0" max="10000" step="1" value="100">
+          <div class="planner-metrics"><div><strong id="on-time">—</strong><span data-t="onTime">orders on time</span></div><div><strong id="finish-day">—</strong><span data-t="finishDay">last completion day</span></div></div>
+          <div class="bottleneck-box"><small data-t="bottleneck">CURRENT CONSTRAINT</small><strong id="bottleneck-label">—</strong><p id="capacity-note"></p></div>
+          <button class="button primary full" type="button" id="expand-capacity" data-t="expand">Explore more assembly capacity</button>
+          <button class="button text full" type="button" id="reset-scenario" data-t="reset">Reset the example scenario</button>
+          <div id="planner-error" class="error" role="alert" hidden></div>
+        </aside>
+      </div>
+      <div id="scenario-change" class="scenario-change" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="opportunity-section" id="opportunity">
+      <div class="section-heading"><div><p class="eyebrow" data-t="thesisEyebrow">THE OPPORTUNITY WE WOULD PURSUE</p><h2 data-t="thesisTitle">Own a factory for specialized business software.</h2><p data-t="thesisCopy">As frontier models improve, a small owner can build and extend more of the software that specific businesses need. Each useful product leaves functioning code, domain rules and interfaces for the next.</p></div></div>
+      <div class="business-cards"><article><span class="card-icon">↗</span><h3 data-t="beneficiaryTitle">Who benefits</h3><p data-t="beneficiaryCopy">Manufacturers with distinctive products and workflows: a tool that fits their actual design, estimating and production decisions.</p></article><article><span class="card-icon">◇</span><h3 data-t="controlTitle">What MONTREAL.AI retains</h3><p data-t="controlCopy">Application source, reusable generators, recipe contracts and the ability to operate and extend the products. The public code uses an open license; no exclusivity is implied.</p></article><article><span class="card-icon">∞</span><h3 data-t="captureTitle">How value could be captured</h3><p data-t="captureCopy">Maintained vertical products, tailored deployments and licensed integrations. New capabilities expand the portfolio instead of discarding the earlier work.</p></article></div>
+      <div class="taste-card"><div><p class="eyebrow" data-t="tasteEyebrow">INFORMED JUDGMENT · INSPIRED BY OMNI</p><h3 data-t="tasteTitle">Select the next capability worth having.</h3><p data-t="tasteCopy">A bigger enclosure is another variant. Learning to plan production is a different capability. That qualitative distinction guided this successor.</p></div><div class="taste-options"><button type="button" data-judgment="pursue" data-t="pursue">Worth pursuing</button><button type="button" data-judgment="refine" data-t="refine">Needs a stronger advantage</button><p id="judgment-status" class="micro" role="status" aria-live="polite"></p></div></div>
+      <details class="basis"><summary data-t="basisTitle">What this demonstrates, and the basis for the opportunity</summary><div class="basis-grid"><div><h3 data-t="observedTitle">What actually runs</h3><p data-t="observedCopy">A parameterized panel generator, real geometry and document exports, recipe transfer, finite-capacity scheduling, and two independently downloadable software products. This is an assisted construction demonstration; the browser does not secretly call a model or invent new application categories.</p><h3 data-t="judgmentTitle">The economic judgment</h3><p data-t="judgmentCopy">The opportunity is creating and retaining tailored software as production capability improves. Revenue, durable differentiation and autonomous open-ended invention are separate later questions. No sale is needed to inspect this opportunity.</p></div><div><h3 data-t="alternativesTitle">Strong existing alternatives</h3><p data-t="alternativesCopy">DriveWorks and Threekit already automate configuration and manufacturing documents; MRPeasy and Odoo already plan production. The demonstration does not claim to invent CAD or MRP, or to outperform those complete products.</p><ul><li><a href="https://arxiv.org/html/2306.01711v3" target="_blank" rel="noopener noreferrer">OMNI · Zhang, Lehman, Stanley & Clune</a></li><li><a href="https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/" target="_blank" rel="noopener noreferrer">Google Research · long-horizon engineering agents</a></li><li><a href="https://www.driveworks.co.uk/solutions/design-automation/" target="_blank" rel="noopener noreferrer">DriveWorks · design automation</a></li><li><a href="https://www.threekit.com/solutions/ai-visual-configurator" target="_blank" rel="noopener noreferrer">Threekit · AI visual configuration</a></li><li><a href="https://www.mrpeasy.com/production-planning/" target="_blank" rel="noopener noreferrer">MRPeasy · production planning</a></li></ul></div></div></details>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="../index.html#access"><span class="omega">Ω</span><span>FRONTIER Ω<small>MONTREAL.AI × QUÉBEC.AI</small></span></a><p data-t="footer">Anticipate. Capture. Compound. ♾️</p><span class="micro" data-t="footerScope">Opportunity demonstration · scenario inputs · no external transactions</span></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="error">Enable JavaScript to operate the two local software products. / Activez JavaScript pour utiliser les deux logiciels locaux.</p></noscript>
+</body>
+</html>
