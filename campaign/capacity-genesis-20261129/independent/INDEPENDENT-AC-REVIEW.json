@@ -1,0 +1,64 @@
+{
+  "schema": "frontier/independent-ac-review/v1",
+  "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+  "checks": [
+    {
+      "file": "maryland-ac-82-none-pf1.0-dc.json",
+      "sha256": "fe39a4965f136fd2bd2485c251fbcb2d40d67498068da45d8352864fd3e3d7c5",
+      "power_balance_error_pu": 6.646505316749796e-07,
+      "thermal_excess_pu": 0.0,
+      "angle_excess_rad": 0.0,
+      "voltage_excess_pu": 0.0,
+      "generation_excess_pu": 0.0,
+      "flow_reconstruction_error_pu": 1.1693805203355607e-13,
+      "negative_branch_loss_pu": 0.0,
+      "total_active_losses_mw": 31.970786315228505,
+      "target_mw": 782.3682717884328,
+      "helper_mw": 0
+    },
+    {
+      "file": "maryland-ac-82-80-pf1.0-dc.json",
+      "sha256": "69113fe9dc9a443df7808bb4504f7a9ce7ae3666e01860eccb7bb05306f954ad",
+      "power_balance_error_pu": 3.0950411400255527e-11,
+      "thermal_excess_pu": 0.0,
+      "angle_excess_rad": 0.0,
+      "voltage_excess_pu": 0.0,
+      "generation_excess_pu": 0.0,
+      "flow_reconstruction_error_pu": 2.3056350052441144e-13,
+      "negative_branch_loss_pu": 0.0,
+      "total_active_losses_mw": 36.63437650829526,
+      "target_mw": 1043.9023817443785,
+      "helper_mw": 193.71757370054743
+    },
+    {
+      "file": "maryland-ac-82-none-pf0.95-dc.json",
+      "sha256": "7e0b67e84c4c5a2f1e14fa77d8ed4016b4dcc7dc07272e3fa7d1626bfbf213cb",
+      "power_balance_error_pu": 4.147239419468085e-09,
+      "thermal_excess_pu": 0.0,
+      "angle_excess_rad": 0.0,
+      "voltage_excess_pu": 0.0,
+      "generation_excess_pu": 0.0,
+      "flow_reconstruction_error_pu": 4.380867795495024e-13,
+      "negative_branch_loss_pu": 0.0,
+      "total_active_losses_mw": 31.875336844802206,
+      "target_mw": 760.4793766563189,
+      "helper_mw": 0
+    },
+    {
+      "file": "maryland-ac-82-80-pf0.95-dc.json",
+      "sha256": "5de2f345a4562bab06053829cee5306057c4f540fa38f74da574145da7b2916b",
+      "power_balance_error_pu": 2.6180608408451343e-08,
+      "thermal_excess_pu": 0.0,
+      "angle_excess_rad": 0.0,
+      "voltage_excess_pu": 0.0,
+      "generation_excess_pu": 0.0,
+      "flow_reconstruction_error_pu": 2.225948383933927e-13,
+      "negative_branch_loss_pu": 0.0,
+      "total_active_losses_mw": 36.09928971048835,
+      "target_mw": 995.5646944833552,
+      "helper_mw": 189.20625337704428
+    }
+  ],
+  "tolerance_pu": 1e-06,
+  "scope": "Independently reconstructed full admittance-matrix nodal balances and native bounds. Feasible numerical witnesses, not globally optimal AC solutions or operational grid approval."
+}

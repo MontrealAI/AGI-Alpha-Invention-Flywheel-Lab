@@ -512,7 +512,7 @@ async function economicLab(page, language, width) {
   assert.equal(await page.locator(':focus').getAttribute('id'),'economic-lab-title');
   assert.equal(await page.locator('#possibility-shifts #economic-discovery-lab').count(),0);
   const suffix=language==='fr'?'-fr':'';
-  const links=[['economic-asset-factory','asset-factory'+suffix+'.html'],['economic-capital-release','capital-release'+suffix+'.html']];
+  const links=[['economic-asset-factory','asset-factory'+suffix+'.html'],['economic-capital-release','capital-release'+suffix+'.html'],['economic-capacity-genesis','capacity-genesis'+suffix+'.html']];
   for(const [id,name] of links) assert.equal(await page.locator('#'+id).getAttribute('href'),'economic-lab/'+name);
   // Exercise the actual linked pages, without leaving the member session.
   const allowed=new URL(base).origin;
@@ -538,7 +538,7 @@ async function economicLab(page, language, width) {
         assert.equal(await tool.locator('#on-time').textContent(),'3 / 3');
         const downloadPromise=tool.waitForEvent('download');await tool.locator('#export-design-app').click();
         const download=await downloadPromise;assert.match(download.suggestedFilename(),/\.html$/i);
-      }else{
+      }else if(id==='economic-capital-release'){
         await tool.locator('#run-example').click();
         await tool.locator('#result').waitFor({state:'visible'});
         assert.equal(await tool.locator('#initial').textContent(),'54');
@@ -569,6 +569,52 @@ async function economicLab(page, language, width) {
         await tool.locator('#run-own').click();
         await tool.waitForFunction(()=>/Duplicate schedule operation/.test(document.getElementById('status').textContent));
         assert.equal(await tool.locator('#result').isVisible(),false);
+      }else{
+        const readMW=async id=>{const value=(await tool.locator(id).textContent()).replace(/\s/g,'');return Number(language==='fr'?value.replace(',','.'):value.replace(/,/g,''));};
+        assert.equal(await readMW('#target-mw'),774.04);
+        assert.equal(await readMW('#helper-mw'),0);
+        assert.equal(await tool.locator('#save-opportunity').isDisabled(),true);
+        assert.equal(await tool.locator('#network circle').count()>165,true);
+        await tool.locator('#mode-pair').click();
+        assert.equal(await readMW('#target-mw'),1062.83);
+        assert.equal(await readMW('#helper-mw'),206.56);
+        assert.equal(await tool.locator('#mode-pair').getAttribute('aria-pressed'),'true');
+        await tool.locator('#test-dependency').click();
+        assert.match(await tool.locator('#dependency-status').textContent(),/288[.,]80/);
+        await tool.locator('#mode-relocation').click();
+        assert.equal(await readMW('#target-mw'),1319.11);
+        assert.equal(await readMW('#helper-mw'),0);
+        await tool.locator('#mode-pair').click();
+        await tool.locator('#verify-discovery').click();
+        const verified=language==='fr'?/Vérification réussie/:/Verification passed/;
+        assert.match(await tool.locator('#verification-status').textContent(),verified);
+        assert.equal(await tool.locator('#save-opportunity').isDisabled(),true);
+        await tool.locator('#verify-ac').click();
+        assert.match(await tool.locator('#ac-status').textContent(),verified);
+        assert.equal(await tool.locator('#save-opportunity').isDisabled(),false);
+        await tool.locator('#experiment-title').scrollIntoViewIfNeeded();
+        await capture(tool,language,width,id+'-result');
+        await tool.locator('input[name="judgment"][value="pursue"]').check();
+        const judgment='Qualification fixture: investigate representative conditions.';
+        await tool.locator('#judgment-reason').fill(judgment);
+        const opportunityPromise=tool.waitForEvent('download');
+        await tool.locator('#save-opportunity').click();
+        const opportunity=await opportunityPromise;
+        assert.equal(opportunity.suggestedFilename(),'CAPACITY-GENESIS-opportunity.json');
+        const retained=JSON.parse(await readFile(await opportunity.path(),'utf8'));
+        assert.equal(retained.schema,'frontier/retained-opportunity/v1');
+        assert.equal(retained.language,language);
+        assert.equal(retained.selection.judgment,'pursue');
+        assert.equal(retained.selection.reason,judgment);
+        assert.equal(retained.evidence.source.sha256,'d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410');
+        assert.deepEqual(Object.keys(retained.verification.dc),['single','pair','relocation']);
+        assert.deepEqual(Object.keys(retained.verification.ac),['single','pair','single_pf095','pair_pf095']);
+        assert.ok(Math.abs(retained.verification.dc.pair.targetMW-1062.8345508124764)<1e-7);
+        const briefPromise=tool.waitForEvent('download');
+        await tool.locator('#save-next-brief').click();
+        const brief=await briefPromise;
+        assert.equal(brief.suggestedFilename(),language==='fr'?'CAPACITY-GENESIS-prochain-mandat.txt':'CAPACITY-GENESIS-next-discovery.txt');
+        assert.match(await readFile(await brief.path(),'utf8'),/d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410/);
       }
       const layout=await tool.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
         overflowing:[...document.querySelectorAll('body *')].filter(node=>{const r=node.getBoundingClientRect();return r.width&&r.right>document.documentElement.clientWidth+1;})
@@ -581,7 +627,7 @@ async function economicLab(page, language, width) {
   await capture(page,language,width,'economic-discovery-lab');
   await page.locator('#economic-discovery-lab a[href="#my-frontier"]').click();
   assert.equal(await page.locator('#my-frontier').isVisible(),true);
-  checks.push({kind:'economic-discovery-lab',language,width,assetFactory:true,capitalRelease:true,localFiles:true,downloads:true,noOutsideNetwork:true});
+  checks.push({kind:'economic-discovery-lab',language,width,assetFactory:true,capitalRelease:true,capacityGenesis:true,dcAndAcWitnesses:true,retainedJudgment:true,localFiles:true,downloads:true,noOutsideNetwork:true});
 }
 
 async function memberWorkbench(page, language) {

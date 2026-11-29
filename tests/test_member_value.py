@@ -80,6 +80,7 @@ class MemberValueTests(unittest.TestCase):
                 suffix = '-fr' if language == 'fr' else ''
                 self.assertIn(f'href="economic-lab/asset-factory{suffix}.html"', html[language])
                 self.assertIn(f'href="economic-lab/capital-release{suffix}.html"', html[language])
+                self.assertIn(f'href="economic-lab/capacity-genesis{suffix}.html"', html[language])
                 self.assertNotIn('id="economic-discovery-lab"', member.home_preview(produced, language))
                 self.assertIn('id="double-flywheel" data-double-flywheel aria-labelledby="df-title" data-member-view hidden', html[language])
                 self.assertIn('href="#double-flywheel"', html[language])

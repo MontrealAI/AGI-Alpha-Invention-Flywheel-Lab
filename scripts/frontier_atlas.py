@@ -572,6 +572,7 @@ def verify_live(expected, revision, run, request=source_with_retry):
                     or 'href="#economic-discovery-lab"' not in workspace
                     or f'href="economic-lab/asset-factory{"-fr" if path else ""}.html"' not in workspace
                     or f'href="economic-lab/capital-release{"-fr" if path else ""}.html"' not in workspace))
+                or (economic_lab and f'href="economic-lab/capacity-genesis{"-fr" if path else ""}.html"' not in workspace)
                 or f'data-preview-count="{len(ids)}"' not in preview
                 or any(marker in html for marker in (member.MARKER, member.PREVIEW_MARKER,
                                                      '<!-- MV_SAMPLE -->', '<!-- FACTORY_RESULTS -->', capture.MARKER))):

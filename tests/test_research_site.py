@@ -253,7 +253,7 @@ class ResearchSiteTests(unittest.TestCase):
         collection = (self.source / 'out-series.html').read_text()
         homepage = (self.source / 'index.html').read_text()
         self.assertEqual(len(site.PAPERS), 29)
-        self.assertEqual(len(site.PAGES), 45)
+        self.assertEqual(len(site.PAGES), 47)
         self.assertTrue({'alpha-genesis-live.html', 'alpha-genesis-live-studio.html'}.issubset(site.PAGES))
         self.assertIn('out-series.html', homepage)
         for slug in slugs:
@@ -574,7 +574,8 @@ class ResearchSiteTests(unittest.TestCase):
                 # Standalone applications use their own navigation and styles,
                 # rather than the paper readers' PDF controls and icon policy.
                 self.assertRegex(text, r'class="skip-link" href="#[^"]+"')
-                css = 'asset-factory.css' if 'asset-factory' in name else 'capital-release.css'
+                css = ('asset-factory.css' if 'asset-factory' in name else
+                       'capacity-genesis.css' if 'capacity-genesis' in name else 'capital-release.css')
                 styles = (self.source / 'frontier-omega-alpha/economic-lab' / css).read_text()
                 self.assertIn('prefers-reduced-motion', styles)
                 self.assertIn('@media(max-width:', styles.replace('@media (', '@media('))
@@ -641,7 +642,10 @@ class ResearchSiteTests(unittest.TestCase):
                  'asset-factory-core.js', 'engine.js', 'LICENSE', 'NOTICE', 'ASSET-FACTORY-SOURCE.json',
                  'capital-release.html', 'capital-release-fr.html', 'capital-release-core.js',
                  'capital-release-sample.js', 'capital-release-worker.js', 'capital-release.css',
-                 'capital-release-words.js', 'capital-release-ui.js', 'CAPITAL-RELEASE-SOURCE.json'))},
+                 'capital-release-words.js', 'capital-release-ui.js', 'CAPITAL-RELEASE-SOURCE.json',
+                 'capacity-genesis.html', 'capacity-genesis-fr.html', 'capacity-genesis-core.js',
+                 'capacity-genesis-data.js', 'capacity-genesis.css', 'capacity-genesis.js',
+                 'CAPACITY-GENESIS-SOURCE.json'))},
         )
         source = (self.source / 'frontier-omega-alpha' / 'wallet-check.js').read_text()
         self.assertIn("await import('./member-brief-001.js')", source)

@@ -109,6 +109,8 @@ ECONOMIC_LAB_PAGES = tuple('frontier-omega-alpha/economic-lab/' + name for name 
     'asset-factory-fr.html',
     'capital-release.html',
     'capital-release-fr.html',
+    'capacity-genesis.html',
+    'capacity-genesis-fr.html',
 ))
 ECONOMIC_LAB_ASSETS = tuple('frontier-omega-alpha/economic-lab/' + name for name in (
     'asset-factory.css',
@@ -125,6 +127,11 @@ ECONOMIC_LAB_ASSETS = tuple('frontier-omega-alpha/economic-lab/' + name for name
     'capital-release-words.js',
     'capital-release-ui.js',
     'CAPITAL-RELEASE-SOURCE.json',
+    'capacity-genesis.css',
+    'capacity-genesis.js',
+    'capacity-genesis-core.js',
+    'capacity-genesis-data.js',
+    'CAPACITY-GENESIS-SOURCE.json',
 ))
 PAGES += ECONOMIC_LAB_PAGES
 ASSETS += ECONOMIC_LAB_ASSETS
@@ -440,6 +447,9 @@ def validate(source, *, staged=False):
                     'https://www.driveworks.co.uk/solutions/design-automation/',
                     'https://www.threekit.com/solutions/ai-visual-configurator',
                     'https://www.mrpeasy.com/production-planning/',
+                    'https://www.microsoft.com/en-us/research/blog/building-realistic-electric-transmission-grid-dataset-at-scale-a-pipeline-from-open-dataset/',
+                    'https://doi.org/10.1109/TPWRS.2023.3324246',
+                    'https://www.emeraldai.co/blog/nvidia-dsx-pilot-framework',
                 )
                 if (not frontier_source and not companion_source and not economic_reference and link not in EXTERNAL_RESEARCH_REFERENCES
                         and (url.scheme != 'https' or url.netloc != 'github.com')):

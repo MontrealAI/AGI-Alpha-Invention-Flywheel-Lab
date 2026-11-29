@@ -49,6 +49,7 @@ on:
       - 'tests/test_frontier_evidence_packets.py'
       - 'tests/live_frontier_browser.cjs'
       - 'tests/test_research_site.py'
+      - 'tests/capacity-genesis.test.cjs'
       - 'tests/test_alpha_site.cjs'
       - 'tests/test_surf_reader.cjs'
       - '.github/workflows/research-pages.yml'
@@ -105,6 +106,7 @@ on:
       - 'tests/test_frontier_evidence_packets.py'
       - 'tests/live_frontier_browser.cjs'
       - 'tests/test_research_site.py'
+      - 'tests/capacity-genesis.test.cjs'
       - 'tests/test_alpha_site.cjs'
       - 'tests/test_surf_reader.cjs'
       - '.github/workflows/research-pages.yml'
@@ -185,6 +187,7 @@ jobs:
             tests/test_frontier_atlas.py
             tests/test_frontier_evidence_packets.py
             tests/test_research_site.py
+            tests/capacity-genesis.test.cjs
             tests/test_alpha_site.cjs
             tests/test_surf_reader.cjs
             events/alpha-genesis-live
@@ -326,7 +329,7 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_research_site.py' -v
       - name: Check interactive research calculations and decisions
         if: github.event_name != 'schedule' || steps.frontier_watch.outputs.changed == 'true'
-        run: node --test tests/test_alpha_site.cjs tests/test_surf_reader.cjs
+        run: node --test tests/test_alpha_site.cjs tests/test_surf_reader.cjs tests/capacity-genesis.test.cjs
       - name: Reproduce OUT-ACCELERATE exact worked example
         if: github.event_name != 'schedule' || steps.frontier_watch.outputs.changed == 'true'
         run: |
