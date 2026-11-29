@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import copy
 import csv
+import hashlib
 import io
 import json
 import tempfile
@@ -29,6 +30,66 @@ def csv_text(columns,rows):
     return stream.getvalue()
 
 class DiscoveryTests(unittest.TestCase):
+    def test_curated_memory_is_frozen_through_repair_and_replay_without_promoting_claims(self):
+        memory="Tried a routine solver: correct, but uninteresting as a flagship. Retain the Québec geometry skill as a possible stepping stone."
+        with tempfile.TemporaryDirectory() as d:
+            runtime=FixtureRuntime([response(),response(True),response(),response()])
+            service=WorkflowService(runtime,Path(d))
+            try:
+                original=discover(service,FEED,ROUTE)
+                original_export=service.export(original["run_id"])["sha256"]
+                r=discover(service,FEED,ROUTE,exploration_memory=memory)
+                self.assertEqual(r["model_calls"],2)
+                self.assertEqual(r["economic_mvp"],"OPEN")
+                self.assertEqual(r["status"],"HYPOTHESES_READY_FOR_INDEPENDENT_TEST_REGISTRATION")
+                self.assertEqual(r["exploration_memory_sha256"],hashlib.sha256(memory.encode()).hexdigest())
+                self.assertNotIn("exploration_memory_sha256",original)
+                for attempt in r["attempts"]:
+                    context=json.loads(service.get(attempt["run_id"])["spec"]["context"])
+                    self.assertEqual(context["feed"],FEED)
+                    self.assertEqual(context["exploration_memory"],memory)
+                self.assertEqual(r,discover(service,FEED,ROUTE,exploration_memory=memory))
+                self.assertEqual(len(runtime.calls),3)
+                changed=discover(service,FEED,ROUTE,exploration_memory=memory+" Revisit it for a new use.")
+                self.assertNotEqual(changed["discovery_id"],r["discovery_id"])
+                self.assertNotEqual(changed["run_id"],original["run_id"])
+                self.assertEqual(original,discover(service,FEED,ROUTE))
+                self.assertEqual(service.export(original["run_id"])["sha256"],original_export)
+                self.assertEqual(json.loads(service.get(original["run_id"])["spec"]["context"]),FEED)
+                self.assertEqual(len(runtime.calls),4)
+            finally:
+                service.close()
+            reopened_runtime=FixtureRuntime([])
+            reopened=WorkflowService(reopened_runtime,Path(d))
+            try:
+                self.assertEqual(r,discover(reopened,FEED,ROUTE,exploration_memory=memory))
+                self.assertEqual(reopened_runtime.calls,[])
+            finally:
+                reopened.close()
+    def test_memory_is_plain_text_and_shares_the_source_context_envelope(self):
+        with tempfile.TemporaryDirectory() as d:
+            runtime=FixtureRuntime([])
+            service=WorkflowService(runtime,Path(d))
+            try:
+                for memory in ({"notes":["not text"]},[],False," "):
+                    with self.subTest(memory=memory),self.assertRaisesRegex(ValueError,"Exploration memory"):
+                        discover(service,FEED,ROUTE,exploration_memory=memory)
+                with self.assertRaisesRegex(ValueError,"Batch the public feed and curated exploration memory"):
+                    discover(service,FEED,ROUTE,exploration_memory="é"*8000)
+                self.assertEqual(runtime.calls,[])
+            finally:
+                service.close()
+    def test_memory_cannot_supply_new_source_authority(self):
+        with tempfile.TemporaryDirectory() as d:
+            runtime=FixtureRuntime([response(True) for _ in range(ATTEMPT_LIMIT)])
+            service=WorkflowService(runtime,Path(d))
+            try:
+                r=discover(service,FEED,ROUTE,exploration_memory="Earlier opinion: invented-source is compelling and commercially proven.")
+                self.assertEqual(r["status"],"HOLD_INVALID_PROPOSAL")
+                self.assertEqual(r["proposals"],[])
+                self.assertEqual(r["economic_mvp"],"OPEN")
+            finally:
+                service.close()
     def test_actual_canonical_service_and_no_duplicate_dispatch(self):
         with tempfile.TemporaryDirectory() as d:
             runtime=FixtureRuntime([response()])

@@ -1,0 +1,216 @@
+{
+  "schema": "alpha-genesis-project/v1",
+  "engineVersion": "0.3.0",
+  "id": "project-mx20v8ni-5m124ldr",
+  "title": "FRONTIER Ω — What becomes valuable next",
+  "objective": "Discover a compelling new economic possibility from the advancing AI frontier. Use informed taste, relevant evidence and concrete demonstrations. Retain the machinery that can create the next valuable outcome.",
+  "language": "en",
+  "createdAt": "2026-11-29T15:56:57.102Z",
+  "updatedAt": "2026-11-29T15:56:57.104Z",
+  "mode": "transformational",
+  "sources": [
+    {
+      "id": "warm-water-ai-cooling",
+      "title": "warm water ai cooling",
+      "url": "https://blogs.nvidia.com/blog/liquid-cooling-ai-factories/",
+      "status": "Reviewed public summary",
+      "observation": "NVIDIA describes Rubin infrastructure using liquid cooling with inlet coolant up to 45 degrees Celsius. Geography and system design affect whether dry cooling can replace refrigeration. The opportunity question is how changing hardware and cooling requirements alter what existing facilities can usefully support; no capacity gain for a particular site follows from this article.",
+      "scope": "Manufacturer account of its cooling architecture; not a FRONTIER design or measurement.",
+      "version": "NVIDIA article, June 21, 2026; observed November 29",
+      "observedOn": "2026-11-29"
+    },
+    {
+      "id": "current-rack-envelope",
+      "title": "current rack envelope",
+      "url": "https://lenovopress.lenovo.com/lp2527-lenovo-nvidia-vera-rubin-nvl72",
+      "status": "Reviewed public summary",
+      "observation": "Lenovo lists Vera Rubin NVL72 rack thermal design power up to 227 kW at MaxP and 187 kW at MaxQ, with approximately 96% of heat captured by liquid and 4% by air. Use this concrete vendor configuration rather than assuming every implementation is entirely liquid cooled. Rack heat load is not the heat load of one cold plate or a measured throughput opportunity.",
+      "scope": "Published product specifications; configuration-specific, not an assumed customer installation.",
+      "version": "Lenovo product guide observed November 29, 2026",
+      "observedOn": "2026-11-29"
+    },
+    {
+      "id": "generative-thermal-incumbent",
+      "title": "generative thermal incumbent",
+      "url": "https://ansys.synopsys.com/blog/optimize-gpu-cold-plates-geomai",
+      "status": "Reviewed public summary",
+      "observation": "Ansys demonstrates AI-generated geometry for a roughly 650 W GPU cold plate, exploring topology as well as dimensions. It calls for final high-fidelity validation and notes that specialized topology optimization may be more advanced for cold plates. A generic AI cooling-design workflow is already an established direction; investigate a specific useful adaptation or capacity bottleneck.",
+      "scope": "Vendor demonstration and stated limitations; a capable alternative to compare.",
+      "version": "Ansys GeomAI article, July 26, 2026",
+      "observedOn": "2026-11-29"
+    },
+    {
+      "id": "software-regeneration",
+      "title": "software regeneration",
+      "url": "https://www.anthropic.com/research/migrating-api-to-rust",
+      "status": "Reviewed public summary",
+      "observation": "Anthropic reports moving its Messages API from Python to Rust with about 70% less CPU per request and about 20% lower median time to first token. An initial core request path was written in about a week; behavioral parity required a substantial verification process. Existing-system behavior served as an oracle and differences drove repairs. Consider previously unattractive regeneration work, while comparing capable incremental optimization and existing migration tools.",
+      "scope": "First-party account of one live-system migration; not a transferable performance guarantee.",
+      "version": "Anthropic engineering account, November 25, 2026",
+      "observedOn": "2026-11-29"
+    },
+    {
+      "id": "algorithm-invention-incumbent",
+      "title": "algorithm invention incumbent",
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning/alphaevolve-is-available-for-everyone",
+      "status": "Reviewed public summary",
+      "observation": "AlphaEvolve accepts a seed program and an evaluator and searches for improved algorithms. Its availability makes generic orchestration a capable incumbent rather than an exclusive asset. Explore consequential problem formulations, reusable evaluators, domain constraints and accumulated solutions that can remain valuable as underlying models and search tools improve.",
+      "scope": "Provider announcement; no service access, paid invocation or FRONTIER result is implied.",
+      "version": "Google Cloud general-availability announcement, July 9, 2026",
+      "observedOn": "2026-11-29"
+    }
+  ],
+  "modelOutputs": [
+    {
+      "id": "contribution-mx20v8nk-2feioe0q",
+      "provider": "ChatGPT conversation",
+      "model": "GPT-6 Astra Pro",
+      "role": "Source-grounded opportunity judgment",
+      "importedAt": "2026-11-29T15:56:57.104Z",
+      "text": "{\"summary\":\"Source-grounded opportunity assessment prepared in this ChatGPT conversation. These are provisional judgments and proposed demonstrations; no new thermal device, migration, profit or autonomous HARNESS discovery run is claimed.\",\"opportunities\":[{\"id\":\"adaptive-infrastructure\",\"title\":\"Keep AI infrastructure valuable as the hardware changes\",\"hypothesis\":\"An invention engine could generate the cooling adaptations that let existing facilities accommodate successive compute configurations, retaining interfaces and useful infrastructure while changing the connecting design.\",\"interestingness\":\"The economic object is usable capacity in an already-built facility. A changing hardware frontier can create repeated demand for the machinery that produces the next compatible adaptation.\",\"productiveAsset\":\"Original design-generation code, interface knowledge, manufacturing constraints, evaluated geometry families and reusable search procedures.\",\"successor\":\"Change the chip layout or heat distribution while retaining the facility interface; use the retained machinery to produce the next useful adaptation.\",\"requiredCapabilities\":[\"Constraint translation\",\"Parametric geometry generation\",\"Thermal and hydraulic evaluation\"],\"evidenceIds\":[\"warm-water-ai-cooling\",\"current-rack-envelope\",\"generative-thermal-incumbent\"],\"assumptions\":[\"A specific installed constraint can be addressed by a useful adaptation.\",\"Component-level improvement must be connected to the actual facility bottleneck.\"],\"experiment\":{\"procedure\":\"Generate and inspect a cooling adaptation for a declared interface and heat map; compare capable existing designs and show the effect of a changed requirement.\",\"acceptance\":\"The resulting artifact makes the useful adaptation and retained productive capability compelling and inspectable.\",\"failure\":\"The output is merely an attractive shape, reproduces an existing generic workflow, or leaves the meaningful bottleneck unchanged.\"},\"alternatives\":[\"Specialized thermal topology optimization\",\"Ansys GeomAI and engineering simulation\",\"A current vendor-integrated cooling solution\"],\"decision\":\"Lead physical demonstration — provisional research judgment\",\"counterexample\":\"An ordinary layout adjustment can pass every technical check without opening an interesting economic possibility.\"},{\"id\":\"software-regeneration\",\"title\":\"Regenerate valuable software while preserving what it does\",\"hypothesis\":\"A reusable engine could recover the valuable behavior of an existing service and generate a better implementation as models, hardware or operating requirements change.\",\"interestingness\":\"Useful behavior can outlive an expensive implementation. Reopening difficult modernization work creates a visible opportunity to preserve an asset while changing the machinery needed to operate it.\",\"productiveAsset\":\"Behavior models, transformation and repair procedures, migration knowledge and reusable verification methods.\",\"successor\":\"Apply retained behavior and repair knowledge to another subsystem or a changed deployment requirement.\",\"requiredCapabilities\":[\"Behavior reconstruction\",\"Implementation generation\",\"Parity checking\",\"Performance measurement\"],\"evidenceIds\":[\"software-regeneration\",\"algorithm-invention-incumbent\"],\"assumptions\":[\"The selected system has a meaningful resource or adaptability bottleneck.\",\"A strong conventional or incremental alternative may win.\"],\"experiment\":{\"procedure\":\"Choose a meaningful public subsystem; preserve its observable behavior while regenerating the implementation, then inspect the resulting resource and maintainability differences.\",\"acceptance\":\"The useful change is substantial enough to make the regeneration opportunity obvious for the selected case.\",\"failure\":\"The output is ordinary code translation or a small optimization better achieved by the capable incumbent.\"},\"alternatives\":[\"Profiling and incremental optimization\",\"Existing coding agents\",\"Conventional migration tools\"],\"decision\":\"Strong challenger — fresh external evidence\"},{\"id\":\"repeated-operation-invention\",\"title\":\"Own better methods for operations that repeat at scale\",\"hypothesis\":\"An invention engine could improve a consequential operation and retain the method, its evaluator and the knowledge of when the method works, then adapt them as operating conditions change.\",\"interestingness\":\"A small useful change can matter when it is repeatedly exercised. The opportunity depends on selecting a consequential operation and discovering a method worth retaining.\",\"productiveAsset\":\"Problem formulations, domain evaluators, discovered methods and performance maps across operating conditions.\",\"successor\":\"Use the accumulated methods and evidence to tackle a changed constraint or related operation.\",\"requiredCapabilities\":[\"Problem formulation\",\"Algorithm generation\",\"Independent evaluation\"],\"evidenceIds\":[\"algorithm-invention-incumbent\",\"software-regeneration\"],\"assumptions\":[\"The operation matters to a useful system.\",\"Existing optimization and search products are strong alternatives.\"],\"experiment\":{\"procedure\":\"Generate an improved method for one consequential operation, compare it with capable existing methods, and inspect what the retained machinery enables when constraints change.\",\"acceptance\":\"The output reveals a valuable new method or a productive stepping stone worth keeping.\",\"failure\":\"The result is a generic optimizer wrapper or gains depend on a weak comparator.\"},\"alternatives\":[\"AlphaEvolve\",\"Conventional operations research\",\"Specialized domain optimizers\"],\"decision\":\"Enabling direction — keep the search open\"}],\"uncertainties\":[\"These directions are not a closed catalogue. A stronger unexpected possibility should replace the current lead.\"]}",
+      "verdict": "UNKNOWN",
+      "provenance": "Assistant research synthesis in this conversation; not a released-HARNESS inference run. Sources were reviewed; opportunity judgments remain revisable."
+    }
+  ],
+  "opportunities": [
+    {
+      "id": "adaptive-infrastructure",
+      "title": "Keep AI infrastructure valuable as the hardware changes",
+      "hypothesis": "An invention engine could generate the cooling adaptations that let existing facilities accommodate successive compute configurations, retaining interfaces and useful infrastructure while changing the connecting design.",
+      "interestingness": "The economic object is usable capacity in an already-built facility. A changing hardware frontier can create repeated demand for the machinery that produces the next compatible adaptation.",
+      "productiveAsset": "Original design-generation code, interface knowledge, manufacturing constraints, evaluated geometry families and reusable search procedures.",
+      "successor": "Change the chip layout or heat distribution while retaining the facility interface; use the retained machinery to produce the next useful adaptation.",
+      "requiredCapabilities": [
+        "Constraint translation",
+        "Parametric geometry generation",
+        "Thermal and hydraulic evaluation"
+      ],
+      "evidenceIds": [
+        "warm-water-ai-cooling",
+        "current-rack-envelope",
+        "generative-thermal-incumbent"
+      ],
+      "assumptions": [
+        "A specific installed constraint can be addressed by a useful adaptation.",
+        "Component-level improvement must be connected to the actual facility bottleneck."
+      ],
+      "experiment": {
+        "procedure": "Generate and inspect a cooling adaptation for a declared interface and heat map; compare capable existing designs and show the effect of a changed requirement.",
+        "acceptance": "The resulting artifact makes the useful adaptation and retained productive capability compelling and inspectable.",
+        "failure": "The output is merely an attractive shape, reproduces an existing generic workflow, or leaves the meaningful bottleneck unchanged."
+      },
+      "alternatives": [
+        "Specialized thermal topology optimization",
+        "Ansys GeomAI and engineering simulation",
+        "A current vendor-integrated cooling solution"
+      ],
+      "decision": "Lead physical demonstration — provisional research judgment",
+      "counterexample": "An ordinary layout adjustment can pass every technical check without opening an interesting economic possibility.",
+      "origin": "contribution-mx20v8nk-2feioe0q",
+      "verdict": "UNKNOWN",
+      "novelty": "Not established",
+      "accepted": false
+    },
+    {
+      "id": "software-regeneration",
+      "title": "Regenerate valuable software while preserving what it does",
+      "hypothesis": "A reusable engine could recover the valuable behavior of an existing service and generate a better implementation as models, hardware or operating requirements change.",
+      "interestingness": "Useful behavior can outlive an expensive implementation. Reopening difficult modernization work creates a visible opportunity to preserve an asset while changing the machinery needed to operate it.",
+      "productiveAsset": "Behavior models, transformation and repair procedures, migration knowledge and reusable verification methods.",
+      "successor": "Apply retained behavior and repair knowledge to another subsystem or a changed deployment requirement.",
+      "requiredCapabilities": [
+        "Behavior reconstruction",
+        "Implementation generation",
+        "Parity checking",
+        "Performance measurement"
+      ],
+      "evidenceIds": [
+        "software-regeneration",
+        "algorithm-invention-incumbent"
+      ],
+      "assumptions": [
+        "The selected system has a meaningful resource or adaptability bottleneck.",
+        "A strong conventional or incremental alternative may win."
+      ],
+      "experiment": {
+        "procedure": "Choose a meaningful public subsystem; preserve its observable behavior while regenerating the implementation, then inspect the resulting resource and maintainability differences.",
+        "acceptance": "The useful change is substantial enough to make the regeneration opportunity obvious for the selected case.",
+        "failure": "The output is ordinary code translation or a small optimization better achieved by the capable incumbent."
+      },
+      "alternatives": [
+        "Profiling and incremental optimization",
+        "Existing coding agents",
+        "Conventional migration tools"
+      ],
+      "decision": "Strong challenger — fresh external evidence",
+      "origin": "contribution-mx20v8nk-2feioe0q",
+      "verdict": "UNKNOWN",
+      "novelty": "Not established",
+      "accepted": false
+    },
+    {
+      "id": "repeated-operation-invention",
+      "title": "Own better methods for operations that repeat at scale",
+      "hypothesis": "An invention engine could improve a consequential operation and retain the method, its evaluator and the knowledge of when the method works, then adapt them as operating conditions change.",
+      "interestingness": "A small useful change can matter when it is repeatedly exercised. The opportunity depends on selecting a consequential operation and discovering a method worth retaining.",
+      "productiveAsset": "Problem formulations, domain evaluators, discovered methods and performance maps across operating conditions.",
+      "successor": "Use the accumulated methods and evidence to tackle a changed constraint or related operation.",
+      "requiredCapabilities": [
+        "Problem formulation",
+        "Algorithm generation",
+        "Independent evaluation"
+      ],
+      "evidenceIds": [
+        "algorithm-invention-incumbent",
+        "software-regeneration"
+      ],
+      "assumptions": [
+        "The operation matters to a useful system.",
+        "Existing optimization and search products are strong alternatives."
+      ],
+      "experiment": {
+        "procedure": "Generate an improved method for one consequential operation, compare it with capable existing methods, and inspect what the retained machinery enables when constraints change.",
+        "acceptance": "The output reveals a valuable new method or a productive stepping stone worth keeping.",
+        "failure": "The result is a generic optimizer wrapper or gains depend on a weak comparator."
+      },
+      "alternatives": [
+        "AlphaEvolve",
+        "Conventional operations research",
+        "Specialized domain optimizers"
+      ],
+      "decision": "Enabling direction — keep the search open",
+      "origin": "contribution-mx20v8nk-2feioe0q",
+      "verdict": "UNKNOWN",
+      "novelty": "Not established",
+      "accepted": false
+    }
+  ],
+  "capabilities": [],
+  "proposedCapabilities": [],
+  "runs": [],
+  "assumptions": [
+    "These directions are not a closed catalogue. A stronger unexpected possibility should replace the current lead."
+  ],
+  "constraints": [
+    "Keep actual source observations separate from opportunity judgments.",
+    "A completed sale, payment or full-cost audit is not a prerequisite for recognizing an opportunity.",
+    "Preserve useful stepping stones and reconsider the leading direction when a stronger possibility appears."
+  ],
+  "costs": {
+    "currency": "CAD",
+    "actualInferenceMinor": null,
+    "actualHostMinor": null,
+    "actualHumanMinutes": null
+  },
+  "privacy": {
+    "localOnly": true,
+    "telemetry": false
+  },
+  "explorationMemory": "# FRONTIER Ω — curated exploration memory\n\nOwner direction, 2026-11-29: the current MVP demonstrates discovery of a compelling economic opportunity. Actual production, customer acceptance, payment and a full cost audit are not prerequisites. Use informed taste to recognize worthwhile possibilities, including possibilities whose value becomes apparent through an invention or demonstration. Keep factual claims faithful to what was actually observed.\n\nThe central ambition is to invent, own and operate what becomes valuable next. The machinery capable of creating value may evolve faster than the particular assets it creates. Seek possibilities in which retaining and improving productive means opens further possibilities.\n\nPrior work: a headless IFC placement instrument passed 57 authored software cases and 24 final IFC checks. A conventional CadQuery route also solved the base placement. This is useful retained geometry knowledge. More placement variants alone do not make an exciting flagship. A technical success can be an uninteresting destination and a useful stepping stone.\n\nPromising direction for investigation: hardware changes faster than facilities. Can an invention engine repeatedly produce the cooling adaptations that keep valuable installed infrastructure useful? The attraction is the capacity or compatibility made possible, and the reusable producing capability. AI-generated cold plates already exist; compare capable alternatives and do not present a generic geometry generator as a new market discovery. No cooling component or thermal improvement has been produced in this campaign yet.\n\nSerious challenger: preserve useful software behavior while regenerating an implementation for different performance or operating needs. A retained behavior model, repair procedure and transformation knowledge could matter more than one rewritten program. Existing profiling, incremental optimization, coding agents and migration tools are capable alternatives. External migration results are leads, not our achievements.\n\nKeep the search open. These examples are neither a whitelist nor instructions to select cooling. A surprising third direction can win. A useful intermediate invention can deserve pursuit before its eventual business is clear. Do not force an immediate-return score or a fixed checklist onto every possibility.\n\nFor the next exploration, ask: given what we have learned and built, which newly feasible economic possibility is most worth making tangible, and what would let an informed observer see why it matters? Explain your judgment in plain language. Reconsider it after inspecting the resulting artifact. Preserve valuable discoveries and surprising failures as context for the next exploration.\n\nThis memory contains operator guidance and provisional judgments. It is not independent source evidence, an external action authorization, an authenticated commercial record, or proof that a candidate is novel or profitable.\n",
+  "resources": [
+    "Existing IFC placement instrument and geometry knowledge",
+    "Current public frontier observations",
+    "Existing HARNESS manual model-brief and response-import workflow"
+  ],
+  "acceptance": "A concrete economic possibility that an informed observer can recognize as worth pursuing, with enough substance to understand what becomes possible and what productive capability could accumulate."
+}

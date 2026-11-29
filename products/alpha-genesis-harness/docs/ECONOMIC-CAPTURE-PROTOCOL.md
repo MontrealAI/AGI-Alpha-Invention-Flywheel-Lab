@@ -1,5 +1,7 @@
 # FRONTIER Ω — economic capture campaign / qualification contract
 
+**Subsequent owner clarification, November 29, 2026:** the current economic MVP concerns recognizing and demonstrating a compelling opportunity through informed taste. Actual production, acceptance, payment and complete-cost accounting are not prerequisites. The [current opportunity mandate](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/frontier/economic-capture-mvp-20261129/campaign/frontier-economic-capture-20261129/OPPORTUNITY-MVP.md) controls that work. The original registered experiment below is preserved for its historical executions and its stronger claims about actual commercial operation; it is not the opportunity-selection gate.
+
 Owner's mandate:
 
 > The next AI breakthrough could make today’s fortunes obsolete—and create tomorrow’s greatest fortunes.

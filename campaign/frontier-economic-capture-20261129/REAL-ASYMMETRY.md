@@ -1,6 +1,6 @@
 # FRONTIER Ω — The economic asymmetry flagship, not another benchmark
 
-**Decision, 2026-11-29: keep PR #630 in draft. Economic MVP not established.**
+**Current direction, 2026-11-29:** the owner clarified that the economic MVP should make a compelling opportunity recognizable through informed taste; actual production, acceptance, payment and full-cost proof are not prerequisites. See the [updated opportunity assessment](OPPORTUNITY-MVP.md), current public observations and inspectable HARNESS project. PR #630 remains a development branch. The earlier commercial investigation below is retained with its original scope.
 
 **Executed engineering follow-up:** the [prospectively registered qualification](engineering/README.md)
 constructed and checked a public-request IFC placement instrument. The ordinary

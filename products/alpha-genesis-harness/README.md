@@ -2,7 +2,7 @@
 
 [Instrument workshop quick-start · Atelier des instruments](docs/WORKSHOP.md)
 
-[FRONTIER Ω economic capture campaign — integrated qualification candidate](docs/ECONOMIC-CAPTURE.md).
+[FRONTIER Ω — discover what becomes valuable next](docs/ECONOMIC-CAPTURE.md). Open [the opportunity assessment project](examples/economic-opportunity-project.json) in the HARNESS to explore the current engineering direction and strong alternatives, guided by informed taste and retained exploration memory.
 
 **Turn an ambition into alternatives, a testable instrument and inspectable evidence.**
 
