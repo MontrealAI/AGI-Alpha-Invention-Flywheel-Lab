@@ -65,7 +65,9 @@ PAGES += ('ignition/index.html', 'ignition/demo.html')
 ASSETS += ('ignition/studio.css', 'ignition/public.js')
 COMPANION_GUIDE = 'frontier-omega-alpha/companion-start.html'
 ECONOMIC_PAGE = 'frontier-omega-alpha/economic-tools/asset-factory.html'
-ECONOMIC_FILES = ('frontier-omega-alpha/economic-tools/asset-factory.html',
+ECONOMIC_FILES = ('frontier-omega-alpha/economic-return-core.mjs',
+    'frontier-omega-alpha/economic-workspace.mjs',
+    'frontier-omega-alpha/economic-tools/asset-factory.html',
     'frontier-omega-alpha/economic-tools/asset-factory.css',
     'frontier-omega-alpha/economic-tools/asset-factory.js',
     'frontier-omega-alpha/economic-tools/asset-factory-core.js',
