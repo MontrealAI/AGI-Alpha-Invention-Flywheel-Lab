@@ -150,6 +150,27 @@ test('a source snapshot is tied to exact bytes, source commit and publishing run
   await assert.rejects(verifyFeedBytes(badUTF8,{...release,terminal_feed_sha256:digest(badUTF8)},webcrypto));
 });
 
+test('published release identities retain prerelease and build metadata without broadening saved identities', async () => {
+  for(const [source,repository,version] of [
+    ['lean4','leanprover/lean4','v1.2.3+cpu'],
+    ['llama-cpp','ggml-org/llama.cpp','1.2.3-rc.1+cpu.x86-64'],
+    ['rocm','ROCm/rocm-systems','therock-7.1.0+gfx942'],
+  ]) {
+    const value=snapshot();
+    Object.assign(value.records[0],{id:source+':'+version,identity:source+':'+version,source,source_version:version,
+      url:'https://github.com/'+repository+'/releases/tag/'+encodeURIComponent(version)});
+    const {bytes,release}=bound(value);
+    assert.deepEqual(await verifyFeedBytes(bytes,release,webcrypto),value);
+  }
+  const entry={id:'lean4:v1.2.3+cpu',judgment:'watch',note:'',savedAt:at};
+  assert.throws(()=>parseWatchlist({schema:WATCH_SCHEMA,entries:[entry]}));
+  const {value,release}=bound();
+  for(const id of ['lean4:v1.2.3+cpu/escape','lean4:v1.2.3+<script>','lean4:v1.2.3+cpu\n']) {
+    const invalid=clone(value);invalid.records[0].id=id;
+    assert.throws(()=>validateFeed(invalid,release,now));
+  }
+});
+
 test('bad source identities and contradictory availability timestamps fail closed', () => {
   const {value,release}=bound();
   const changes=[

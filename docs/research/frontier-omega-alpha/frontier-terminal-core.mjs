@@ -5,6 +5,9 @@ export const FEED_SCHEMA = 'frontier-omega-alpha/terminal-feed-v1';
 export const MAX_FEED_BYTES = 1024 * 1024;
 const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,159}$/;
+// Published release tags may contain semantic-version build metadata.
+// Keep this separate from member-authored and editorial identities.
+const feedIdPattern = /^[a-zA-Z0-9][a-zA-Z0-9._:+-]{0,159}$/;
 const text = (v, max = 6000) => typeof v === 'string' && v.length <= max && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(v);
 const date = v => typeof v === 'string' && iso.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0,19) === v.slice(0,19);
 const day = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0,10) === v;
@@ -51,7 +54,7 @@ export function validateFeed(value, release, now = Date.now()) {
   const ids = new Set();
   for (const row of value.records) {
     const identity = row.id;
-    if (typeof identity !== 'string' || !idPattern.test(identity) || ids.has(identity) || !['available','unavailable','invalid'].includes(row.source_status) || !['current','retained','missing'].includes(row.metadata_status) || !date(row.source_checked_at) || Date.parse(row.source_checked_at)>Date.parse(value.checked_at)) throw Error('Invalid feed record');
+    if (typeof identity !== 'string' || !feedIdPattern.test(identity) || ids.has(identity) || !['available','unavailable','invalid'].includes(row.source_status) || !['current','retained','missing'].includes(row.metadata_status) || !date(row.source_checked_at) || Date.parse(row.source_checked_at)>Date.parse(value.checked_at)) throw Error('Invalid feed record');
     ids.add(identity);
     if (row.url !== null && row.url !== undefined && !safeSourceURL(row.url)) throw Error('Unsafe source link');
     if (row.title !== null && row.title !== undefined && !text(row.title,2000)) throw Error('Invalid source title');
