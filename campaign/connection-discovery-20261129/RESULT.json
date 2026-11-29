@@ -1,0 +1,496 @@
+{
+  "schema": "frontier/capacity-offer-replay/v1",
+  "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+  "offer_sha256": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+  "offer_bytes": 6169,
+  "full_model_source_bytes": 256986,
+  "source_buses": 165,
+  "source_active_branches": 385,
+  "support": [
+    {
+      "mode": "original",
+      "vertices": 10,
+      "support_solves": 48,
+      "maximum_facet_support_gap_mw": 2.2737367544323206e-13
+    },
+    {
+      "mode": "switch-63",
+      "vertices": 6,
+      "support_solves": 21,
+      "maximum_facet_support_gap_mw": 2.0463630789890885e-12
+    },
+    {
+      "mode": "relocate-20",
+      "vertices": 6,
+      "support_solves": 21,
+      "maximum_facet_support_gap_mw": 1.1368683772161603e-13
+    }
+  ],
+  "use_cases": [
+    {
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 1000.0,
+        "helper_bus": "80",
+        "helper_mw": 156.09235028815195,
+        "weights": [
+          {
+            "vertex": "original:7",
+            "weight": 0.03733377853009512
+          },
+          {
+            "vertex": "original:8",
+            "weight": 0.9626662214699049
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 156.09235028815195
+          }
+        ],
+        "independent_dispatch_check": {
+          "max_balance_mw": 2.6005864128819667e-11,
+          "max_ohm_mw": 1.3793410857942945e-11,
+          "max_bound_violation": 0.0
+        },
+        "full_information_gap_mw": 3.808509063674137e-12
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "feasible": true,
+          "minimum_helper_mw": 156.09235028815576
+        }
+      ]
+    },
+    {
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1000.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.15174615092051535
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.8482538490794846
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 156.09235028815195
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ],
+        "independent_dispatch_check": {
+          "max_balance_mw": 1.750777300912887e-11,
+          "max_ohm_mw": 9.944045586962602e-12,
+          "max_bound_violation": 0.0
+        },
+        "full_information_gap_mw": 0.0
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "feasible": true,
+          "minimum_helper_mw": 156.09235028815576
+        },
+        {
+          "mode": "switch-63",
+          "feasible": true,
+          "minimum_helper_mw": 0.0
+        }
+      ]
+    },
+    {
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1000.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.15174615092051535
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.8482538490794846
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 156.09235028815195
+          },
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1000.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ],
+        "independent_dispatch_check": {
+          "max_balance_mw": 1.750777300912887e-11,
+          "max_ohm_mw": 9.944045586962602e-12,
+          "max_bound_violation": 0.0
+        },
+        "full_information_gap_mw": 0.0
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "feasible": true,
+          "minimum_helper_mw": 156.09235028815576
+        },
+        {
+          "mode": "switch-63",
+          "feasible": true,
+          "minimum_helper_mw": 0.0
+        },
+        {
+          "mode": "relocate-20",
+          "feasible": true,
+          "minimum_helper_mw": 0.0
+        }
+      ]
+    },
+    {
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1150.0,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "feasible": false,
+          "minimum_helper_mw": null
+        }
+      ]
+    },
+    {
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1150.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.024508073558592636
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9754919264414074
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1150.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ],
+        "independent_dispatch_check": {
+          "max_balance_mw": 2.015099198615644e-11,
+          "max_ohm_mw": 1.9532819806045154e-11,
+          "max_bound_violation": 0.0
+        },
+        "full_information_gap_mw": 0.0
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "feasible": false,
+          "minimum_helper_mw": null
+        },
+        {
+          "mode": "switch-63",
+          "feasible": true,
+          "minimum_helper_mw": 0.0
+        }
+      ]
+    },
+    {
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1150.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.024508073558592636
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9754919264414074
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1150.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1150.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ],
+        "independent_dispatch_check": {
+          "max_balance_mw": 2.015099198615644e-11,
+          "max_ohm_mw": 1.9532819806045154e-11,
+          "max_bound_violation": 0.0
+        },
+        "full_information_gap_mw": 0.0
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "feasible": false,
+          "minimum_helper_mw": null
+        },
+        {
+          "mode": "switch-63",
+          "feasible": true,
+          "minimum_helper_mw": 0.0
+        },
+        {
+          "mode": "relocate-20",
+          "feasible": true,
+          "minimum_helper_mw": 0.0
+        }
+      ]
+    },
+    {
+      "allowed_modes": [
+        "original"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1250.0,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "feasible": false,
+          "minimum_helper_mw": null
+        }
+      ]
+    },
+    {
+      "allowed_modes": [
+        "original",
+        "switch-63"
+      ],
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1250.0,
+        "allowed_modes": [
+          "original",
+          "switch-63"
+        ]
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "feasible": false,
+          "minimum_helper_mw": null
+        },
+        {
+          "mode": "switch-63",
+          "feasible": false,
+          "minimum_helper_mw": null
+        }
+      ]
+    },
+    {
+      "allowed_modes": [
+        "original",
+        "switch-63",
+        "relocate-20"
+      ],
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "relocate-20",
+        "target_bus": "20",
+        "target_mw": 1250.0,
+        "helper_bus": "80",
+        "helper_mw": 0.0,
+        "weights": [
+          {
+            "vertex": "relocate-20:0",
+            "weight": 0.05239017795061063
+          },
+          {
+            "vertex": "relocate-20:1",
+            "weight": 0.9476098220493894
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1250.0,
+            "helper_bus": "80",
+            "helper_mw": 0.0
+          }
+        ],
+        "independent_dispatch_check": {
+          "max_balance_mw": 1.5731416169728618e-11,
+          "max_ohm_mw": 1.9532819806045154e-11,
+          "max_bound_violation": 0.0
+        },
+        "full_information_gap_mw": 0.0
+      },
+      "full_information": [
+        {
+          "mode": "original",
+          "feasible": false,
+          "minimum_helper_mw": null
+        },
+        {
+          "mode": "switch-63",
+          "feasible": false,
+          "minimum_helper_mw": null
+        },
+        {
+          "mode": "relocate-20",
+          "feasible": true,
+          "minimum_helper_mw": 0.0
+        }
+      ]
+    }
+  ],
+  "challenge_set": [
+    {
+      "mode": "original",
+      "requests": 240,
+      "feasible": 144,
+      "mismatches": []
+    },
+    {
+      "mode": "switch-63",
+      "requests": 224,
+      "feasible": 110,
+      "mismatches": []
+    },
+    {
+      "mode": "relocate-20",
+      "requests": 224,
+      "feasible": 142,
+      "mismatches": []
+    }
+  ],
+  "malformed_rejections": [
+    "stale-digest",
+    "unknown-mode",
+    "nan",
+    "infinity",
+    "boolean-money-style-number",
+    "negative-demand",
+    "negative-zero-demand",
+    "string-demand",
+    "string-modes",
+    "mixed-topology-witness",
+    "negative-convex-weight",
+    "tampered-vertex",
+    "zero-demand-witness-substitution",
+    "nonfinite-generation_mw",
+    "nonfinite-angles_rad",
+    "nonfinite-branch_mw"
+  ],
+  "extrapolation": {
+    "status": "no-offered-construction",
+    "target_mw": 2000.0,
+    "allowed_modes": [
+      "original",
+      "switch-63",
+      "relocate-20"
+    ]
+  },
+  "independent_vertex_and_constructed_dispatch_worst": {
+    "max_balance_mw": 8.704148513061227e-11,
+    "max_ohm_mw": 2.5508484213787597e-11,
+    "max_bound_violation": 5.684341886080802e-14
+  },
+  "elapsed_seconds": 7.304800490997877,
+  "cpu_seconds": 7.327861628,
+  "verdict": "PASS for this source-bound linear DC envelope; no physical, AC interpolation, formal confidentiality, autonomous discovery or commercial qualification."
+}

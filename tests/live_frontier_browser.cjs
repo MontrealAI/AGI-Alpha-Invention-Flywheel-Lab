@@ -3,10 +3,15 @@
 /* Run against the public Pages URLs. Wallet permissions are never requested
    from a real wallet. The provider fixture is isolated to its own browser page. */
 const assert = require('node:assert/strict');
+const {execFile} = require('node:child_process');
 const {createHash} = require('node:crypto');
-const {mkdir, readFile} = require('node:fs/promises');
+const {mkdir, mkdtemp, readFile, rm} = require('node:fs/promises');
+const {tmpdir} = require('node:os');
 const {join} = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {promisify} = require('node:util');
 const { chromium } = require('playwright-core');
+const executeFile = promisify(execFile);
 
 const base = process.env.FRONTIER_BROWSER_URL ??
   'https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/frontier-omega-alpha/';
@@ -723,6 +728,275 @@ async function ambitionInput(page) {
   return input;
 }
 
+async function connectionDiscoveryJourney(tool, language, width, offline = false) {
+  const sourceHash = 'd39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410';
+  const readMW = async id => {
+    const value = (await tool.locator(id).textContent()).replace(/\s/g, '');
+    return Number(language === 'fr' ? value.replace(',', '.') : value.replace(/,/g, ''));
+  };
+  const construct = () => tool.locator('#construct-button').click();
+  const details = async () => JSON.parse(await tool.locator('#construction-details').textContent());
+  const verify = async () => {
+    await tool.locator('#verify-construction').click();
+    await tool.waitForFunction(() => ['success', 'error'].includes(document.getElementById('construction-verification').dataset.state));
+    assert.equal(await tool.locator('#construction-verification').getAttribute('data-state'), 'success',
+      await tool.locator('#construction-verification').textContent());
+    assert.equal(await tool.locator('#download-construction').isEnabled(), true);
+  };
+  const retained = async () => {
+    const pending = tool.waitForEvent('download');
+    await tool.locator('#download-construction').click();
+    const download = await pending;
+    assert.equal(download.suggestedFilename(), 'CONNECTION-DISCOVERY-construction.json');
+    return JSON.parse(await readFile(await download.path(), 'utf8'));
+  };
+  await tool.waitForFunction(() => !document.getElementById('construct-button').disabled);
+  assert.equal(await tool.locator('html').getAttribute('lang'), language);
+  assert.equal(await tool.locator('.locale').getAttribute('href'), 'connection-discovery' + (language === 'fr' ? '' : '-fr') + '.html');
+  assert.equal(await tool.locator('.brand').getAttribute('href'), language === 'fr' ? '../fr.html#access' : '../index.html#access');
+  assert.match(await tool.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'), /connect-src 'none'/);
+  assert.equal(await tool.locator('.hero-art img').evaluate(async image => { await image.decode(); return image.naturalWidth > 0; }), true);
+  assert.equal(await tool.locator('#download-instrument').isVisible(), !offline);
+  assert.equal(await tool.locator('#target-request').inputValue(), '1000');
+  assert.equal(await tool.locator('#allow-switch').isChecked(), false);
+  assert.equal(await tool.locator('#allow-relocate').isChecked(), false);
+  await tool.keyboard.press('Tab');
+  assert.equal(await tool.locator(':focus').getAttribute('href'), '#main');
+  await tool.keyboard.press('Enter');
+  assert.equal(await tool.locator(':focus').getAttribute('id'), 'main');
+
+  await construct();
+  assert.equal(await readMW('#result-target'), 1000);
+  assert.equal(await readMW('#result-helper'), 156.09);
+  const original = await details();
+  assert.equal(original.construction.mode, 'original');
+  assert.ok(Math.abs(original.construction.helper_mw - 156.09235028815195) < 1e-7);
+  assert.equal(await tool.locator('#download-construction').isDisabled(), true);
+  await tool.locator('#allow-switch').check();
+  assert.equal(await tool.locator('#construction').isVisible(), false);
+  await construct();
+  assert.equal((await details()).construction.mode, 'switch-63');
+  assert.equal(await readMW('#result-helper'), 0);
+  const judgment = 'Browser qualification: retain this alternative <img src=x onerror="window.__connectionInjected=1"> until an authorized model changes the decision.';
+  await tool.locator('input[name="judgment"][value="pursue"]').check();
+  await tool.locator('#judgment-reason').fill(judgment);
+  await verify();
+  const switched = await retained();
+  assert.equal(switched.schema, 'frontier/connection-construction/v1');
+  assert.equal(switched.language, language);
+  assert.deepEqual(switched.request, {target_mw:1000, allowed_modes:['original', 'switch-63']});
+  assert.equal(switched.construction.mode, 'switch-63');
+  assert.equal(switched.verification.status, 'verified-dc-research');
+  assert.equal(switched.verification.target_mw, 1000);
+  assert.equal(switched.verification.helper_mw, 0);
+  assert.equal(switched.evidence.source_sha256, sourceHash);
+  assert.equal(switched.evidence.offer_sha256, switched.verification.offer_sha256);
+  assert.deepEqual(switched.judgment, {decision:'pursue', reason:judgment});
+  assert.equal(await tool.locator('img[src="x"]').count(), 0);
+  assert.equal(await tool.evaluate(() => window.__connectionInjected), undefined);
+
+  // A source hash can finish after the member changes their request. The late
+  // result must not restore a stale export or replace the new request's state.
+  await tool.evaluate(() => {
+    const prototype = Object.getPrototypeOf(crypto.subtle);
+    window.connectionNativeDigest = prototype.digest;
+    window.connectionDigestCount = 0;
+    window.connectionHoldDigest = true;
+    prototype.digest = function(...args) {
+      const run = () => window.connectionNativeDigest.apply(this, args).then(value => {
+        window.connectionDigestCount++; return value;
+      });
+      if (!window.connectionHoldDigest) return run();
+      window.connectionHoldDigest = false;
+      return new Promise((resolve, reject) => { window.connectionReleaseDigest = () => run().then(resolve, reject); });
+    };
+  });
+  try {
+    await tool.locator('#verify-construction').click();
+    await tool.waitForFunction(() => typeof window.connectionReleaseDigest === 'function');
+    await tool.locator('#target-request').fill('1150');
+    assert.equal(await tool.locator('#download-construction').isDisabled(), true);
+    await tool.evaluate(() => window.connectionReleaseDigest());
+    await tool.waitForFunction(() => window.connectionDigestCount === 2);
+    await tool.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+    assert.equal(await tool.locator('#construction').isVisible(), false);
+    assert.equal(await tool.locator('#download-construction').isDisabled(), true);
+    assert.equal(await tool.locator('#construction-details').textContent(), '');
+  } finally {
+    await tool.evaluate(() => {
+      Object.getPrototypeOf(crypto.subtle).digest = window.connectionNativeDigest;
+      delete window.connectionNativeDigest; delete window.connectionDigestCount;
+      delete window.connectionHoldDigest; delete window.connectionReleaseDigest;
+    });
+  }
+  await tool.locator('#allow-switch').uncheck();
+  await construct();
+  assert.equal((await details()).status, 'no-offered-construction');
+  assert.equal(await tool.locator('#construction').isVisible(), false);
+  await tool.locator('#allow-switch').check();
+  await construct();
+  assert.equal((await details()).construction.mode, 'switch-63');
+  assert.equal(await readMW('#result-target'), 1150);
+  assert.equal(await readMW('#result-helper'), 0);
+
+  // A failed verification cannot leave the preceding construction downloadable.
+  await tool.evaluate(() => {
+    const prototype = Object.getPrototypeOf(crypto.subtle);
+    window.connectionNativeDigest = prototype.digest;
+    prototype.digest = () => Promise.reject(new Error('Declared browser fixture: digest unavailable'));
+  });
+  try {
+    await tool.locator('#verify-construction').click();
+    await tool.waitForFunction(() => document.getElementById('construction-verification').dataset.state === 'error');
+    assert.equal(await tool.locator('#download-construction').isDisabled(), true);
+    assert.equal(await tool.locator('#verify-construction').isEnabled(), true);
+  } finally {
+    await tool.evaluate(() => {
+      Object.getPrototypeOf(crypto.subtle).digest = window.connectionNativeDigest;
+      delete window.connectionNativeDigest;
+    });
+  }
+  await verify();
+  assert.equal((await details()).verification.target_mw, 1150);
+  await tool.locator('[data-request="1250"]').click();
+  assert.equal(await tool.locator('#target-request').inputValue(), '1250');
+  assert.equal(await tool.locator(':focus').getAttribute('id'), 'target-request');
+  await construct();
+  assert.equal((await details()).status, 'no-offered-construction');
+  assert.equal(await tool.locator('#construction').isVisible(), false);
+  await tool.locator('#allow-relocate').check();
+  await construct();
+  assert.equal((await details()).construction.mode, 'relocate-20');
+  await verify();
+  const relocated = await retained();
+  assert.equal(relocated.request.target_mw, 1250);
+  assert.deepEqual(relocated.request.allowed_modes, ['original', 'switch-63', 'relocate-20']);
+  assert.equal(relocated.construction.mode, 'relocate-20');
+  assert.equal(relocated.construction.target_bus, '20');
+  assert.ok(Math.abs(relocated.verification.target_mw - 1250) < 1e-7);
+  for (const invalid of ['', '-1']) {
+    await tool.locator('#target-request').fill(invalid);
+    assert.equal(await tool.locator('#construction').isVisible(), false);
+    assert.equal(await tool.locator('#download-construction').isDisabled(), true);
+    assert.equal(await tool.locator('#target-request').evaluate(input => input.checkValidity()), false);
+  }
+  await tool.locator('[data-request="1000"]').click();
+  await construct(); await verify();
+  await tool.locator('#verify-topology').click();
+  await tool.waitForFunction(() => ['success', 'error'].includes(document.getElementById('topology-status').dataset.state));
+  assert.equal(await tool.locator('#topology-status').getAttribute('data-state'), 'success', await tool.locator('#topology-status').textContent());
+  const topology = JSON.parse(await tool.locator('#topology-details').textContent());
+  assert.equal(topology.source_sha256, sourceHash);
+  assert.deepEqual(Object.keys(topology.dc), ['single', 'pair', 'relocation', 'switched']);
+  assert.deepEqual(Object.keys(topology.ac.original), ['single', 'pair', 'single_pf095', 'pair_pf095']);
+  assert.deepEqual(Object.keys(topology.ac.switched), ['single', 'single_pf095']);
+  assert.ok(Math.abs(topology.dc.switched.targetMW - 1178.8923811960165) < 1e-7);
+  assert.ok(Math.abs(topology.ac.switched.single.targetMW - 1151.0221937061228) < 1e-6);
+  assert.ok(Math.abs(topology.ac.switched.single_pf095.targetMW - 1102.8426191302008) < 1e-6);
+  const briefPending = tool.waitForEvent('download');
+  await tool.locator('#download-next-brief').click();
+  const brief = await briefPending;
+  assert.equal(brief.suggestedFilename(), language === 'fr' ? 'CONNECTION-DISCOVERY-prochain-mandat.txt' : 'CONNECTION-DISCOVERY-next-discovery.txt');
+  const briefText = await readFile(await brief.path(), 'utf8');
+  assert.ok(briefText.includes(sourceHash));
+  assert.ok(briefText.includes('"physics_replayed": true'));
+  assert.ok(briefText.includes('Browser qualification: retain this alternative'));
+  await tool.locator('#construction').scrollIntoViewIfNeeded();
+  await capture(tool, language, width, offline ? 'connection-discovery-offline' : 'connection-discovery-result');
+  assert.equal(await tool.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  checks.push({kind:'connection-discovery-ui',language,width,offline,originalCompanionMW:156.09235028815195,
+    explicitSwitch:true,relocationPermission:true,requestBoundExports:true,judgmentRetained:true,
+    staleAsyncCompletionRejected:true,verificationFailureClosed:true,blankAndNegativeInvalidate:true,
+    dcCertificates:4,acWitnesses:6,sourceHash,bilingualLinks:true,keyboard:true});
+}
+
+async function connectionDiscoveryArchive(tool, language, width, release, requireRelease = true) {
+  const pending = tool.waitForEvent('download');
+  await tool.locator('#download-instrument').click();
+  const download = await pending;
+  assert.equal(download.suggestedFilename(), 'CONNECTION-DISCOVERY.zip');
+  const archivePath = await download.path();
+  const raw = await readFile(archivePath);
+  const sha256 = createHash('sha256').update(raw).digest('hex');
+  const releasedHash = release?.economic_lab_sha256?.['economic-lab/CONNECTION-DISCOVERY.zip'];
+  if (requireRelease) assert.match(releasedHash ?? '', /^[0-9a-f]{64}$/);
+  if (releasedHash) assert.equal(sha256, releasedHash, 'The downloaded instrument must match the source-bound release ledger');
+  const directory = await mkdtemp(join(tmpdir(), 'frontier-connection-'));
+  try {
+    const {stdout} = await executeFile('python3', ['-c', String.raw`
+import hashlib, json, pathlib, stat, sys, zipfile
+archive_path, destination = sys.argv[1:]
+prefix = 'CONNECTION-DISCOVERY/'
+root = pathlib.Path(destination)
+with zipfile.ZipFile(archive_path) as archive:
+    names = archive.namelist()
+    assert len(names) == len(set(names)), 'Duplicate archive entries'
+    assert archive.testzip() is None, 'Archive CRC mismatch'
+    manifest = json.loads(archive.read(prefix + 'MANIFEST.json'))
+    assert manifest['schema'] == 'frontier/connection-instrument-manifest/v1'
+    assert set(names) == {prefix + 'MANIFEST.json'} | {prefix + name for name in manifest['files']}
+    for info in archive.infolist():
+        name = info.filename
+        path = pathlib.PurePosixPath(name)
+        assert name.startswith(prefix) and not path.is_absolute() and '..' not in path.parts and '\\' not in name
+        assert not stat.S_ISLNK(info.external_attr >> 16), 'Symbolic links are not instrument payloads'
+        payload = archive.read(info)
+        if name != prefix + 'MANIFEST.json':
+            record = manifest['files'][name.removeprefix(prefix)]
+            assert len(payload) == record['bytes'], name
+            assert hashlib.sha256(payload).hexdigest() == record['sha256'], name
+        target = root.joinpath(*path.parts)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(payload)
+print(json.dumps({'files': len(manifest['files']), 'manifest': manifest['schema']}))
+`, archivePath, directory], {maxBuffer:1024 * 1024});
+    const extracted = JSON.parse(stdout);
+    const context = await tool.context().browser().newContext({viewport:dimensions(width),acceptDownloads:true,offline:true,reducedMotion:'reduce'});
+    const offline = await context.newPage();
+    const errors = [], network = [];
+    offline.on('pageerror', error => errors.push(error.message));
+    offline.on('request', request => { if (/^https?:/u.test(request.url())) network.push(request.url()); });
+    try {
+      const rootPath = join(directory, 'CONNECTION-DISCOVERY');
+      await offline.goto(pathToFileURL(join(rootPath, 'START-HERE.html')).href);
+      await offline.locator(`a[href$="connection-discovery${language === 'fr' ? '-fr' : ''}.html"]`).click();
+      assert.equal(await offline.evaluate(() => location.protocol), 'file:');
+      await connectionDiscoveryJourney(offline, language, width, true);
+      assert.deepEqual(errors, []);
+      assert.deepEqual(network, [], 'The extracted instrument must execute with no network requests');
+      checks.push({kind:'connection-discovery-package',language,width,sha256,releaseHashChecked:Boolean(releasedHash),
+        archiveCRC:true,payloadManifest:true,payloadFiles:extracted.files,extractedUIExecuted:true,networkRequests:network.length});
+    } finally { await context.close(); }
+  } finally { await rm(directory, {recursive:true,force:true}); }
+}
+
+async function connectionDiscoveryOnly(browser) {
+  // Targeted diagnostics are also usable before the complete Atlas has staged.
+  // Only the default full suite requires the source-matched release ledger.
+  for (const language of ['en','fr']) for (const width of [1440,390]) {
+    const context = await browser.newContext({viewport:dimensions(width),acceptDownloads:true,reducedMotion:'reduce'});
+    const tool = await context.newPage(), errors = [], outside = [];
+    const origin = new URL(base).origin;
+    tool.on('pageerror', error => errors.push(error.message));
+    await tool.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (!['http:','https:'].includes(url.protocol) || url.origin === origin) return route.continue();
+      outside.push(url.href); return route.abort();
+    });
+    try {
+      const response = await tool.goto(base + 'economic-lab/connection-discovery' + (language === 'fr' ? '-fr' : '') + '.html');
+      assert.equal(response.status(), 200);
+      await connectionDiscoveryJourney(tool, language, width);
+      if (width === (language === 'fr' ? 390 : 1440)) {
+        const ledger = await tool.request.get(base + 'atlas-release.json');
+        const release = ledger.ok() ? await ledger.json() : null;
+        await connectionDiscoveryArchive(tool, language, width, release, false);
+      }
+      assert.deepEqual(errors, []); assert.deepEqual(outside, []);
+    } finally { await context.close(); }
+  }
+}
+
 
 async function economicLab(page, language, width) {
   const lab = page.locator('#economic-discovery-lab');
@@ -736,7 +1010,7 @@ async function economicLab(page, language, width) {
   assert.equal(await page.locator(':focus').getAttribute('id'),'economic-lab-title');
   assert.equal(await page.locator('#possibility-shifts #economic-discovery-lab').count(),0);
   const suffix=language==='fr'?'-fr':'';
-  const links=[['economic-asset-factory','asset-factory'+suffix+'.html'],['economic-capital-release','capital-release'+suffix+'.html'],['economic-capacity-genesis','capacity-genesis'+suffix+'.html']];
+  const links=[['economic-asset-factory','asset-factory'+suffix+'.html'],['economic-capital-release','capital-release'+suffix+'.html'],['economic-capacity-genesis','capacity-genesis'+suffix+'.html'],['economic-connection-discovery','connection-discovery'+suffix+'.html']];
   for(const [id,name] of links) {
     const link=page.locator('#'+id);
     assert.equal(await link.getAttribute('href'),'economic-lab/'+name);
@@ -804,6 +1078,9 @@ async function economicLab(page, language, width) {
         await tool.locator('#run-own').click();
         await tool.waitForFunction(()=>/Duplicate schedule operation/.test(document.getElementById('status').textContent));
         assert.equal(await tool.locator('#result').isVisible(),false);
+      }else if(id==='economic-connection-discovery'){
+        await connectionDiscoveryJourney(tool,language,width);
+        if(width===(language==='fr'?390:1440)) await connectionDiscoveryArchive(tool,language,width,release);
       }else{
         const readMW=async id=>{const value=(await tool.locator(id).textContent()).replace(/\s/g,'');return Number(language==='fr'?value.replace(',','.'):value.replace(/,/g,''));};
         assert.equal(await readMW('#target-mw'),774.04);
@@ -862,7 +1139,7 @@ async function economicLab(page, language, width) {
   await capture(page,language,width,'economic-discovery-lab');
   await page.locator('#economic-discovery-lab a[href="#my-frontier"]').click();
   assert.equal(await page.locator('#my-frontier').isVisible(),true);
-  checks.push({kind:'economic-discovery-lab',language,width,assetFactory:true,capitalRelease:true,capacityGenesis:true,dcAndAcWitnesses:true,retainedJudgment:true,localFiles:true,downloads:true,noOutsideNetwork:true});
+  checks.push({kind:'economic-discovery-lab',language,width,assetFactory:true,capitalRelease:true,capacityGenesis:true,connectionDiscovery:true,dcAndAcWitnesses:true,retainedJudgment:true,localFiles:true,downloads:true,noOutsideNetwork:true});
 }
 
 async function memberWorkbench(page, language) {
@@ -2021,7 +2298,7 @@ async function productivePortfolioJourney(page, language, width) {
     assert.deepEqual(discovery.opportunity.assetIds, ['capacity-genesis-instrument']);
     assert.deepEqual(discovery.retainedMeans.map(asset => [asset.id,asset.maturity,asset.access]),
       [['capacity-genesis-instrument','tested','public-reusable']]);
-    assert.match(discovery.retainedMeans[0].sourceUrl, /\/tree\/5f812f84532375702c4702c38d499375cff68b80\/campaign\/capacity-genesis-20261129/);
+    assert.match(discovery.retainedMeans[0].sourceUrl, /\/tree\/main\/campaign\/connection-discovery-20261129/);
     assert.ok(discovery.opportunity.sources.includes(discovery.retainedMeans[0].sourceUrl));
     assert.equal(await page.locator('#frontier-mission-panel').isVisible(), false);
     await page.locator('#portfolio-use-frontier').click();
@@ -2459,7 +2736,9 @@ async function walletPaths(browser, language, width) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.FRONTIER_CHROME ?? '/usr/bin/google-chrome' });
   try {
-    for (const language of ['en', 'fr']) {
+    if (process.argv.includes('--connection-discovery-only')) {
+      await connectionDiscoveryOnly(browser);
+    } else for (const language of ['en', 'fr']) {
       for (const width of [1440,390]) {
         await publicAtlas(browser, language, width);
         await memberIntentJourney(browser, language, width);

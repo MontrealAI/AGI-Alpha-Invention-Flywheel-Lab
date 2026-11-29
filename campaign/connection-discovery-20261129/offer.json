@@ -1,0 +1,212 @@
+{
+  "schema": "frontier/capacity-offer/v1",
+  "physics": "linear-dc-fixed-snapshot",
+  "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+  "source_revision": "2d770f48cb79cd8e5eae662a780edcb3ecec6c14",
+  "source_datetime": "2024-07-15T16:00",
+  "scope": "Research snapshot only; unchanged source, loads, generation and branch limits; no AC, N-1, physical operating, secrecy or rights guarantee.",
+  "modes": [
+    {
+      "id": "original",
+      "target_bus": "82",
+      "helper_bus": "80",
+      "removed_branches": [],
+      "vertices": [
+        {
+          "id": "original:0",
+          "demand_mw": [
+            1062.8345508124764,
+            206.56178312206563
+          ],
+          "witness_sha256": "45886720df4ca4978e608fd529c9d250e8402c5e29c73ab5e31e205e7ad4593c"
+        },
+        {
+          "id": "original:1",
+          "demand_mw": [
+            399.85263961885056,
+            882.081011191472
+          ],
+          "witness_sha256": "d80f0da082cad367ead101a2ef04e2d90915bdf0d83d9387597b1e9558328d34"
+        },
+        {
+          "id": "original:2",
+          "demand_mw": [
+            286.70193720727605,
+            817.8763823927259
+          ],
+          "witness_sha256": "e790bd35091097877b58ca2056a1ce84dbddaadf7d24788e197ff0feae5d2f7c"
+        },
+        {
+          "id": "original:3",
+          "demand_mw": [
+            0.0,
+            640.5531204214777
+          ],
+          "witness_sha256": "e4434223fc4d71d5b7053923d664f75aac8aae7099d7cddbed919be5569b803c"
+        },
+        {
+          "id": "original:4",
+          "demand_mw": [
+            0.0,
+            0.0
+          ],
+          "witness_sha256": "034218621bb5566595fd999b305e196ba44c68353c12c4c5675481e6a2edd558"
+        },
+        {
+          "id": "original:5",
+          "demand_mw": [
+            774.0367061123331,
+            0.0
+          ],
+          "witness_sha256": "76de4541bf50f0839647ea71ddda9febbeffcb0bc46f3a24bd02d0ccf2793629"
+        },
+        {
+          "id": "original:6",
+          "demand_mw": [
+            802.7058774680901,
+            19.690442131914665
+          ],
+          "witness_sha256": "f4241dc77b755066747d0bb3f595e0ede8d12d66acc4011c6a1d9cf020f4a07a"
+        },
+        {
+          "id": "original:7",
+          "demand_mw": [
+            834.6822193181803,
+            41.79410028182531
+          ],
+          "witness_sha256": "59a763db408e710c3a6585a9c92878b182d15b62ef2d5afeb1ac0f098f027291"
+        },
+        {
+          "id": "original:8",
+          "demand_mw": [
+            1006.4112952894908,
+            160.52502431051252
+          ],
+          "witness_sha256": "28b4eca6e0bb39b7508377834dc89f552526156eee70e00033029edb6c3bc5eb"
+        },
+        {
+          "id": "original:9",
+          "demand_mw": [
+            1034.8726318972824,
+            180.21435265189112
+          ],
+          "witness_sha256": "89036f3067a746b0d4d14bb000a6125ed9b86bf32b5dff11a35310792adbd2b1"
+        }
+      ]
+    },
+    {
+      "id": "switch-63",
+      "target_bus": "82",
+      "helper_bus": "80",
+      "removed_branches": [
+        63
+      ],
+      "vertices": [
+        {
+          "id": "switch-63:0",
+          "demand_mw": [
+            0.0,
+            0.0
+          ],
+          "witness_sha256": "0b5d8589d683005a0f67911a1534cb371e9da6ebdcf132efb96de267c2581370"
+        },
+        {
+          "id": "switch-63:1",
+          "demand_mw": [
+            1178.8923811960165,
+            0.0
+          ],
+          "witness_sha256": "310f80423eb148f173cecb32bdd90b81a729d05286ebb49b6da21814db52912e"
+        },
+        {
+          "id": "switch-63:2",
+          "demand_mw": [
+            616.5882492366877,
+            683.8900703632777
+          ],
+          "witness_sha256": "634d4289f21e6f521a993a22c972e2ca8f91ead5bb7cc352ce40fc40286fa0b4"
+        },
+        {
+          "id": "switch-63:3",
+          "demand_mw": [
+            506.19747603157145,
+            812.9108435684344
+          ],
+          "witness_sha256": "982aacd9efba0a5a1324199a82ec03c866e97ef2c5845066ce60a5a1ae558736"
+        },
+        {
+          "id": "switch-63:4",
+          "demand_mw": [
+            30.899751337848315,
+            1288.208568262165
+          ],
+          "witness_sha256": "5c6f5238091c18adf4551e3531e68386160320fdf24eeb19fd7b959e0f6e322b"
+        },
+        {
+          "id": "switch-63:5",
+          "demand_mw": [
+            0.0,
+            1288.208568262164
+          ],
+          "witness_sha256": "8d94ab3bf3274dc8ed872f982f2436beb3c3ae71a408b8d5db8230f6579703e3"
+        }
+      ]
+    },
+    {
+      "id": "relocate-20",
+      "target_bus": "20",
+      "helper_bus": "80",
+      "removed_branches": [],
+      "vertices": [
+        {
+          "id": "relocate-20:0",
+          "demand_mw": [
+            0.0,
+            0.0
+          ],
+          "witness_sha256": "77f869bb1217e77dd54192e99f31737c06df7a226bc67037951141f6deda906f"
+        },
+        {
+          "id": "relocate-20:1",
+          "demand_mw": [
+            1319.1083195999736,
+            0.0
+          ],
+          "witness_sha256": "73b7a3c1d67d6a6f3d05c9f763e259fa30b2bd948509c490cf637cdce6cb20b4"
+        },
+        {
+          "id": "relocate-20:2",
+          "demand_mw": [
+            717.3981634435892,
+            601.7101561564363
+          ],
+          "witness_sha256": "deac682c7c581e565711a43976b3bf1e0a2e769b2df27512cfd4b7b7f6bf5a59"
+        },
+        {
+          "id": "relocate-20:3",
+          "demand_mw": [
+            696.3130625310504,
+            604.1652570689695
+          ],
+          "witness_sha256": "a2ab9f3ab4b9bfcd1b40baf73e4961f2edf481f689de4f48614747d77ee9d916"
+        },
+        {
+          "id": "relocate-20:4",
+          "demand_mw": [
+            484.92129452613676,
+            619.6570250738819
+          ],
+          "witness_sha256": "8e63a249b0ccc285e026f595f6e57216cb9870dcf8045a481b0ba186df68f11e"
+        },
+        {
+          "id": "relocate-20:5",
+          "demand_mw": [
+            0.0,
+            640.5531204214777
+          ],
+          "witness_sha256": "e4434223fc4d71d5b7053923d664f75aac8aae7099d7cddbed919be5569b803c"
+        }
+      ]
+    }
+  ]
+}

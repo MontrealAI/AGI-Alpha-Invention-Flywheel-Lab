@@ -1,0 +1,84 @@
+{
+  "schema": "frontier/connection-discovery-source/v1",
+  "title": "CONNECTION DISCOVERY Ω",
+  "date": "2026-11-29",
+  "source": {
+    "dataset": "microsoft/GridSFM_US_power_grid",
+    "revision": "2d770f48cb79cd8e5eae662a780edcb3ecec6c14",
+    "primary_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+    "primary_snapshot": "2024-07-15T16:00",
+    "transfer_snapshot": "2024-07-15T04:00",
+    "license": "MIT; complete text retained in capacity-genesis-data.js",
+    "transfer_sha256": "378bb05267d9b8e9bdd5bda4e8f4e96c5ae8ce60033b83fc4e2e0d6c26b6d7ed"
+  },
+  "selection": "Assistant-guided consequential-opportunity search; established transmission switching, convex projection and conventional solvers. No new physical law or algorithm superiority claim.",
+  "experiments": {
+    "topology": "campaign/capacity-topology-20261129",
+    "offer_constructor": "campaign/connection-discovery-20261129"
+  },
+  "browser": {
+    "constructor": "connection-discovery-core.js",
+    "data": "connection-discovery-data.js",
+    "topology_patch": "capacity-topology-patch.js",
+    "physics_checker": "capacity-genesis-core.js",
+    "offline_package": "CONNECTION-DISCOVERY.zip"
+  },
+  "evidence": {
+    "peak_ac_unity_original_mw": 782.3682717884328,
+    "peak_ac_unity_switched_mw": 1151.0221937061228,
+    "peak_ac_pf095_original_mw": 760.4793766563189,
+    "peak_ac_pf095_switched_mw": 1102.8426191302008,
+    "transfer_ac_unity_original_mw": 812.4676201527532,
+    "transfer_ac_unity_switched_mw": 1035.5489332999891,
+    "offer_bytes": 6169,
+    "offer_vertices": 22,
+    "offer_modes": 3,
+    "source_buses": 165,
+    "source_branches": 385,
+    "independent_dc_branch_removals": 385,
+    "common_feasible_outage_cases": 354,
+    "unsupported_outages": 30
+  },
+  "limits": [
+    "Approximate inferred public grid: no operator data or physical grid qualification.",
+    "One selected short link; actual switchability, protection and rights unverified.",
+    "AC points are feasible numerical witnesses, not globally optimal capacities.",
+    "Convex operating envelopes and interpolated requests are DC only.",
+    "Separate post-event redispatch is not N−1 security qualification.",
+    "Independent rating/demand perturbations can erase or reverse the advantage.",
+    "Free relocation remains stronger in the DC model; paired total useful load may exceed switched target alone.",
+    "No actual customers, revenue, costed commercial advantage or superior autonomous discovery demonstrated."
+  ],
+  "reproduce": [
+    "python3 campaign/capacity-topology-20261129/fetch_sources.py",
+    "See campaign/capacity-topology-20261129/README.md for exact DC, AC, transfer and sensitivity replay.",
+    "See campaign/connection-discovery-20261129/README.md for projection, independent request comparisons and adversarial tests.",
+    "node --test tests/capacity-genesis.test.cjs tests/connection-discovery.test.cjs"
+  ],
+  "code_license": "Apache-2.0",
+  "release_identity": "The deployed ../atlas-release.json identifies the exact source commit and hashes every lab asset.",
+  "browser_sha256": {
+    "connection-discovery-core.js": "31a49401c46762e19a632c580c28d265025b196a8ea36ac06b19f4567d116491",
+    "connection-discovery-data.js": "4ccf09a0957f11953d12c5bf5da85a6a5949d31fd80f79f435e4017b576181ec",
+    "capacity-genesis-core.js": "532694836d89d65d2720caace3e79c72a619de52759c3926039e2742a75e20fa",
+    "capacity-genesis-data.js": "f6ea8ea2356529e830bbafdc21b96b7d85d13f2861e74203050409fcd011dc65",
+    "capacity-topology-patch.js": "449a98718c376033ac11534aaf44b06dba4cd70ea681d3b247ecdefd0927be84"
+  },
+  "artwork": {
+    "file": "connection-observatory.webp",
+    "origin": "original AI-generated concept artwork",
+    "tool": "built-in image_gen",
+    "source_png_sha256": "95a5cbb7f789ac832b9fcf467a72459f73d41252504003b7b5f1c334743e929c",
+    "source_dimensions": [
+      1672,
+      941
+    ],
+    "dimensions": [
+      840,
+      473
+    ],
+    "preparation": "Pillow WebP, quality84, method6, proportional downscaling. No typography embedded.",
+    "sha256": "9ff42b5322da23dc391cffdaf5ef448194249cf6b17ff71911cf292d67c3aef0",
+    "scope": "Concept artwork; does not depict an operating facility or establish scientific capability."
+  }
+}
