@@ -133,6 +133,7 @@ jobs:
           cp products/alpha-genesis-harness/tests/visual/package*.json "$RUNNER_TEMP/harness-visual/"
           npm ci --prefix "$RUNNER_TEMP/harness-visual" --ignore-scripts --no-audit --no-fund
           node products/alpha-genesis-harness/evidence/UI_BROWSER_REPLAY.cjs
+          node products/alpha-genesis-harness/evidence/ASSET_FACTORY_BROWSER_REPLAY.cjs
       - name: Preserve canonical mechanism and platform contracts
         run: |
           python -B -m unittest discover -s tests -p 'test_mechanism_harness_0*.py' -v
@@ -223,6 +224,7 @@ jobs:
             ${{ runner.temp }}/harness-assets/UPGRADE-FOUNDRY-HOST-VERIFICATION.json
             ${{ runner.temp }}/harness-assets/FRONTIER-MONITOR-VERIFICATION.json
             ${{ runner.temp }}/harness-assets/HARNESS-*.png
+            ${{ runner.temp }}/harness-assets/ASSET-FACTORY-*
           if-no-files-found: warn
   local-model-qualification:
     runs-on: ubuntu-24.04

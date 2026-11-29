@@ -1,12 +1,52 @@
 # 🌌♾️ FRONTIER Ω — Economic capture campaign
 
-**Anticipate. Capture. Compound.** The current MVP demonstrates discovery of a compelling economic opportunity through informed judgment and concrete substance. The owner's November 29 clarification removes actual production, acceptance, payment and a full cost audit as prerequisites for this demonstration. Read the [current opportunity mandate and candidate assessment](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/frontier/economic-capture-mvp-20261129/campaign/frontier-economic-capture-20261129/OPPORTUNITY-MVP.md).
+**Anticipate. Capture. Compound.** The current PR #630 MVP demonstrates a
+compelling economic opportunity through working productive artifacts and a
+meaningful successor. Open the [Asset Factory](../app/asset-factory.html) and
+read the [opportunity thesis](../../../campaign/frontier-economic-capture-20261129/OPPORTUNITY-MVP.md).
 
-Open [the source-grounded opportunity project](../examples/economic-opportunity-project.json) with the HARNESS **Open** button to inspect three candidate directions, their sources, why they are interesting and what productive capability could accumulate. It is an assisted research assessment, not a new thermal design or an autonomous discovery run.
+The default three orders contain 4, 6 and 8 units. Raising illustrative assembly
+capacity from 120 to 240 minutes/day changes last completion from day 5 to day 3
+and on-time orders from 0/3 to 3/3. Both plans retain 44.1762816 m² of material,
+432 assembly minutes and 254.1866667 cutting minutes. These are computed
+scenarios, not measured competitive or commercial gains.
+
+Continue discovery with [the source-grounded opportunity project](../examples/economic-opportunity-project.json)
+using the HARNESS **Open** button. Its earlier cooling/infrastructure,
+software-regeneration and algorithm directions remain exploration memory in the
+[preserved assessment](../../../campaign/frontier-economic-capture-20261129/OPPORTUNITY-DISCOVERY-20261129.md).
+They are assisted research judgments; Asset Factory is the current implemented
+opportunity. The discovery and curated-memory paths below remain available.
+
+## Current scope — clarified November 29
+
+Informed judgment and taste select an opportunity worth building. The current
+demonstration connects enclosure design and estimation to a shop planner that
+uses the same manufacturing recipes. Actual production, customer acceptance,
+payment and complete-cost accounts are later commercial validation, not current
+MVP prerequisites. Its implementation and execution evidence determine what
+works; prospective value and capture remain explicitly identified judgments.
+Keep useful stepping stones, learn from surprising failures, and reconsider the
+favorite after inspecting its output. A fixed ROI score is not required to
+recognize an opportunity.
+
+[OMNI](https://arxiv.org/html/2306.01711v3) informs the preference for an
+interestingly different successor over cosmetic variants. This application
+does not reproduce OMNI's RL curriculum or establish a learned autonomous
+inventor. The [registered contract](ECONOMIC-CAPTURE-PROTOCOL.md) below continues
+to govern the separate commercial-cycle qualification. Its financial checks,
+historical outcomes, permissions and normal merge/release gates are unchanged.
 
 ## Success means new economic power
 
-The owner's ambition is how much new economic power the machine can create, control and compound. For the present MVP, use informed taste to recognize a worthwhile possibility and make enough of it tangible to see what it enables. Keep useful stepping stones and surprising failures. Reconsider the leading idea after inspecting its actual output. No fixed ROI score, completed sale or earned-funded repetition is required to recognize an opportunity.
+The owner’s success metric is how much new economic power the machine creates,
+controls and compounds. The opportunity MVP makes its productive asset, useful
+application, prospective capture and capability reuse concrete. Qualification
+of a **realized commercial cycle** separately requires an accepted useful
+outcome, operating rights, positive realized surplus after complete costs and
+obligations, and a distinct successor enabled by retained means and earned funds.
+A model proposal, passed test, prize pool or signature does not establish those
+realized returns.
 
 The existing [registered commercial experiment](ECONOMIC-CAPTURE-PROTOCOL.md) and closeout remain available for their narrower claims about actual operating results. They do not determine which opportunity deserves pursuit. Its closeout quantities concern reviewer-attested deliveries and earnings; they are not a speculative asset valuation or a forecast of future earning power.
 
@@ -27,13 +67,13 @@ The CLI uses the same bounded local model service. The workflow IDs are derived 
 
 The receipt carries the graph edges from source claim to S1, S1 to inherited S2 and fresh-to-inherited comparison, actual checked artifacts and request cost evidence. It reports ties and held-out failures without promotion. Incumbent programs and frozen cases supplied by the operator do not prove the best complete alternative has been tested. Source metadata and declared evidence digests are hypotheses until the underlying bytes and claims have been checked. Model calls are not complete economic costs; unknowns remain unknown.
 
-## Qualification
+## Canonical campaign and commercial-cycle qualification
 
 ```sh
 python -m unittest discover -s tests -p 'test_economic*.py' -v
 ```
 
-The existing product CI discovers these tests. They exercise the canonical service using explicitly authored fixtures, not live model inference. Passing tests establishes the tested software behavior. Opportunity quality is a separate informed judgment. The older commercial closeout requires real evidence for its actual-profit assertions; it is not an opportunity-discovery gate.
+The existing product CI discovers these tests. They exercise the canonical service using explicitly authored fixtures, not live model inference. Passing tests establishes tested software behavior; opportunity quality is a separate informed judgment. Commercial-cycle qualification still requires its registered actual-delivery, rights, settlement, complete-cost and earned-funded successor evidence. The existing native enterprise boundary remains unchanged, and fixture records cannot establish realized returns. This separate closeout does not gate opportunity selection.
 
 ## Separate qualification of an actual economic cycle
 
@@ -47,7 +87,10 @@ The packet shape and source roles are illustrated by the **test-only** fixture i
 
 Calling the internal `assess()` arithmetic helper directly always leaves the result open; only `review()` can report a verified reviewer signature. For actual evidence, the advance record must match the campaign’s frozen source hash and publication date, and the closeout currency must match the frozen commercial plan. The reviewer must reconcile opening funds, outside funding, other uses of earnings and protected obligations against authoritative records. A small transfer labelled “earned” does not establish causality. Budgets, deadlines, complete comparisons and materiality must be checked against the original agreed records, not invented at closeout.
 
-No genuine reviewer, buyer, settlement or earned-funded successor was supplied in this engineering increment. Actual commercial qualification remains open. This does not prevent identifying a compelling economic opportunity under the current MVP mandate.
+No genuine reviewer, buyer, settlement or earned-funded successor was supplied
+in that engineering increment. **Commercial-cycle qualification remains OPEN**
+even if authored closeout tests pass. That financial status does not determine
+the separately scoped opportunity MVP.
 
 ## Model-led economic discovery from real public signals
 
@@ -67,6 +110,23 @@ The browser's existing manual brief also receives curated `explorationMemory`, p
 
 The [actual local trial](../evidence/economic-discovery-20261129/README.md) used the pinned Qwen3-4B model and llama.cpp server on CPU. The first JSON-document protocol failed after all three requests because its nested text encoding was invalid. The separately frozen CSV protocol retained two rejected attempts, then produced three structurally valid proposals on its third request. Both replays sent zero additional model requests. All six requests remain in the evidence; their complete economic resource costs remain unknown.
 
-This qualifies the observed generation, rejection, repair and replay path. The earlier commercial review did not admit the proposals, and the quantum proposal used an obsolete weaker comparison. Under the owner's subsequent clarification, absence of accepted delivery or an earned-funded successor does not disqualify an interesting opportunity. The old generation trial still does not establish the quality of the new discovery guidance or actual commercial success.
+This qualifies the observed generation, rejection, repair and replay path. Under the then-registered commercial contract, the ideas did not establish accepted delivery or earned-funded expansion; the quantum proposal also used an obsolete weaker comparison. That historical verdict is preserved. The owner’s subsequent clarification allows informed opportunity judgment before commercial evidence. The earlier trial does not establish the quality of the new discovery guidance, the current Asset Factory implementation or actual commercial success.
 
-The quantum comparison must use current strong alternatives. [QArena's November 17 recomputation](https://qarena.ai/b/invsqrt/leaderboard) reported 74,797.4 resource units versus the reference’s 2,076,774. A [public circuit manifest retrieved November 29](https://www.kaggle.com/api/v1/datasets/download/manwithacat/vqcc-apache-public-circuits/manifest.csv) reports a stronger 60,658.39082379929 at 37 qubits; it has not been independently rerun here. The [selection record](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/9c4c083df9138be8f0228b97dfee1f56644fe24c/campaign/frontier-economic-capture-20261129/REAL-ASYMMETRY.md) preserves both observations and their distinct scopes. Neither is MONTREAL.AI’s captured value, the current private leaderboard or a commercial result. A new complete circuit needs actual verification, rights and a real beneficiary arrangement before economic qualification.
+The quantum comparison must use current strong alternatives. [QArena's November 17 recomputation](https://qarena.ai/b/invsqrt/leaderboard) reported 74,797.4 resource units versus the reference’s 2,076,774. A [public circuit manifest retrieved November 29](https://www.kaggle.com/api/v1/datasets/download/manwithacat/vqcc-apache-public-circuits/manifest.csv) reports a stronger 60,658.39082379929 at 37 qubits; it has not been independently rerun here. The [selection record](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/9c4c083df9138be8f0228b97dfee1f56644fe24c/campaign/frontier-economic-capture-20261129/REAL-ASYMMETRY.md) preserves both observations and their distinct scopes. Neither is MONTREAL.AI’s captured value, the current private leaderboard or a commercial result. A new complete circuit needs actual verification, rights and a real beneficiary arrangement before commercial-cycle qualification.
+
+## Portée actuelle en français
+
+Le MVP de la PR #630 doit rendre une **occasion économique convaincante** grâce
+à des fonctions exécutables, un actif conservable et un successeur qui réutilise
+cet actif. Le jugement et le goût orientent la sélection. La production réelle,
+l'acceptation, les paiements et les coûts complets relèvent de la validation
+commerciale ultérieure. La qualification du cycle commercial reste distincte
+et ses contrôles financiers demeurent inchangés. Ouvrir
+[Asset Factory](../app/asset-factory.html) et consulter la
+[thèse bilingue](../../../campaign/frontier-economic-capture-20261129/OPPORTUNITY-MVP.md).
+
+Dans le scénario illustratif de 4, 6 et 8 unités, passer de 120 à 240 minutes
+d'assemblage par jour déplace le dernier achèvement du jour 5 au jour 3 et les
+commandes à l'heure de 0/3 à 3/3. Les mêmes quantités et durées de travail sont
+conservées. Les pistes antérieures demeurent disponibles dans la mémoire
+d'exploration; aucun résultat thermique n'est déduit de ce logiciel.

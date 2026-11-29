@@ -1,6 +1,29 @@
 # FRONTIER Ω — economic capture campaign / qualification contract
 
-**Subsequent owner clarification, November 29, 2026:** the current economic MVP concerns recognizing and demonstrating a compelling opportunity through informed taste. Actual production, acceptance, payment and complete-cost accounting are not prerequisites. The [current opportunity mandate](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/frontier/economic-capture-mvp-20261129/campaign/frontier-economic-capture-20261129/OPPORTUNITY-MVP.md) controls that work. The original registered experiment below is preserved for its historical executions and its stronger claims about actual commercial operation; it is not the opportunity-selection gate.
+## Current scope amendment — 29 November 2026
+
+The present PR #630 MVP is a compelling economic opportunity demonstrated by
+working productive artifacts, informed judgment and a distinct successor using
+retained capability. Production, customer acceptance, payment and complete-cost
+accounts are later commercial validation, not prerequisites for this opportunity
+demonstration. See [Asset Factory](../app/asset-factory.html) and the
+[opportunity thesis](../../../campaign/frontier-economic-capture-20261129/OPPORTUNITY-MVP.md).
+[OMNI](https://arxiv.org/html/2306.01711v3) informs selection of meaningfully
+different capabilities; no reproduction of its RL experiments is claimed.
+
+The registered sections below are retained as the **commercial-cycle protocol**.
+The [original version](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/0d1a57899a49043e003bf52b1988d40084bde0ee/products/alpha-genesis-harness/docs/ECONOMIC-CAPTURE-PROTOCOL.md)
+and its frozen outcomes remain historical evidence. This amendment changes no
+financial-closeout code or factual requirements for realized returns, and grants
+no new spending, outreach, merge, release or deployment authority.
+
+**Français :** le MVP actuel démontre une occasion économique par des fonctions
+utiles, un actif conservable et un prolongement distinct. Le jugement précède la
+validation commerciale. Les exigences de production, d'acceptation, de paiement
+et de coûts complets continuent de s'appliquer au cycle commercial réel; elles
+ne bloquent pas cette démonstration d'opportunité.
+
+## Registered commercial mandate
 
 Owner's mandate:
 
@@ -16,11 +39,11 @@ Registered before implementation, on main 9c03631611ef7ce5de4c82a933c48daa5406f3
 
 - Use the reviewed Atlas public watch references as *leads*, not verified economic opportunities. Preserve version identity, hold decisions and unknowns. The campaign operator must register at least three materially distinct beneficiary outcomes, dated primary-source evidence, residual obstruction, a proposed missing means, strong incumbent and current frontier comparators, and frozen independent acceptance cases. Do not infer demand from a paper or a release.
 - Operate each candidate through the actual existing permission-bounded WorkflowService, with user-owned, explicitly local model routes. Freeze the campaign and allocate deterministic run identities before dispatch. Preserve failures and interrupted upstream requests, and require explicit resume. No generated shell/source execution, financial mutations, outreach, paid APIs, or default credential acquisition.
-- For each eligible completed S1, freeze its artifact; execute S2 with the canonical inherited_capability route and the same S2 contract without inheritance. Re-evaluate both against additional held-out operator cases that are absent from the construction prompts. Also run the unchanged S1 instrument on S2 cases where applicable (ordinary equal-content reuse). No early-stop or promotion on a model's opinion.
+- For each eligible completed S1, freeze its artifact; execute S2 with the canonical inherited_capability route and the same S2 contract without inheritance. Re-evaluate both against additional held-out operator cases that are absent from the construction prompts. Also run the unchanged S1 instrument on S2 cases where applicable (ordinary equal-content reuse). No early-stop or commercial-cycle promotion on a model's opinion.
 - Report technical outcome, source/case identities, real request and action counts, inherited/ordinary/fresh outputs, failed cases and planning costs separately. Model-call counts are not economic costs. The existing proof_to_market.assess is a planning handoff; forecast, consent, invoice, collection and independently accepted earned revenue are distinct. Real commercial qualification requires independent beneficiary acceptance, rights, settled funds, complete costs and earned-funded successor evidence; none may be inferred from self-authored input or modeled bookkeeping. Do not modify Account, JournalAccount, existing financial or source-transition guards.
-- Engineering tests: actual canonical WorkflowService on local authored response fixtures, successful and failed construction, successor comparison, held-out rejection, restart/no duplicate calls, invalid candidate/identity, and no economic qualification on fixture or operator-recorded values. These establish wiring only. A real local-model run needs an installed configured model, genuine cases, separate complete incumbent measurement, and beneficiary settlement. If any required evidence is missing, the economic MVP remains OPEN.
+- Engineering tests: actual canonical WorkflowService on local authored response fixtures, successful and failed construction, successor comparison, held-out rejection, restart/no duplicate calls, invalid candidate/identity, and no commercial-cycle qualification on fixture or operator-recorded values. These establish wiring only. A real local-model run needs an installed configured model and genuine execution; commercial-cycle qualification additionally needs the registered complete comparison and beneficiary settlement. If required commercial evidence is missing, commercial-cycle qualification remains OPEN.
 
-No main merge, publication deployment, payment, or spend is authorized by this branch. No simulated success is the MVP.
+No main merge, publication deployment, payment, or spend is authorized by this branch. Simulated success cannot establish a realized commercial cycle.
 
 ## Second increment: prospective real-cycle closeout contract (2026-11-29)
 
