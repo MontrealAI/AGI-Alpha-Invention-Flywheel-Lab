@@ -860,6 +860,45 @@ async function morningJourney(browser,language,width) {
     assert.equal(initial.opportunities.length,4);assert.equal(initial.experiments.length,0);
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),portfolioStorage),null,'examples do not silently become saved personal work');
 
+    // A valid personal ambition can start with only its name and desired outcome.
+    // Unanswered private fields must never inherit a different public construction.
+    const minimalTitle=language==='fr'?'Rendre mes archives familiales consultables':'Make my family archive searchable';
+    const minimalOutcome=language==='fr'
+      ?'Retrouver une lettre nommée dans mes archives autorisées en conservant la référence à la page originale. Exemple de navigateur uniquement.'
+      :'Find a named letter in my authorized archive while retaining the original page reference. Browser fixture only.';
+    await page.locator('#portfolio-new').click();await page.locator('#portfolio-title').fill(minimalTitle);
+    await page.locator('#portfolio-outcome').fill(minimalOutcome);await page.locator('#portfolio-opportunity-save').click();
+    const withMinimal=await portfolioDownload(page),minimal=withMinimal.opportunities.find(row=>row.title===minimalTitle);assert.ok(minimal);
+    assert.equal(minimal.outcome,minimalOutcome);assert.equal(withMinimal.focusOpportunityId,null);
+    for(const field of ['constraint','productiveMeans','capturePath','frontierDependency','strongestAlternative','decisiveExperiment','nextPossibility','evidenceNote'])
+      assert.equal(minimal[field],'','the minimal fixture intentionally leaves this optional personal field unanswered: '+field);
+    assert.deepEqual(minimal.sources,[]);assert.deepEqual(minimal.assetIds,[]);
+    await openToday();await focus(minimal.id);
+    assert.equal(await page.locator('#morning-lead-title').innerText(),minimalTitle);
+    assert.equal(await page.locator('#morning-lead .fm-outcome').innerText(),minimalOutcome);
+    assert.equal(await page.locator('#morning-lead').getAttribute('data-construction-id'),null,
+      'the personal lead is not identified as an unrelated public construction');
+    const placeholder=language==='fr'?'À définir dans la prochaine comparaison.':'Define this in the next comparison.';
+    for(const [selector,count]of [['#morning-lead .fm-lead-facts .fm-fact > p',3],
+      ['#morning-lead-evidence .fm-fact > p',4],['#morning-means .fm-compound-grid .fm-fact > p',3]]){
+      assert.deepEqual(await page.locator(selector).allTextContents(),Array(count).fill(placeholder),
+        'optional personal fields remain visibly unanswered rather than borrowing public content: '+selector);
+    }
+    const privateRegion=(await page.locator('#morning-lead').textContent())+'\n'+(await page.locator('#morning-means .fm-compound-grid').textContent());
+    const unrelatedLead=editions.economy.constructions.find(row=>row.id===publicLead);
+    for(const field of ['reported','missingMeans','decisiveExperiment','limits','strongestAlternative','capturePath','retainedAsset','successor']){
+      const value=typeof unrelatedLead[field]==='string'?unrelatedLead[field]:unrelatedLead[field]?.[language];
+      if(value)assert.equal(privateRegion.includes(value),false,'the personal ambition must not inherit the public construction’s '+field);
+    }
+    assert.equal(await page.locator('#morning-lead .fm-source-links a').count(),0);
+    assert.equal(await page.locator('#morning-means [data-asset-id], #morning-means [data-tool-id]').count(),0,
+      'an ambition with no linked means must not be assigned an unrelated public instrument');
+    assert.equal(await page.locator('#morning-no-linked-means').isVisible(),true);
+    assert.equal(await page.locator('#morning-link-means').isVisible(),true,'the member can explicitly add or link suitable means');
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),portfolioStorage),null);
+    await page.locator('#morning-clear-focus').click();await focusedBelowMemberBar(page,'#morning-focus');
+    assert.equal(await page.locator('#morning-focus').inputValue(),'');
+
     await openToday();await page.locator('#morning-new-ambition').click();
     assert.equal(await page.locator('#terminal-tab-economies').getAttribute('aria-selected'),'true');
     await page.locator('#economy-builder').waitFor({state:'visible'});
@@ -950,6 +989,7 @@ async function morningJourney(browser,language,width) {
     checks.push({kind:'frontier-morning-ui',language,viewport:width,sourceCommit:release.source_commit,
       provider:'isolated declared test wallet',releaseAssetsMatched:true,defaultToday:true,explicit24HourWindow:true,
       baselineDoesNotInventVersions:true,sourceLinkedUpdates:true,firstActionAboveFold:width===390,
+      minimalPersonalAmbitionPreserved:true,blankFocusFieldsDoNotBorrowPublicContent:true,noUnrelatedInstrumentAssigned:true,
       canonicalCustomAmbition:true,captureDoesNotAutoFocus:true,uncommittedChoiceSurvivesRefresh:true,explicitFocus:true,
       focusedComparisonPreparation:true,exactFrozenContinuation:!!continuedExperiment,sourceBoundPrivateBriefDownload:true,
       exactPublicMeansNavigation:true,meansBoundsPreserved:true,clearFocus:true,explicitPersistence:true,
