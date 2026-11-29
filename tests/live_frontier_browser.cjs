@@ -517,7 +517,11 @@ async function economicLab(page, language, width) {
   // Exercise the actual linked pages, without leaving the member session.
   const allowed=new URL(base).origin;
   for (const [id,name] of links) {
-    const tool=await page.context().newPage();
+    // The member page uses browser.newPage(), whose owned context cannot accept
+    // another page. A fresh context also keeps its test wallet and clock out of
+    // these independently usable public applications.
+    const toolContext=await page.context().browser().newContext({viewport:dimensions(width),acceptDownloads:true});
+    const tool=await toolContext.newPage();
     const errors=[],outside=[];
     tool.on('pageerror',e=>errors.push(e.message));
     await tool.route('**/*',route=>{const url=new URL(route.request().url());if(!['http:','https:'].includes(url.protocol)||url.origin===allowed)return route.continue();outside.push(url.href);return route.abort();});
@@ -547,6 +551,11 @@ async function economicLab(page, language, width) {
         const option=receipt.output.successor.single_machine_outage_options[0];
         await tool.locator('#machine').selectOption(String(option.unavailable));
         assert.equal(await tool.locator('#save-option').isDisabled(),false);
+        // An incomplete new request must not leave the preceding result usable.
+        await tool.locator('#run-own').click();
+        assert.equal(await tool.locator('#result').isVisible(),false);
+        assert.equal(await tool.locator('#save-result').isDisabled(),true);
+        assert.equal(await tool.locator('#save-option').isDisabled(),true);
         // Independently authored new input, not another copy of Behnke46.
         await tool.locator('#instance').setInputFiles({name:'fresh.fjs',mimeType:'text/plain',buffer:Buffer.from('2 2 2.0\n1 2 1 2 2 2\n1 2 1 2 2 2')});
         await tool.locator('#schedule').setInputFiles({name:'fresh.sched',mimeType:'text/plain',buffer:Buffer.from('makespan 4\n0 0 0 0 2\n1 0 1 2 4')});
@@ -563,7 +572,7 @@ async function economicLab(page, language, width) {
       }
       assert.equal(await tool.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),true);
       assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
-    }finally{await tool.close();}
+    }finally{await toolContext.close();}
   }
   await capture(page,language,width,'economic-discovery-lab');
   await page.locator('#economic-discovery-lab a[href="#my-frontier"]').click();
