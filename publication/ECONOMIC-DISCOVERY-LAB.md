@@ -22,6 +22,8 @@ The finding deserves retention as a specific modeled infrastructure opportunity.
 
 The new instrument compares three DC arrangements, checks their certificates and four AC witnesses, explains the companion dependency, and exports the evidence together with the user's judgment. It also prepares a next-discovery brief. No fixed taste score substitutes for informed judgment, and a stronger finding can displace this candidate. The browser performs deterministic verification; assistant judgment selected the investigation, and conventional optimizers conducted the search.
 
+The existing Opportunity Portfolio also carries a bilingual CAPACITY GENESIS record and its linked, tested research instrument. Its status is `investigate` and its evidence is a `local-experiment`. The standard portfolio controls can record a judgment, compare a challenger, preserve successor links and prepare a further investigation with the retained means and their limits. The instrument is publicly reusable software and research evidence; this record grants no exclusive rights or physical infrastructure access. The standalone evidence download and the portfolio export retain their distinct schemas.
+
 The compact research, source retrieval and executable constructor are in [capacity-genesis-20261129](../campaign/capacity-genesis-20261129/README.md). The [verification tests](../tests/capacity-genesis.test.cjs) include source dimensions, malformed and nonfinite values, corrupted operating points and duals, changed limits, reactive-power errors and preserved numerical scopes.
 
 ## Qualification and normal publication

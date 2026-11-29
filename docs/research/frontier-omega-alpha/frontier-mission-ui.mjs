@@ -1,4 +1,5 @@
 import {downloadJSON} from './frontier-goals.mjs';
+import {renderReturn} from './economic-workspace.mjs';
 import {browserModelAvailability, runBrowserStarter} from './frontier-browser-model.mjs';
 import {setupExecution} from './frontier-execution.mjs';
 import {
@@ -292,6 +293,22 @@ export function setupMissionConsole(member, shell) {
       node('intelligence-settings-slot').append(settings);
       settings.open = true;
     }
+  });
+  // Stage a reviewed portfolio brief in the ordinary mission entry. No model
+  // runs and no existing mission is revised until the member activates it.
+  window.addEventListener('frontier:portfolio-investigate', ({detail}) => {
+    if (!active() || typeof detail?.prompt !== 'string' || !detail.prompt.trim()
+        || new TextEncoder().encode(detail.prompt).length > 24576) return;
+    editingAmbition = Boolean(mission);
+    input.value = detail.prompt;
+    input.dispatchEvent(new Event('input'));
+    render();
+    text('goal-status', language === 'fr'
+      ? (mission ? 'Consigne préparée. L’activation révisera l’ambition en conservant son historique. Relisez-la avant de continuer.' : 'Consigne préparée. Relisez-la, puis activez FRONTIER Ω pour choisir votre intelligence.')
+      : (mission ? 'Brief staged. Activating will revise the ambition while preserving its history. Review it before continuing.' : 'Brief staged. Review it, then activate FRONTIER Ω to choose your intelligence.'));
+    shell.show(node('mission-entry'), {remember:true, focus:false});
+    input.focus();
+    input.scrollIntoView({block:'center'});
   });
   const execution = setupExecution(member, language, {
     currentAmbition: () => mission?.ambition,
@@ -789,6 +806,7 @@ export function setupMissionConsole(member, shell) {
     }));
     execution.updateControls();
     if (!mission) {
+      renderReturn(node('mission-economic-return'),'');
       renderDeliverables();
       text('mission-deliverable-feedback', '');
       delete panel.dataset.state;
@@ -812,6 +830,8 @@ export function setupMissionConsole(member, shell) {
     text('mission-route', words.routes[route]);
     text('mission-objective', report?.objective);
     renderAssistedWork(node('mission-work'), report?.work);
+    const originalResearch=report?.artifacts?.find(file=>['assisted-original','assisted-text'].includes(file.kind));
+    renderReturn(node('mission-economic-return'), originalResearch?.content ?? '', {fr:language==='fr', onContinue: next=>{if(!active()||!mission)return;const field=node('mission-follow-up');if(next)field.value=next.slice(0,1800);field.focus();field.scrollIntoView({block:'nearest'});}});
     show('mission-work-panel', Boolean(report?.work));
     show('mission-continue-assisted', report?.provider === 'assisted' && state === 'review');
     const inspection = renderDeliverables(report);
@@ -1196,7 +1216,8 @@ export function setupMissionConsole(member, shell) {
     accept({...receipt, work, artifacts:[artifact]}, mission.run.id);
     if (workInspection(currentReport()).missing.length) node('mission-deliverables').open = true;
     const workPanel = node('mission-work-panel');
-    const target = workInspection(currentReport()).missing.length ? node('mission-deliverable-import') : workPanel.querySelector('summary');
+    const economic=node('mission-economic-return');
+    const target=economic?.dataset.actionable==='true'&&!economic.hidden ? economic : workInspection(currentReport()).missing.length ? node('mission-deliverable-import') : workPanel.querySelector('summary');
     if (target.getClientRects().length) {
       target.focus({preventScroll:true});
       target.scrollIntoView({block:'nearest', behavior:'instant'});

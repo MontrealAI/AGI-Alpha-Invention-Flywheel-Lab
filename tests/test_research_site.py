@@ -253,7 +253,7 @@ class ResearchSiteTests(unittest.TestCase):
         collection = (self.source / 'out-series.html').read_text()
         homepage = (self.source / 'index.html').read_text()
         self.assertEqual(len(site.PAPERS), 29)
-        self.assertEqual(len(site.PAGES), 47)
+        self.assertEqual(len(site.PAGES), 48)
         self.assertTrue({'alpha-genesis-live.html', 'alpha-genesis-live-studio.html'}.issubset(site.PAGES))
         self.assertIn('out-series.html', homepage)
         for slug in slugs:
@@ -588,6 +588,8 @@ class ResearchSiteTests(unittest.TestCase):
             elif name in ('ignition/index.html', 'ignition/demo.html'):
                 self.assertIn('href="studio.css"', text)
                 styles = (self.source / 'ignition/studio.css').read_text()
+            elif name == site.ECONOMIC_PAGE:
+                styles = (self.source / 'frontier-omega-alpha/economic-tools/asset-factory.css').read_text()
             elif name.startswith('frontier-omega-alpha/'):
                 styles = (self.source / 'frontier-omega-alpha/frontier.css').read_text()
             self.assertIn('prefers-reduced-motion', styles)
@@ -611,6 +613,10 @@ class ResearchSiteTests(unittest.TestCase):
             self.assertIn('data-connect="club" disabled', page)
             self.assertIn('data-connect="token" disabled', page)
             self.assertIn('id="brief-content" hidden', page)
+            self.assertIn('id="economic-workspace"', page)
+            self.assertIn('id="opportunity-portfolio"', page)
+            self.assertIn('id="mission-economic-return"', page)
+            self.assertIn('href="economic-tools/asset-factory.html', page)
             self.assertNotIn('member-brief-001.js', page)
         self.assertEqual(
             {name for name in site.FILES if name.startswith('frontier-omega-alpha/')},
@@ -636,7 +642,7 @@ class ResearchSiteTests(unittest.TestCase):
              'frontier-omega-alpha/frontier-assisted-work.mjs',
              'frontier-omega-alpha/frontier-browser-model.mjs',
              'frontier-omega-alpha/foundry-ui.mjs', 'frontier-omega-alpha/foundry-study.mjs',
-             *site.DECISION_EDITION_ASSETS,
+             *site.DECISION_EDITION_ASSETS, *site.ECONOMIC_FILES,
              *('frontier-omega-alpha/economic-lab/' + name for name in (
                  'asset-factory.html', 'asset-factory-fr.html', 'asset-factory.css', 'asset-factory.js',
                  'asset-factory-core.js', 'engine.js', 'LICENSE', 'NOTICE', 'ASSET-FACTORY-SOURCE.json',
