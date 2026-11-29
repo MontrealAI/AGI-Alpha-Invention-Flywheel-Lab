@@ -1853,12 +1853,14 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('#mf-edition').isVisible(), false);
     assert.equal(await page.locator('[data-member-view]:visible').count(), 1);
     assert.equal(await page.locator('.mf-destinations [aria-current="page"]').getAttribute('href'), '#my-frontier');
-    const goalInput = await page.locator('#goal-text').boundingBox();
-    const goalSubmit = await page.locator('#goal-submit').boundingBox();
     assert.equal(await page.locator('#mf-quick-run').isVisible(), false);
     assert.match(await page.locator('#goal-submit').innerText(), /Activate FRONTIER Ω|Activer FRONTIER Ω/u);
-    assert.ok([goalInput, goalSubmit].every(box => box.y >= 0 && box.y + box.height <= dimensions(width).height));
     await capture(page, language, width, 'arrival-token');
+    const goalInput = await page.locator('#goal-text').boundingBox();
+    const goalSubmit = await page.locator('#goal-submit').boundingBox();
+    const arrivalViewport = dimensions(width);
+    assert.ok([goalInput, goalSubmit].every(box => box && box.y >= 0 && box.y + box.height <= arrivalViewport.height),
+      `Member arrival controls must fit within the viewport: ${JSON.stringify({language, viewport:arrivalViewport, goalInput, goalSubmit})}`);
     await page.locator('.mf-destinations a[href="#economic-workspace"]').click();
     await page.locator('#economic-workspace').waitFor({state:'visible'});
     await productivePortfolioJourney(page, language, width);
