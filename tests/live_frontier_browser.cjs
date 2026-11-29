@@ -452,12 +452,27 @@ async function terminalJourney(browser, language, width) {
       await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
     };
     const setTab=async key=>{await page.locator('#terminal-tab-'+key).click();assert.equal(await page.locator('#terminal-tab-'+key).getAttribute('aria-selected'),'true');};
+    const belowMemberBar=async selector=>{
+      if(width!==390)return;
+      const header=await page.locator('.mf-bar').boundingBox();
+      const box=await page.locator(selector).boundingBox();
+      assert.ok(header&&box,`${selector} must be rendered after mobile navigation`);
+      assert.ok(box.y>=header.y+header.height-1,`${selector} must not be covered by the sticky member header`);
+      assert.ok(box.y+box.height<=dimensions(width).height,`${selector} must be visible after mobile navigation`);
+    };
     const select=async id=>{
-      const back=page.locator('#terminal-back');if(await back.isVisible())await back.click();
+      const back=page.locator('#terminal-back');if(await back.isVisible()){
+        await back.click();
+        await belowMemberBar('#terminal-feed-list [data-signal-id][aria-pressed="true"]');
+      }
       await page.locator(`#terminal-feed-list [data-signal-id="${id}"]`).click();
       assert.equal(await page.locator(`#terminal-feed-list [data-signal-id="${id}"]`).getAttribute('aria-pressed'),'true');
       assert.equal(await page.locator('#terminal-detail-title').innerText(),byId.get(id).headline[language]);
-      if(width===390)await focused('terminal-detail-title');
+      if(width===390){
+        await focused('terminal-detail-title');
+        await belowMemberBar('#terminal-back');
+        await belowMemberBar('#terminal-detail-title');
+      }
     };
     const exportPortfolio=async()=>{
       const download=page.waitForEvent('download');await page.locator('#portfolio-export').click();
@@ -614,6 +629,8 @@ async function terminalJourney(browser, language, width) {
       assert.equal(await page.locator('#terminal-detail-title').innerText(),row.title|| (language==='fr'?'Source indisponible':'Source unavailable'));
       assert.ok((await page.locator('#terminal-detail').innerText()).includes(language==='fr'?'ne reproduit pas':'does not reproduce'));
       assert.equal(await page.locator('#terminal-portfolio').count(),0,'raw metadata does not become a qualified opportunity');
+      await belowMemberBar('#terminal-back');
+      await belowMemberBar('#terminal-detail-title');
       await capture(page,language,width,'terminal-primary-source');
     }
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
@@ -625,7 +642,8 @@ async function terminalJourney(browser, language, width) {
       missionStagedOnly:true,stablePortfolioPreserved:true,explicitPortfolioCapture:true,localJudgmentExport:true,
       refreshPreservesDraft:true,chronologicalImportMerge:true,delayedImportForgetRejected:true,
       refreshDoesNotCancelImport:true,lockedImportRejected:true,lockClearsOpenPreferences:true,
-      storageDenialHonest:language==='en'&&width===1440,noExternalRequests:true,mobileDetailReturn:width===390});
+      storageDenialHonest:language==='en'&&width===1440,noExternalRequests:true,mobileDetailReturn:width===390,
+      mobileSelectionClearsStickyHeader:width===390});
   } finally { await page.close(); }
 }
 
@@ -1907,6 +1925,8 @@ async function revokedSourceRetry(browser, language) {
     });
     await page.goto(base + (language === 'fr' ? 'fr.html' : ''));
     await page.locator('[data-connect="token"]').click();
+    await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'my-frontier');
     await page.locator('#mission-files summary').click();
     await page.locator('#mission-documents').setInputFiles({name:'revocable.txt',mimeType:'text/plain',buffer:Buffer.from('Private synthetic example')});
     await page.locator('#mission-document-list li').waitFor({state:'visible'});
