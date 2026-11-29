@@ -1,0 +1,227 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+import {
+  CAPABILITIES, DECISIONS, EVIDENCE_KINDS, ASSET_KINDS, ACCESS_KINDS, SIGNAL_EFFECTS, MAX_BYTES,
+  createPortfolio, parsePortfolio, exportPortfolio, upsertOpportunity, upsertAsset, addSignal,
+  recordJudgment, recordChallenge, reopenQueue, portfolioSummary, linkedAssets, buildInvestigationPrompt, buildChallengePrompt,
+} from './opportunity-portfolio-core.mjs';
+import {seedPortfolio} from './opportunity-portfolio-seed.mjs';
+
+const STORAGE = 'frontier.opportunity-portfolio.v1';
+const labels = {
+  inference:['Inference','Inférence'],reasoning:['Reasoning','Raisonnement'],agents:['Agents','Agents'],
+  engineering:['Engineering','Ingénierie'],science:['Science','Science'],verification:['Verification','Vérification'],coordination:['Coordination','Coordination'],
+  explore:['Explore','Explorer'],investigate:['Investigate','Approfondir'],retain:['Retain','Conserver'],park:['Park for later','Mettre en réserve'],
+  hypothesis:['Hypothesis','Hypothèse'],'source-reported':['Source-reported','Rapporté par une source'],'local-experiment':['Local experiment record','Essai local consigné'],'independent-review':['Independent review record','Examen indépendant consigné'],
+  method:['Method','Méthode'],software:['Software','Logiciel'],data:['Data','Données'],relationship:['Relationship','Relation'],rights:['Rights / access','Droits / accès'],process:['Process','Procédé'],
+  proposed:['Proposed','Proposé'],built:['Built','Construit'],'public-reusable':['Public reusable work','Travail public réutilisable'],'permission-needed':['Permission needed','Autorisation à obtenir'],licensed:['Licensed / agreed, as recorded','Licence / accord consigné'],
+  available:['Available','Disponible'],tested:['Tested, within recorded scope','Testé, dans le périmètre consigné'],
+  enables:['May enable','Peut rendre possible'],challenges:['Challenges the advantage','Conteste l’avantage'],invalidates:['Contradicts a premise','Contredit une prémisse'],uncertain:['Impact uncertain','Effet incertain'],
+  incumbent:['Current candidate stronger','Candidat actuel supérieur'],challenger:['Challenger stronger','Concurrent supérieur'],tie:['No demonstrated difference','Aucune différence démontrée'],unresolved:['Unresolved','Non résolu'],
+};
+
+export function setupOpportunityPortfolio(member) {
+  const doc = member.ownerDocument, root = doc.getElementById('opportunity-portfolio');
+  if (!root) return;
+  const fr = doc.documentElement.lang === 'fr', lang = fr ? 'fr' : 'en';
+  const t = (en,f) => fr ? f : en, label = value => labels[value]?.[fr ? 1 : 0] || value;
+  const n = (tag, text, cls) => { const el = doc.createElement(tag); if (text !== undefined) el.textContent = text; if (cls) el.className = cls; return el; };
+  const by = id => root.querySelector('#'+id);
+  let state = seedPortfolio(lang), selected = state.opportunities[0]?.id, tab = 'opportunities';
+  let editing, editingAsset, pendingImport, epoch = 0, importSerial = 0, initialized = false, brief = '';
+  const active = () => !member.hidden;
+  const tell = message => { if (by('portfolio-status')) by('portfolio-status').textContent = message; };
+  const wrap = action => event => { if (!active()) return; try { action(event); } catch (error) { tell(t('Check the record and its links. ','Vérifiez la fiche et ses liens. ')+error.message); } };
+  function button(text,id,action,cls='quiet') {
+    const el = n('button',text,cls); el.type='button'; if(id)el.id=id; if(action)el.addEventListener('click',wrap(action)); return el;
+  }
+  function link(text,url) { const el=n('a',text);el.href=url;el.target='_blank';el.rel='noopener noreferrer';return el; }
+  function field(form,id,title,{value='',area=false,required=false,max=2400,type='text'}={}) {
+    const box=n('label',undefined,'portfolio-field');box.htmlFor=id;box.append(n('span',title));
+    const input=n(area?'textarea':'input');input.id=id;input.name=id;input.value=value;input.required=required;input.maxLength=max;
+    if(area)input.rows=3;else input.type=type;
+    input.autocomplete='off';box.append(input);form.append(box);return input;
+  }
+  function select(form,id,title,values,value) {
+    const box=n('label',undefined,'portfolio-field');box.htmlFor=id;box.append(n('span',title));
+    const input=n('select');input.id=id;for(const item of values){const option=n('option',Array.isArray(item)?item[1]:label(item));option.value=Array.isArray(item)?item[0]:item;input.append(option);}
+    if(value!==undefined)input.value=value;box.append(input);form.append(box);return input;
+  }
+  function checks(form,id,title,values,chosen=[]) {
+    const box=n('fieldset',undefined,'portfolio-checks');box.id=id;box.append(n('legend',title));
+    for(const value of values){const key=Array.isArray(value)?value[0]:value,text=Array.isArray(value)?value[1]:label(value);const row=n('label');const input=n('input');input.type='checkbox';input.value=key;input.checked=chosen.includes(key);row.append(input,n('span',text));box.append(row);}
+    form.append(box);return box;
+  }
+  const checked = id => [...by(id).querySelectorAll('input:checked')].map(el=>el.value);
+  function actions(...items) {const el=n('div',undefined,'mv-actions');el.append(...items);return el;}
+  function submit(form,text,id,action) {
+    const b=button(text,id,null,'entry-button');b.type='submit';form.append(actions(b));
+    form.addEventListener('submit',event=>{event.preventDefault();wrap(action)(event);});
+  }
+  function saveText(text,name,type='application/json') {
+    const href=URL.createObjectURL(new Blob([text],{type})),a=n('a');a.href=href;a.download=name;doc.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);
+  }
+  function change(next,message) {state=next;epoch++;importSerial++;brief='';if(by('portfolio-brief'))by('portfolio-brief').value='';render();if(message)tell(message);}
+  function showTab(value,focus=false) {
+    tab=value;
+    for(const panel of root.querySelectorAll('[data-portfolio-panel]'))panel.hidden=panel.dataset.portfolioPanel!==value;
+    for(const b of root.querySelectorAll('[data-portfolio-tab]')){const on=b.dataset.portfolioTab===value;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus();}
+  }
+  function choose(id){selected=id;brief='';by('portfolio-brief').value='';render();showTab('opportunities');by('portfolio-detail').focus({preventScroll:true});}
+  function buildShell(){
+    root.replaceChildren();initialized=true;
+    const head=n('div',undefined,'portfolio-heading');head.append(n('p',t('THE PRODUCTIVE PORTFOLIO','LE PORTEFEUILLE PRODUCTIF'),'packet-meta'),n('h3',t('Own the means to capture what comes next.','Détenez les moyens de saisir ce qui vient.')),
+      n('p',t('Build a portfolio whose attainable value can expand as intelligence advances. Connect promising outcomes to the means you can retain, operate and use again.','Construisez un portefeuille dont la valeur accessible peut croître avec l’intelligence. Reliez les résultats prometteurs aux moyens que vous pouvez conserver, exploiter et réutiliser.'),'portfolio-lead'));
+    const stats=n('div',undefined,'portfolio-stats');stats.id='portfolio-stats';head.append(stats);root.append(head,n('p',t('The initial portfolio contains editable research examples. Develop, challenge or replace them with your own discoveries.','Le portefeuille initial contient des exemples de recherche modifiables. Développez-les, contestez-les ou remplacez-les par vos découvertes.'),'packet-meta'));
+    const status=n('p',undefined,'portfolio-status');status.id='portfolio-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+    const tools=actions(button(t('New opportunity','Nouvelle piste'),'portfolio-new',()=>openEditor()),button(t('Export portfolio','Exporter le portefeuille'),'portfolio-export',()=>saveText(exportPortfolio(state),'FRONTIER-OMEGA-portfolio.json')),
+      button(t('Import','Importer'),'portfolio-import',()=>by('portfolio-file').click()),button(t('Save on this device','Enregistrer sur cet appareil'),'portfolio-save-device',()=>{try{localStorage.setItem(STORAGE,exportPortfolio(state));tell(t('Saved on this browser. Restore explicitly next time; later edits are not saved automatically.','Enregistré dans ce navigateur. Restaurez-le explicitement la prochaine fois; les changements suivants ne sont pas enregistrés automatiquement.'));}catch{tell(t('This browser could not save it. Export your portfolio instead.','Ce navigateur n’a pas pu enregistrer le portefeuille. Exportez-le.'));}}),
+      button(t('Restore saved copy','Restaurer la copie enregistrée'),'portfolio-restore',()=>{const raw=localStorage.getItem(STORAGE);if(!raw){tell(t('No copy saved on this browser.','Aucune copie enregistrée dans ce navigateur.'));return;}stageImport(parsePortfolio(raw));}),
+      button(t('Clear workspace','Vider l’espace'),'portfolio-clear',()=>{by('portfolio-clear-review').hidden=false;}));
+    const file=n('input');file.type='file';file.accept='.json,application/json';file.id='portfolio-file';file.hidden=true;
+    file.addEventListener('change',async()=>{if(!active())return;const chosen=file.files[0],token=epoch,attempt=++importSerial;file.value='';if(!chosen)return;try{if(chosen.size>MAX_BYTES)throw Error('size');const parsed=parsePortfolio(await chosen.text());if(!active()||token!==epoch||attempt!==importSerial)return;stageImport(parsed);}catch{if(active()&&token===epoch&&attempt===importSerial)tell(t('Use a complete FRONTIER Ω portfolio JSON file of at most 1 MiB. Your current portfolio is unchanged.','Utilisez un portefeuille FRONTIER Ω JSON complet d’au plus 1 Mio. Votre portefeuille actuel est inchangé.'));}});
+    const privacy=n('details',undefined,'portfolio-storage');privacy.append(n('summary',t('Your portfolio stays with you','Votre portefeuille reste avec vous')),
+      n('p',t('Work stays in this tab until you export or explicitly save it. A saved device copy is unencrypted and accessible to users of this browser. Locking clears the open workspace, not an explicitly saved copy. Restore requires your action. Only a brief you choose to share enters your existing assistant workflow.','Le travail reste dans cet onglet jusqu’à l’exportation ou l’enregistrement explicite. La copie sur l’appareil n’est pas chiffrée et reste accessible aux utilisateurs du navigateur. Le verrouillage efface l’espace ouvert, pas une copie enregistrée. La restauration exige votre action. Seule une consigne que vous choisissez de partager rejoint votre parcours d’assistant.')),
+      button(t('Forget saved device copy','Effacer la copie sur l’appareil'),'portfolio-forget',()=>{localStorage.removeItem(STORAGE);tell(t('Saved device copy removed. The open portfolio is still here.','Copie enregistrée effacée. Le portefeuille ouvert est conservé.'));}));
+    root.append(tools,file,status,privacy);
+    const importReview=n('section',undefined,'portfolio-notice');importReview.id='portfolio-import-review';importReview.hidden=true;root.append(importReview);
+    const clearReview=n('section',undefined,'portfolio-notice');clearReview.id='portfolio-clear-review';clearReview.hidden=true;
+    clearReview.append(n('p',t('Clear the open portfolio? Export it first if you want to keep this work. Your saved device copy will remain.','Vider le portefeuille ouvert? Exportez-le d’abord pour conserver ce travail. Votre copie enregistrée sur l’appareil restera disponible.')),
+      actions(button(t('Clear open portfolio','Vider le portefeuille ouvert'),'portfolio-clear-confirm',()=>{editing=editingAsset=pendingImport=undefined;selected=undefined;brief='';by('portfolio-import-review').hidden=true;by('portfolio-import-review').replaceChildren();change(createPortfolio(),t('Empty portfolio ready.','Portefeuille vide prêt.'));clearReview.hidden=true;}),button(t('Keep working','Continuer'),'portfolio-clear-cancel',()=>{clearReview.hidden=true;})));root.append(clearReview);
+    const tabs=n('div',undefined,'portfolio-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',t('Portfolio views','Vues du portefeuille'));
+    for(const [id,en,frText] of [['opportunities','Opportunities','Pistes'],['means','Productive means','Moyens productifs'],['frontier','Frontier changes','Avancées'],['compete','Compete to surpass','Chercher mieux']]){
+      const b=button(t(en,frText),'portfolio-tab-'+id,()=>showTab(id));b.dataset.portfolioTab=id;b.setAttribute('role','tab');b.setAttribute('aria-controls','portfolio-panel-'+id);
+      b.addEventListener('keydown',event=>{const buttons=[...tabs.children],index=buttons.indexOf(b);let next;if(event.key==='ArrowRight')next=(index+1)%buttons.length;if(event.key==='ArrowLeft')next=(index+buttons.length-1)%buttons.length;if(event.key==='Home')next=0;if(event.key==='End')next=buttons.length-1;if(next!==undefined){event.preventDefault();showTab(buttons[next].dataset.portfolioTab,true);}});tabs.append(b);
+      const panel=n('section');panel.id='portfolio-panel-'+id;panel.dataset.portfolioPanel=id;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',b.id);root.append(panel);
+    }
+    root.insertBefore(tabs,by('portfolio-panel-opportunities'));
+    const briefPanel=n('section',undefined,'portfolio-notice');briefPanel.id='portfolio-brief-panel';briefPanel.hidden=true;
+    briefPanel.append(n('h4',t('Your next investigation','Votre prochaine investigation')),n('p',t('Review this brief, then choose your intelligence in My Frontier. It includes the selected opportunity, retained means and earlier judgments.','Relisez cette consigne, puis choisissez votre intelligence dans My Frontier. Elle comprend la piste choisie, les moyens conservés et les jugements précédents.')));
+    const briefInput=field(briefPanel,'portfolio-brief',t('Investigation brief','Consigne d’investigation'),{area:true,max:24576});briefInput.readOnly=true;briefInput.rows=12;
+    briefPanel.append(actions(button(t('Use My Frontier','Utiliser My Frontier'),'portfolio-use-frontier',()=>{window.dispatchEvent(new CustomEvent('frontier:portfolio-investigate',{detail:{prompt:brief}}));},'entry-button'),
+      button(t('Copy brief','Copier la consigne'),'portfolio-copy-brief',async()=>{const token=epoch;try{await navigator.clipboard.writeText(brief);if(active()&&token===epoch)tell(t('Investigation brief copied.','Consigne copiée.'));}catch{if(active()&&token===epoch){briefInput.focus();briefInput.select();tell(t('Brief selected. Use your browser’s Copy command.','Consigne sélectionnée. Utilisez la commande Copier du navigateur.'));}}}),
+      button(t('Download brief','Télécharger la consigne'),'portfolio-download-brief',()=>saveText(brief,'FRONTIER-OMEGA-investigation.txt','text/plain'))));root.append(briefPanel);
+    const note=n('p',undefined,'portfolio-footnote');note.append(doc.createTextNode(t('Judgment guides exploration. It is not an automatic verdict about novelty, ownership or returns. Inspired by ','Le jugement guide l’exploration. Il ne certifie automatiquement ni nouveauté, ni propriété, ni rendement. Inspiré par ')),link('OMNI','https://arxiv.org/abs/2306.01711'),doc.createTextNode(t('; this workspace does not reproduce OMNI training.','; cet espace ne reproduit pas l’entraînement d’OMNI.')));root.append(note);
+  }
+  function stageImport(parsed){
+    importSerial++;pendingImport=parsed;const el=by('portfolio-import-review');el.replaceChildren();el.hidden=false;
+    const sum=portfolioSummary(parsed);el.append(n('h4',t('Review portfolio import','Examiner le portefeuille à importer')),n('p',`${sum.opportunities} ${t('opportunities','pistes')} · ${sum.assets} ${t('productive means','moyens productifs')} · ${sum.judgments} ${t('judgments','jugements')}`),
+      n('p',t('Import replaces the open portfolio. Labels and judgments remain the author’s records; importing does not verify them.','L’importation remplace le portefeuille ouvert. Étiquettes et jugements restent les déclarations de leur auteur; l’importation ne les vérifie pas.')),
+      actions(button(t('Use this portfolio','Utiliser ce portefeuille'),'portfolio-import-confirm',()=>{if(!pendingImport)return;const next=pendingImport;pendingImport=undefined;editing=editingAsset=undefined;selected=next.opportunities[0]?.id;brief='';change(next,t('Portfolio restored for your review.','Portefeuille restauré pour examen.'));el.hidden=true;}),button(t('Cancel','Annuler'),'portfolio-import-cancel',()=>{importSerial++;pendingImport=undefined;el.hidden=true;})));el.scrollIntoView({block:'nearest'});
+  }
+  function showBrief(text){brief=text;const el=by('portfolio-brief-panel');by('portfolio-brief').value=text;el.hidden=false;el.scrollIntoView({block:'start'});by('portfolio-brief').focus({preventScroll:true});}
+  function investigate(id){showBrief(buildInvestigationPrompt(state,id,{lang}));}
+  function datum(title,value){const div=n('div');div.append(n('dt',title),n('dd',value||t('To investigate','À approfondir')));return div;}
+
+  function renderOpportunities(){
+    const panel=by('portfolio-panel-opportunities');panel.replaceChildren();
+    const grid=n('div',undefined,'portfolio-layout'),list=n('div',undefined,'portfolio-list');list.id='portfolio-opportunities';
+    for(const o of state.opportunities){const card=button('','',()=>choose(o.id),'portfolio-opportunity');card.dataset.opportunityId=o.id;card.setAttribute('aria-pressed',String(o.id===selected));
+      card.append(n('span',label(o.status),'portfolio-badge'),n('strong',o.title),n('span',o.outcome),n('small',`${label(o.evidenceKind)} · ${linkedAssets(state,o.id).length} ${t('linked means','moyens liés')}`));list.append(card);}
+    if(!state.opportunities.length)list.append(n('p',t('Start with an important outcome that could become attainable.','Partez d’un résultat important qui pourrait devenir accessible.')));
+    const detail=n('article',undefined,'portfolio-detail');detail.id='portfolio-detail';detail.tabIndex=-1;const o=state.opportunities.find(item=>item.id===selected);
+    if(o){
+      detail.append(n('p',t('RECOGNIZE → INVESTIGATE → SURPASS','RECONNAÎTRE → APPROFONDIR → DÉPASSER'),'packet-meta'),n('h4',o.title),n('p',o.outcome,'portfolio-outcome'));
+      detail.append(actions(button(t('Investigate with My Frontier','Approfondir avec My Frontier'),'portfolio-investigate',()=>investigate(o.id),'entry-button'),button(t('Edit opportunity','Modifier la piste'),'portfolio-edit',()=>openEditor(o)),
+        button(t('Construct a successor','Construire une suite'),'portfolio-successor',()=>openEditor({title:t('Successor: ','Suite : ')+o.title,outcome:o.nextPossibility,productiveMeans:o.productiveMeans,assetIds:linkedAssets(state,o.id).map(a=>a.id),parentIds:[o.id],capabilities:o.capabilities})),
+        button(t('Challenge this candidate','Contester ce candidat'),'portfolio-challenge-selected',()=>{showTab('compete');if(by('portfolio-incumbent')){by('portfolio-incumbent').value=o.id;renderComparison();}})));
+      const dl=n('dl',undefined,'portfolio-facts');for(const [title,key] of [[t('What blocks the valuable outcome?','Qu’est-ce qui bloque le résultat utile?'),'constraint'],[t('What do we retain?','Que conservons-nous?'),'productiveMeans'],[t('How could we capture value?','Comment pourrions-nous capter la valeur?'),'capturePath'],[t('What changes with intelligence?','Qu’est-ce qui change avec l’intelligence?'),'frontierDependency'],[t('Strongest complete alternative','Meilleure solution complète'),'strongestAlternative'],[t('Next decisive experiment','Prochain essai décisif'),'decisiveExperiment'],[t('What could this enable next?','Que pourrait rendre possible cette étape?'),'nextPossibility']])dl.append(datum(title,o[key]));detail.append(dl);
+      if(o.parentIds.length){const lineage=n('p',t('Inherits from: ','Hérite de : '));for(const id of o.parentIds)lineage.append(button(state.opportunities.find(x=>x.id===id).title,'',()=>choose(id)));detail.append(lineage);}
+      const assets=linkedAssets(state,o.id);if(assets.length){const links=n('div',undefined,'portfolio-linked');links.append(n('h5',t('Reusable means','Moyens réutilisables')));for(const a of assets)links.append(button(a.title+' · '+label(a.maturity),'',()=>{showTab('means');openAssetEditor(a);}));detail.append(links);}
+      const evidence=n('details',undefined,'portfolio-evidence');evidence.append(n('summary',t('Evidence and sources · ','Preuves et sources · ')+label(o.evidenceKind)),n('p',o.evidenceNote||t('No evidence note yet.','Aucune note de preuve.')));for(const [i,url] of o.sources.entries())evidence.append(link(`${t('Source','Source')} ${i+1} ↗`,url));detail.append(evidence);
+      const judge=n('details',undefined,'portfolio-judgment');judge.id='portfolio-judgment';judge.append(n('summary',t('Record your judgment','Consigner votre jugement')));
+      const form=n('form');select(form,'portfolio-decision',t('What deserves the next step?','Qu’est-ce qui mérite la prochaine étape?'),DECISIONS,o.status);
+      field(form,'portfolio-reason',t('Why? What makes this consequential or ordinary?','Pourquoi? Qu’est-ce qui rend cette piste importante ou ordinaire?'),{area:true,required:true,max:4000});
+      field(form,'portfolio-exceptional',t('What would make it exceptional?','Qu’est-ce qui la rendrait exceptionnelle?'),{area:true});
+      field(form,'portfolio-weakness',t('What could defeat our judgment?','Qu’est-ce qui pourrait invalider notre jugement?'),{area:true});
+      const queue=reopenQueue(state).find(row=>row.opportunityId===o.id);if(queue)checks(form,'portfolio-reviewed-signals',t('Signals considered in this judgment','Signaux pris en compte dans ce jugement'),queue.signals.map(s=>[s.id,s.title+' · '+label(s.effect)]));
+      submit(form,t('Keep judgment','Conserver le jugement'),'portfolio-judge',()=>change(recordJudgment(state,{opportunityId:o.id,decision:by('portfolio-decision').value,reason:by('portfolio-reason').value,exceptionalBecause:by('portfolio-exceptional').value,weakness:by('portfolio-weakness').value,signalIds:by('portfolio-reviewed-signals')?checked('portfolio-reviewed-signals'):[]}),t('Judgment retained for future investigations.','Jugement conservé pour les prochaines investigations.')));judge.append(form);detail.append(judge);
+      const history=state.judgments.filter(j=>j.opportunityId===o.id);if(history.length){const log=n('details');log.append(n('summary',t('Earlier judgments','Jugements précédents')+` · ${history.length}`));for(const j of [...history].reverse()){const row=n('article',undefined,'portfolio-history');row.append(n('strong',label(j.decision)),n('p',j.reason));if(j.exceptionalBecause)row.append(n('p',j.exceptionalBecause));if(j.weakness)row.append(n('p',j.weakness));log.append(row);}detail.append(log);}
+    }else detail.append(n('h4',t('The next opportunity is open.','La prochaine piste est ouverte.')),n('p',t('Retain the means that could make a valuable class of outcomes possible.','Conservez les moyens susceptibles de rendre possible une famille de résultats utiles.')));
+    grid.append(list,detail);panel.append(grid);
+    const editor=n('details',undefined,'portfolio-editor');editor.id='portfolio-editor';editor.append(n('summary',t('Opportunity editor','Éditeur de piste')));const form=n('form');form.id='portfolio-opportunity-form';editor.append(form);panel.append(editor);renderEditor();
+  }
+  function openEditor(o={}) {editing={...o};showTab('opportunities');renderEditor();by('portfolio-editor').open=true;by('portfolio-editor').scrollIntoView({block:'start'});by('portfolio-title').focus({preventScroll:true});}
+  function renderEditor(){
+    const form=by('portfolio-opportunity-form');if(!form)return;form.replaceChildren();const o=editing||{};
+    field(form,'portfolio-title',t('Opportunity name','Nom de la piste'),{value:o.title,max:160,required:true});
+    const specs=[['outcome',t('Important outcome','Résultat important')],['constraint',t('Binding constraint','Contrainte déterminante')],['productiveMeans',t('Productive means to retain','Moyens productifs à conserver')],['capturePath',t('Plausible path to capturing value','Voie plausible pour capter la valeur')],['frontierDependency',t('Which advances enable or threaten it?','Quelles avancées l’aident ou la menacent?')],['strongestAlternative',t('Strongest complete alternative','Meilleure solution complète')],['decisiveExperiment',t('Next decisive experiment','Prochain essai décisif')],['nextPossibility',t('Successor possibility','Possibilité suivante')]];
+    const fields=n('div',undefined,'portfolio-form-grid');for(const [key,title]of specs)field(fields,'portfolio-'+key,title,{value:o[key],area:true,required:key==='outcome'});form.append(fields);
+    checks(form,'portfolio-capabilities',t('Relevant frontier capabilities','Capacités de pointe pertinentes'),CAPABILITIES,o.capabilities);
+    checks(form,'portfolio-asset-links',t('Retained means this opportunity can use','Moyens conservés utilisables pour cette piste'),state.assets.map(a=>[a.id,a.title]),o.assetIds);
+    select(form,'portfolio-evidence-kind',t('Evidence label, as recorded','Étiquette de preuve consignée'),EVIDENCE_KINDS,o.evidenceKind||'hypothesis');
+    field(form,'portfolio-evidence-note',t('Evidence, assumptions and limits','Preuves, hypothèses et limites'),{value:o.evidenceNote,area:true,max:4000});
+    field(form,'portfolio-sources',t('Source URLs, one per line','URL des sources, une par ligne'),{value:(o.sources||[]).join('\n'),area:true,max:16000});
+    submit(form,t('Keep opportunity','Conserver la piste'),'portfolio-opportunity-save',()=>{
+      const record={id:o.id,title:by('portfolio-title').value,capabilities:checked('portfolio-capabilities'),assetIds:checked('portfolio-asset-links'),parentIds:o.parentIds||[],evidenceKind:by('portfolio-evidence-kind').value,evidenceNote:by('portfolio-evidence-note').value,sources:by('portfolio-sources').value.split('\n').map(s=>s.trim()).filter(Boolean)};
+      for(const [key]of specs)record[key]=by('portfolio-'+key).value;
+      const next=upsertOpportunity(state,record);selected=o.id||next.opportunities.at(-1).id;editing=undefined;change(next,t('Opportunity retained. Build an investigation or challenge it.','Piste conservée. Préparez une investigation ou mettez-la à l’épreuve.'));
+    });
+  }
+  function renderMeans(){
+    const panel=by('portfolio-panel-means');panel.replaceChildren();panel.append(n('h4',t('Keep what the next invention can use.','Conservez ce que la prochaine invention pourra utiliser.')),
+      n('p',t('Methods, software, knowledge, processes and legitimate access can survive one product generation. Their usefulness and rights still depend on the recorded conditions.','Méthodes, logiciels, connaissances, procédés et accès légitimes peuvent survivre à une génération de produits. Leur utilité et leurs droits dépendent des conditions consignées.')),
+      actions(button(t('Retain productive means','Conserver un moyen productif'),'portfolio-new-asset',()=>openAssetEditor())));
+    const cards=n('div',undefined,'portfolio-asset-grid');cards.id='portfolio-assets';for(const a of state.assets){const card=n('article',undefined,'portfolio-asset');card.dataset.assetId=a.id;
+      card.append(n('p',label(a.kind)+' · '+label(a.maturity),'packet-meta'),n('h5',a.title),n('p',a.description),n('p',t('Recorded access · ','Accès consigné · ')+label(a.access),'portfolio-badge'),n('p',t('Reuse limits · ','Limites de réutilisation · ')+a.reuseLimits));
+      const uses=state.opportunities.filter(o=>o.assetIds.includes(a.id)||a.opportunityIds.includes(o.id));for(const o of uses)card.append(button('↗ '+o.title,'',()=>choose(o.id)));
+      card.append(actions(button(t('Edit means','Modifier ce moyen'),'',()=>openAssetEditor(a))));if(a.sourceUrl)card.append(link(t('Source / artifact ↗','Source / artefact ↗'),a.sourceUrl));cards.append(card);}panel.append(cards);
+    const editor=n('details',undefined,'portfolio-editor');editor.id='portfolio-asset-editor';editor.append(n('summary',t('Productive means editor','Éditeur de moyen productif')));const form=n('form');form.id='portfolio-asset-form';editor.append(form);panel.append(editor);renderAssetEditor();
+  }
+  function openAssetEditor(a={}){editingAsset={...a};showTab('means');renderAssetEditor();by('portfolio-asset-editor').open=true;by('portfolio-asset-editor').scrollIntoView({block:'start'});by('portfolio-asset-title').focus({preventScroll:true});}
+  function renderAssetEditor(){
+    const form=by('portfolio-asset-form');if(!form)return;form.replaceChildren();const a=editingAsset||{};
+    field(form,'portfolio-asset-title',t('Name','Nom'),{value:a.title,max:160,required:true});select(form,'portfolio-asset-kind',t('Kind','Type'),ASSET_KINDS,a.kind||'method');
+    field(form,'portfolio-asset-description',t('What does it enable?','Que rend-il possible?'),{value:a.description,area:true,required:true});
+    field(form,'portfolio-asset-limits',t('Where can it be reused, and where does it fail?','Où peut-il être réutilisé, et où échoue-t-il?'),{value:a.reuseLimits,area:true,required:true});
+    select(form,'portfolio-asset-maturity',t('Maturity, as recorded','Maturité consignée'),['proposed','available','tested'],a.maturity||'proposed');select(form,'portfolio-asset-access',t('Access, as recorded','Accès consigné'),ACCESS_KINDS,a.access||'proposed');
+    field(form,'portfolio-asset-evidence',t('Evidence for the recorded status and access','Preuves du statut et de l’accès consignés'),{value:a.evidenceNote,area:true,max:4000});
+    field(form,'portfolio-asset-source',t('Artifact or source URL','URL de l’artefact ou de la source'),{value:a.sourceUrl,max:2048,type:'url'});
+    checks(form,'portfolio-asset-opportunities',t('Opportunities this can serve','Pistes que ce moyen peut servir'),state.opportunities.map(o=>[o.id,o.title]),a.opportunityIds||[]);
+    submit(form,t('Retain means','Conserver ce moyen'),'portfolio-asset-save',()=>{const next=upsertAsset(state,{id:a.id,title:by('portfolio-asset-title').value,kind:by('portfolio-asset-kind').value,description:by('portfolio-asset-description').value,reuseLimits:by('portfolio-asset-limits').value,maturity:by('portfolio-asset-maturity').value,access:by('portfolio-asset-access').value,evidenceNote:by('portfolio-asset-evidence').value,sourceUrl:by('portfolio-asset-source').value,opportunityIds:checked('portfolio-asset-opportunities')});editingAsset=undefined;change(next,t('Productive means retained with reuse limits.','Moyen productif conservé avec ses limites de réutilisation.'));});
+  }
+  function atlasSources(){return [...doc.querySelectorAll('#possibility-shifts [data-atlas-record]')].map(card=>({id:card.id,title:card.querySelector('h3')?.textContent||card.id,summary:card.querySelector('.atlas-evidence')?.textContent||card.querySelector('p')?.textContent||'',sourceUrl:card.querySelector('.atlas-links a[href^="https:"]')?.href||'',observedAt:card.querySelector('time')?.dateTime?.slice(0,10)||''}));}
+  function renderFrontier(){
+    const panel=by('portfolio-panel-frontier');panel.replaceChildren();panel.append(n('h4',t('When the frontier moves, reopen the portfolio.','Quand la frontière avance, réexaminez le portefeuille.')),
+      n('p',t('Bring a source from the published Atlas or add one you have reviewed. Selected capability links suggest which opportunities to revisit; they do not verify transfer or value.','Choisissez une source de l’Atlas publié ou ajoutez-en une que vous avez examinée. Les capacités choisies suggèrent les pistes à réexaminer; elles ne prouvent ni transfert ni valeur.')));
+    const queue=n('div',undefined,'portfolio-queue');queue.id='portfolio-reopen-queue';const rows=reopenQueue(state);
+    if(!rows.length)queue.append(n('p',t('No unreviewed linked signals. Add a frontier change to see what it could reopen.','Aucun signal lié non examiné. Ajoutez une avancée pour voir ce qu’elle pourrait rouvrir.')));
+    for(const row of rows){const o=state.opportunities.find(x=>x.id===row.opportunityId);const card=n('article',undefined,'portfolio-queue-item');card.dataset.reopenId=o.id;card.append(n('h5',o.title));for(const s of row.signals)card.append(n('p',label(s.effect)+' · '+s.title));card.append(button(t('Reassess this opportunity','Réexaminer cette piste'),'',()=>{choose(o.id);by('portfolio-judgment').open=true;by('portfolio-judgment').scrollIntoView({block:'nearest'});}));queue.append(card);}panel.append(queue);
+    const form=n('form',undefined,'portfolio-editor');form.id='portfolio-signal-form';form.append(n('h5',t('Record a frontier change','Consigner une avancée')));
+    const sources=atlasSources();const source=select(form,'portfolio-atlas-source',t('Start from a published Atlas reference','Partir d’une référence publiée dans l’Atlas'),[['',t('Choose a source, or enter your own','Choisissez une source, ou saisissez la vôtre')],...sources.map(s=>[s.id,s.title])]);
+    field(form,'portfolio-signal-title',t('What changed?','Qu’est-ce qui a changé?'),{required:true,max:200});field(form,'portfolio-signal-summary',t('What does the source actually support?','Qu’établit réellement la source?'),{area:true,required:true,max:4000});
+    field(form,'portfolio-signal-source',t('Source URL','URL de la source'),{type:'url',max:2048});field(form,'portfolio-signal-date',t('Date you observed it','Date de votre observation'),{type:'date',value:new Date().toLocaleDateString('en-CA'),required:true,max:10});
+    select(form,'portfolio-signal-effect',t('Possible effect on the portfolio','Effet possible sur le portefeuille'),SIGNAL_EFFECTS,'uncertain');checks(form,'portfolio-signal-capabilities',t('Capabilities affected (choose at least one)','Capacités concernées (au moins une)'),CAPABILITIES);
+    field(form,'portfolio-signal-relevance',t('Why might it matter? What could it undermine?','Pourquoi serait-ce important? Que pourrait-il remettre en cause?'),{area:true});
+    source.addEventListener('change',()=>{if(!active())return;const s=sources.find(x=>x.id===source.value);if(!s)return;by('portfolio-signal-title').value=s.title.slice(0,200);by('portfolio-signal-summary').value=s.summary;by('portfolio-signal-source').value=s.sourceUrl;});
+    submit(form,t('Add change & reopen linked opportunities','Ajouter le changement et rouvrir les pistes liées'),'portfolio-signal-save',()=>change(addSignal(state,{title:by('portfolio-signal-title').value,summary:by('portfolio-signal-summary').value,sourceUrl:by('portfolio-signal-source').value,observedAt:by('portfolio-signal-date').value,capabilities:checked('portfolio-signal-capabilities'),effect:by('portfolio-signal-effect').value,relevanceNote:by('portfolio-signal-relevance').value,provenance:by('portfolio-signal-source').value?'source-reported':'member-recorded'}),t('Change recorded. Review the matched opportunities; their judgments have not changed automatically.','Changement consigné. Examinez les pistes correspondantes; leurs jugements n’ont pas changé automatiquement.')));panel.append(form);
+    if(state.signals.length){const history=n('details');history.append(n('summary',t('Retained frontier references','Références de la frontière conservées')+` · ${state.signals.length}`));for(const s of [...state.signals].reverse()){const item=n('article',undefined,'portfolio-history');item.append(n('strong',s.title),n('p',s.observedAt+' · '+label(s.effect)),n('p',s.summary));if(s.sourceUrl)item.append(link(t('Read source ↗','Lire la source ↗'),s.sourceUrl));history.append(item);}panel.append(history);}
+  }
+  function renderComparison(){const box=by('portfolio-comparison');box.replaceChildren();for(const id of ['portfolio-incumbent','portfolio-challenger']){const o=state.opportunities.find(x=>x.id===by(id).value);if(!o)continue;const card=n('article',undefined,'portfolio-asset');card.append(n('h5',o.title),n('p',o.outcome),n('strong',t('Strongest alternative','Meilleure solution de rechange')),n('p',o.strongestAlternative||t('Still to establish','À établir')),n('strong',t('What remains useful','Ce qui reste utile')),n('p',o.productiveMeans));box.append(card);}}
+  function renderCompete(){
+    const panel=by('portfolio-panel-compete');panel.replaceChildren();panel.append(n('h4',t('Make the leading candidate earn its place.','Que le candidat principal mérite sa place.')),n('p',t('Compare consequences, complete alternatives and reusable means. A rival can win; a useful result can still be ordinary. Record a reasoned judgment, then seek a better construction.','Comparez les conséquences, les solutions complètes et les moyens réutilisables. Un rival peut gagner; un résultat utile peut rester ordinaire. Consignez un jugement motivé, puis cherchez une meilleure construction.')));
+    if(state.opportunities.length<2){panel.append(n('p',t('Keep at least two distinct opportunities to compare them.','Conservez au moins deux pistes distinctes pour les comparer.')));return;}
+    const form=n('form');const options=state.opportunities.map(o=>[o.id,o.title]);const grid=n('div',undefined,'portfolio-form-grid');select(grid,'portfolio-incumbent',t('Current candidate','Candidat actuel'),options,selected);select(grid,'portfolio-challenger',t('Challenger','Concurrent'),options,state.opportunities.find(x=>x.id!==selected)?.id);form.append(grid);
+    const comparison=n('div',undefined,'portfolio-asset-grid');comparison.id='portfolio-comparison';form.append(comparison);panel.append(form);renderComparison();
+    by('portfolio-incumbent').addEventListener('change',renderComparison);by('portfolio-challenger').addEventListener('change',renderComparison);
+    form.append(actions(button(t('Prepare a challenge investigation','Préparer une investigation comparative'),'portfolio-challenge-brief',()=>{
+      const a=by('portfolio-incumbent').value,b=by('portfolio-challenger').value;if(a===b){tell(t('Choose two different candidates.','Choisissez deux candidats différents.'));return;}
+      showBrief(buildChallengePrompt(state,a,b,{lang}));})));
+    field(form,'portfolio-challenge-comparison',t('Comparison: important outcomes, strongest complete routes, relevant evidence','Comparaison : résultats importants, meilleures voies complètes, preuves pertinentes'),{area:true,required:true,max:4000});select(form,'portfolio-challenge-verdict',t('Your current judgment','Votre jugement actuel'),['unresolved','incumbent','challenger','tie'],'unresolved');field(form,'portfolio-challenge-reason',t('Why? What should the next investigation settle?','Pourquoi? Que doit trancher la prochaine investigation?'),{area:true,required:true,max:4000});
+    submit(form,t('Retain comparison','Conserver la comparaison'),'portfolio-challenge-save',()=>change(recordChallenge(state,{incumbentId:by('portfolio-incumbent').value,challengerId:by('portfolio-challenger').value,verdict:by('portfolio-challenge-verdict').value,reason:by('portfolio-challenge-reason').value,comparison:by('portfolio-challenge-comparison').value}),t('Comparison retained with both candidate versions.','Comparaison conservée avec les deux versions des candidats.')));
+    const log=n('div');log.id='portfolio-challenge-history';for(const c of [...state.challenges].reverse()){const row=n('article',undefined,'portfolio-history');row.append(n('strong',`${c.incumbentSnapshot.title} ↔ ${c.challengerSnapshot.title}`),n('p',label(c.verdict)),n('p',c.comparison),n('p',c.reason));log.append(row);}panel.append(log);
+  }
+  function render(){
+    if(!initialized)buildShell();if(!state.opportunities.some(o=>o.id===selected))selected=state.opportunities[0]?.id;
+    const sum=portfolioSummary(state),stats=by('portfolio-stats');stats.replaceChildren();for(const [value,en,f] of [[sum.opportunities,'opportunities','pistes'],[sum.availableAssets,'available means','moyens disponibles'],[sum.reopen,'opportunities to revisit','pistes à réexaminer']]){const row=n('div');row.append(n('strong',String(value)),n('span',t(en,f)));stats.append(row);}
+    renderOpportunities();renderMeans();renderFrontier();renderCompete();showTab(tab);
+    if(!brief)by('portfolio-brief-panel').hidden=true;
+  }
+  window.addEventListener('frontier:portfolio-retain',event=>{
+    if(!active())return;const o=event.detail;if(!o||typeof o.title!=='string'||typeof o.hypothesis!=='string')return;
+    openEditor({title:o.title.slice(0,160),outcome:o.hypothesis.slice(0,2400),productiveMeans:typeof o.productiveAsset==='string'?o.productiveAsset.slice(0,2400):'',evidenceKind:'hypothesis',evidenceNote:t('Retained from returned assistant research. Review the original sources and limits.','Conservé depuis une recherche retournée par un assistant. Examinez les sources originales et les limites.')});
+    location.hash='economic-workspace';tell(t('Returned idea staged for your review. Add its strongest alternative and retain it when ready.','Idée retournée préparée pour examen. Ajoutez sa meilleure solution de rechange puis conservez-la.'));
+  });
+  window.addEventListener('frontier:member-lock',()=>{epoch++;importSerial++;state=createPortfolio();selected=editing=editingAsset=pendingImport=undefined;brief='';root.replaceChildren();initialized=false;});
+  window.addEventListener('frontier:member-enter',()=>{if(!initialized){state=seedPortfolio(lang);selected=state.opportunities[0]?.id;tab='opportunities';render();}});
+  render();
+}

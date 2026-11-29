@@ -544,7 +544,9 @@ def verify_live(expected, revision, run, request=source_with_retry):
         entrance, _, reader = html.partition('<section id="member" class="frame workspace" hidden')
         workspace, _, preview = reader.partition('id="member-preview"')
         if economic is not None and ('id="economic-workspace"' not in workspace
-                or 'id="mission-economic-return"' not in workspace or 'id="economic-workspace"' in atlas):
+                or 'id="mission-economic-return"' not in workspace
+                or 'id="opportunity-portfolio"' not in workspace
+                or 'id="economic-workspace"' in atlas or 'id="opportunity-portfolio"' in atlas):
             raise ValueError('Live economic workspace is not in the member navigation')
         if context_markup and context_markup not in workspace:
             raise ValueError('Live mission context markup does not match the public inputs')

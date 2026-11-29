@@ -294,6 +294,22 @@ export function setupMissionConsole(member, shell) {
       settings.open = true;
     }
   });
+  // Stage a reviewed portfolio brief in the ordinary mission entry. No model
+  // runs and no existing mission is revised until the member activates it.
+  window.addEventListener('frontier:portfolio-investigate', ({detail}) => {
+    if (!active() || typeof detail?.prompt !== 'string' || !detail.prompt.trim()
+        || new TextEncoder().encode(detail.prompt).length > 24576) return;
+    editingAmbition = Boolean(mission);
+    input.value = detail.prompt;
+    input.dispatchEvent(new Event('input'));
+    render();
+    text('goal-status', language === 'fr'
+      ? (mission ? 'Consigne préparée. L’activation révisera l’ambition en conservant son historique. Relisez-la avant de continuer.' : 'Consigne préparée. Relisez-la, puis activez FRONTIER Ω pour choisir votre intelligence.')
+      : (mission ? 'Brief staged. Activating will revise the ambition while preserving its history. Review it before continuing.' : 'Brief staged. Review it, then activate FRONTIER Ω to choose your intelligence.'));
+    shell.show(node('mission-entry'), {remember:true, focus:false});
+    input.focus();
+    input.scrollIntoView({block:'center'});
+  });
   const execution = setupExecution(member, language, {
     currentAmbition: () => mission?.ambition,
     currentMission: () => ['canceled','running'].includes(mission?.status) ? undefined : mission,

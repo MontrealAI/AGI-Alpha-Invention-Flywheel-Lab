@@ -604,6 +604,7 @@ class ResearchSiteTests(unittest.TestCase):
             self.assertIn('data-connect="token" disabled', page)
             self.assertIn('id="brief-content" hidden', page)
             self.assertIn('id="economic-workspace"', page)
+            self.assertIn('id="opportunity-portfolio"', page)
             self.assertIn('id="mission-economic-return"', page)
             self.assertIn('href="economic-tools/asset-factory.html', page)
             self.assertNotIn('member-brief-001.js', page)

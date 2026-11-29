@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import json
+import re
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -74,7 +75,12 @@ class MemberValueTests(unittest.TestCase):
                 self.assertEqual(html[language].count('data-mv-open'), 7)
                 self.assertEqual(html[language].count('href="#opportunity-capture"'), 1)
                 self.assertIn('id="goal-form"', html[language])
-                self.assertEqual(html[language].count('data-member-view'), 6)
+                views = re.findall(r'<section\b[^>]*\bid="([^"]+)"[^>]*\bdata-member-view(?:\s|>)', html[language])
+                self.assertEqual(len(views), 7)
+                self.assertEqual(set(views), {
+                    'my-frontier', 'double-flywheel', 'mv-earlier', 'economic-workspace',
+                    'mv-tools', 'my-intelligence', 'mv-results',
+                })
                 self.assertIn('id="double-flywheel" data-double-flywheel aria-labelledby="df-title" data-member-view hidden', html[language])
                 self.assertIn('href="#double-flywheel"', html[language])
                 self.assertNotIn('data-double-flywheel', member.home_preview(produced, language))

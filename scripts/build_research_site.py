@@ -67,6 +67,9 @@ COMPANION_GUIDE = 'frontier-omega-alpha/companion-start.html'
 ECONOMIC_PAGE = 'frontier-omega-alpha/economic-tools/asset-factory.html'
 ECONOMIC_FILES = ('frontier-omega-alpha/economic-return-core.mjs',
     'frontier-omega-alpha/economic-workspace.mjs',
+    'frontier-omega-alpha/opportunity-portfolio-core.mjs',
+    'frontier-omega-alpha/opportunity-portfolio.mjs',
+    'frontier-omega-alpha/opportunity-portfolio-seed.mjs',
     'frontier-omega-alpha/economic-tools/asset-factory.html',
     'frontier-omega-alpha/economic-tools/asset-factory.css',
     'frontier-omega-alpha/economic-tools/asset-factory.js',
