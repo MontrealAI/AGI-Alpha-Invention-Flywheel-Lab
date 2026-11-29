@@ -49,6 +49,35 @@ function setupShell() {
   const views = [...member.querySelectorAll('[data-member-view]')];
   const destinations = [...member.querySelectorAll('.mf-destinations a, .mf-intelligence-link')];
   const home = id('my-frontier');
+  const intentStatus = id('entry-intent-status');
+  const intentClear = id('entry-intent-clear');
+  const intentLabels = fr ? {
+    'my-frontier':'Ma frontière', 'economic-workspace':'Portefeuille Ω',
+    'economic-discovery-lab':'Laboratoire de découverte économique Ω',
+  } : {
+    'my-frontier':'My Frontier', 'economic-workspace':'Portfolio Ω',
+    'economic-discovery-lab':'Economic Discovery Lab Ω',
+  };
+  let pendingDestination = null, navigationGeneration = 0;
+  function chooseDestination(destination) {
+    const target = Object.hasOwn(intentLabels, destination) && id(destination);
+    pendingDestination = target && member.contains(target) ? destination : null;
+    navigationGeneration++;
+    if (intentStatus) {
+      intentStatus.textContent = pendingDestination
+        ? `${fr ? 'Après vérification' : 'After verification'}: ${intentLabels[pendingDestination]}.` : '';
+      intentStatus.hidden = !pendingDestination;
+    }
+    if (intentClear) intentClear.hidden = !pendingDestination;
+  }
+  intentClear?.addEventListener('click', () => {
+    chooseDestination(null);
+    const title = id('title');
+    if (member.hidden && title) {
+      title.tabIndex = -1;
+      title.focus({preventScroll:true});
+    }
+  });
   function show(target = home, {focus = true, remember = false} = {}) {
     if (member.hidden) return;
     const within = member.contains(target);
@@ -74,8 +103,19 @@ function setupShell() {
     return id(location.hash.slice(1));
   }
   document.addEventListener('click', event => {
-    if (member.hidden || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest('a[href^="#"]');
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href^="#"]');
+    if (link && !member.contains(link) && link.getAttribute('href') === '#access') {
+      chooseDestination(link.getAttribute('data-member-intent'));
+      if (pendingDestination && !member.hidden) {
+        const target = id(pendingDestination);
+        event.preventDefault();
+        chooseDestination(null);
+        show(target, {remember:true});
+      }
+      return;
+    }
+    if (member.hidden) return;
     if (!link || !(member.contains(link) || link.id === 'member-nav')) return;
     const target = id(link.hash.slice(1));
     if (!target) return;
@@ -86,17 +126,34 @@ function setupShell() {
     show(target, {remember: true, focus: !preserveFocus});
     if (preserveFocus) target.scrollIntoView({block:'start', behavior:'instant'});
   });
-  window.addEventListener('hashchange', () => show(fragmentTarget() || home));
+  window.addEventListener('hashchange', () => {
+    if (member.hidden && !['#access', '#club-requirements', '#token-requirements', '#entry-help'].includes(location.hash)) {
+      chooseDestination(null);
+    }
+    show(fragmentTarget() || home);
+  });
   window.addEventListener('frontier:member-enter', () => {
-    history.replaceState(null, '', '#my-frontier');
-    show(home, {focus:false});
+    if (member.hidden) return;
+    const target = (pendingDestination && id(pendingDestination)) || home;
+    chooseDestination(null);
+    const generation = navigationGeneration;
+    history.replaceState(null, '', `#${target.id}`);
+    show(target, {focus:false});
+    // The wallet flow finishes its normal home focus after this event. Move to
+    // the chosen, already-authorized destination once those handlers complete.
+    if (target !== home) queueMicrotask(() => {
+      const view = target.closest('[data-member-view]');
+      if (!member.hidden && generation === navigationGeneration && view && !view.hidden) show(target);
+    });
   });
   window.addEventListener('frontier:member-lock', () => {
+    chooseDestination(null);
     member.removeAttribute('data-public-view');
     if (fragmentTarget() && member.contains(fragmentTarget())) history.replaceState(null, '', '#access');
     for (const section of views) section.hidden = section !== home;
     for (const link of destinations) link.removeAttribute('aria-current');
   });
+  chooseDestination(null);
   function step(index) {
     member.querySelectorAll('.mf-steps li').forEach((item, position) => {
       item.toggleAttribute('data-complete', position < index);

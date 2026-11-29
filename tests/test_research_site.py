@@ -253,7 +253,7 @@ class ResearchSiteTests(unittest.TestCase):
         collection = (self.source / 'out-series.html').read_text()
         homepage = (self.source / 'index.html').read_text()
         self.assertEqual(len(site.PAPERS), 29)
-        self.assertEqual(len(site.PAGES), 42)
+        self.assertEqual(len(site.PAGES), 48)
         self.assertTrue({'alpha-genesis-live.html', 'alpha-genesis-live-studio.html'}.issubset(site.PAGES))
         self.assertIn('out-series.html', homepage)
         for slug in slugs:
@@ -570,6 +570,16 @@ class ResearchSiteTests(unittest.TestCase):
         for name in site.PAGES:
             text = (self.source / name).read_text()
             self.assertIn('name="viewport"', text)
+            if name in site.ECONOMIC_LAB_PAGES:
+                # Standalone applications use their own navigation and styles,
+                # rather than the paper readers' PDF controls and icon policy.
+                self.assertRegex(text, r'class="skip-link" href="#[^"]+"')
+                css = ('asset-factory.css' if 'asset-factory' in name else
+                       'capacity-genesis.css' if 'capacity-genesis' in name else 'capital-release.css')
+                styles = (self.source / 'frontier-omega-alpha/economic-lab' / css).read_text()
+                self.assertIn('prefers-reduced-motion', styles)
+                self.assertIn('@media(max-width:', styles.replace('@media (', '@media('))
+                continue
             french = name in ('continuity-omega-fr.html', 'continuity-omega-media-fr.html', 'frontier-omega-alpha/fr.html')
             self.assertIn('Aller au contenu' if french else 'Skip to content', text)
             styles = text
@@ -632,7 +642,20 @@ class ResearchSiteTests(unittest.TestCase):
              'frontier-omega-alpha/frontier-assisted-work.mjs',
              'frontier-omega-alpha/frontier-browser-model.mjs',
              'frontier-omega-alpha/foundry-ui.mjs', 'frontier-omega-alpha/foundry-study.mjs',
-             *site.DECISION_EDITION_ASSETS, *site.ECONOMIC_FILES},
+             *site.DECISION_EDITION_ASSETS, *site.ECONOMIC_FILES,
+             *('frontier-omega-alpha/experience-visuals/' + name for name in (
+                 'frontier-observatory-1672.webp', 'frontier-observatory-960.webp',
+                 'possibility-atlas.webp', 'productive-workshop.webp', 'double-flywheel-city.webp',
+                 'SOURCE.json')),
+             *('frontier-omega-alpha/economic-lab/' + name for name in (
+                 'asset-factory.html', 'asset-factory-fr.html', 'asset-factory.css', 'asset-factory.js',
+                 'asset-factory-core.js', 'engine.js', 'LICENSE', 'NOTICE', 'ASSET-FACTORY-SOURCE.json',
+                 'capital-release.html', 'capital-release-fr.html', 'capital-release-core.js',
+                 'capital-release-sample.js', 'capital-release-worker.js', 'capital-release.css',
+                 'capital-release-words.js', 'capital-release-ui.js', 'CAPITAL-RELEASE-SOURCE.json',
+                 'capacity-genesis.html', 'capacity-genesis-fr.html', 'capacity-genesis-core.js',
+                 'capacity-genesis-data.js', 'capacity-genesis.css', 'capacity-genesis.js',
+                 'CAPACITY-GENESIS-SOURCE.json'))},
         )
         source = (self.source / 'frontier-omega-alpha' / 'wallet-check.js').read_text()
         self.assertIn("await import('./member-brief-001.js')", source)

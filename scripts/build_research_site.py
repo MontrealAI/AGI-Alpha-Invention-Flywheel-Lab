@@ -83,6 +83,12 @@ DECISION_EDITION_ASSETS = tuple(
     f'frontier-omega-alpha/decision-editions/{name}'
     for name in ('index.json', 'verify.py', '45278828750.tar.zst', '45287921702.tar.zst')
 )
+EXPERIENCE_VISUALS_ASSETS = tuple(
+    f'frontier-omega-alpha/experience-visuals/{name}'
+    for name in ('frontier-observatory-1672.webp', 'frontier-observatory-960.webp',
+                 'possibility-atlas.webp', 'productive-workshop.webp', 'double-flywheel-city.webp',
+                 'SOURCE.json')
+)
 ASSETS += (
     'frontier-omega-alpha/frontier.css',
     'frontier-omega-alpha/double-flywheel.mjs',
@@ -117,7 +123,39 @@ ASSETS += (
     'frontier-omega-alpha/foundry-core.mjs',
     'frontier-omega-alpha/foundry-ui.mjs',
     'frontier-omega-alpha/foundry-study.mjs',
-) + DECISION_EDITION_ASSETS + tuple(name for name in ECONOMIC_FILES if name != ECONOMIC_PAGE)
+) + DECISION_EDITION_ASSETS + EXPERIENCE_VISUALS_ASSETS + tuple(name for name in ECONOMIC_FILES if name != ECONOMIC_PAGE)
+ECONOMIC_LAB_PAGES = tuple('frontier-omega-alpha/economic-lab/' + name for name in (
+    'asset-factory.html',
+    'asset-factory-fr.html',
+    'capital-release.html',
+    'capital-release-fr.html',
+    'capacity-genesis.html',
+    'capacity-genesis-fr.html',
+))
+ECONOMIC_LAB_ASSETS = tuple('frontier-omega-alpha/economic-lab/' + name for name in (
+    'asset-factory.css',
+    'asset-factory.js',
+    'asset-factory-core.js',
+    'engine.js',
+    'LICENSE',
+    'NOTICE',
+    'ASSET-FACTORY-SOURCE.json',
+    'capital-release-core.js',
+    'capital-release-sample.js',
+    'capital-release-worker.js',
+    'capital-release.css',
+    'capital-release-words.js',
+    'capital-release-ui.js',
+    'CAPITAL-RELEASE-SOURCE.json',
+    'capacity-genesis.css',
+    'capacity-genesis.js',
+    'capacity-genesis-core.js',
+    'capacity-genesis-data.js',
+    'CAPACITY-GENESIS-SOURCE.json',
+))
+PAGES += ECONOMIC_LAB_PAGES
+ASSETS += ECONOMIC_LAB_ASSETS
+ECONOMIC_LAB_FILES = ECONOMIC_LAB_PAGES + ECONOMIC_LAB_ASSETS
 FILES = PAPERS + PAGES + ASSETS + ('publication-manifest.json',)
 PUBLIC_SITE = 'https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/'
 EXTERNAL_RESEARCH_REFERENCES = frozenset({
@@ -423,8 +461,24 @@ def validate(source, *, staged=False):
                     'https://www.python.org/downloads/', PUBLIC_SITE + 'frontier-omega-alpha/#my-frontier',
                     PUBLIC_SITE + 'frontier-omega-alpha/fr.html#my-frontier',
                 )
-                economic_source = name == ECONOMIC_PAGE and link in ('https://arxiv.org/html/2306.01711v3', 'https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/', 'https://www.driveworks.co.uk/solutions/design-automation/', 'https://www.threekit.com/solutions/ai-visual-configurator', 'https://www.mrpeasy.com/production-planning/',)
-                if (not frontier_source and not companion_source and not economic_source and link not in EXTERNAL_RESEARCH_REFERENCES
+                economic_reference = name in ECONOMIC_LAB_PAGES and link in (
+                    'https://arxiv.org/html/2306.01711v3',
+                    'https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/',
+                    'https://www.driveworks.co.uk/solutions/design-automation/',
+                    'https://www.threekit.com/solutions/ai-visual-configurator',
+                    'https://www.mrpeasy.com/production-planning/',
+                    'https://www.microsoft.com/en-us/research/blog/building-realistic-electric-transmission-grid-dataset-at-scale-a-pipeline-from-open-dataset/',
+                    'https://doi.org/10.1109/TPWRS.2023.3324246',
+                    'https://www.emeraldai.co/blog/nvidia-dsx-pilot-framework',
+                )
+                economic_source = name == ECONOMIC_PAGE and link in (
+                    'https://arxiv.org/html/2306.01711v3',
+                    'https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/',
+                    'https://www.driveworks.co.uk/solutions/design-automation/',
+                    'https://www.threekit.com/solutions/ai-visual-configurator',
+                    'https://www.mrpeasy.com/production-planning/',
+                )
+                if (not frontier_source and not companion_source and not economic_reference and not economic_source and link not in EXTERNAL_RESEARCH_REFERENCES
                         and (url.scheme != 'https' or url.netloc != 'github.com')):
                     raise ValueError(f'Unexpected external link: {link}')
                 continue

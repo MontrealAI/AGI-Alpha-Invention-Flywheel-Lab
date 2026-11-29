@@ -440,9 +440,17 @@ def prepare(output, revision, event, run, request=source_with_retry):
     release['universal_mission_sha256'] = {name.removeprefix(member.SITE): fingerprint for name, fingerprint in files
                                            if name.startswith(member.SITE)
                                            and name.removeprefix(member.SITE) in member.MISSION_ASSETS}
+    release['economic_lab_sha256'] = {
+        name.removeprefix(member.SITE): fingerprint
+        for name, fingerprint in files if name in site.ECONOMIC_LAB_FILES
+    }
     release['decision_edition_sha256'] = {
         name.removeprefix('frontier-omega-alpha/'): fingerprint
         for name, fingerprint in files if name in site.DECISION_EDITION_ASSETS
+    }
+    release['experience_visuals_sha256'] = {
+        name.removeprefix(member.SITE): fingerprint
+        for name, fingerprint in files if name in site.EXPERIENCE_VISUALS_ASSETS
     }
     release['economic_workspace_sha256'] = {name.removeprefix('frontier-omega-alpha/'): fingerprint
         for name, fingerprint in files if name in site.ECONOMIC_FILES}
@@ -519,12 +527,24 @@ def verify_live(expected, revision, run, request=source_with_retry):
         if digest(context_raw) != release['mission_context_sha256']:
             raise ValueError('Live mission context does not bind the public inputs')
         context_markup = '<template id="mission-public-context">' + escape(context_raw.decode()) + '</template>'
+    economic_lab = release.get('economic_lab_sha256', {})
+    if economic_lab and (set(economic_lab) != {name.removeprefix(member.SITE) for name in site.ECONOMIC_LAB_FILES}
+                         or any(digest(request(watch.SITE + name, 500_000)) != fingerprint
+                                for name, fingerprint in economic_lab.items())):
+        raise ValueError('Live Economic Discovery Lab bytes do not match')
     editions = release['decision_edition_sha256']
     if set(editions) != {name.removeprefix('frontier-omega-alpha/') for name in site.DECISION_EDITION_ASSETS}:
         raise ValueError('Unexpected historical edition asset set')
     for name, fingerprint in editions.items():
         if digest(request(watch.SITE + name, 500_000)) != fingerprint:
             raise ValueError('Live historical edition bytes do not match')
+    visuals = release.get('experience_visuals_sha256')
+    if visuals is not None:
+        if set(visuals) != {name.removeprefix(member.SITE) for name in site.EXPERIENCE_VISUALS_ASSETS}:
+            raise ValueError('Unexpected experience visual asset set')
+        if any(digest(request(watch.SITE + name, 2_000_000)) != fingerprint
+               for name, fingerprint in visuals.items()):
+            raise ValueError('Live experience visual bytes do not match')
     economic = release.get('economic_workspace_sha256')
     if economic is not None:
         if set(economic) != {name.removeprefix('frontier-omega-alpha/') for name in site.ECONOMIC_FILES}:
@@ -571,6 +591,12 @@ def verify_live(expected, revision, run, request=source_with_retry):
                 or (has_opportunity and (f'id="{capture.SECTION}"' not in workspace
                     or f'id="{capture.SECTION}"' in atlas or f'href="{capture.ASSET}"' not in workspace
                     or f'href="{capture.report_url(release["source_commit"])}"' not in workspace))
+                or (economic_lab and ('id="economic-discovery-lab"' not in workspace
+                    or 'id="economic-discovery-lab"' in atlas
+                    or 'href="#economic-discovery-lab"' not in workspace
+                    or f'href="economic-lab/asset-factory{"-fr" if path else ""}.html"' not in workspace
+                    or f'href="economic-lab/capital-release{"-fr" if path else ""}.html"' not in workspace))
+                or (economic_lab and f'href="economic-lab/capacity-genesis{"-fr" if path else ""}.html"' not in workspace)
                 or f'data-preview-count="{len(ids)}"' not in preview
                 or any(marker in html for marker in (member.MARKER, member.PREVIEW_MARKER,
                                                      '<!-- MV_SAMPLE -->', '<!-- FACTORY_RESULTS -->', capture.MARKER))):
