@@ -4,7 +4,8 @@ import {
   SCHEMA, MAX_BYTES, MAX_PROMPT_BYTES, createPortfolio, validatePortfolio,
   parsePortfolio, exportPortfolio, upsertOpportunity, upsertAsset, addSignal,
   recordJudgment, recordChallenge, reopenQueue, linkedAssets, portfolioSummary,
-  buildInvestigationPrompt, buildChallengePrompt,
+  buildInvestigationPrompt, buildChallengePrompt, createExperiment, recordExperimentResult,
+  experimentCharterDigest, normalizeExperimentMissionReceipt, verifyExperimentReceiptBindings,
 } from '../docs/research/frontier-omega-alpha/opportunity-portfolio-core.mjs';
 import {seedPortfolio} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-seed.mjs';
 
@@ -30,6 +31,208 @@ const freshSignal = {
   sourceUrl:'https://example.org/paper', observedAt:'2026-11-29', capabilities:['inference'],
   provenance:'source-reported', effect:'enables',
 };
+const experimentCharter = {
+  question:'Does the constructed method meet the same service target at lower complete cost?',
+  protocol:'Freeze an authorized workload; run the direct method and construction with equal permissions, then independently check their outputs.',
+  acceptance:'Both arms must meet the same error and latency thresholds; count construction, failures, and checking.',
+  strongestAlternative:'Direct native adoption with the same source information and construction latitude.',
+  costScope:'Record construction, execution, checking, maintenance, and unknown bills separately.',
+  sources:[{url:'https://example.org/method/v1',version:'v1.0.0',sha256:'a'.repeat(64)}],
+};
+
+test('source-linked signals select only explicit opportunities without guessing capability tags or widening immutable scope', () => {
+  const base = createPortfolio({opportunities:[inference,engineering,{...inference,id:'untagged',capabilities:[]}]});
+  const specific = {...freshSignal,id:'specific',capabilities:[],opportunityIds:['engineering']};
+  const state = addSignal(base, specific);
+  assert.deepEqual(reopenQueue(state).map(row=>row.opportunityId), ['engineering']);
+  assert.deepEqual(reopenQueue(addSignal(base,{...specific,opportunityIds:[]})), []);
+  assert.deepEqual(reopenQueue(addSignal(base,{...specific,opportunityIds:['untagged']})).map(row=>row.opportunityId), ['untagged']);
+  assert.deepEqual(reopenQueue(addSignal(base,freshSignal)).map(row=>row.opportunityId), ['capacity']);
+  assert.deepEqual(parsePortfolio(exportPortfolio(state)), state);
+  assert.throws(()=>addSignal(state,{...specific,opportunityIds:['engineering','capacity']}), /SIGNAL_IMMUTABLE/);
+  assert.throws(()=>addSignal(base,{...specific,opportunityIds:['missing']}), /MISSING_REFERENCE/);
+  assert.throws(()=>addSignal(base,{...specific,opportunityIds:['engineering','engineering']}), /DUPLICATE/);
+  assert.throws(()=>addSignal(base,{...specific,opportunityIds:undefined}), /LIST/);
+  assert.throws(()=>addSignal(base,{...freshSignal,capabilities:[]}), /CAPABILITY_REQUIRED/);
+  assert.equal(state.opportunities[1].status, 'explore');
+  assert.equal(state.opportunities[1].evidenceKind, 'hypothesis');
+});
+
+test('charter digests snapshot normalized inputs before asynchronous hashing and exclude later observations', async () => {
+  const state = createExperiment(createPortfolio({opportunities:[inference]}), 'capacity', experimentCharter);
+  const charter = state.experiments[0], mutable = structuredClone(charter);
+  let resume;
+  const gate = new Promise(resolve=>{resume=resolve;});
+  const delayedCrypto = {subtle:{digest:async (...args)=>{await gate;return crypto.subtle.digest(...args);}}};
+  const pending = experimentCharterDigest(mutable,delayedCrypto);
+  mutable.acceptance='A different acceptance test'; mutable.sourceSnapshot[0].version='v99';
+  resume();
+  assert.equal(await pending, await experimentCharterDigest(charter));
+  assert.notEqual(await experimentCharterDigest(mutable), await experimentCharterDigest(charter));
+  const recorded = recordExperimentResult(state,charter.id,{outcome:'inconclusive',observation:'A needed observation is missing.',costNote:'Only local inspection was performed.'});
+  assert.equal(await experimentCharterDigest(recorded.experiments[0]),await experimentCharterDigest(charter));
+  const {results,...withoutResults}=charter;
+  assert.equal(await experimentCharterDigest(withoutResults),await experimentCharterDigest(charter));
+});
+
+test('typed mission receipts preserve byte identities without promoting claims and reject malformed or misdirected imports', async () => {
+  let state = createExperiment(createPortfolio({opportunities:[inference]}), 'capacity', experimentCharter);
+  const exp=state.experiments[0], missionId='01234567-89ab-4def-abcd-0123456789ab';
+  const receipt={schema:'frontier/experiment-mission-receipt-v1',
+    experiment:{id:exp.id,opportunityId:exp.opportunityId,opportunityRevision:exp.opportunityRevision,charterSha256:await experimentCharterDigest(exp)},
+    missionId,missionRevision:1,runId:missionId+':1',requestId:'1'.repeat(64),reportSha256:'2'.repeat(64),missionSha256:'3'.repeat(64),
+    provider:'assisted',model:null,recordedAt:'2026-11-29T21:00:00.000Z',
+    retainedFiles:[{name:'observations.csv',sha256:'4'.repeat(64),bytes:128}],
+    reportedReferences:[{label:'Declared source',url:'https://example.org/report',sha256:'5'.repeat(64)}]};
+  state=recordExperimentResult(state,exp.id,{outcome:'supported',observation:'Member-reported comparison passed.',costNote:'This is a member observation.',missionReceipt:receipt});
+  assert.deepEqual(await verifyExperimentReceiptBindings(state),state);
+  assert.deepEqual(parsePortfolio(exportPortfolio(state)).experiments[0].results[0].missionReceipt,receipt);
+  assert.equal(state.opportunities[0].evidenceKind,'hypothesis');
+  assert.equal(state.opportunities[0].status,'explore');
+  assert.ok(Object.isFrozen(state.experiments[0].results[0].missionReceipt.retainedFiles[0]));
+  const attacks=[r=>r.verified=true,r=>r.experiment.id='different',r=>r.experiment.opportunityId='engineering',
+    r=>r.experiment.opportunityRevision=2,r=>r.experiment.charterSha256='x',r=>delete r.experiment.opportunityRevision,
+    r=>r.reportSha256='x',r=>r.requestId='unbound',r=>r.missionSha256='x',r=>r.missionId='not-a-uuid',
+    r=>r.runId='different:1',r=>r.runId=missionId+':01',r=>r.missionRevision=0,r=>delete r.missionRevision,
+    r=>r.provider='certified',r=>r.recordedAt=null,r=>r.retainedFiles[0].bytes=NaN,
+    r=>r.retainedFiles[0].sha256='x',r=>r.retainedFiles[0].verified=true,
+    r=>r.reportedReferences[0].url='javascript:alert(1)',r=>r.reportedReferences[0].sha256='x',
+    r=>r.experiment.authorized=true];
+  for(const mutate of attacks){const changed=structuredClone(state);mutate(changed.experiments[0].results[0].missionReceipt);assert.throws(()=>validatePortfolio(changed));}
+  assert.equal(normalizeExperimentMissionReceipt({...receipt,requestId:null}).requestId,null);
+  const collision=structuredClone(state);collision.experiments[0].acceptance='A substituted charter under the same ID.';
+  await assert.rejects(verifyExperimentReceiptBindings(collision),/EXPERIMENT_RECEIPT_BINDING/);
+  const mutable=structuredClone(state),pending=verifyExperimentReceiptBindings(mutable);
+  mutable.experiments[0].acceptance='Modified after the import check began.';
+  assert.deepEqual(await pending,state);
+});
+
+test('old v1 portfolios import with an empty experiment history and preserve their other records', () => {
+  for(const language of ['en','fr']) {
+    const current=seedPortfolio(language),legacy=JSON.parse(exportPortfolio(current));
+    delete legacy.experiments;
+    const restored=parsePortfolio(JSON.stringify(legacy));
+    assert.equal(restored.schema,SCHEMA);assert.deepEqual(restored.experiments,[]);
+    for(const key of Object.keys(legacy)) assert.deepEqual(restored[key],legacy[key]);
+    assert.equal(portfolioSummary(restored).experiments,0);
+    assert.equal(portfolioSummary(restored).experimentResults,0);
+  }
+});
+
+test('experiment charters freeze the exact opportunity revision and supplied source metadata without executing or inventing a time', () => {
+  const initial=createPortfolio({opportunities:[{...inference,sources:['https://example.org/original']}]});
+  const supplied=structuredClone(experimentCharter),before=exportPortfolio(initial);
+  const state=createExperiment(initial,'capacity',supplied),entry=state.experiments[0];
+  assert.equal(exportPortfolio(initial),before);
+  assert.equal(entry.id,'experiment-1');assert.equal(entry.opportunityId,'capacity');assert.equal(entry.opportunityRevision,1);
+  assert.deepEqual(entry.opportunitySnapshot,initial.opportunities[0]);
+  assert.deepEqual(entry.sourceSnapshot,supplied.sources);assert.equal(entry.createdAt,null);assert.deepEqual(entry.results,[]);
+  supplied.sources[0].version='v2';supplied.acceptance='Weakened after seeing a result';
+  assert.equal(entry.sourceSnapshot[0].version,'v1.0.0');assert.equal(entry.acceptance,experimentCharter.acceptance);
+  assert.throws(()=>{entry.acceptance='Different threshold';},TypeError);
+  assert.throws(()=>entry.results.push({}),TypeError);
+  assert.throws(()=>{entry.opportunitySnapshot.title='Renamed';},TypeError);
+  assert.throws(()=>{entry.sourceSnapshot[0].sha256='b'.repeat(64);},TypeError);
+  const {sources,...withoutSources}=experimentCharter;
+  const inherited=createExperiment(initial,'capacity',withoutSources).experiments[0];
+  assert.deepEqual(inherited.sourceSnapshot,[{url:'https://example.org/original',version:'',sha256:''}]);
+  assert.equal(inherited.createdAt,null);
+  assert.equal(state.opportunities[0].status,'explore');assert.equal(state.opportunities[0].evidenceKind,'hypothesis');
+  assert.deepEqual(parsePortfolio(exportPortfolio(state)),state);
+});
+
+test('amendments create a new charter while opportunity edits and observation corrections retain prior history', () => {
+  let state=createExperiment(createPortfolio({opportunities:[inference]}),'capacity',{...experimentCharter,createdAt:'2026-11-29T20:00:00Z'});
+  const original=JSON.stringify(state.experiments[0]);
+  state=upsertOpportunity(state,{id:'capacity',title:'A revised opportunity',sources:['https://example.org/method/v2']});
+  assert.equal(JSON.stringify(state.experiments[0]),original);
+  state=createExperiment(state,'capacity',{...experimentCharter,acceptance:'A separately registered new acceptance threshold.',createdAt:'2026-11-29T20:01:00Z'});
+  assert.equal(state.experiments[1].id,'experiment-2');assert.equal(state.experiments[1].opportunityRevision,2);
+  assert.equal(JSON.stringify(state.experiments[0]),original);
+  assert.throws(()=>createExperiment(state,'capacity',{...experimentCharter,id:'experiment-1'}),/UNKNOWN_FIELD/);
+  state=recordExperimentResult(state,'experiment-1',{outcome:'supported',observation:'The member observed both arms meet the registered threshold.',costNote:'Complete cost remains unmeasured.',evidenceUrls:['https://example.org/result'],recordedAt:'2026-11-29T20:02:00Z'});
+  const first=JSON.stringify(state.experiments[0].results[0]);
+  state=recordExperimentResult(state,'experiment-1',{outcome:'challenged',observation:'Correction: an omitted source condition invalidates transfer.',costNote:'The failed attempt remains a cost.',recordedAt:'2026-11-29T20:03:00Z'});
+  assert.equal(JSON.stringify(state.experiments[0].results[0]),first);
+  assert.deepEqual(state.experiments[0].results.map(r=>[r.id,r.experimentId,r.outcome]),[['result-1','experiment-1','supported'],['result-2','experiment-1','challenged']]);
+  assert.equal(state.experiments[0].acceptance,experimentCharter.acceptance);
+  assert.equal(state.opportunities[0].status,'explore');assert.equal(state.opportunities[0].evidenceKind,'hypothesis');
+  assert.equal(state.assets.length,0);assert.equal(Object.hasOwn(state,'revenue'),false);
+  assert.equal(portfolioSummary(state).experiments,2);assert.equal(portfolioSummary(state).experimentResults,2);
+  assert.throws(()=>recordExperimentResult(state,'experiment-1',{outcome:'inconclusive',observation:'Attempted replacement',costNote:'Unknown',id:'result-1'}),/UNKNOWN_FIELD/);
+  assert.throws(()=>{state.experiments[0].results[0].outcome='inconclusive';},TypeError);
+});
+
+test('retaining an experiment asset requires an existing link and preserves the recorded asset after later edits', () => {
+  let state=createExperiment(createPortfolio({opportunities:[inference,engineering]}),'capacity',experimentCharter);
+  const observation={outcome:'inconclusive',observation:'The replay procedure works; the proposed service advantage is unresolved.',costNote:'Construction cost recorded separately.',retainedAssetId:'replay',reuseLimits:'Recheck inputs, service acceptance, and current permission.'};
+  assert.throws(()=>recordExperimentResult(state,'experiment-1',observation),/EXPERIMENT_ASSET_LINK/);
+  state=upsertAsset(state,{id:'replay',title:'Useful replay',kind:'software',description:'A reusable comparison procedure.',reuseLimits:'Compatible workloads only.',opportunityIds:['engineering'],maturity:'tested',access:'built'});
+  assert.throws(()=>recordExperimentResult(state,'experiment-1',observation),/EXPERIMENT_ASSET_LINK/);
+  state=upsertAsset(state,{id:'replay',opportunityIds:['capacity','engineering']});
+  assert.throws(()=>recordExperimentResult(state,'experiment-1',{...observation,reuseLimits:''}),/REQUIRED/);
+  const oneSided=structuredClone(state);
+  oneSided.assets.find(item=>item.id==='replay').opportunityIds=[];
+  assert.equal(linkedAssets(oneSided,'capacity')[0].id,'replay');
+  const fromLegacyLink=recordExperimentResult(oneSided,'experiment-1',observation);
+  assert.deepEqual(fromLegacyLink.experiments[0].results[0].retainedAssetSnapshot.opportunityIds,[]);
+  assert.deepEqual(parsePortfolio(exportPortfolio(fromLegacyLink)),fromLegacyLink);
+  state=recordExperimentResult(state,'experiment-1',observation);
+  const retained=JSON.stringify(state.experiments[0].results[0]);
+  assert.equal(state.experiments[0].results[0].retainedAssetSnapshot.title,'Useful replay');
+  assert.equal(state.experiments[0].results[0].recordedAt,null);
+  state=upsertAsset(state,{id:'replay',title:'Changed description',reuseLimits:'New conditions require review.',opportunityIds:['engineering']});
+  assert.equal(JSON.stringify(state.experiments[0].results[0]),retained);
+  assert.throws(()=>recordExperimentResult(state,'experiment-1',observation),/EXPERIMENT_ASSET_LINK/);
+  assert.deepEqual(parsePortfolio(exportPortfolio(state)),state);
+  state=upsertOpportunity(state,{id:'successor',title:'A distinct successor',outcome:'Test a different useful workload.',parentIds:['capacity'],assetIds:['replay'],capabilities:['verification']});
+  assert.equal(state.opportunities.at(-1).status,'explore');assert.equal(state.opportunities.at(-1).evidenceKind,'hypothesis');
+  assert.equal(JSON.stringify(state.experiments[0].results[0]),retained);
+});
+
+test('experiment imports reject malformed charters, result bindings, unsafe evidence, fabricated authority fields and future revisions', () => {
+  let state=createExperiment(createPortfolio({opportunities:[inference,engineering]}),'capacity',experimentCharter);
+  state=upsertAsset(state,{id:'replay',title:'Replay',description:'A method.',reuseLimits:'Recheck scope.',opportunityIds:['capacity']});
+  state=recordExperimentResult(state,'experiment-1',{outcome:'supported',observation:'Member-entered observation, not certification.',costNote:'Not measured.',retainedAssetId:'replay',reuseLimits:'Recheck current applicability.'});
+  const changes=[
+    v=>{v.experiments[0].acceptance='';},
+    v=>{v.experiments[0].opportunitySnapshot.id='engineering';},
+    v=>{v.experiments[0].opportunityRevision=99;v.experiments[0].opportunitySnapshot.revision=99;},
+    v=>{v.experiments.push(structuredClone(v.experiments[0]));},
+    v=>{v.experiments[0].sourceSnapshot[0].url='javascript:alert(1)';},
+    v=>{v.experiments[0].sourceSnapshot[0].url='https://user:password@example.org/file';},
+    v=>{v.experiments[0].sourceSnapshot[0].sha256='not a hash';},
+    v=>{v.experiments[0].sourceSnapshot.push(structuredClone(v.experiments[0].sourceSnapshot[0]));},
+    v=>{v.experiments[0].createdAt='2026-02-30T00:00:00Z';},
+    v=>{v.experiments[0].results[0].experimentId='experiment-2';},
+    v=>{v.experiments[0].results.push(structuredClone(v.experiments[0].results[0]));},
+    v=>{v.experiments[0].results[0].outcome='proven';},
+    v=>{v.experiments[0].results[0].observation='';},
+    v=>{delete v.experiments[0].results[0].costNote;},
+    v=>{v.experiments[0].results[0].evidenceUrls=['data:text/html,hello'];},
+    v=>{v.experiments[0].results[0].retainedAssetSnapshot.id='missing';},
+    v=>{v.experiments[0].results[0].retainedAssetSnapshot.revision=99;},
+    v=>{v.experiments[0].results[0].verified=true;},
+    v=>{v.experiments[0].results[0].revenue=1;},
+    v=>{v.assets=[];v.opportunities[0].assetIds=[];},
+  ];
+  for(const change of changes){const invalid=structuredClone(state);change(invalid);assert.throws(()=>parsePortfolio(JSON.stringify(invalid)));}
+  assert.deepEqual(validatePortfolio(state),state);
+});
+
+test('explicit experiment times preserve chronology numerically while undated records stay undated', () => {
+  let state=createExperiment(createPortfolio({opportunities:[inference]}),'capacity',{...experimentCharter,createdAt:'2026-11-29T20:00:00Z'});
+  const result={outcome:'inconclusive',observation:'An incomplete comparison.',costNote:'Unknown.'};
+  assert.throws(()=>recordExperimentResult(state,'experiment-1',{...result,recordedAt:'2026-11-29T19:59:59Z'}),/CHRONOLOGY/);
+  state=recordExperimentResult(state,'experiment-1',{...result,recordedAt:'2026-11-29T20:00:00.100Z'});
+  state=recordExperimentResult(state,'experiment-1',result);
+  assert.equal(state.experiments[0].results[1].recordedAt,null);
+  assert.throws(()=>recordExperimentResult(state,'experiment-1',{...result,recordedAt:'2026-11-29T20:00:00Z'}),/CHRONOLOGY/);
+  state=recordExperimentResult(state,'experiment-1',{...result,recordedAt:'2026-11-29T20:00:00.101Z'});
+  assert.equal(state.experiments[0].results.length,3);
+  assert.throws(()=>createExperiment(state,'missing',experimentCharter),/MISSING_REFERENCE/);
+  assert.throws(()=>recordExperimentResult(state,'missing',result),/MISSING_REFERENCE/);
+});
 
 test('bilingual discovery seed advances existing identities while preserving prior evidence and portfolio counts', () => {
   const repo='https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab';

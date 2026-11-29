@@ -501,8 +501,8 @@ ${current.rows.length} ${words.rows} · ${words.floor} ${current.minimum_tokens_
 if (id('member-value')) {
   const shell = setupShell();
   setupExplorer();
-  setupEconomicWorkspace(member);
+  const portfolio=setupEconomicWorkspace(member);
   const mission = setupMissionConsole(member, shell);
   setupGoals(member, setupRunner(shell), shell, mission);
-  setupFrontierTerminal(member);
+  setupFrontierTerminal(member,portfolio);
 }

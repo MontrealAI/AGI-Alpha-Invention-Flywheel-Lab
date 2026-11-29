@@ -1,4 +1,5 @@
-import {fingerprint} from './outcome-receipt.mjs';
+import {canonical, fingerprint} from './outcome-receipt.mjs';
+import {normalizeExperimentMissionReceipt} from './opportunity-portfolio-core.mjs';
 import {createMissionRequest, missionRouteRequest} from './frontier-mission-router.mjs';
 import {isMissionArtifact, maximumArtifacts, maximumArtifactBytes, verifyMissionArtifact} from './frontier-artifact-exchange.mjs';
 
@@ -24,7 +25,7 @@ const reportLists = [
 ];
 const reportText = {progress: 12 * 1024, work: 12 * 1024, outcome: 12 * 1024};
 const reportFields = ['route', 'objective', 'nextAction', ...Object.keys(reportText), ...reportLists, 'evidence', 'artifacts'];
-const reportMetadata = ['runId', 'revision', 'provider', 'model', 'recordedAt'];
+const reportMetadata = ['runId', 'revision', 'provider', 'model', 'recordedAt', 'experiment', 'requestId'];
 const requestFields = ['schema', 'requestId', 'missionId', 'revision', 'language', 'ambition',
   'originalAmbition', 'context', 'capabilities'];
 
@@ -108,29 +109,57 @@ function validSelection(route, provider, model) {
     && (model === null || (provider !== null && text(model, 256)));
 }
 
-export function createMission(ambition, {language = 'en'} = {}) {
+function validExperiment(value) {
+  const id = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(value);
+  return exact(value, ['id','opportunityId','opportunityRevision','charterSha256']) && id(value.id)
+    && id(value.opportunityId) && integer(value.opportunityRevision, 1)
+    && typeof value.charterSha256 === 'string' && hash.test(value.charterSha256);
+}
+
+export function missionExperiment(mission) {
+  return mission?.revisions.at(-1)?.experiment ?? null;
+}
+
+export function experimentRequestContext(experiment) {
+  need(validExperiment(experiment), 'MISSION_EXPERIMENT');
+  return 'FRONTIER_EXPERIMENT_BINDING ' + canonical(experiment);
+}
+
+/** Edited entry text starts ordinary work, rather than inheriting a different frozen comparison. */
+export function experimentForSubmittedBrief(staged, ambition) {
+  need(exact(staged, ['prompt','experiment']) && validExperiment(staged.experiment), 'MISSION_EXPERIMENT');
+  need(text(staged.prompt, maxAmbitionBytes) && text(ambition, maxAmbitionBytes), 'MISSION_AMBITION');
+  return staged.prompt === ambition ? freeze(structuredClone(staged.experiment)) : null;
+}
+
+export function createMission(ambition, {language = 'en', experiment = null} = {}) {
   need(text(ambition, maxAmbitionBytes), 'MISSION_AMBITION');
   need(['en', 'fr'].includes(language));
+  need(experiment === null || validExperiment(experiment), 'MISSION_EXPERIMENT');
   const at = timestamp();
   return bounded({schema: missionSchema, id: crypto.randomUUID(), language, originalAmbition: ambition, ambition,
-    revision: 1, revisions: [{revision: 1, ambition, at}], status: 'ready', runSequence: 0,
+    revision: 1, revisions: [{revision: 1, ambition, at, ...(experiment && {experiment:structuredClone(experiment)})}], status: 'ready', runSequence: 0,
     run: null, request: null, reports: [], incidents: [], createdAt: at, updatedAt: at});
 }
 
-export function reviseMission(mission, ambition) {
+export function reviseMission(mission, ambition, {experiment = null} = {}) {
   need(text(ambition, maxAmbitionBytes), 'MISSION_AMBITION');
-  if (ambition === mission.ambition) return mission;
+  need(experiment === null || validExperiment(experiment), 'MISSION_EXPERIMENT');
+  if (ambition === mission.ambition && canonical(missionExperiment(mission)) === canonical(experiment)) return mission;
   const at = timestamp(mission.updatedAt);
   const revision = mission.revision + 1;
-  return update(mission, {ambition, revision, revisions: [...mission.revisions, {revision, ambition, at}],
+  return update(mission, {ambition, revision, revisions: [...mission.revisions, {revision, ambition, at,
+    ...(experiment && {experiment:structuredClone(experiment)})}],
     run: null, request: null, status: 'ready'}, at);
 }
 
 export function addMissionInstruction(mission, instruction) {
   need(text(instruction, maxInstructionBytes), 'MISSION_INSTRUCTION');
-  const at = timestamp(mission.updatedAt);
-  const turns = [...(mission.turns ?? []), {revision: mission.revision, instruction, at}];
-  return update(continueMission(mission), {turns}, at);
+  // New prose can change the comparison; only no-new-text continuation keeps a frozen charter.
+  const current = missionExperiment(mission) ? reviseMission(mission, mission.ambition) : mission;
+  const at = timestamp(current.updatedAt);
+  const turns = [...(current.turns ?? []), {revision: current.revision, instruction, at}];
+  return update(continueMission(current), {turns}, at);
 }
 
 function validDocuments(value) {
@@ -204,6 +233,9 @@ async function checkedRequest(mission, value) {
     && hash.test(value.requestId) && value.missionId === mission.id && value.revision === mission.revision
     && value.language === mission.language && value.ambition === mission.ambition
     && value.originalAmbition === mission.originalAmbition, 'MISSION_REQUEST');
+  const origin = missionExperiment(mission);
+  const bindings = Array.isArray(value.context) ? value.context.filter(line => typeof line === 'string' && line.startsWith('FRONTIER_EXPERIMENT_BINDING ')) : [];
+  need(origin ? bindings.length === 1 && bindings[0] === experimentRequestContext(origin) : bindings.length === 0, 'MISSION_EXPERIMENT_REQUEST');
   const {schema, requestId, ...input} = value;
   const verified = await createMissionRequest(input);
   need(verified.requestId === requestId, 'MISSION_REQUEST');
@@ -223,7 +255,8 @@ export function recordMission(mission, runId, report) {
   need(validReport(report), 'MISSION_REPORT');
   const at = timestamp(mission.updatedAt);
   const nextReport = {...structuredClone(report), runId, revision: mission.revision, provider: run.provider,
-    model: run.model, recordedAt: at};
+    model: run.model, recordedAt: at,
+    ...(missionExperiment(mission) && {experiment:missionExperiment(mission), requestId:mission.request?.requestId ?? null})};
   return update(mission, {status: 'review', run: {...run, route: report.route}, reports: [...mission.reports, nextReport]}, at);
 }
 
@@ -254,6 +287,7 @@ export function missionPacket(mission) {
   return freeze({schema: 'frontier/universal-mission-packet-v1', missionId: mission.id, revision: mission.revision,
     runId: mission.run?.id ?? null, language: mission.language, originalAmbition: mission.originalAmbition,
     ambition: mission.ambition, previousReport: mission.reports.at(-1) ?? null,
+    ...(missionExperiment(mission) && {experiment:missionExperiment(mission)}),
     instruction: mission.turns?.findLast(item => item.revision === mission.revision)?.instruction ?? null});
 }
 
@@ -276,7 +310,8 @@ function checkMission(mission) {
   need(Array.isArray(revisions) && revisions.length === mission.revision);
   let previous = mission.createdAt;
   for (const [index, entry] of revisions.entries()) {
-    need(exact(entry, ['revision', 'ambition', 'at']) && entry.revision === index + 1
+    need(allowedKeys(entry, ['revision', 'ambition', 'at', 'experiment']) && ['revision','ambition','at'].every(key => Object.hasOwn(entry,key))
+      && (!Object.hasOwn(entry, 'experiment') || validExperiment(entry.experiment)) && entry.revision === index + 1
       && text(entry.ambition, maxAmbitionBytes) && instant(entry.at) && entry.at >= previous && entry.at <= mission.updatedAt);
     previous = entry.at;
   }
@@ -301,6 +336,10 @@ function checkMission(mission) {
   for (const report of reports) {
     need(validReport(report, [...reportFields, ...reportMetadata]) && validTime(report.revision, report.recordedAt)
       && providers.includes(report.provider) && validSelection(report.route, report.provider, report.model));
+    const origin = revisions[report.revision - 1].experiment ?? null;
+    need(origin ? validExperiment(report.experiment) && canonical(report.experiment) === canonical(origin)
+      && (report.requestId === null || typeof report.requestId === 'string' && hash.test(report.requestId))
+      : !Object.hasOwn(report, 'experiment') && !Object.hasOwn(report, 'requestId'), 'MISSION_EXPERIMENT');
     const number = sequence(mission, report.runId);
     need(number > lastRun);
     lastRun = number;
@@ -331,6 +370,7 @@ function checkMission(mission) {
     need(result && result.runId === run.id && result.revision === run.revision && result.route === run.route
       && result.provider === run.provider && result.model === run.model
       && (run.startedAt === null ? run.provider === 'assisted' : run.startedAt <= result.recordedAt));
+    if (result.experiment && mission.request) need(result.requestId === mission.request.requestId, 'MISSION_EXPERIMENT_REQUEST');
   }
 }
 
@@ -357,4 +397,37 @@ export async function importMission(value) {
   for (const file of mission.workFiles ?? []) need(await verifyMissionArtifact(file), 'MISSION_ARTIFACT');
   if (mission.status === 'running') return interruptMission(mission, mission.run.id, 'checkpoint-restored');
   return mission;
+}
+
+/** Prepare a member-reviewed observation, with exact retained-byte identities and no verdict. */
+export async function experimentOutcomeDraft(mission, runId = mission.reports.at(-1)?.runId) {
+  checkMission(mission);
+  // The caller may replace or edit its state while WebCrypto is pending.
+  const snapshot = bounded(structuredClone(mission));
+  const report = snapshot.reports.find(item => item.runId === runId);
+  need(report?.experiment && validExperiment(report.experiment), 'MISSION_EXPERIMENT');
+  const [envelope, reportSha256] = await Promise.all([exportMission(snapshot), fingerprint(report)]);
+  const reportedReferences = [...(report.evidence ?? []), ...(report.artifacts ?? [])].map(item => {
+    if (typeof item === 'string') return {label:item, url:'', sha256:''};
+    // Relative tool routes remain in the retained report; only full public URLs
+    // belong in the portfolio's evidence-link field.
+    const absolute = typeof item.url === 'string' && /^https?:\/\//u.test(item.url) ? item.url : '';
+    return {label:item.label, url:absolute, sha256:item.sha256 ?? ''};
+  });
+  const missionReceipt = normalizeExperimentMissionReceipt({schema:'frontier/experiment-mission-receipt-v1',
+    experiment:report.experiment, missionId:snapshot.id, missionRevision:report.revision, runId:report.runId,
+    requestId:report.requestId, reportSha256, missionSha256:envelope.sha256,
+    provider:report.provider, model:report.model, recordedAt:report.recordedAt,
+    retainedFiles:(snapshot.workFiles ?? []).filter(file => file.revision === report.revision)
+      .map(({name,sha256,bytes}) => ({name,sha256,bytes})), reportedReferences});
+  // Plain assisted returns may repeat the entire charter as their objective.
+  // Put the actual returned work first so the review excerpt cannot consist
+  // solely of the already-frozen question.
+  const returned = [report.work, report.outcome, report.progress].filter(Boolean);
+  const content = [...(returned.length ? returned : [report.objective]), report.nextAction].join('\n\n');
+  const observation = content.length <= 3900 ? content : content.slice(0,3750) + (snapshot.language === 'fr'
+    ? '\n\n[Extrait de relecture; le rapport complet reste dans la mission liée.]'
+    : '\n\n[Review excerpt; the complete report remains in the bound mission.]');
+  return freeze({experiment:report.experiment, observation,
+    evidenceUrls:[...new Set(reportedReferences.map(item => item.url).filter(Boolean))].slice(0,30), missionReceipt});
 }

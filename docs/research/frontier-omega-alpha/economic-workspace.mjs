@@ -45,11 +45,12 @@ export function renderReturn(target,raw,{fr=false,onContinue}={}){
 export function setupEconomicWorkspace(member){
   const doc=member.ownerDocument,fr=doc.documentElement.lang==='fr',id=k=>doc.getElementById(k),t=(en,f)=>fr?f:en;
   if(!id('economic-workspace'))return;
-  setupOpportunityPortfolio(member);
+  const portfolio=setupOpportunityPortfolio(member);
   const input=id('economic-research-input'),out=id('economic-review'),model=id('economic-example-model'),status=id('economic-status');
   const clear=()=>{input.value='';renderReturn(out,'');status.textContent='';};
   id('economic-analyze').addEventListener('click',()=>{if(member.hidden)return;if(!inspectReturn(input.value)){status.textContent=t('Paste a nonempty report of at most 32 KiB.','Collez un rapport non vide de 32 Kio au maximum.');return;}renderReturn(out,input.value,{fr});status.textContent=t('Reviewed locally. Nothing uploaded.','Examen local. Aucun téléversement.');out.focus({preventScroll:true});out.scrollIntoView({block:'start'});});
   id('economic-clear').addEventListener('click',()=>{if(!member.hidden)clear();});
   window.addEventListener('frontier:member-view',e=>{if(!member.hidden&&e.detail==='economic-workspace'&&!model.childElementCount)mountCapacity(model,sample,fr?'fr':'en',{example:true});});
   window.addEventListener('frontier:member-lock',()=>{clear();model.replaceChildren();});
+  return portfolio;
 }
