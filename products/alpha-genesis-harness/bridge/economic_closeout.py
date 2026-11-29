@@ -155,7 +155,8 @@ def assess(packet, receipt, directory):
             and time(advance["published_at"]) <= time(a["contracted_at"]), "Advance timing or baseline mismatch.")
     s1 = delivery(index, a, packet["operator"], reviewer)
     s2 = delivery(index, b, packet["operator"], reviewer)
-    require(a["settlement_id"] != b["settlement_id"] and s1["settlement_sha256"] != s2["settlement_sha256"],
+    require(a["settlement_id"] != b["settlement_id"] and s1["settlement_sha256"] != s2["settlement_sha256"]
+            and s1["contract_sha256"] != s2["contract_sha256"] and s1["acceptance_sha256"] != s2["acceptance_sha256"],
             "Cannot reuse a settlement to count two outcomes.")
     require(time(a["settled_at"]) < time(b["accepted_at"]) <= time(b["settled_at"]) <= time(packet["reviewed_at"]),
             "Review must follow both settled deliveries.")
@@ -187,8 +188,10 @@ def assess(packet, receipt, directory):
             and inv["included_s2_cost_category"] in COSTS
             and inv["amount_minor"] <= b["costs"][inv["included_s2_cost_category"]],
             "Investment must be from actual available earnings, chronologically traced and included in S2 cost once.")
-    inference = [q for arm in ("s1", "s2_inherited") for q in candidate[arm].get("inference_qualifications", [])]
-    fixture = packet["scope"] == "fixture" or not inference or any(not isinstance(q, str) or "FIXTURE" in q.upper() or "AUTHORED" in q.upper() for q in inference)
+    qualifications = [candidate[arm].get("inference_qualifications", []) for arm in ("s1", "s2_inherited")]
+    # Only this known configured live response label can pass the software gate;
+    # the independent reviewer must still establish the actual inference provenance.
+    fixture = packet["scope"] == "fixture" or any(not qs or any(q != "LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION" for q in qs) for qs in qualifications)
     return {"economic_mvp": "OPEN_FIXTURE_OR_UNCONFIRMED_INFERENCE" if fixture else "REVIEWER_ATTESTED_COMPLETE_CYCLE",
             "currency": packet["currency"], "s1": s1, "s2": s2, "investment_minor": inv["amount_minor"],
             "combined_net_minor": s1["net_minor"]+s2["net_minor"], "reviewer": reviewer,
