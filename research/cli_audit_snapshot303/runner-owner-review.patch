@@ -1,0 +1,156 @@
+diff --git a/connected_enterprise/runner.py b/connected_enterprise/runner.py
+--- a/connected_enterprise/runner.py
++++ b/connected_enterprise/runner.py
+@@ -547,59 +547,93 @@
+-def comparison(output,control=None,candidate=None):
+-    output=Path(output).resolve();f=read_freeze(output)
+-    control=control or f['protocol']['control_arm'];candidate=candidate or f['protocol']['candidate_arm']
+-    if control==candidate or control not in f['protocol']['arms'] or candidate not in f['protocol']['arms']:
+-        raise ValueError('DISTINCT_REGISTERED_COMPARISON_ARMS_REQUIRED')
+-    checked=audit_output(output)
+-    if not checked['accepted']:raise ValueError('ACCEPTED_NATIVE_AND_OPERATING_AUDIT_REQUIRED')
+-    from .scale import compare
+-    results=[json.loads((output/'worlds'/task['id']/'RESULT.json').read_text()) for task in tasks(f['protocol']) if task['arm'] in {control,candidate}]
+-    result=compare(results,baseline=control,candidate=candidate)
+-    result.update(source_sha256=f['source']['sha256'],frozen_sha256=f['sha256'],audit=checked,
+-                  evidence_role=f['protocol'].get('evidence_role','reproduction'),funding_authority=False)
+-    return result
+-
+-def _service_manifest(manifest,configs):
+-    from .registration import native_engine
+-    engine=native_engine(configs);selected=copy.deepcopy(manifest)
+-    selected.pop('native_engine',None)
+-    if engine!='legacy-permanent-v1':selected['native_engine']=engine
+-    return selected
+-
+-
+-def audit_output(output):
+-    output=Path(output).resolve();f=read_freeze(output);manifest=json.loads((output/'SERVICES.json').read_text());receipts=[];items=[];results=[]
+-    from .verify import audit
+-    from .scale import analyze
+-    from adaptive_enterprise.runner import _validate_manifest_origin
+-    if manifest!=_service_manifest(manifest,f['configs']):raise ValueError('SOURCE_BOUND_SERVICE_MANIFEST_ENGINE_CHANGED')
+-    origin_manifest=copy.deepcopy(manifest);origin_manifest.pop('native_engine',None)
+-    cohort=_validate_manifest_origin({'protocol':{'service_cohort_seed':f['protocol']['service_cohort_seed']}},origin_manifest,output/'source')
+-    stored=json.loads((output/'REPORT.json').read_text());indices=stored.get('worlds_index',[])
+-    expected_tasks=tasks(f['protocol'])
+-    if len(indices)!=len(expected_tasks):raise ValueError('REGISTERED_WORLD_INDEX_REQUIRED')
+-    for task,index in zip(expected_tasks,indices):
+-        directory=output/'worlds'/task['id'];result=json.loads((directory/'RESULT.json').read_text())
+-        if any(result[k]!=task[k] for k in ['seed','case','arm']) or result['config']!=task_config(f,task) or result['source']!=f['source'] or not result['complete']:raise ValueError('WORLD_CONFIGURATION_OR_TASK_CHANGED')
+-        if index['task']!=task or index['result_sha256']!=digest(result) or type(index['cpu_seconds']) not in {int,float} or index['cpu_seconds']<0:raise ValueError('WORLD_RESULT_INDEX_BINDING_CHANGED')
+-        checked=audit(output/'source',manifest,result);growth=analyze(result)
+-        if json.loads((directory/'GROWTH.json').read_text())!=growth:raise ValueError('GROWTH_REPORT_NOT_REDERIVED_FROM_NATIVE_RECORDS')
+-        if json.loads((directory/'AUDIT.json').read_text())!=checked:raise ValueError('WORLD_AUDIT_RECEIPT_CHANGED')
+-        receipts.append(checked);results.append(result);items.append({'task':task,'result':brief(result),'result_sha256':digest(result),'audit':checked,'growth':growth,'cpu_seconds':index['cpu_seconds']})
+-    expected_report=_summary(f,items,results)
+-    if stored!=expected_report:raise ValueError('TOP_LEVEL_COMMERCIAL_REPORT_CHANGED')
+-    complete={'source_sha256':f['source']['sha256'],'report_sha256':digest(expected_report),'worlds':len(items)}
+-    if json.loads((output/'COMPLETE.json').read_text())!=complete:raise ValueError('COMPLETION_RECEIPT_CHANGED')
+-    receipt={'schema':'agi-alpha/connected014-package-audit/v1','source_sha256':f['source']['sha256'],'worlds':len(receipts),'accepted':all(r['accepted'] for r in receipts),'scope':'NATIVE_FINANCE_AND_OPERATING_SEMANTICS_WITH_ARTIFACT_REEXECUTION_AND_REPORT_REDERIVATION','service_cohort':cohort,'simulation_keys_required':False,'resource_cpu_metadata':'Command resource observations retained, not independently reproduced timing measurements'};write(output/'PACKAGE_AUDIT.json',receipt);return receipt
+-
+-def package(output,archive):
+-    output=Path(output).resolve();archive=Path(archive).resolve();read_freeze(output)
+-    checked=audit_output(output)
+-    if not checked['accepted']:raise ValueError('ACCEPTED_COMPLETE_PACKAGE_AUDIT_REQUIRED')
+-    if archive.exists() or output in archive.parents:raise ValueError('NEW_ARCHIVE_OUTSIDE_OUTPUT_REQUIRED')
+-    with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+-        for p in sorted(output.rglob('*')):
+-            if not p.is_file() or p.is_symlink() or p.name.endswith('.adaptive-simulation-key') or p.suffix in {'.sqlite','-wal','-shm'} or '__pycache__' in p.parts or p.name in {'WORKER.lock','RUN.lock'}:continue
+-            if '.sqlite' in p.name:continue
+-            z.write(p,p.relative_to(output).as_posix())
+-    return {'bytes':archive.stat().st_size,'sha256':hashlib.sha256(archive.read_bytes()).hexdigest(),'scope':'KEY_FREE_AUDIT_AND_FRESH_REPRODUCTION_NOT_ACCOUNT_TAKEOVER'}
+-
++def comparison(output,control=None,candidate=None):
++    output=Path(output).resolve();f=read_freeze(output)
++    control=control or f['protocol']['control_arm'];candidate=candidate or f['protocol']['candidate_arm']
++    if control==candidate or control not in f['protocol']['arms'] or candidate not in f['protocol']['arms']:
++        raise ValueError('DISTINCT_REGISTERED_COMPARISON_ARMS_REQUIRED')
++    audited_f, audited_results, _, checked = _audited_snapshot(output)
++    if audited_f != f:raise ValueError('FROZEN_COMPARISON_CHANGED_DURING_AUDIT')
++    if not checked['accepted']:raise ValueError('ACCEPTED_NATIVE_AND_OPERATING_AUDIT_REQUIRED')
++    from .scale import compare
++    results=[result for result in audited_results if result['arm'] in {control,candidate}]
++    result=compare(results,baseline=control,candidate=candidate)
++    result.update(source_sha256=f['source']['sha256'],frozen_sha256=f['sha256'],audit=checked,
++                  evidence_role=f['protocol'].get('evidence_role','reproduction'),funding_authority=False)
++    return result
++
++def _service_manifest(manifest,configs):
++    from .registration import native_engine
++    engine=native_engine(configs);selected=copy.deepcopy(manifest)
++    selected.pop('native_engine',None)
++    if engine!='legacy-permanent-v1':selected['native_engine']=engine
++    return selected
++
++
++def _audited_snapshot(output):
++    # The verified objects, not subsequently reread mutable files, are the evidence.
++    output=Path(output).resolve();f=read_freeze(output);manifest=json.loads((output/'SERVICES.json').read_text());receipts=[];items=[];results=[]
++    from .verify import audit
++    from .scale import analyze
++    from adaptive_enterprise.runner import _validate_manifest_origin
++    if manifest!=_service_manifest(manifest,f['configs']):raise ValueError('SOURCE_BOUND_SERVICE_MANIFEST_ENGINE_CHANGED')
++    origin_manifest=copy.deepcopy(manifest);origin_manifest.pop('native_engine',None)
++    cohort=_validate_manifest_origin({'protocol':{'service_cohort_seed':f['protocol']['service_cohort_seed']}},origin_manifest,output/'source')
++    stored=json.loads((output/'REPORT.json').read_text());indices=stored.get('worlds_index',[])
++    expected_tasks=tasks(f['protocol'])
++    if len(indices)!=len(expected_tasks):raise ValueError('REGISTERED_WORLD_INDEX_REQUIRED')
++    for task,index in zip(expected_tasks,indices):
++        directory=output/'worlds'/task['id'];result=json.loads((directory/'RESULT.json').read_text())
++        if any(result[k]!=task[k] for k in ['seed','case','arm']) or result['config']!=task_config(f,task) or result['source']!=f['source'] or not result['complete']:raise ValueError('WORLD_CONFIGURATION_OR_TASK_CHANGED')
++        if index['task']!=task or index['result_sha256']!=digest(result) or type(index['cpu_seconds']) not in {int,float} or index['cpu_seconds']<0:raise ValueError('WORLD_RESULT_INDEX_BINDING_CHANGED')
++        checked=audit(output/'source',manifest,result);growth=analyze(result)
++        if json.loads((directory/'GROWTH.json').read_text())!=growth:raise ValueError('GROWTH_REPORT_NOT_REDERIVED_FROM_NATIVE_RECORDS')
++        if json.loads((directory/'AUDIT.json').read_text())!=checked:raise ValueError('WORLD_AUDIT_RECEIPT_CHANGED')
++        receipts.append(checked);results.append(result);items.append({'task':task,'result':brief(result),'result_sha256':digest(result),'audit':checked,'growth':growth,'cpu_seconds':index['cpu_seconds']})
++    expected_report=_summary(f,items,results)
++    if stored!=expected_report:raise ValueError('TOP_LEVEL_COMMERCIAL_REPORT_CHANGED')
++    complete={'source_sha256':f['source']['sha256'],'report_sha256':digest(expected_report),'worlds':len(items)}
++    if json.loads((output/'COMPLETE.json').read_text())!=complete:raise ValueError('COMPLETION_RECEIPT_CHANGED')
++    receipt={'schema':'agi-alpha/connected014-package-audit/v1','source_sha256':f['source']['sha256'],'worlds':len(receipts),'accepted':all(r['accepted'] for r in receipts),'scope':'NATIVE_FINANCE_AND_OPERATING_SEMANTICS_WITH_ARTIFACT_REEXECUTION_AND_REPORT_REDERIVATION','service_cohort':cohort,'simulation_keys_required':False,'resource_cpu_metadata':'Command resource observations retained, not independently reproduced timing measurements'};write(output/'PACKAGE_AUDIT.json',receipt);return f,results,expected_report,receipt
++
++
++def audit_output(output):
++    return _audited_snapshot(output)[3]
++
++
++def package(output,archive):
++    import tempfile
++    output=Path(output).resolve();archive=Path(archive).resolve()
++    if archive.exists() or output in archive.parents:raise ValueError('NEW_ARCHIVE_OUTSIDE_OUTPUT_REQUIRED')
++    f,_,report,checked=_audited_snapshot(output)
++    if not checked['accepted']:raise ValueError('ACCEPTED_COMPLETE_PACKAGE_AUDIT_REQUIRED')
++    # Keep staging private and on the destination filesystem. No publication
++    # until the exact extracted archive has passed its own frozen-source audit.
++    with tempfile.TemporaryDirectory(prefix='.connected-package-',dir=archive.parent,
++                                     ignore_cleanup_errors=True) as tmp:
++        tmp=Path(tmp);candidate=tmp/'candidate.zip';extracted=tmp/'extracted'
++        with zipfile.ZipFile(candidate,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
++            for p in sorted(output.rglob('*')):
++                if not p.is_file() or p.is_symlink() or p.name.endswith('.adaptive-simulation-key') or p.suffix in {'.sqlite','-wal','-shm'} or '__pycache__' in p.parts or p.name in {'WORKER.lock','RUN.lock'}:continue
++                if '.sqlite' in p.name:continue
++                z.write(p,p.relative_to(output).as_posix())
++        with zipfile.ZipFile(candidate) as z:
++            if z.testzip() is not None:raise ValueError('STAGED_ARCHIVE_CRC_FAILED')
++            z.extractall(extracted)
++        if read_freeze(extracted)!=f or digest(strict_json((extracted/'REPORT.json').read_bytes()))!=digest(report):
++            raise ValueError('STAGED_PACKAGE_AUDITED_IDENTITY_CHANGED')
++        code=("import sys,json; sys.path.insert(0,sys.argv[1]); "
++              "from connected_enterprise.runner import audit_output; "
++              "print(json.dumps(audit_output(sys.argv[2]),sort_keys=True))")
++        run=subprocess.run([sys.executable,'-I','-B','-c',code,str(extracted/'source'),str(extracted)],
++                           cwd=extracted/'source',capture_output=True)
++        if run.returncode!=0:raise ValueError('STAGED_PACKAGE_INDEPENDENT_AUDIT_FAILED')
++        if strict_json(run.stdout)!=checked:
++            raise ValueError('STAGED_PACKAGE_AUDIT_RECEIPT_CHANGED')
++        h=hashlib.sha256()
++        with candidate.open('rb') as stream:
++            for chunk in iter(lambda:stream.read(1024*1024),b''):h.update(chunk)
++            os.fsync(stream.fileno())
++        result={'bytes':candidate.stat().st_size,'sha256':h.hexdigest(),'scope':'KEY_FREE_AUDIT_AND_FRESH_REPRODUCTION_NOT_ACCOUNT_TAKEOVER'}
++        # Link is atomic and create-only: a racing existing destination is not
++        # overwritten. No rejected or partly written archive is published.
++        os.link(candidate,archive)
++    return result
++

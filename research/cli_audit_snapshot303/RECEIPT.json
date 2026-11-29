@@ -1,0 +1,77 @@
+{
+  "schema": "agi-alpha/cli-audit-snapshot303-review/v1",
+  "base_main": "9c03631611ef7ce5de4c82a933c48daa5406f325",
+  "runner_blob": "02aebd24b9c1dc1e2d4bea40f387acbf1312829e",
+  "failed_test_head": "d1638732b63bcd81dec69581293ff57abe582f8b",
+  "workflow_run": 46103855425,
+  "job": 140852102519,
+  "attempt": 1,
+  "verdict": "FAILED",
+  "tests": {
+    "total": 660,
+    "failed": 2,
+    "other_tests_passed": 658,
+    "reported_test_wall_seconds": 1035.653
+  },
+  "observations": [
+    {
+      "case": "comparison",
+      "cli_exit": 0,
+      "unaudited_profit_delta_microUSD": 123456789,
+      "subsequent_audit_exit": 1,
+      "verdict": "FAILED"
+    },
+    {
+      "case": "package",
+      "cli_exit": 0,
+      "source_audit_exit": 1,
+      "extracted_audit_exit": 1,
+      "verdict": "FAILED"
+    }
+  ],
+  "regression_command_wall_seconds": 36.664404470000036,
+  "regression_waited_child_cpu_seconds": 50.15107500000001,
+  "regression_commands": 9,
+  "full_job_cpu_seconds": null,
+  "actual_billing": null,
+  "patch": {
+    "status": "UNAPPLIED_OWNER_REVIEW_CANDIDATE",
+    "target": "connected_enterprise/runner.py",
+    "original_lines": 59,
+    "replacement_lines": 93,
+    "exact_source_reconstruction_check": true,
+    "python_compile": "NOT_RUN",
+    "native_execution": "NOT_RUN",
+    "qualification": "NOT_RUN"
+  },
+  "ownership": {
+    "pr40_head": "ced6c1cb004887dcdafaea59a2976020be649f8e",
+    "original_custody": "UNKNOWN",
+    "overlapping_runtime_writes": false
+  },
+  "baseline": {
+    "main": "9c03631611ef7ce5de4c82a933c48daa5406f325",
+    "run": 46092869330,
+    "jobs": [
+      140822579357,
+      140830253465,
+      140830467247
+    ],
+    "all_success": true
+  },
+  "historical_pr33": {
+    "run": 41163518318,
+    "jobs": [
+      124426041620,
+      124427590668,
+      124430294817
+    ],
+    "all_success": true
+  },
+  "local_transport": {
+    "command": "git ls-remote public repository HEAD",
+    "exit": 128,
+    "reason": "Could not resolve host github.com"
+  },
+  "decision": "Retain released champion; owner review patch, qualify fresh same-source CLI fixture and preserve failed run. Do not apply to owner runtime or historical frozen source; no release claim."
+}
