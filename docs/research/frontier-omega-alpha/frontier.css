@@ -386,6 +386,9 @@ body:has(#member:not([hidden]):not([data-public-view])) #main > :not(#member) { 
 .mf-arrival #workspace-title { font-size: clamp(3rem, 6.9vw, 7.4rem); line-height: .99; color: #fff4ee; }
 .mf-arrival h2 span { color: #f4cb83; }
 .mf-arrival p { max-width: 60ch; margin-top: .75rem; color: #ded1e9; font-size: clamp(.98rem, 1.5vw, 1.22rem); }
+.mf-frontier-paths { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: .85rem 0 0; padding: 0; }
+.mf-frontier-paths a { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .75rem; border: 1px solid #9a7a65; border-radius: .4rem; background: #1b1025ed; color: #ffe0a5; font-size: .9rem; text-underline-offset: .18em; }
+.mf-frontier-paths a:hover, .mf-frontier-paths a:focus-visible { border-color: #ffe0a5; color: #fff5e2; }
 .mf-canvas { max-width: 76rem; }
 .mv > .mv-section { min-height: 66vh; }
 .mv-section > h3 { font: 400 clamp(2.15rem, 5vw, 4.2rem)/1.08 var(--serif); color: var(--ink); letter-spacing: -.035em; margin-bottom: .35rem; }
