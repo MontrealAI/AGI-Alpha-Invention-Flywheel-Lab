@@ -54,6 +54,16 @@ hashes because IFC headers and the example project identifier are regenerated.
 Hashes in the receipts identify the precise observed files, not a promise of
 byte-identical export on every installation.
 
+The original source/evidence hashes and attempt counts in RESULT.json describe
+commit `b55fb95ac94ba77cf0d9e6040273ae61f11450ca`, now explicitly pinned there.
+Subsequent independent review reproduced all 57 cases and the CadQuery result,
+then corrected the control command's exit status: a returned `conflict` now
+exits nonzero. A further real CadQuery run passed with the corrected entry point;
+injected solved/conflict results separately verified its exit behavior. These
+are two additional conventional solver invocations, not additional beneficiary
+outcomes. The original execution records remain unchanged; the compact
+`post_review` record identifies the changed source and subsequent observations.
+
 ## What the comparison means
 
 The complete ordinary route is executable. This removes the basis for claiming

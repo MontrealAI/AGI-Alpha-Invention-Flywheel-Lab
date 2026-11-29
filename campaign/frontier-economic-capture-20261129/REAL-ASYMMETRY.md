@@ -54,6 +54,17 @@ For the quantum alternative, [QArena's public recomputation report](https://qare
 
 A fresh, unauthenticated retrieval of the [public circuit manifest](https://www.kaggle.com/api/v1/datasets/download/manwithacat/vqcc-apache-public-circuits/manifest.csv) on November 29 returned 796 circuit records, including 141 inverse-square-root circuits. The lowest reported inverse-square-root cost was **60,658.39082379929 at 37 qubits**, attributed to Kydyrbek Kozykorpesh, with circuit hash `353ca11c604aae0ff8256808a55c827ba89b10b232556bb5ad84d18632a8db51`. This is a dataset-reported local verifier result, not an independent rerun by FRONTIER or the current private leaderboard. It is a stronger current comparator to exercise before claiming an improvement; the older QArena result remains a dated independent-site observation. The compact JSON records the retrieved manifest hash and byte count. Public access to these circuit artifacts does not supply the official verifier or authorize contest entry.
 
+The strongest public quantum artifact was subsequently downloaded, its exact
+321,239 bytes hash-verified, and loaded with official `kickmix==1.0.0`: 37 qubits
+and 36,502 instructions. A bounded productive attempt examined workspace
+lifetimes, commuting Toffoli cancellations and fusion of measurement-conditioned
+CCZ phase corrections. It emitted **no improved circuit**. These incomplete
+structural methods do not prove optimality; the resource score remains the
+dataset author's report, not our official-verifier result. The compact
+`quantum_local_inspection` entry in [the observations](asymmetry-observations.json)
+preserves the attempted scope and negative outcome. A generic replacement
+checker or the downloaded competitor circuit is not a FRONTIER invention.
+
 Once lawful inputs and permitted local/sponsored model access exist:
 
 1. Freeze one concrete, high-consequence, non-safety-critical engineering analysis deliverable with the real beneficiary, budget, deadline, acceptance criteria and rights. Licensed independent review is mandatory for professional or safety-relevant engineering use. A simulated benchmark design is never deployed as approved engineering.

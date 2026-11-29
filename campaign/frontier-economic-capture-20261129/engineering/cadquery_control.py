@@ -63,4 +63,6 @@ def run() -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=2, allow_nan=False))
+    result = run()
+    print(json.dumps(result, indent=2, allow_nan=False))
+    raise SystemExit(0 if result["status"] == "solved" else 1)

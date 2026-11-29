@@ -1,6 +1,7 @@
 {
   "schema": "frontier-engineering-qualification/v1",
   "as_of": "2026-11-29",
+  "source_commit": "b55fb95ac94ba77cf0d9e6040273ae61f11450ca",
   "prospective_protocol_commit": "e13b1c0b6b26f36ec6d920394fcc094daf516331",
   "parent_product_source": "73f68cf9adf63053202fe4027fb519944f712303",
   "decision": {
@@ -153,5 +154,35 @@
   ],
   "economic_cost_scope": "Measured command resources are recorded, including the failed IFC run. Included assistant inference, research/construction/review, acquisition, hardware and complete economic costs remain unmeasured; no zero-cost or profit inference. No paid model invocation, customer outreach, order, contest submission or financial action occurred.",
   "successor_scope": "Frame/unit changes are robustness tests of the same capability, not a distinct economically productive successor.",
-  "conclusion_scope": "The scoped public request can be served through established engineering methods and integration. This does not show frontier-specific enablement, and it does not prove all engineering opportunities are unprofitable or impossible."
+  "conclusion_scope": "The scoped public request can be served through established engineering methods and integration. This does not show frontier-specific enablement, and it does not prove all engineering opportunities are unprofitable or impossible.",
+  "post_review": {
+    "scope": "Additional assistant review and CLI correction; original source/evidence hashes and attempt counts above remain bound to source_commit.",
+    "independent_reproduction": {
+      "authored_cases_passed": 57,
+      "authored_cases_total": 57,
+      "frozen_case_sha256": "873907e530699acfbf14950ab32e595222ace1cde46d8841f1df5aef81331896",
+      "listed_source_and_evidence_hashes_match": true,
+      "cadquery_status": "solved",
+      "cadquery_max_matrix_error": 3.4125670759100305e-18,
+      "ifc_operation_rerun": false
+    },
+    "correction": "CadQuery CLI returns exit 1 for a conflict result instead of reporting process success.",
+    "corrected_cadquery_source_sha256": "0d51c1482dd87600a52f9d647264780daaa9078e06e87817c4a75ee77af1cc8d",
+    "corrected_command_exit_code": 0,
+    "corrected_actual_run": {
+      "cadquery_version": "2.7.0",
+      "status": "solved",
+      "max_matrix_error": 3.4125670759100305e-18,
+      "actual_solver_invocations": 1,
+      "whole_call_wall_seconds": 1.8984933260016987,
+      "whole_call_cpu_seconds": 3.005494985
+    },
+    "entry_block_injected_status_checks": {
+      "solved": 0,
+      "conflict": 1
+    },
+    "additional_actual_cadquery_solver_invocations": 2,
+    "economic_cost_scope": "Includes one independent existing-source rerun and one corrected-source rerun. Entry-block injection is not a solver run. Corrected function resource observations are below complete process and economic costs; review, inference and other unmeasured resources remain unknown.",
+    "economic_verdict_unchanged": "NOT_ESTABLISHED"
+  }
 }

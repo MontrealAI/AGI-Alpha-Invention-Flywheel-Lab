@@ -96,7 +96,7 @@
       "source": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/",
       "prize_pool_usd": 150000,
       "decision": "PARALLEL_CANDIDATE_HOLD",
-      "reason": "Real fusion, decoding and molecular-simulation resource bottlenecks; open reference verifier, but current strongest public and private alternatives, actual qualified circuit, eligibility and monetization rights unresolved."
+      "reason": "Public circuits and the official Kickmix parser/simulator are available. The strongest downloaded public inverse-square-root artifact reports cost 60658.3908; our bounded transformation attempt emitted no improved circuit. Official task-verifier acquisition, independently reproduced task score, eligibility, accepted demand and capture remain unresolved."
     },
     {
       "id": "geothermal-mapping",
@@ -142,6 +142,23 @@
       "source_notebook_url": "https://www.kaggle.com/code/kozykappa/vqcc-tests",
       "release_date_as_reported": "2026-11-29 05:45",
       "evidence_scope": "Dataset author labels local official verifier, default salt; not independently rerun here, not a private-leaderboard score, and not FRONTIER output."
+    },
+    "quantum_local_inspection": {
+      "observed": "2026-11-29",
+      "artifact_url": "https://www.kaggle.com/api/v1/datasets/download/manwithacat/vqcc-apache-public-circuits/circuits%2Finvsqrt%2F353ca11c604a.kmb",
+      "artifact_bytes": 321239,
+      "verified_artifact_sha256": "353ca11c604aae0ff8256808a55c827ba89b10b232556bb5ad84d18632a8db51",
+      "official_parser": "kickmix==1.0.0",
+      "loaded_qubits": 37,
+      "loaded_instructions": 36502,
+      "bounded_attempts": {
+        "conservative_workspace_lifetimes": "Peak reached all 37 qubits; no straightforward recoloring identified.",
+        "commuting_ccx_cancellation": "1184 unconditional sites, at most 256 subsequent instructions per site; no pair identified.",
+        "measurement_conditioned_ccz_fusion": "All 34 CCZ sites inspected with incomplete exact-identity symbolic propagation; no matching quantum predicates or recognized zero-cost gates."
+      },
+      "improved_circuit_emitted": false,
+      "official_task_verifier_run": false,
+      "scope": "These are bounded local inspections, not an optimality proof, circuit equivalence certification, newly owned circuit or economic improvement. The task resource score remains dataset-reported. No paid service was used; complete assistant/CPU/economic costs remain unpriced."
     }
   }
 }
