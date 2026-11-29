@@ -4,9 +4,12 @@ import test from 'node:test';
 import {fingerprint} from '../docs/research/frontier-omega-alpha/outcome-receipt.mjs';
 import {addMissionInstruction, setMissionDocuments} from '../docs/research/frontier-omega-alpha/frontier-mission.mjs';
 import {createMissionRequest} from '../docs/research/frontier-omega-alpha/frontier-mission-router.mjs';
+import {readMissionArtifact} from '../docs/research/frontier-omega-alpha/frontier-artifact-exchange.mjs';
+import {createPortfolio,createExperiment,recordExperimentResult,experimentCharterDigest,exportPortfolio,parsePortfolio} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-core.mjs';
 import {
   beginMission, bindMissionRequest, cancelMission, continueMission, createMission, exportMission, importMission, interruptMission,
   maxAmbitionBytes, maxMissionBytes, missionPacket, prepareMission, recordMission, reviseMission,
+  missionExperiment, experimentRequestContext, experimentOutcomeDraft, addMissionArtifacts,
 } from '../docs/research/frontier-omega-alpha/frontier-mission.mjs';
 
 const exactAmbition = 'Build Frontier AI for Game Theory.';
@@ -20,6 +23,116 @@ const report = {
   evidence: [{label: 'Catalogue record', url: 'https://example.test/archive', sha256: 'a'.repeat(64)}],
   artifacts: [{label: 'Reproduction notes', kind: 'plain text', content: 'Input → check → record'}],
 };
+
+async function experimentFixture() {
+  const portfolio=createExperiment(createPortfolio({opportunities:[{id:'candidate',title:'Reusable reference check',outcome:'A second person can repeat a comparison.',sources:['https://example.test/original'],capabilities:['verification']}]}),'candidate',{
+    question:'Can the next person reproduce the same acceptance result?',protocol:'Freeze inputs; compare the constructed method with direct reproduction.',
+    acceptance:'Equal outcome and permissions; preserve every failure.',strongestAlternative:'Direct reproduction by a competent practitioner.',
+    costScope:'Record construction and all checking; remaining operating costs are unknown.',
+    sources:[{url:'https://example.test/original',version:'v1',sha256:'b'.repeat(64)}],
+  });
+  const charter=portfolio.experiments[0];
+  const experiment={id:charter.id,opportunityId:charter.opportunityId,opportunityRevision:charter.opportunityRevision,charterSha256:await experimentCharterDigest(charter)};
+  let mission=prepareMission(createMission(exactAmbition,{experiment}),{provider:'assisted'});
+  const {missionId,revision,language,ambition,originalAmbition}=missionPacket(mission);
+  const request=await createMissionRequest({missionId,revision,language,ambition,originalAmbition,context:[experimentRequestContext(experiment)]});
+  mission=await bindMissionRequest(mission,mission.run.id,request);
+  mission=recordMission(mission,mission.run.id,report);
+  const artifact=await readMissionArtifact(new File(['method,result\ndirect,pass\nconstructed,unknown\n'],'comparison.csv'),mission.revision);
+  mission=addMissionArtifacts(mission,[artifact]);
+  return {portfolio,charter,experiment,mission,request,artifact};
+}
+
+test('a returned experiment retains exact charter, request, report and artifact hashes before explicit member assessment', async () => {
+  const {portfolio,charter,experiment,mission,request,artifact}=await experimentFixture();
+  assert.deepEqual(missionExperiment(mission),experiment);
+  assert.deepEqual(mission.reports[0].experiment,experiment);
+  const draft=await experimentOutcomeDraft(mission);
+  assert.deepEqual(draft.experiment,experiment);
+  assert.equal(draft.missionReceipt.requestId,request.requestId);
+  assert.equal(draft.missionReceipt.reportSha256,await fingerprint(mission.reports[0]));
+  assert.equal(draft.missionReceipt.missionSha256,(await exportMission(mission)).sha256);
+  assert.deepEqual(draft.missionReceipt.retainedFiles,[{name:artifact.name,sha256:artifact.sha256,bytes:artifact.bytes}]);
+  assert.equal(draft.missionReceipt.reportedReferences[0].sha256,report.evidence[0].sha256);
+  assert.deepEqual(draft.evidenceUrls,['https://example.test/archive']);
+  assert.equal(Object.hasOwn(draft,'outcome'),false);
+  assert.equal(portfolio.experiments[0].results.length,0);
+  assert.ok(Object.isFrozen(draft.missionReceipt.retainedFiles[0]));
+  for(const outcome of ['supported','challenged','inconclusive']){
+    const kept=recordExperimentResult(portfolio,charter.id,{outcome,observation:draft.observation,evidenceUrls:draft.evidenceUrls,
+      costNote:'Only the stated comparison was returned; independent transfer remains unmeasured.',missionReceipt:draft.missionReceipt});
+    assert.deepEqual(parsePortfolio(exportPortfolio(kept)).experiments[0].results[0].missionReceipt,draft.missionReceipt);
+    assert.equal(kept.opportunities[0].evidenceKind,'hypothesis');
+    assert.equal(kept.opportunities[0].status,'explore');
+    assert.deepEqual(kept.experiments[0].sourceSnapshot,charter.sourceSnapshot);
+  }
+  assert.deepEqual(await importMission(await exportMission(mission)),mission);
+});
+
+test('experiment identity is revision-bound; an unrelated or colliding charter cannot inherit a previous result', async () => {
+  const {mission,experiment}=await experimentFixture();
+  const continued=addMissionInstruction(mission,'Compare a second supplied input.');
+  assert.deepEqual(missionExperiment(continued),experiment);
+  const collision={...experiment,charterSha256:'c'.repeat(64)};
+  const other=reviseMission(mission,mission.ambition,{experiment:collision});
+  assert.equal(other.revision,2);
+  assert.deepEqual(missionExperiment(other),collision);
+  assert.deepEqual(other.reports[0].experiment,experiment);
+  assert.equal(other.request,null);
+  const generic=reviseMission(mission,mission.ambition);
+  assert.equal(generic.revision,2);
+  assert.equal(missionExperiment(generic),null);
+  const running=beginMission(generic,{provider:'local'});
+  assert.throws(()=>recordMission(running,running.run.id,{...report,experiment}),/MISSION_REPORT/);
+  const plain=recordMission(running,running.run.id,report);
+  assert.equal(plain.reports.at(-1).experiment,undefined);
+  await assert.rejects(experimentOutcomeDraft(plain),/MISSION_EXPERIMENT/);
+  assert.deepEqual((await experimentOutcomeDraft(plain,mission.reports[0].runId)).experiment,experiment);
+});
+
+test('bound mission imports reject rewritten origins and requests even if the outer checkpoint digest is recomputed', async () => {
+  const {mission,experiment}=await experimentFixture();
+  const attacks=[m=>m.reports[0].experiment.charterSha256='d'.repeat(64),m=>delete m.reports[0].experiment,
+    m=>m.revisions[0].experiment.opportunityRevision=2,m=>m.revisions[0].experiment.extra='permission',
+    m=>delete m.revisions[0].experiment.charterSha256,m=>m.reports[0].requestId='invalid',m=>m.reports[0].requestId='a'.repeat(64),
+    m=>m.request.context[0]=experimentRequestContext({...experiment,charterSha256:'e'.repeat(64)})];
+  for(const mutate of attacks){const changed=structuredClone(mission);mutate(changed);await assert.rejects(importMission({mission:changed,sha256:await fingerprint(changed)}));}
+  const waiting=prepareMission(createMission(exactAmbition,{experiment}),{provider:'assisted'});
+  const {missionId,revision,language,ambition,originalAmbition}=missionPacket(waiting);
+  const unbound=await createMissionRequest({missionId,revision,language,ambition,originalAmbition,context:[]});
+  await assert.rejects(bindMissionRequest(waiting,waiting.run.id,unbound),/MISSION_EXPERIMENT_REQUEST/);
+  assert.throws(()=>createMission(exactAmbition,{experiment:{...experiment,opportunityRevision:0}}),/MISSION_EXPERIMENT/);
+});
+
+test('outcome drafts snapshot mutable callers before hashing and reject altered retained file bytes', async () => {
+  const {mission,experiment}=await experimentFixture();
+  const mutable=structuredClone(mission), priorSha=await fingerprint(mission.reports[0]);
+  const pending=experimentOutcomeDraft(mutable);
+  mutable.reports[0].objective='A later unrelated comparison.';
+  mutable.reports[0].experiment.charterSha256='f'.repeat(64);
+  mutable.workFiles[0].content='Replaced after snapshot.';
+  const result=await pending;
+  assert.equal(result.missionReceipt.reportSha256,priorSha);
+  assert.deepEqual(result.experiment,experiment);
+  const corrupted=structuredClone(mission);
+  corrupted.workFiles[0].content=corrupted.workFiles[0].content.replace('unknown','changed');
+  await assert.rejects(experimentOutcomeDraft(corrupted),/MISSION_ARTIFACT/);
+});
+
+test('a long frozen question cannot displace the actual returned observation in the review excerpt', async () => {
+  const {mission}=await experimentFixture();
+  const long=structuredClone(mission);
+  long.reports[0].objective='The original frozen plan. '.repeat(400);
+  long.reports[0].work='The returned comparison is inconclusive: the required observation is missing.';
+  const draft=await experimentOutcomeDraft(long);
+  assert.ok(draft.observation.startsWith(long.reports[0].work));
+  assert.ok(draft.observation.length<=3900);
+  long.reports[0].work='Returned work with retained detail. '.repeat(300);
+  const excerpt=await experimentOutcomeDraft(long);
+  assert.ok(excerpt.observation.startsWith('Returned work'));
+  assert.ok(excerpt.observation.length<=3900);
+  assert.match(excerpt.observation,/Review excerpt; the complete report remains in the bound mission/u);
+});
 
 test('conversation preserves the exact ambition and restores local documents without execution authority', async () => {
   const sources = [{name:'observations.csv',text:'station,valid\nTémiscamingue,yes\n'}];

@@ -22,6 +22,10 @@ MAX_BYTES = 500_000
 ASSETS = (
     'frontier-terminal.mjs', 'frontier-terminal-core.mjs',
     'frontier-terminal-editorial.mjs', 'frontier-terminal.css',
+    'frontier-economy.mjs', 'frontier-economy-core.mjs',
+    'frontier-economy-editorial.mjs', 'frontier-economy.css',
+    'opportunity-portfolio-core.mjs', 'opportunity-portfolio.mjs',
+    'frontier-mission.mjs', 'frontier-mission-ui.mjs',
     'experience-visuals/terminal-observatory.webp',
 )
 REFRESH = {'scheduled_minutes': 60, 'browser_poll_seconds': 60, 'continuous': False}

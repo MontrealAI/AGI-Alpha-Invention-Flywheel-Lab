@@ -5,6 +5,7 @@
  * preserves their relationships and suggests explicit capability-tag matches.
  * A match never changes a judgment, establishes a right, or creates money.
  */
+import {canonical} from './outcome-receipt.mjs';
 export const SCHEMA = 'frontier/opportunity-portfolio-v1';
 export const CAPABILITIES = Object.freeze(['inference','reasoning','agents','engineering','science','verification','coordination']);
 export const DECISIONS = Object.freeze(['explore','investigate','retain','park']);
@@ -12,6 +13,7 @@ export const EVIDENCE_KINDS = Object.freeze(['hypothesis','source-reported','loc
 export const ASSET_KINDS = Object.freeze(['method','software','data','relationship','rights','process']);
 export const ACCESS_KINDS = Object.freeze(['proposed','built','public-reusable','permission-needed','licensed']);
 export const SIGNAL_EFFECTS = Object.freeze(['enables','challenges','invalidates','uncertain']);
+export const EXPERIMENT_OUTCOMES = Object.freeze(['supported','challenged','inconclusive']);
 // These are portable-file resource bounds, not limits on enterprise scale.
 export const MAX_BYTES = 1024 * 1024;
 export const MAX_PROMPT_BYTES = 20 * 1024;
@@ -122,7 +124,8 @@ function asset(value, field = 'asset') {
   return result;
 }
 function signal(value, field = 'signal') {
-  object(value, ['id','title','summary','sourceUrl','observedAt','capabilities','provenance','effect','relevanceNote'], field);
+  object(value, ['id','title','summary','sourceUrl','observedAt','capabilities','provenance','effect','relevanceNote','opportunityIds'], field);
+  if (Object.hasOwn(value, 'opportunityIds') && !Array.isArray(value.opportunityIds)) fail('LIST', field + '.opportunityIds');
   const result = {
     id: identifier(value.id, field + '.id'), title: text(value.title, field + '.title', 200, true),
     summary: text(value.summary, field + '.summary', 4000, true),
@@ -131,8 +134,9 @@ function signal(value, field = 'signal') {
     provenance: choice(value.provenance, ['source-reported','member-recorded'], field + '.provenance', 'member-recorded'),
     effect: choice(value.effect, SIGNAL_EFFECTS, field + '.effect', 'uncertain'),
     relevanceNote: text(value.relevanceNote, field + '.relevanceNote'),
+    ...(Object.hasOwn(value, 'opportunityIds') ? {opportunityIds:ids(value.opportunityIds, field + '.opportunityIds')} : {}),
   };
-  if (!result.capabilities.length) fail('CAPABILITY_REQUIRED', field);
+  if (!result.capabilities.length && !Object.hasOwn(result, 'opportunityIds')) fail('CAPABILITY_REQUIRED', field);
   if (result.provenance === 'source-reported' && !result.sourceUrl) fail('SOURCE_REQUIRED', field);
   return result;
 }
@@ -162,9 +166,139 @@ function challenge(value, field = 'challenge') {
   return result;
 }
 
+function immutable(value) {
+  if (value && typeof value === 'object') {
+    for (const item of Object.values(value)) immutable(item);
+    Object.freeze(value);
+  }
+  return value;
+}
+function optionalTimestamp(value, field) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value)
+      || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0,19) !== value.slice(0,19)) fail('DATE', field);
+  return value;
+}
+function experimentSource(value, field) {
+  if (typeof value === 'string') value = {url:value};
+  object(value, ['url','version','sha256'], field);
+  const digest = text(value.sha256, field + '.sha256', 64);
+  if (digest && !/^[a-f0-9]{64}$/.test(digest)) fail('HASH', field + '.sha256');
+  return {url:url(value.url, field + '.url', true), version:text(value.version, field + '.version', 200), sha256:digest};
+}
+function digest(value, field) {
+  if (typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value)) fail('HASH', field);
+  return value;
+}
+function experimentBinding(value, field) {
+  object(value, ['id','opportunityId','opportunityRevision','charterSha256'], field);
+  if (!['id','opportunityId','opportunityRevision','charterSha256'].every(key => Object.hasOwn(value,key))) fail('REQUIRED', field);
+  return {id:identifier(value.id, field + '.id'), opportunityId:identifier(value.opportunityId, field + '.opportunityId'),
+    opportunityRevision:revision(value.opportunityRevision, field + '.opportunityRevision'), charterSha256:digest(value.charterSha256, field + '.charterSha256')};
+}
+/** Hashes identify retained bytes and declared references; they do not adjudicate an observation. */
+export function normalizeExperimentMissionReceipt(value, field = 'missionReceipt') {
+  object(value, ['schema','experiment','missionId','missionRevision','runId','requestId','reportSha256','missionSha256','provider','model','recordedAt','retainedFiles','reportedReferences'], field);
+  if (!['schema','experiment','missionId','missionRevision','runId','requestId','reportSha256','missionSha256','provider','model','recordedAt','retainedFiles','reportedReferences'].every(key => Object.hasOwn(value,key))) fail('REQUIRED', field);
+  if (value.schema !== 'frontier/experiment-mission-receipt-v1') fail('SCHEMA', field);
+  if (typeof value.missionId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value.missionId)) fail('ID', field + '.missionId');
+  const runId = text(value.runId, field + '.runId', 100, true);
+  const sequence = runId.slice(value.missionId.length + 1);
+  if (!runId.startsWith(value.missionId + ':') || !/^[1-9][0-9]*$/.test(sequence) || !Number.isSafeInteger(Number(sequence))) fail('ID', field + '.runId');
+  const recordedAt = optionalTimestamp(value.recordedAt, field + '.recordedAt');
+  if (recordedAt === null) fail('DATE', field + '.recordedAt');
+  return immutable({schema:value.schema, experiment:experimentBinding(value.experiment, field + '.experiment'),
+    missionId:value.missionId, missionRevision:revision(value.missionRevision, field + '.missionRevision'), runId,
+    requestId:value.requestId === null ? null : digest(value.requestId, field + '.requestId'),
+    reportSha256:digest(value.reportSha256, field + '.reportSha256'), missionSha256:digest(value.missionSha256, field + '.missionSha256'),
+    provider:choice(value.provider, ['deterministic','local','authorized','assisted','hybrid'], field + '.provider'),
+    model:value.model === null ? null : text(value.model, field + '.model', 256, true), recordedAt,
+    retainedFiles:list(value.retainedFiles, field + '.retainedFiles', (item, name) => {
+      object(item, ['name','sha256','bytes'], name);
+      if (!Number.isSafeInteger(item.bytes) || item.bytes < 1 || item.bytes > 256 * 1024) fail('BYTES', name);
+      return {name:text(item.name, name + '.name', 200, true), sha256:digest(item.sha256, name + '.sha256'), bytes:item.bytes};
+    }, 64),
+    reportedReferences:list(value.reportedReferences, field + '.reportedReferences', (item, name) => {
+      object(item, ['label','url','sha256'], name);
+      const referenceHash = text(item.sha256, name + '.sha256', 64);
+      if (referenceHash) digest(referenceHash, name + '.sha256');
+      return {label:text(item.label, name + '.label', 2048, true), url:url(item.url, name + '.url'), sha256:referenceHash};
+    }, 128),
+  });
+}
+function experimentResult(value, field) {
+  object(value, ['id','experimentId','outcome','observation','evidenceUrls','costNote','retainedAssetId','retainedAssetSnapshot','reuseLimits','recordedAt','missionReceipt'], field);
+  const retainedAssetId = value.retainedAssetId === undefined || value.retainedAssetId === null ? null : identifier(value.retainedAssetId, field + '.retainedAssetId');
+  const retainedAssetSnapshot = retainedAssetId ? asset(value.retainedAssetSnapshot, field + '.retainedAssetSnapshot') : null;
+  if ((!retainedAssetId && value.retainedAssetSnapshot != null) || (retainedAssetSnapshot && retainedAssetSnapshot.id !== retainedAssetId)) fail('EXPERIMENT_ASSET', field);
+  return {
+    id:identifier(value.id, field + '.id'), experimentId:identifier(value.experimentId, field + '.experimentId'),
+    outcome:choice(value.outcome, EXPERIMENT_OUTCOMES, field + '.outcome'),
+    observation:text(value.observation, field + '.observation', 12000, true),
+    evidenceUrls:unique(list(value.evidenceUrls, field + '.evidenceUrls', (item, name) => url(item, name, true), 30), field + '.evidenceUrls'),
+    costNote:text(value.costNote, field + '.costNote', 4000, true),
+    retainedAssetId, retainedAssetSnapshot,
+    reuseLimits:text(value.reuseLimits, field + '.reuseLimits', 4000, Boolean(retainedAssetId)),
+    recordedAt:optionalTimestamp(value.recordedAt, field + '.recordedAt'),
+    ...(value.missionReceipt === undefined ? {} : {missionReceipt:normalizeExperimentMissionReceipt(value.missionReceipt, field + '.missionReceipt')}),
+  };
+}
+function experiment(value, field = 'experiment') {
+  object(value, ['id','opportunityId','opportunityRevision','opportunitySnapshot','question','protocol','acceptance','strongestAlternative','costScope','sourceSnapshot','createdAt','results'], field);
+  const result = {
+    id:identifier(value.id, field + '.id'), opportunityId:identifier(value.opportunityId, field + '.opportunityId'),
+    opportunityRevision:revision(value.opportunityRevision, field + '.opportunityRevision'),
+    opportunitySnapshot:opportunity(value.opportunitySnapshot, field + '.opportunitySnapshot'),
+    question:text(value.question, field + '.question', 2400, true), protocol:text(value.protocol, field + '.protocol', 12000, true),
+    acceptance:text(value.acceptance, field + '.acceptance', 6000, true),
+    strongestAlternative:text(value.strongestAlternative, field + '.strongestAlternative', 4000, true),
+    costScope:text(value.costScope, field + '.costScope', 4000, true),
+    sourceSnapshot:list(value.sourceSnapshot, field + '.sourceSnapshot', experimentSource, 30),
+    createdAt:optionalTimestamp(value.createdAt, field + '.createdAt'),
+    results:list(value.results, field + '.results', experimentResult, MAX_HISTORY),
+  };
+  if (result.opportunitySnapshot.id !== result.opportunityId || result.opportunitySnapshot.revision !== result.opportunityRevision) fail('EXPERIMENT_IDENTITIES', field);
+  unique(result.sourceSnapshot.map(item => JSON.stringify(item)), field + '.sourceSnapshot');
+  unique(result.results.map(item => item.id), field + '.results');
+  let previousTime = result.createdAt === null ? null : Date.parse(result.createdAt);
+  for (const entry of result.results) {
+    if (entry.experimentId !== result.id) fail('EXPERIMENT_IDENTITIES', entry.id);
+    if (entry.missionReceipt && (entry.missionReceipt.experiment.id !== result.id
+        || entry.missionReceipt.experiment.opportunityId !== result.opportunityId
+        || entry.missionReceipt.experiment.opportunityRevision !== result.opportunityRevision)) fail('EXPERIMENT_IDENTITIES', entry.id);
+    if (entry.recordedAt !== null) {
+      const at = Date.parse(entry.recordedAt);
+      if (previousTime !== null && at < previousTime) fail('EXPERIMENT_CHRONOLOGY', entry.id);
+      previousTime = at;
+    }
+  }
+  // This freezes recorded member data, not proof, ownership, or authorization.
+  return immutable(result);
+}
+
+/** Snapshot the normalized charter before hashing; later results do not change its identity. */
+export async function experimentCharterDigest(value, cryptoImpl = globalThis.crypto) {
+  const {results, ...charter} = experiment({...value, results:[]});
+  const bytes = new TextEncoder().encode(canonical(charter));
+  const hashed = await cryptoImpl.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hashed), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** Check imported byte references against their charter, without attesting to the reported result. */
+export async function verifyExperimentReceiptBindings(input, cryptoImpl = globalThis.crypto) {
+  const snapshot = immutable(validatePortfolio(input));
+  await Promise.all(snapshot.experiments.filter(item => item.results.some(result => result.missionReceipt)).map(async item => {
+    const expected = await experimentCharterDigest(item, cryptoImpl);
+    if (item.results.some(result => result.missionReceipt && result.missionReceipt.experiment.charterSha256 !== expected)) {
+      fail('EXPERIMENT_RECEIPT_BINDING', item.id);
+    }
+  }));
+  return snapshot;
+}
+
 function references(state) {
   const maps = {};
-  for (const key of ['opportunities','assets','signals','judgments','challenges']) {
+  for (const key of ['opportunities','assets','signals','judgments','challenges','experiments']) {
     unique(state[key].map(item => item.id), key);
     maps[key] = new Map(state[key].map(item => [item.id, item]));
   }
@@ -174,6 +308,7 @@ function references(state) {
     for (const id of item.parentIds) exists('opportunities', id, item.id + '.parentIds');
   }
   for (const item of state.assets) for (const id of item.opportunityIds) exists('opportunities', id, item.id + '.opportunityIds');
+  for (const item of state.signals) for (const id of item.opportunityIds ?? []) exists('opportunities', id, item.id + '.opportunityIds');
   for (const item of state.judgments) {
     exists('opportunities', item.opportunityId, item.id);
     if (item.opportunityRevision > maps.opportunities.get(item.opportunityId).revision) fail('FUTURE_REVISION', item.id);
@@ -182,6 +317,16 @@ function references(state) {
   for (const item of state.challenges) {
     exists('opportunities', item.incumbentId, item.id); exists('opportunities', item.challengerId, item.id);
     if (item.incumbentSnapshot.revision > maps.opportunities.get(item.incumbentId).revision || item.challengerSnapshot.revision > maps.opportunities.get(item.challengerId).revision) fail('FUTURE_REVISION', item.id);
+  }
+  for (const item of state.experiments) {
+    exists('opportunities', item.opportunityId, item.id);
+    if (item.opportunityRevision > maps.opportunities.get(item.opportunityId).revision) fail('FUTURE_REVISION', item.id);
+    for (const entry of item.results) if (entry.retainedAssetId) {
+      // Import validates identity/revision, not a historical relationship's
+      // truth. Recording checks the live link; later unlinking preserves history.
+      exists('assets', entry.retainedAssetId, entry.id);
+      if (entry.retainedAssetSnapshot.revision > maps.assets.get(entry.retainedAssetId).revision) fail('FUTURE_REVISION', entry.id);
+    }
   }
   // A successor can inherit several means, but cannot be its own ancestor.
   const visited = new Set(), visiting = new Set();
@@ -196,7 +341,7 @@ function references(state) {
 }
 
 export function validatePortfolio(input) {
-  object(input, ['schema','opportunities','assets','signals','judgments','challenges'], 'portfolio');
+  object(input, ['schema','opportunities','assets','signals','judgments','challenges','experiments'], 'portfolio');
   if (input.schema !== SCHEMA) fail('SCHEMA');
   const state = {
     schema: SCHEMA,
@@ -205,7 +350,9 @@ export function validatePortfolio(input) {
     signals: list(input.signals, 'signals', signal),
     judgments: list(input.judgments, 'judgments', judgment, MAX_HISTORY),
     challenges: list(input.challenges, 'challenges', challenge, MAX_HISTORY),
+    experiments: Object.freeze(list(input.experiments, 'experiments', experiment)),
   };
+  if (state.experiments.reduce((total, item) => total + item.results.length, 0) > MAX_HISTORY) fail('LIST', 'experiment results');
   references(state);
   if (new TextEncoder().encode(JSON.stringify(state)).length > MAX_BYTES) fail('TOO_LARGE');
   return state;
@@ -287,13 +434,48 @@ export function recordChallenge(input, record) {
   return validatePortfolio(state);
 }
 
+/** Freeze the proposed comparison before recording observations. No experiment is executed here. */
+export function createExperiment(input, opportunityId, record) {
+  const state = validatePortfolio(input);
+  object(record, ['question','protocol','acceptance','strongestAlternative','costScope','sources','createdAt'], 'experiment input');
+  const item = state.opportunities.find(entry => entry.id === opportunityId);
+  if (!item) fail('MISSING_REFERENCE', 'experiment opportunity');
+  state.experiments = [...state.experiments, experiment({
+    id:nextId(state.experiments, 'experiment'), opportunityId:item.id, opportunityRevision:item.revision,
+    opportunitySnapshot:item, question:record.question, protocol:record.protocol, acceptance:record.acceptance,
+    strongestAlternative:record.strongestAlternative, costScope:record.costScope,
+    sourceSnapshot:record.sources === undefined ? item.sources : record.sources, createdAt:record.createdAt, results:[],
+  })];
+  return validatePortfolio(state);
+}
+
+/** Append a member observation. Corrections add records and never replace a charter or earlier result. */
+export function recordExperimentResult(input, experimentId, record) {
+  const state = validatePortfolio(input);
+  object(record, ['outcome','observation','evidenceUrls','costNote','retainedAssetId','reuseLimits','recordedAt','missionReceipt'], 'experiment result input');
+  const item = state.experiments.find(entry => entry.id === experimentId);
+  if (!item) fail('MISSING_REFERENCE', 'experiment');
+  let retainedAssetSnapshot = null;
+  if (record.retainedAssetId !== undefined && record.retainedAssetId !== null) {
+    retainedAssetSnapshot = linkedAssets(state, item.opportunityId).find(entry => entry.id === record.retainedAssetId);
+    if (!retainedAssetSnapshot) fail('EXPERIMENT_ASSET_LINK', 'retainedAssetId');
+  }
+  const result = experimentResult({
+    ...record, id:nextId(item.results, 'result'), experimentId:item.id,
+    retainedAssetId:retainedAssetSnapshot?.id ?? null, retainedAssetSnapshot,
+  }, 'experiment result');
+  state.experiments = state.experiments.map(entry => entry.id === item.id ? {...entry, results:[...entry.results, result]} : entry);
+  return validatePortfolio(state);
+}
+
 /** Exact member-selected tags suggest review; neither prose nor performance numbers are interpreted. */
 export function reopenQueue(input) {
   const state = validatePortfolio(input);
   const rows = [];
   for (const item of state.opportunities) {
     const reviewed = new Set(state.judgments.filter(entry => entry.opportunityId === item.id && entry.opportunityRevision === item.revision).flatMap(entry => entry.signalIds));
-    const matches = state.signals.filter(entry => !reviewed.has(entry.id) && entry.capabilities.some(capability => item.capabilities.includes(capability)));
+    const matches = state.signals.filter(entry => !reviewed.has(entry.id) && (Object.hasOwn(entry, 'opportunityIds')
+      ? entry.opportunityIds.includes(item.id) : entry.capabilities.some(capability => item.capabilities.includes(capability))));
     if (matches.length) rows.push({
       opportunityId: item.id,
       signalIds: matches.map(entry => entry.id),
@@ -316,6 +498,7 @@ export function portfolioSummary(input) {
     availableAssets: state.assets.filter(item => ['available','tested'].includes(item.maturity)).length,
     proposedAssets: state.assets.filter(item => item.maturity === 'proposed').length,
     reopen: reopenQueue(state).length, judgments: state.judgments.length, challenges: state.challenges.length,
+    experiments: state.experiments.length, experimentResults: state.experiments.reduce((total, item) => total + item.results.length, 0),
     successors: state.opportunities.filter(item => item.parentIds.length).length,
     byStatus: Object.fromEntries(DECISIONS.map(status => [status, state.opportunities.filter(item => item.status === status).length])),
   };
