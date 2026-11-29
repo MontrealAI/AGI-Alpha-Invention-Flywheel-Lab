@@ -513,7 +513,18 @@ async function economicLab(page, language, width) {
   assert.equal(await page.locator('#possibility-shifts #economic-discovery-lab').count(),0);
   const suffix=language==='fr'?'-fr':'';
   const links=[['economic-asset-factory','asset-factory'+suffix+'.html'],['economic-capital-release','capital-release'+suffix+'.html'],['economic-capacity-genesis','capacity-genesis'+suffix+'.html']];
-  for(const [id,name] of links) assert.equal(await page.locator('#'+id).getAttribute('href'),'economic-lab/'+name);
+  for(const [id,name] of links) {
+    const link=page.locator('#'+id);
+    assert.equal(await link.getAttribute('href'),'economic-lab/'+name);
+    const contrast=await link.evaluate(node=>{
+      const style=getComputedStyle(node);
+      const luminance=color=>{const channels=color.match(/[\d.]+/g).slice(0,3).map(v=>Number(v)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);return channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722;};
+      const text=luminance(style.color);
+      const backgrounds=style.backgroundImage.match(/rgba?\([^)]*\)/g)||[style.backgroundColor];
+      return Math.min(...backgrounds.map(color=>{const background=luminance(color);return (Math.max(text,background)+0.05)/(Math.min(text,background)+0.05);}));
+    });
+    assert.ok(contrast>=4.5,`${id} text contrast ${contrast.toFixed(2)} is below 4.5:1`);
+  }
   // Exercise the actual linked pages, without leaving the member session.
   const allowed=new URL(base).origin;
   for (const [id,name] of links) {
