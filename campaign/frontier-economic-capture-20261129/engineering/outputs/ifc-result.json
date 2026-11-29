@@ -1,0 +1,190 @@
+{
+  "schema": "frontier-ifc-probe-result/v1",
+  "cases": [
+    {
+      "unit": "m",
+      "authored_fixture": true,
+      "checks": {
+        "unique_solved_pose": true,
+        "reopened_transform": true,
+        "floor_offset_100mm": true,
+        "neighbour_gap_2mm": true,
+        "rear_against_wall": true,
+        "dimensions_preserved": true,
+        "local_geometry_and_representation_preserved": true,
+        "global_ids_preserved": true,
+        "declared_model_units": true,
+        "no_unintended_intersections": true,
+        "interfering_obstacle_detected": true,
+        "collision_did_not_change_placement_or_geometry": true
+      },
+      "measured": {
+        "floor_offset_m": 0.1,
+        "neighbour_gap_m": 0.002,
+        "wall_gap_m": 0.0
+      },
+      "transform_m": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.002
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.1
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "geometry_sha256": {
+        "cabinet": {
+          "local_vertices_sha256": "fac883164f57541f095481c32b2af0e90d3cc003868a1a40c73b54b8db1f80db",
+          "local_triangle_indices_sha256": "0efa9ba9084c65097089980a9c66f225ec1c2c5122c83d0007e6679d49394814",
+          "ifc_representation_sha256": "54d3259954cbdeb571287da88cfb91269d19173b1ff7dd38bef15392c91c6572"
+        },
+        "neighbour": {
+          "local_vertices_sha256": "fac883164f57541f095481c32b2af0e90d3cc003868a1a40c73b54b8db1f80db",
+          "local_triangle_indices_sha256": "0efa9ba9084c65097089980a9c66f225ec1c2c5122c83d0007e6679d49394814",
+          "ifc_representation_sha256": "c2f373c26345a8fbdf81e05d0291dd8ad5e1eb5f020690de021dd23e1d972a56"
+        },
+        "wall": {
+          "local_vertices_sha256": "37a2b8318e4a8a146bec29f7e64cdaa4acea06f8a555f4811e110afb2f5dd9f3",
+          "local_triangle_indices_sha256": "0efa9ba9084c65097089980a9c66f225ec1c2c5122c83d0007e6679d49394814",
+          "ifc_representation_sha256": "a905431050ff328ed03fbff43d034aec302b3372bba7d67a8bd34429493ee3cf"
+        },
+        "floor": {
+          "local_vertices_sha256": "a21da05429f02cf7b0be938e7c54d17baee202204bda4b37864609825d977c5e",
+          "local_triangle_indices_sha256": "0efa9ba9084c65097089980a9c66f225ec1c2c5122c83d0007e6679d49394814",
+          "ifc_representation_sha256": "63695b0a2c9710e60bde8215a388c6c760dee36b9c1dc74caddedd6e522ad027"
+        }
+      },
+      "global_ids": {
+        "cabinet": "2mXrNSviXIZP_8RLT_nMA$",
+        "neighbour": "3FGLsmpo9KyOCwhKdCvHCT",
+        "wall": "2u$wLIq5bNDAE_GRT_RHbL",
+        "floor": "3ID76edCPVReKYj90LI$0u"
+      },
+      "intersections": [],
+      "deliberate_obstacle_intersections": [
+        {
+          "a": "3C0mES1M5Ta8ee2XELoCIh",
+          "b": "2mXrNSviXIZP_8RLT_nMA$"
+        }
+      ],
+      "file": "cabinet-m.ifc",
+      "file_sha256": "30b6a32b2735c34416fec9f54ff7ff2026e63c7c06cb020221d361c361d4c6ad",
+      "file_bytes": 3820
+    },
+    {
+      "unit": "mm",
+      "authored_fixture": true,
+      "checks": {
+        "unique_solved_pose": true,
+        "reopened_transform": true,
+        "floor_offset_100mm": true,
+        "neighbour_gap_2mm": true,
+        "rear_against_wall": true,
+        "dimensions_preserved": true,
+        "local_geometry_and_representation_preserved": true,
+        "global_ids_preserved": true,
+        "declared_model_units": true,
+        "no_unintended_intersections": true,
+        "interfering_obstacle_detected": true,
+        "collision_did_not_change_placement_or_geometry": true
+      },
+      "measured": {
+        "floor_offset_m": 0.1,
+        "neighbour_gap_m": 0.002,
+        "wall_gap_m": 0.0
+      },
+      "transform_m": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.002
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.1
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "geometry_sha256": {
+        "cabinet": {
+          "local_vertices_sha256": "fac883164f57541f095481c32b2af0e90d3cc003868a1a40c73b54b8db1f80db",
+          "local_triangle_indices_sha256": "0efa9ba9084c65097089980a9c66f225ec1c2c5122c83d0007e6679d49394814",
+          "ifc_representation_sha256": "3fc4d546d37fb014a37c5c9c5b0ef59b5aad0d05708f764d4ce4abd312d962f6"
+        },
+        "neighbour": {
+          "local_vertices_sha256": "fac883164f57541f095481c32b2af0e90d3cc003868a1a40c73b54b8db1f80db",
+          "local_triangle_indices_sha256": "0efa9ba9084c65097089980a9c66f225ec1c2c5122c83d0007e6679d49394814",
+          "ifc_representation_sha256": "6c368bcdfafb9e91257d6c1b559dabd9104923e857c5163c6387a35d71447576"
+        },
+        "wall": {
+          "local_vertices_sha256": "37a2b8318e4a8a146bec29f7e64cdaa4acea06f8a555f4811e110afb2f5dd9f3",
+          "local_triangle_indices_sha256": "0efa9ba9084c65097089980a9c66f225ec1c2c5122c83d0007e6679d49394814",
+          "ifc_representation_sha256": "4fbf24ea003f004645419939797d258eebed569e9d651bebfb6c186d2afb2179"
+        },
+        "floor": {
+          "local_vertices_sha256": "a21da05429f02cf7b0be938e7c54d17baee202204bda4b37864609825d977c5e",
+          "local_triangle_indices_sha256": "0efa9ba9084c65097089980a9c66f225ec1c2c5122c83d0007e6679d49394814",
+          "ifc_representation_sha256": "6c29f5a47f48935933421cda8c10a507650e040c64cb67cbab064ae2b84e02b1"
+        }
+      },
+      "global_ids": {
+        "cabinet": "2mXrNSviXIZP_8RLT_nMA$",
+        "neighbour": "3FGLsmpo9KyOCwhKdCvHCT",
+        "wall": "2u$wLIq5bNDAE_GRT_RHbL",
+        "floor": "3ID76edCPVReKYj90LI$0u"
+      },
+      "intersections": [],
+      "deliberate_obstacle_intersections": [
+        {
+          "a": "3C0mES1M5Ta8ee2XELoCIh",
+          "b": "2mXrNSviXIZP_8RLT_nMA$"
+        }
+      ],
+      "file": "cabinet-mm.ifc",
+      "file_sha256": "05232e07f5fe1cef5b9364273a587d238762ff2f6b4f7749bb78adb21419698e",
+      "file_bytes": 3915
+    }
+  ],
+  "ifcopenshell_version": "0.9.0.post1",
+  "numpy_version": "2.3.5",
+  "wall_seconds": 0.11288859600063006,
+  "process_cpu_seconds": 0.11297249999999992,
+  "max_rss_kib": 79360,
+  "passed": true,
+  "economic_value": null,
+  "customer_acceptance": null,
+  "flagship": "NOT_EARNED",
+  "official_ple_run": false,
+  "released_harness_execution": false
+}

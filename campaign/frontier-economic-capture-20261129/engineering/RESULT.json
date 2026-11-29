@@ -1,0 +1,157 @@
+{
+  "schema": "frontier-engineering-qualification/v1",
+  "as_of": "2026-11-29",
+  "prospective_protocol_commit": "e13b1c0b6b26f36ec6d920394fcc094daf516331",
+  "parent_product_source": "73f68cf9adf63053202fe4027fb519944f712303",
+  "decision": {
+    "technical_probe": "PASSED_SCOPED_AUTHORED_CASES",
+    "conventional_route": "SATISFIES_TESTED_PLANE_MATE_SCOPE",
+    "engineering_flagship": "NOT_ADMITTED",
+    "new_economic_asymmetry": "NOT_ESTABLISHED",
+    "autonomous_released_harness_engineering": "NOT_EXECUTED",
+    "official_ple_run": "NOT_EXECUTED",
+    "customer_acceptance": null,
+    "actual_complete_cost_surplus": null,
+    "earned_funded_successor": null
+  },
+  "source": {
+    "issue": "https://github.com/IfcOpenShell/IfcOpenShell/issues/10013",
+    "issue_created_at": "2026-10-19T11:31:35Z",
+    "issue_updated_at": "2026-10-19T11:33:51Z",
+    "issue_state_observed": "open",
+    "issue_body_utf8_sha256": "82330b2e458ef2b132da37d9b0efddcff585204b4d065470c50b1617c7a0c57b",
+    "demand_scope": "Public requested functionality, not a paid order or requester acceptance. Geometry dimensions are authored; 100mm floor and 2mm neighbour offsets come from the public request."
+  },
+  "source_sha256": {
+    "PROTOCOL.md": "bc3e96d942375ff8e9e077da6b3676d95e41dce54a9ebda67a894892e73aa8e0",
+    "placement.py": "1bd704501a72a51b837ca3dd30552303c7a705c8d58367e960d02f28dc77a8b1",
+    "verify_placement.py": "ce06ffa618e61f4fa49fdd1cb917383eb2f9a0c7a627fdcde188c4c617e2e86f",
+    "cadquery_control.py": "35cf93b3978ad579f927a8a57fa01bddfc035f28486887cf6ba8679382c4e302",
+    "ifc_probe.py": "f491a0746d35234c183f525b7af0878d84a61471e554a62c53ed0c4a22d660c0",
+    "requirements.txt": "e5499961c6fd280352206f3e6cd2a0d82da04081c92ab28437f2d7ff39cf0929"
+  },
+  "evidence_sha256": {
+    "verification-summary.json": "1e0ac5ed677cbd5915a5fd916841ff4ac6a7f81c697a403792d0ced7a4aeebfb",
+    "cadquery-result.json": "4792efc6c2a8a796c3248f34e76ad7f2487fbd3853c4d3760460941a520ae94b",
+    "outputs/cabinet-m.ifc": "30b6a32b2735c34416fec9f54ff7ff2026e63c7c06cb020221d361c361d4c6ad",
+    "outputs/cabinet-mm.ifc": "05232e07f5fe1cef5b9364273a587d238762ff2f6b4f7749bb78adb21419698e",
+    "outputs/ifc-result.json": "f4220ebf0f6fb8c9d0d1dd98f07b2c93b3bff533d8af7aa6bed4fbff32c86050"
+  },
+  "dependencies": {
+    "numpy": "2.3.5",
+    "cadquery": "2.7.0"
+  },
+  "ifcopenshell_version": "0.9.0.post1",
+  "attempts": {
+    "developer_solver_smoke": {
+      "checks": 4,
+      "passed": 4,
+      "failed": 0
+    },
+    "independent_authored_verification": {
+      "attempts": 1,
+      "cases": 57,
+      "passed": 57,
+      "failed": 0
+    },
+    "cadquery": {
+      "total_executed_solver_invocations": 2,
+      "development_observation": {
+        "passed": true,
+        "max_matrix_error": 3.4125670759100305e-18,
+        "solver_wall_seconds": 0.315666,
+        "solver_cpu_seconds": 0.658802,
+        "build_and_solve_wall_seconds": 0.362327,
+        "import_wall_seconds": 1.615155,
+        "scope": "Values retained from the first developer tool observation; rounded timing, not an additional independently archived raw run."
+      },
+      "recorded_command": {
+        "children_system_cpu_seconds": 1.28375,
+        "children_user_cpu_seconds": 2.530785,
+        "exit_code": 0,
+        "finished_utc": "2026-11-29T15:26:25.526586+00:00",
+        "maximum_child_rss_KiB": 361036,
+        "schema": "agi-alpha/overnight022-command-resource/v1",
+        "scope": "Reaped local command and descendants; excludes assistant inference, tool transport, external CI, preceding clone/review and unmeasured host billing. Maximum RSS is a kernel high-water mark, not concurrent aggregate memory. No allocation or quota is created by this receipt.",
+        "started_utc": "2026-11-29T15:26:23.364750+00:00",
+        "total_measured_command_cpu_seconds": 3.814535,
+        "wall_seconds": 2.1618464439998206
+      }
+    },
+    "ifc": [
+      {
+        "children_system_cpu_seconds": 0.133517,
+        "children_user_cpu_seconds": 1.046499,
+        "exit_code": 1,
+        "finished_utc": "2026-11-29T15:21:49.363632+00:00",
+        "maximum_child_rss_KiB": 80344,
+        "schema": "agi-alpha/overnight022-command-resource/v1",
+        "scope": "Reaped local command and descendants; excludes assistant inference, tool transport, external CI, preceding clone/review and unmeasured host billing. Maximum RSS is a kernel high-water mark, not concurrent aggregate memory. No allocation or quota is created by this receipt.",
+        "started_utc": "2026-11-29T15:21:48.973789+00:00",
+        "total_measured_command_cpu_seconds": 1.180016,
+        "wall_seconds": 0.3898529830003099,
+        "attempt": 1,
+        "outcome": "Failed at native clash query: default opencascade.brep backend does not support clash_intersection_many; fixed using documented opencascade.trianglebvh."
+      },
+      {
+        "children_system_cpu_seconds": 0.103702,
+        "children_user_cpu_seconds": 1.094573,
+        "exit_code": 0,
+        "finished_utc": "2026-11-29T15:22:23.121604+00:00",
+        "maximum_child_rss_KiB": 79432,
+        "schema": "agi-alpha/overnight022-command-resource/v1",
+        "scope": "Reaped local command and descendants; excludes assistant inference, tool transport, external CI, preceding clone/review and unmeasured host billing. Maximum RSS is a kernel high-water mark, not concurrent aggregate memory. No allocation or quota is created by this receipt.",
+        "started_utc": "2026-11-29T15:22:22.749713+00:00",
+        "total_measured_command_cpu_seconds": 1.198275,
+        "wall_seconds": 0.37190014599946153,
+        "attempt": 2,
+        "outcome": "24/24 initial IFC checks passed; subsequent review narrowed two test-claim gaps."
+      },
+      {
+        "children_system_cpu_seconds": 0.138319,
+        "children_user_cpu_seconds": 1.121936,
+        "exit_code": 0,
+        "finished_utc": "2026-11-29T15:24:20.757156+00:00",
+        "maximum_child_rss_KiB": 79488,
+        "schema": "agi-alpha/overnight022-command-resource/v1",
+        "scope": "Reaped local command and descendants; excludes assistant inference, tool transport, external CI, preceding clone/review and unmeasured host billing. Maximum RSS is a kernel high-water mark, not concurrent aggregate memory. No allocation or quota is created by this receipt.",
+        "started_utc": "2026-11-29T15:24:20.318602+00:00",
+        "total_measured_command_cpu_seconds": 1.2602550000000001,
+        "wall_seconds": 0.43856180900002073,
+        "attempt": 3,
+        "outcome": "24/24 revised IFC checks passed; actual native placement and geometry before/after clashes and representation/topology preservation are checked."
+      }
+    ]
+  },
+  "review": {
+    "separate_review": true,
+    "initial_findings": 2,
+    "resolved_findings": 2,
+    "final_scope": "57 authored cases plus revised24IFCchecks; no customer acceptance or external financial attestation."
+  },
+  "other_nonpassing_commands": [
+    {
+      "operation": "direct git push",
+      "cause": "No GitHub username credentials in the shell. Published through the authorized GitHub connector instead."
+    },
+    {
+      "operation": "IFC dependency import",
+      "cause": "An initial no-dependencies install lacked shapely and lark; installed ordinary runtime dependencies before the probe."
+    },
+    {
+      "operation": "inspect.getsource on native method",
+      "cause": "Native SWIG method has no inspectable Python source; read public docs instead."
+    },
+    {
+      "operation": "unsupported geometry backend diagnostic",
+      "cause": "Explicit exploratory backend lookup returned no registered backend; used documented trianglebvh."
+    },
+    {
+      "operation": "root LICENSE lookup",
+      "cause": "No root LICENSE file exists; no repository-wide licence claim is made."
+    }
+  ],
+  "economic_cost_scope": "Measured command resources are recorded, including the failed IFC run. Included assistant inference, research/construction/review, acquisition, hardware and complete economic costs remain unmeasured; no zero-cost or profit inference. No paid model invocation, customer outreach, order, contest submission or financial action occurred.",
+  "successor_scope": "Frame/unit changes are robustness tests of the same capability, not a distinct economically productive successor.",
+  "conclusion_scope": "The scoped public request can be served through established engineering methods and integration. This does not show frontier-specific enablement, and it does not prove all engineering opportunities are unprofitable or impossible."
+}

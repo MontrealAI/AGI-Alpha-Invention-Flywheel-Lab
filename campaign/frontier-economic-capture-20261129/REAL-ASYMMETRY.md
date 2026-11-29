@@ -2,6 +2,16 @@
 
 **Decision, 2026-11-29: keep PR #630 in draft. Economic MVP not established.**
 
+**Executed engineering follow-up:** the [prospectively registered qualification](engineering/README.md)
+constructed and checked a public-request IFC placement instrument. The ordinary
+route passed 57 authored software cases and 24 final IFC checks; an independent
+CadQuery solve matched the base outcome. The scoped task therefore supplies no
+demonstrated frontier-only capability gap or economic capture. Engineering remains
+an investigation direction and has not earned flagship admission. Gated PLE task
+inputs, beneficiary acceptance, complete comparative economics and an earned-funded
+successor remain unresolved. This result is assisted public-spec engineering,
+not a released-HARNESS or official PLE run.
+
 The owner's stated purpose is the controlling outcome: anticipate newly attainable economic activity, own the means, operate and capture real returns, then use the inherited assets and those returns to reach the next opportunity. Source-reported changes in score/cost are a lead, not our realized economic result.
 
 ## External funding signals and selection
