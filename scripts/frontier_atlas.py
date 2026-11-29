@@ -448,6 +448,10 @@ def prepare(output, revision, event, run, request=source_with_retry):
         name.removeprefix('frontier-omega-alpha/'): fingerprint
         for name, fingerprint in files if name in site.DECISION_EDITION_ASSETS
     }
+    release['experience_visuals_sha256'] = {
+        name.removeprefix(member.SITE): fingerprint
+        for name, fingerprint in files if name in site.EXPERIENCE_VISUALS_ASSETS
+    }
     release['economic_workspace_sha256'] = {name.removeprefix('frontier-omega-alpha/'): fingerprint
         for name, fingerprint in files if name in site.ECONOMIC_FILES}
     accepted = [version for versions in references.values() for version in versions]
@@ -534,6 +538,13 @@ def verify_live(expected, revision, run, request=source_with_retry):
     for name, fingerprint in editions.items():
         if digest(request(watch.SITE + name, 500_000)) != fingerprint:
             raise ValueError('Live historical edition bytes do not match')
+    visuals = release.get('experience_visuals_sha256')
+    if visuals is not None:
+        if set(visuals) != {name.removeprefix(member.SITE) for name in site.EXPERIENCE_VISUALS_ASSETS}:
+            raise ValueError('Unexpected experience visual asset set')
+        if any(digest(request(watch.SITE + name, 2_000_000)) != fingerprint
+               for name, fingerprint in visuals.items()):
+            raise ValueError('Live experience visual bytes do not match')
     economic = release.get('economic_workspace_sha256')
     if economic is not None:
         if set(economic) != {name.removeprefix('frontier-omega-alpha/') for name in site.ECONOMIC_FILES}:

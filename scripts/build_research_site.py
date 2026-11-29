@@ -83,6 +83,12 @@ DECISION_EDITION_ASSETS = tuple(
     f'frontier-omega-alpha/decision-editions/{name}'
     for name in ('index.json', 'verify.py', '45278828750.tar.zst', '45287921702.tar.zst')
 )
+EXPERIENCE_VISUALS_ASSETS = tuple(
+    f'frontier-omega-alpha/experience-visuals/{name}'
+    for name in ('frontier-observatory-1672.webp', 'frontier-observatory-960.webp',
+                 'possibility-atlas.webp', 'productive-workshop.webp', 'double-flywheel-city.webp',
+                 'SOURCE.json')
+)
 ASSETS += (
     'frontier-omega-alpha/frontier.css',
     'frontier-omega-alpha/double-flywheel.mjs',
@@ -117,7 +123,7 @@ ASSETS += (
     'frontier-omega-alpha/foundry-core.mjs',
     'frontier-omega-alpha/foundry-ui.mjs',
     'frontier-omega-alpha/foundry-study.mjs',
-) + DECISION_EDITION_ASSETS + tuple(name for name in ECONOMIC_FILES if name != ECONOMIC_PAGE)
+) + DECISION_EDITION_ASSETS + EXPERIENCE_VISUALS_ASSETS + tuple(name for name in ECONOMIC_FILES if name != ECONOMIC_PAGE)
 ECONOMIC_LAB_PAGES = tuple('frontier-omega-alpha/economic-lab/' + name for name in (
     'asset-factory.html',
     'asset-factory-fr.html',

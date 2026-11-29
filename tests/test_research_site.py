@@ -643,6 +643,10 @@ class ResearchSiteTests(unittest.TestCase):
              'frontier-omega-alpha/frontier-browser-model.mjs',
              'frontier-omega-alpha/foundry-ui.mjs', 'frontier-omega-alpha/foundry-study.mjs',
              *site.DECISION_EDITION_ASSETS, *site.ECONOMIC_FILES,
+             *('frontier-omega-alpha/experience-visuals/' + name for name in (
+                 'frontier-observatory-1672.webp', 'frontier-observatory-960.webp',
+                 'possibility-atlas.webp', 'productive-workshop.webp', 'double-flywheel-city.webp',
+                 'SOURCE.json')),
              *('frontier-omega-alpha/economic-lab/' + name for name in (
                  'asset-factory.html', 'asset-factory-fr.html', 'asset-factory.css', 'asset-factory.js',
                  'asset-factory-core.js', 'engine.js', 'LICENSE', 'NOTICE', 'ASSET-FACTORY-SOURCE.json',

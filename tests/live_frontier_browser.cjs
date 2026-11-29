@@ -13,11 +13,58 @@ const base = process.env.FRONTIER_BROWSER_URL ??
 const checks = [];
 const screenshots = process.env.FRONTIER_SCREENSHOTS;
 const dimensions = width => ({width, height:width === 390 ? 844 : 900});
+const experienceAssets = [
+  'frontier-observatory-1672.webp', 'frontier-observatory-960.webp',
+  'possibility-atlas.webp', 'productive-workshop.webp', 'double-flywheel-city.webp', 'SOURCE.json'
+].map(name => `experience-visuals/${name}`);
 
 async function capture(page, language, width, subject) {
   if (!screenshots) return;
   await mkdir(screenshots, {recursive:true});
   await page.screenshot({path:join(screenshots, `${subject}-${language}-${width}.png`), animations:'disabled'});
+}
+
+async function experienceArtwork(page, width) {
+  const release = await (await page.request.get(base + 'atlas-release.json')).json();
+  assert.deepEqual(Object.keys(release.experience_visuals_sha256 ?? {}).sort(), [...experienceAssets].sort());
+  for (const name of experienceAssets) {
+    const response = await page.request.get(base + name);
+    assert.equal(response.status(), 200, `Published artwork must exist: ${name}`);
+    const raw = await response.body();
+    assert.equal(createHash('sha256').update(raw).digest('hex'), release.experience_visuals_sha256[name], name);
+    if (name.endsWith('.webp')) {
+      assert.equal(raw.subarray(0, 4).toString('ascii'), 'RIFF', name);
+      assert.equal(raw.subarray(8, 12).toString('ascii'), 'WEBP', name);
+    } else {
+      assert.equal(typeof JSON.parse(raw.toString('utf8')), 'object');
+    }
+  }
+  const images = page.locator('img[src^="experience-visuals/"]:visible');
+  assert.ok(await images.count() >= 4, 'The public experience must show its observatory and three journey illustrations');
+  const decoded = [];
+  for (const img of await images.all()) {
+    await img.scrollIntoViewIfNeeded();
+    const details = await img.evaluate(async node => {
+      await node.decode();
+      const box = node.getBoundingClientRect();
+      return {file:new URL(node.currentSrc).pathname.split('/').pop(),
+        naturalWidth:node.naturalWidth, naturalHeight:node.naturalHeight,
+        width:Number(node.getAttribute('width')), height:Number(node.getAttribute('height')),
+        renderedWidth:box.width, renderedHeight:box.height, complete:node.complete};
+    });
+    assert.ok(details.complete && details.naturalWidth > 0 && details.naturalHeight > 0, JSON.stringify(details));
+    assert.ok(details.width > 0 && details.height > 0, 'Artwork must reserve its dimensions before decoding');
+    assert.ok(details.renderedWidth > 0 && details.renderedHeight > 0, JSON.stringify(details));
+    assert.ok(experienceAssets.includes('experience-visuals/' + details.file));
+    decoded.push(details);
+  }
+  const hero = decoded.find(image => image.file.startsWith('frontier-observatory-'));
+  assert.equal(hero?.file, `frontier-observatory-${width <= 680 ? 960 : 1672}.webp`);
+  assert.equal(hero.naturalWidth, width <= 680 ? 960 : 1672);
+  assert.deepEqual(new Set(decoded.filter(image => !image.file.startsWith('frontier-observatory-')).map(image => image.file)),
+    new Set(['possibility-atlas.webp', 'productive-workshop.webp', 'double-flywheel-city.webp']));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
+  return decoded.map(({file,naturalWidth,naturalHeight}) => ({file,naturalWidth,naturalHeight}));
 }
 
 async function publicAtlas(browser, language, width) {
@@ -46,8 +93,19 @@ async function publicAtlas(browser, language, width) {
     assert.equal(await page.locator('#opportunity-portfolio').isVisible(), false);
     assert.equal(await page.locator('#possibility-shifts #opportunity-portfolio').count(), 0);
     assert.equal(await page.locator('#club-form').isVisible(), false);
-    assert.match(await page.locator('h1').innerText(), /Member First Ω/i);
+    assert.match(await page.locator('h1').innerText(), /FRONTIER\s*Ω/i);
     assert.equal(await page.locator('.entry-pillars li').count(), 4);
+    const vision = page.locator('#productive-intelligence');
+    assert.equal(await vision.locator('.omega-cycle').count(), 2);
+    assert.equal(await vision.locator('.omega-cycle-steps li').count(), 12);
+    const journeys = page.locator('#start-here .omega-journey-link');
+    assert.deepEqual(await journeys.evaluateAll(nodes => nodes.map(n => [n.getAttribute('href'), n.getAttribute('data-member-intent')])),
+      [['#possibility-shifts', null], ['#access', 'my-frontier'], ['#access', 'economic-workspace']]);
+    assert.equal(await page.locator('#discovery-lab-link').getAttribute('href'), '#access');
+    assert.equal(await page.locator('#discovery-lab-link').getAttribute('data-member-intent'), 'economic-discovery-lab');
+    assert.equal(await vision.locator('.omega-evidence a').getAttribute('href'), '#research');
+    assert.equal(await page.locator('picture.entry-art img').getAttribute('alt'), '');
+    assert.equal(await page.locator('picture.entry-art img').getAttribute('fetchpriority'), 'high');
     const viewport = await page.evaluate(() => {
       const entrance = document.getElementById('access');
       const atlas = document.getElementById('possibility-shifts');
@@ -114,10 +172,63 @@ async function publicAtlas(browser, language, width) {
     assert.match(await source.getAttribute('href'), /6a635b77012fb45b4d96c404a33fa04327c19674/);
     const files = ['atlas-ledger.json', 'atlas-release.json', 'member-brief-001.js', 'member-value.json'];
     for (const file of files) assert.equal((await page.request.get(base + file)).status(), 200);
+    const flywheelDetails = page.locator('#flywheel-details');
+    assert.equal(await flywheelDetails.evaluate(node => node.open), false);
+    await flywheelDetails.locator('summary').click();
+    assert.equal(await vision.locator('.omega-cycle-steps li:visible').count(), 12);
+    const artwork = await experienceArtwork(page, width);
+    await page.locator('#start-here').scrollIntoViewIfNeeded();
+    await capture(page, language, width, 'public-journeys');
     assert.deepEqual(errors, []);
     checks.push({ kind: 'public', language, viewport: width, redirect: response.url(), records: count,
       actionsAboveFold:viewport.actions.map(({top,bottom,height})=>({top,bottom,height})), atlasTop:viewport.atlasTop,
-      keyboard:true, filters:true, evidenceLinks:true, noWalletHelp:true, previewSourceBound:true });
+      keyboard:true, filters:true, evidenceLinks:true, noWalletHelp:true, previewSourceBound:true,
+      artwork, artworkSourceBound:true, flywheelDisclosure:true });
+  } finally {
+    await page.close();
+  }
+}
+
+async function compactPublicEntrance(browser, language) {
+  const width = 320;
+  const page = await browser.newPage({viewport:{width,height:740},reducedMotion:'reduce'});
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    const response = await page.goto(base + (language === 'fr' ? 'fr.html' : ''), {waitUntil:'networkidle'});
+    assert.equal(response.status(), 200);
+    assert.match(await page.locator('h1').innerText(), /FRONTIER\s*Ω/i);
+    assert.equal(await page.locator('#member').isVisible(), false);
+    const viewport = await page.evaluate(() => ({
+      width:document.documentElement.clientWidth, height:innerHeight, scroll:document.documentElement.scrollWidth,
+      wallet:Boolean(window.ethereum),
+      actions:[...document.querySelectorAll('#access .entry-portal button')].map(button => {
+        const {top,bottom,height,width} = button.getBoundingClientRect();
+        return {top,bottom,height,width,disabled:button.disabled};
+      })
+    }));
+    assert.equal(viewport.wallet, false);
+    assert.ok(viewport.scroll <= viewport.width, JSON.stringify(viewport));
+    assert.equal(viewport.actions.length, 2);
+    assert.ok(viewport.actions.every(action => !action.disabled && action.top >= 0 && action.bottom < viewport.height && action.height >= 44),
+      JSON.stringify(viewport));
+    assert.equal(viewport.actions[0].top, viewport.actions[1].top);
+    assert.equal(viewport.actions[0].width, viewport.actions[1].width);
+    const hero = await page.locator('picture.entry-art img').evaluate(async node => {
+      await node.decode();
+      return {src:node.currentSrc,width:node.naturalWidth,height:node.naturalHeight};
+    });
+    assert.match(hero.src, /frontier-observatory-960\.webp$/);
+    assert.equal(hero.width, 960);
+    assert.ok(hero.height > 0);
+    await capture(page, language, width, 'home');
+    await page.locator('#start-here').scrollIntoViewIfNeeded();
+    assert.equal(await page.locator('#start-here .omega-journey-link').count(), 3);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
+    await capture(page, language, width, 'public-journeys');
+    assert.deepEqual(errors, []);
+    checks.push({kind:'public-compact',language,viewport:width,height:740,actionsAboveFold:true,
+      responsiveArtwork:true,noHorizontalOverflow:true});
   } finally {
     await page.close();
   }
@@ -167,6 +278,117 @@ function fakeWallet() {
     }
   };
   state.emit = (event, payload) => listeners.get(event)?.(payload);
+}
+
+async function memberIntentJourney(browser, language, width) {
+  const page = await browser.newPage({viewport:dimensions(width),reducedMotion:'reduce'});
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.addInitScript(fakeWallet);
+    const response = await page.goto(base + (language === 'fr' ? 'fr.html' : ''), {waitUntil:'networkidle'});
+    assert.equal(response.status(), 200);
+    const member = page.locator('#member');
+    const token = page.locator('[data-connect="token"]');
+    const status = page.locator('#entry-intent-status');
+    const clear = page.locator('#entry-intent-clear');
+    const portfolio = page.locator('#start-here [data-member-intent="economic-workspace"]');
+    const frontier = page.locator('#start-here [data-member-intent="my-frontier"]');
+    const lab = page.locator('#discovery-lab-link');
+    const portfolioLabel = language === 'fr' ? /Portefeuille Ω/u : /Portfolio Ω/u;
+    const untouched = async () => {
+      assert.equal(await member.isVisible(), false);
+      assert.equal(await page.locator('[data-member-view]:visible').count(), 0);
+    };
+    const cleared = async () => {
+      await status.waitFor({state:'hidden'});
+      assert.equal(await status.isVisible(), false);
+      assert.equal(await status.textContent(), '');
+      assert.equal(await clear.isVisible(), false);
+    };
+    const landed = async (target, heading) => {
+      await member.waitFor({state:'visible'});
+      await page.waitForFunction(id => document.activeElement?.id === id, heading);
+      assert.equal(await page.locator(`#${target}`).isVisible(), true);
+      assert.equal(await page.locator('[data-member-view]:visible').count(), 1);
+      const current = page.locator('.mf-destinations [aria-current="page"]');
+      if (target === 'economic-discovery-lab') assert.equal(await current.count(), 0);
+      else assert.equal(await current.getAttribute('href'), `#${target}`);
+      await cleared();
+    };
+    await cleared();
+    await portfolio.click();
+    await page.waitForURL(/#access$/);
+    assert.match(await status.innerText(), portfolioLabel);
+    assert.equal(await clear.isVisible(), true);
+    await untouched();
+    assert.deepEqual(await page.evaluate(() => window.walletScenario.methods), []);
+    await page.evaluate(() => { window.walletScenario.cancel = true; });
+    await token.click();
+    await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('status').textContent),
+      language === 'fr' ? 'annulée' : 'canceled');
+    await untouched();
+    assert.match(await status.innerText(), portfolioLabel);
+    await page.evaluate(() => { window.walletScenario.cancel = false; window.walletScenario.balance = 999_999n; });
+    await token.click();
+    await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('status').textContent),
+      language === 'fr' ? 'ne satisfait' : 'does not meet');
+    await untouched();
+    assert.match(await status.innerText(), portfolioLabel);
+    await page.evaluate(() => { window.walletScenario.balance = 1_000_000n; });
+    await token.click();
+    await landed('economic-workspace', 'economic-title');
+    await capture(page, language, width, 'arrival-portfolio-intent');
+    await page.locator('#lock').click();
+    await untouched();
+    await cleared();
+    await token.click();
+    await landed('my-frontier', 'workspace-title');
+    await page.locator('#lock').click();
+    await lab.click();
+    assert.match(await status.innerText(), language === 'fr' ? /découverte économique/i : /Economic Discovery Lab Ω/u);
+    await clear.click();
+    await cleared();
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'title');
+    await token.click();
+    await landed('my-frontier', 'workspace-title');
+    await page.locator('#lock').click();
+    await frontier.click();
+    assert.match(await status.innerText(), /My Frontier|Ma frontière/i);
+    await untouched();
+    await token.click();
+    await landed('my-frontier', 'workspace-title');
+    await page.locator('#lock').click();
+    await frontier.click();
+    await page.locator('.nav-atlas').click();
+    await cleared();
+    await portfolio.click();
+    await page.locator('#member-nav').click();
+    await cleared();
+    await token.click();
+    await landed('my-frontier', 'workspace-title');
+    await page.locator('#lock').click();
+    await lab.click();
+    await untouched();
+    await token.click();
+    await landed('economic-discovery-lab', 'economic-lab-title');
+    assert.equal(await page.locator('#economic-capacity-genesis').isVisible(), true);
+    await capture(page, language, width, 'arrival-lab-intent');
+    await page.locator('.mf-public-link').click();
+    assert.equal(await member.isVisible(), false);
+    const signed = await page.evaluate(() => window.walletScenario.signed.length);
+    await portfolio.click();
+    await landed('economic-workspace', 'economic-title');
+    assert.equal(await page.evaluate(() => window.walletScenario.signed.length), signed,
+      'A verified member can follow a public destination without another signature');
+    assert.deepEqual(errors, []);
+    checks.push({kind:'member-destination-intent',language,viewport:width,provider:'isolated declared test wallet',
+      destinations:['my-frontier','economic-workspace','economic-discovery-lab'],
+      requiresVerifiedEntry:true,canceledRetry:true,deniedRetry:true,explicitClear:true,
+      genericAccessReset:true,navigationReset:true,lockReset:true,verifiedPublicReturn:true});
+  } finally {
+    await page.close();
+  }
 }
 
 async function foundryJourney(page, language, width) {
@@ -2018,6 +2240,9 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('[data-member-view]:visible').count(), 1);
     assert.equal(await page.locator('.mf-destinations [aria-current="page"]').getAttribute('href'), '#my-frontier');
     assert.equal(await page.locator('#mf-quick-run').isVisible(), false);
+    assert.deepEqual(await page.locator('#goal-form + .mv-links a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))),
+      ['#mv-earlier', '#economic-workspace', '#economic-discovery-lab', '#opportunity-capture']);
+    assert.equal(await page.locator('#goal-form + .mv-links #economic-lab-entry').getAttribute('href'), '#economic-discovery-lab');
     assert.match(await page.locator('#goal-submit').innerText(), /Activate FRONTIER Ω|Activer FRONTIER Ω/u);
     await capture(page, language, width, 'arrival-token');
     const goalInput = await page.locator('#goal-text').boundingBox();
@@ -2237,8 +2462,10 @@ async function walletPaths(browser, language, width) {
     for (const language of ['en', 'fr']) {
       for (const width of [1440,390]) {
         await publicAtlas(browser, language, width);
+        await memberIntentJourney(browser, language, width);
         await walletPaths(browser, language, width);
       }
+      await compactPublicEntrance(browser, language);
       await conclaveDoor(browser, language);
       await pairedRevisionJourney(browser, language);
       await revokedSourceRetry(browser, language);
