@@ -174,7 +174,12 @@
       assert(plain(parsed), 'Structured response must be a JSON object.');
     }
     const record = { id: uid('contribution'), provider: metadata.provider || 'manual', model: metadata.model || 'Unspecified', role: metadata.role || 'independent proposal', importedAt: now(), text: raw, verdict: 'UNKNOWN', provenance: 'Customer-supplied response; authorship and external truth not independently authenticated.' };
-    const newOps = parsed && parsed.opportunities ? parsed.opportunities.map(x => normalizeOpportunity(x, record.id)) : [];
+    // Prose is a first-class returned research result. Recognize only explicit textual
+    // structure; neither the parser nor the local scenario calculator authenticates it.
+    const returnTools = typeof module === 'object' && module.exports ? require('./return-core.js') : globalThis.HarnessReturn;
+    const returned = !parsed && returnTools ? returnTools.review(raw) : null;
+    if (returned) record.returnReview = returned;
+    const newOps = parsed && parsed.opportunities ? parsed.opportunities.map(x => normalizeOpportunity(x, record.id)) : returned ? returned.opportunities.map(x => normalizeOpportunity({...x, ...(x.title===returned.title && returned.next ? {experiment:{procedure:returned.next}} : {})}, record.id)) : [];
     const proposed = parsed && parsed.capabilities ? parsed.capabilities.map(c => validateCapability(c)) : [];
     assert(new Set(proposed.map(c => c.id)).size === proposed.length, 'Duplicate capability ids in one contribution.');
     // Validate the complete proposed change before mutating the customer project.
