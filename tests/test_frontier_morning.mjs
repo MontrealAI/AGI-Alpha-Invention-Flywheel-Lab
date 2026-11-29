@@ -4,7 +4,7 @@ import {createHash, webcrypto} from 'node:crypto';
 import {buildMorningBrief, exportMorningBrief, MORNING_SCHEMA} from '../docs/research/frontier-omega-alpha/frontier-morning-core.mjs';
 import {terminalEdition} from '../docs/research/frontier-omega-alpha/frontier-terminal-editorial.mjs';
 import {economyEdition} from '../docs/research/frontier-omega-alpha/frontier-economy-editorial.mjs';
-import {createSourceMemory, observeSourceBytes, acknowledgeChanges, captureEconomy} from '../docs/research/frontier-omega-alpha/frontier-economy-core.mjs';
+import {createSourceMemory, observeSourceBytes, parseSourceMemory, exportSourceMemory, acknowledgeChanges, captureEconomy} from '../docs/research/frontier-omega-alpha/frontier-economy-core.mjs';
 import {createPortfolio, setPortfolioFocus, upsertOpportunity, createExperiment, recordExperimentResult, linkedAssets} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-core.mjs';
 import {seedPortfolio} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-seed.mjs';
 
@@ -88,6 +88,32 @@ test('first local baseline can show a real recent public intake of an older pape
   assert.ok(brief.actions.some(action => action.kind === 'inspect-source' && action.sourceUrl === row.sourceUrl));
 });
 
+test('a cold return preserves recent publication evidence from saved baseline memory when the feed is unavailable', async () => {
+  for (const [publishedAt, precision] of [['2026-11-29', 'day'], ['2026-11-29T18:00:00Z', 'second']]) {
+    const env = envelope([paper('2611.34813v1', {source_published_at: publishedAt,
+      source_published_precision: precision, intake_observed_at: null})]);
+    const memory = parseSourceMemory(exportSourceMemory(await observe(createSourceMemory(), env)));
+    assert.equal(memory.changes.length, 0, 'the saved first observation is a baseline, not a version event');
+    const online = buildMorningBrief({...base(), feed: env.feed, memory});
+    const offline = buildMorningBrief({...base(), feed: null, feedError: true, memory});
+    assert.equal(online.updates.length, 1); assert.equal(offline.updates.length, 1);
+    const update = offline.updates[0];
+    assert.equal(update.id, online.updates[0].id); assert.equal(update.sourceVersion, '2611.34813v1');
+    assert.equal(update.sourceUrl, env.feed.records[0].url); assert.equal(update.publishedAt, publishedAt);
+    assert.equal(update.publishedPrecision, precision); assert.equal(update.at, publishedAt);
+    assert.equal(update.publicationInWindow, precision === 'day' ? 'day-overlap' : 'exact');
+    assert.deepEqual(update.kinds, ['source-publication']); assert.deepEqual(update.basis, ['publisher-date']);
+    assert.equal(update.events.length, 1); assert.equal(update.stateBasis, 'local-source-memory');
+    assert.equal(update.stateObservedAt, RECENT); assert.deepEqual(update.observedAt, []); assert.deepEqual(update.changeIds, []);
+    assert.equal(offline.revisit.length, 0); assert.ok(offline.openings.every(row => !row.updateIds.includes(update.id)));
+    assert.equal(offline.coverage.snapshotPresent, false); assert.equal(offline.coverage.feedStatus, 'unavailable');
+    assert.equal(offline.coverage.checkedAt, null); assert.equal(offline.coverage.observedThrough, RECENT);
+    assert.equal(offline.coverage.historyCount, 0); assert.equal(offline.coverage.refreshFailed, true);
+    const expired = buildMorningBrief({...base(), now: '2026-12-01T23:00:00Z', windowStart: '2026-11-30T23:00:00Z', memory, feedError: true});
+    assert.equal(expired.updates.length, 0, 'a retained publication is still subject to the requested date window');
+  }
+});
+
 test('a selected new version groups its intake and local observation, with exact source-family relevance', async () => {
   const portfolio = seedPortfolio(), {memory, second} = await versionChange(portfolio);
   const unrelated = paper('2611.34462v2', {title: 'A dated primary source', intake_observed_at: RECENT});
@@ -167,6 +193,10 @@ test('a later source-date correction replaces an older feed publication claim wi
   assert.equal(brief.updates[0].title, 'Corrected source metadata'); assert.equal(brief.updates[0].publishedAt, '2026-11-25');
   assert.equal(brief.updates[0].publicationInWindow, null); assert.ok(!brief.updates[0].kinds.includes('source-publication'));
   assert.equal(brief.updates[0].stateBasis, 'local-source-memory'); assert.equal(brief.coverage.checkedAt, initial.feed.checked_at);
+  const offline = buildMorningBrief({...base(), feed: null, feedError: true, memory});
+  assert.equal(offline.updates.length, 1); assert.equal(offline.updates[0].publishedAt, '2026-11-25');
+  assert.deepEqual(offline.updates[0].kinds, ['metadata-revised']);
+  assert.deepEqual(offline.updates[0].changeIds, brief.updates[0].changeIds);
 });
 
 test('acknowledgments suppress reassessment without erasing dated history; discarded history stays explicit', async () => {

@@ -114,7 +114,8 @@ export function buildMorningBrief({now = Date.now(), windowStart, feed: feedInpu
   const ensure = source => {
     if (!sourceIdentity(source.url)) return null;
     const version = source.version || versionFromURL(source.url), key = sourceKey(source.url, version);
-    if (!groups.has(key)) groups.set(key, {
+    const created = !groups.has(key);
+    if (created) groups.set(key, {
       id: 'update:' + encodeURIComponent(key), sourceIdentity: sourceIdentity(source.url), sourceVersion: version,
       sourceUrl: source.url, title: source.title || source.url, sourceStatus: source.status || 'not-in-watch',
       metadataStatus: source.metadataStatus || null, stateObservedAt: source.observedAt || null,
@@ -123,13 +124,14 @@ export function buildMorningBrief({now = Date.now(), windowStart, feed: feedInpu
     });
     const group = groups.get(key);
     if (isInstant(source.observedAt) && Date.parse(source.observedAt) <= end
-        && (!group.stateObservedAt || Date.parse(source.observedAt) > Date.parse(group.stateObservedAt))) {
+        && (created || !group.stateObservedAt || Date.parse(source.observedAt) > Date.parse(group.stateObservedAt))) {
       group.stateObservedAt = source.observedAt; group.stateBasis = source.stateBasis;
       group.sourceStatus = source.status; group.metadataStatus = source.metadataStatus || null;
       if (source.title) group.title = source.title;
       if (Object.hasOwn(source, 'publishedAt')) {
-        // A later correction replaces the old publication metadata. It must
-        // not leave an obsolete "published today" event from a rolled-back feed.
+        // Initialize retained publication evidence even without a fresh feed.
+        // A later correction replaces old metadata rather than leaving an
+        // obsolete "published today" event from a rolled-back feed.
         const date = publication(source.publishedAt, isDay(source.publishedAt) ? 'day' : 'second', source.url);
         group.publishedAt = date?.value || null; group.publishedPrecision = date?.precision || null;
         group.publicationInWindow = date?.overlaps ? date.membership : null;
