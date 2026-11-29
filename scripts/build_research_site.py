@@ -64,7 +64,16 @@ PAGES += ('alpha-genesis-live.html', 'alpha-genesis-live-studio.html')
 PAGES += ('ignition/index.html', 'ignition/demo.html')
 ASSETS += ('ignition/studio.css', 'ignition/public.js')
 COMPANION_GUIDE = 'frontier-omega-alpha/companion-start.html'
-PAGES += ('frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html', COMPANION_GUIDE)
+ECONOMIC_PAGE = 'frontier-omega-alpha/economic-tools/asset-factory.html'
+ECONOMIC_FILES = ('frontier-omega-alpha/economic-tools/asset-factory.html',
+    'frontier-omega-alpha/economic-tools/asset-factory.css',
+    'frontier-omega-alpha/economic-tools/asset-factory.js',
+    'frontier-omega-alpha/economic-tools/asset-factory-core.js',
+    'frontier-omega-alpha/economic-tools/engine.js',
+    'frontier-omega-alpha/economic-tools/LICENSE.txt',
+    'frontier-omega-alpha/economic-tools/NOTICE.txt',
+    'frontier-omega-alpha/economic-tools/SOURCE.json',)
+PAGES += ('frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html', COMPANION_GUIDE, ECONOMIC_PAGE)
 DECISION_EDITION_ASSETS = tuple(
     f'frontier-omega-alpha/decision-editions/{name}'
     for name in ('index.json', 'verify.py', '45278828750.tar.zst', '45287921702.tar.zst')
@@ -103,7 +112,7 @@ ASSETS += (
     'frontier-omega-alpha/foundry-core.mjs',
     'frontier-omega-alpha/foundry-ui.mjs',
     'frontier-omega-alpha/foundry-study.mjs',
-) + DECISION_EDITION_ASSETS
+) + DECISION_EDITION_ASSETS + tuple(name for name in ECONOMIC_FILES if name != ECONOMIC_PAGE)
 FILES = PAPERS + PAGES + ASSETS + ('publication-manifest.json',)
 PUBLIC_SITE = 'https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/'
 EXTERNAL_RESEARCH_REFERENCES = frozenset({
@@ -409,7 +418,8 @@ def validate(source, *, staged=False):
                     'https://www.python.org/downloads/', PUBLIC_SITE + 'frontier-omega-alpha/#my-frontier',
                     PUBLIC_SITE + 'frontier-omega-alpha/fr.html#my-frontier',
                 )
-                if (not frontier_source and not companion_source and link not in EXTERNAL_RESEARCH_REFERENCES
+                economic_source = name == ECONOMIC_PAGE and link in ('https://arxiv.org/html/2306.01711v3', 'https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/', 'https://www.driveworks.co.uk/solutions/design-automation/', 'https://www.threekit.com/solutions/ai-visual-configurator', 'https://www.mrpeasy.com/production-planning/',)
+                if (not frontier_source and not companion_source and not economic_source and link not in EXTERNAL_RESEARCH_REFERENCES
                         and (url.scheme != 'https' or url.netloc != 'github.com')):
                     raise ValueError(f'Unexpected external link: {link}')
                 continue
