@@ -125,6 +125,13 @@ export function experimentRequestContext(experiment) {
   return 'FRONTIER_EXPERIMENT_BINDING ' + canonical(experiment);
 }
 
+/** Edited entry text starts ordinary work, rather than inheriting a different frozen comparison. */
+export function experimentForSubmittedBrief(staged, ambition) {
+  need(exact(staged, ['prompt','experiment']) && validExperiment(staged.experiment), 'MISSION_EXPERIMENT');
+  need(text(staged.prompt, maxAmbitionBytes) && text(ambition, maxAmbitionBytes), 'MISSION_AMBITION');
+  return staged.prompt === ambition ? freeze(structuredClone(staged.experiment)) : null;
+}
+
 export function createMission(ambition, {language = 'en', experiment = null} = {}) {
   need(text(ambition, maxAmbitionBytes), 'MISSION_AMBITION');
   need(['en', 'fr'].includes(language));

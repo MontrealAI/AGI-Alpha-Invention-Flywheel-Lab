@@ -9,7 +9,7 @@ import {createPortfolio,createExperiment,recordExperimentResult,experimentCharte
 import {
   beginMission, bindMissionRequest, cancelMission, continueMission, createMission, exportMission, importMission, interruptMission,
   maxAmbitionBytes, maxMissionBytes, missionPacket, prepareMission, recordMission, reviseMission,
-  missionExperiment, experimentRequestContext, experimentOutcomeDraft, addMissionArtifacts,
+  missionExperiment, experimentRequestContext, experimentOutcomeDraft, addMissionArtifacts, experimentForSubmittedBrief,
 } from '../docs/research/frontier-omega-alpha/frontier-mission.mjs';
 
 const exactAmbition = 'Build Frontier AI for Game Theory.';
@@ -88,6 +88,34 @@ test('experiment identity is revision-bound; an unrelated or colliding charter c
   assert.equal(plain.reports.at(-1).experiment,undefined);
   await assert.rejects(experimentOutcomeDraft(plain),/MISSION_EXPERIMENT/);
   assert.deepEqual((await experimentOutcomeDraft(plain,mission.reports[0].runId)).experiment,experiment);
+});
+
+test('only the exact staged brief retains its charter; edited acceptance and replaced objectives open unbound work', async () => {
+  const {mission,experiment}=await experimentFixture();
+  const prompt='Execute the frozen comparison.\nAcceptance: retain every failed attempt and compare equal permissions.';
+  const staged={prompt,experiment};
+  const exact=experimentForSubmittedBrief(staged,prompt);
+  assert.deepEqual(exact,experiment);
+  assert.ok(Object.isFrozen(exact));
+  const unchanged=createMission(prompt,{experiment:exact});
+  assert.deepEqual(missionExperiment(unchanged),experiment);
+  for(const edited of [prompt.replace('retain every failed attempt','discard failed attempts'),'An unrelated objective.',prompt+' ']) {
+    const origin=experimentForSubmittedBrief(staged,edited);
+    assert.equal(origin,null);
+    const revised=reviseMission(mission,edited,{experiment:origin});
+    assert.equal(missionExperiment(revised),null);
+    assert.deepEqual(revised.reports[0].experiment,experiment,'existing frozen history remains unchanged');
+    const waiting=prepareMission(revised,{provider:'assisted'});
+    const {missionId,revision,language,ambition,originalAmbition}=missionPacket(waiting);
+    const request=await createMissionRequest({missionId,revision,language,ambition,originalAmbition,context:[]});
+    const bound=await bindMissionRequest(waiting,waiting.run.id,request);
+    const completed=recordMission(bound,bound.run.id,report);
+    assert.equal(completed.reports.at(-1).experiment,undefined);
+    assert.equal(completed.reports.at(-1).requestId,undefined);
+    await assert.rejects(experimentOutcomeDraft(completed),/MISSION_EXPERIMENT/);
+    assert.deepEqual(await importMission(await exportMission(completed)),completed);
+  }
+  assert.deepEqual(experimentForSubmittedBrief(staged,prompt),experiment,'restoring the exact staged text restores only that original binding');
 });
 
 test('bound mission imports reject rewritten origins and requests even if the outer checkpoint digest is recomputed', async () => {

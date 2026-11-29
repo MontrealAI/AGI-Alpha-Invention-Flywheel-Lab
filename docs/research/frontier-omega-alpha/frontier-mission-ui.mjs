@@ -7,7 +7,7 @@ import {
   cancelMission, continueMission, exportMission, importMission, missionPacket, bindMissionRequest,
   addMissionInstruction, checkMissionDocuments, setMissionDocuments, maxDocuments, maxDocumentBytes,
   addMissionArtifacts, removeMissionArtifact,
-  missionExperiment, experimentRequestContext, experimentOutcomeDraft,
+  missionExperiment, experimentRequestContext, experimentOutcomeDraft, experimentForSubmittedBrief,
 } from './frontier-mission.mjs';
 import {experimentCharterDigest} from './opportunity-portfolio-core.mjs';
 import {
@@ -282,6 +282,42 @@ export function setupMissionConsole(member, shell) {
   experimentBridge.className = 'mission-native-result';
   experimentBridge.hidden = true;
   node('mission-economic-return').after(experimentBridge);
+  const bindingNotice = document.createElement('p');
+  bindingNotice.id = 'mission-experiment-binding-notice';
+  bindingNotice.className = 'status';
+  bindingNotice.setAttribute('role', 'status');
+  bindingNotice.hidden = true;
+  node('goal-local').after(bindingNotice);
+  const editedExperimentNotice = language === 'fr'
+    ? 'Cette consigne modifiée ouvre une mission ordinaire. Le plan figé d’origine est conservé; ce travail ne lui sera pas associé.'
+    : 'This edited brief opens an ordinary mission. The original frozen plan is preserved; this work will not be attached to it.';
+  function clearBindingNotice() {
+    bindingNotice.hidden = true;
+    bindingNotice.textContent = '';
+    node('goal-local').after(bindingNotice);
+  }
+  input.addEventListener('input', () => {
+    if (!active() || !stagedExperiment) return;
+    bindingNotice.hidden = input.value === stagedExperiment.prompt;
+    bindingNotice.textContent = bindingNotice.hidden ? '' : editedExperimentNotice;
+  });
+  const boundBriefNotice = document.createElement('div');
+  boundBriefNotice.id = 'mission-bound-brief-notice';
+  boundBriefNotice.hidden = true;
+  const boundBriefMessage = document.createElement('p');
+  boundBriefMessage.id = 'mission-bound-brief-message';
+  boundBriefMessage.className = 'packet-meta';
+  boundBriefMessage.textContent = language === 'fr'
+    ? 'Ce résumé conserve le plan d’expérience figé. Modifiez-le comme mission ordinaire, ou créez un nouveau plan dans le portefeuille pour changer les critères d’acceptation.'
+    : 'This brief preserves the frozen experiment. Edit it as an ordinary mission, or create a new portfolio test plan for different acceptance criteria.';
+  const editBoundBrief = document.createElement('button');
+  editBoundBrief.type = 'button';
+  editBoundBrief.id = 'mission-edit-experiment-brief';
+  editBoundBrief.className = 'quiet';
+  editBoundBrief.textContent = language === 'fr' ? 'Modifier comme mission ordinaire' : 'Edit as ordinary mission';
+  editBoundBrief.addEventListener('click', () => { if (active()) node('mission-revise').click(); });
+  boundBriefNotice.append(boundBriefMessage, editBoundBrief);
+  node('mission-prompt').after(boundBriefNotice);
 
   function showSetup() {
     if (mission) {
@@ -327,7 +363,8 @@ export function setupMissionConsole(member, shell) {
         : 'This test plan could not be bound. Reopen its frozen charter in the portfolio.');
       return;
     }
-    stagedExperiment = origin;
+    stagedExperiment = origin ? Object.freeze({prompt, experiment:origin}) : null;
+    clearBindingNotice();
     editingAmbition = Boolean(mission);
     input.value = prompt;
     input.dispatchEvent(new Event('input'));
@@ -356,6 +393,7 @@ export function setupMissionConsole(member, shell) {
     onOpen({ambition, original_ambition: originalAmbition = ambition, language: missionLanguage, instruction, documents}) {
       experimentStageSerial++;
       stagedExperiment = undefined;
+      clearBindingNotice();
       stopRequest();
       resetHandoff();
       mission = createMission(originalAmbition, {language:missionLanguage === 'fr' ? 'fr' : missionLanguage === 'en' ? 'en' : language});
@@ -828,6 +866,12 @@ export function setupMissionConsole(member, shell) {
 
   function updateHandoffControls() {
     const permitted = Boolean(request && active());
+    const boundExperiment = Boolean(request && missionExperiment(mission));
+    const prompt = node('mission-prompt');
+    prompt.readOnly = node('mission-technical').checked || boundExperiment;
+    boundBriefNotice.hidden = !boundExperiment;
+    if (boundExperiment) prompt.setAttribute('aria-describedby', boundBriefMessage.id);
+    else prompt.removeAttribute('aria-describedby');
     for (const id of ['mission-copy','mission-prompt-download']) node(id).disabled = !permitted;
     show('mission-assistant', permitted);
     show('mission-codex', permitted);
@@ -1000,8 +1044,9 @@ export function setupMissionConsole(member, shell) {
     if (!active()) return false;
     experimentStageSerial++;
     try {
-      const experiment = stagedExperiment !== undefined ? stagedExperiment
+      const experiment = stagedExperiment !== undefined ? (stagedExperiment ? experimentForSubmittedBrief(stagedExperiment, ambition) : null)
         : (mission?.ambition === ambition && !editingAmbition ? missionExperiment(mission) : null);
+      const editedExperiment = Boolean(stagedExperiment && !experiment);
       let updated = mission ? reviseMission(mission, ambition, {experiment}) : createMission(ambition, {language, experiment});
       if (!mission && entryDocuments) updated = setMissionDocuments(updated, entryDocuments);
       const open = () => {
@@ -1013,6 +1058,12 @@ export function setupMissionConsole(member, shell) {
         }
         editingAmbition = false;
         stagedExperiment = undefined;
+        clearBindingNotice();
+        if (editedExperiment) {
+          node('mission-status').after(bindingNotice);
+          bindingNotice.textContent = editedExperimentNotice;
+          bindingNotice.hidden = false;
+        }
         entryDocuments = undefined;
         atlas = atlasLead;
         render();
@@ -1098,17 +1149,17 @@ export function setupMissionConsole(member, shell) {
       clearCopyFallback();
       text('mission-copy-status', '');
     }
-    show('mission-history-share', Boolean(material) && !node('mission-prompt').readOnly);
+    show('mission-history-share', Boolean(material) && !node('mission-technical').checked);
   }
 
   function updateAssistedBrief() {
     if (!request) return;
     const context = request.context.filter(value => !value.startsWith(`${words.contextRun}: `) && !priorContext(value));
     const prompt = node('mission-prompt');
-    prompt.readOnly = node('mission-technical').checked;
-    prompt.value = prompt.readOnly ? createMissionPrompt(request)
+    const technical = node('mission-technical').checked;
+    prompt.value = technical ? createMissionPrompt(request)
       : assistedDraft ?? createAssistedBrief(request, context, Boolean(mission.reports.length));
-    show('mission-evidence-context', !prompt.readOnly && Boolean(evidenceContext));
+    show('mission-evidence-context', !technical && Boolean(evidenceContext));
     refreshHistoryPreview();
     text('mission-copy-status', '');
     clearCopyFallback();
@@ -1167,7 +1218,7 @@ export function setupMissionConsole(member, shell) {
 
   function sharedBrief() {
     const prompt = node('mission-prompt');
-    if (prompt.readOnly || !evidenceContext) return prompt.value;
+    if (node('mission-technical').checked || !evidenceContext) return prompt.value;
     const selected = [...selectedEvidence];
     const rows = missionContextLines(evidenceContext, selected);
     const parts = [prompt.value,`${words.evidencePlan}\n${missionWorkPlan(evidenceContext, selected)}`];
@@ -1535,6 +1586,7 @@ export function setupMissionConsole(member, shell) {
     editingAmbition = true;
     experimentStageSerial++;
     stagedExperiment = null;
+    clearBindingNotice();
     render();
     input.focus();
   });
@@ -1545,6 +1597,7 @@ export function setupMissionConsole(member, shell) {
       mission = atlas = undefined;
       experimentStageSerial++;
       stagedExperiment = undefined;
+      clearBindingNotice();
       entryDocuments = recoveredDocuments = undefined;
       editingAmbition = false;
       fileSerial++;
@@ -1599,6 +1652,7 @@ export function setupMissionConsole(member, shell) {
         mission = restored;
         experimentStageSerial++;
         stagedExperiment = undefined;
+        clearBindingNotice();
         nativeKey = '';
         recoveredDocuments = entryDocuments = undefined;
         editingAmbition = false;
@@ -1625,6 +1679,7 @@ export function setupMissionConsole(member, shell) {
     mission = atlas = connection = undefined;
     experimentStageSerial++;
     stagedExperiment = undefined;
+    clearBindingNotice();
     entryDocuments = recoveredDocuments = undefined;
     editingAmbition = false;
     fileSerial++;

@@ -730,8 +730,82 @@ async function economyMissionReturn(page,experiment) {
   await page.locator('#goal-text').waitFor({state:'visible'});
   await page.waitForFunction(id=>document.getElementById('goal-text').value.includes(id),experiment.id);
   assert.equal(await page.locator('#frontier-mission-panel').isVisible(),false,'a frozen test only stages a mission before explicit activation');
+  const stagedPrompt=await page.locator('#goal-text').inputValue();
+  assert.ok(stagedPrompt.includes(experiment.acceptance));
+  const editedPrompt=stagedPrompt.replace(experiment.acceptance,'Changed browser fixture acceptance: use a different comparison before drawing any conclusion.');
+  assert.notEqual(editedPrompt,stagedPrompt);
+  await page.locator('#goal-text').fill(editedPrompt);await page.locator('#goal-submit').click();
+  await page.locator('#mission-prompt').waitFor({state:'visible'});
+  assert.equal(await page.locator('#mission-prompt').isEditable(),true,'an ordinary mission brief remains editable');
+  assert.equal(await page.locator('#mission-experiment-binding-notice').isVisible(),true);
+  assert.match(await page.locator('#mission-experiment-binding-notice').innerText(),/edited brief opens an ordinary mission/i);
+  await page.locator('#mission-reply').fill('Browser test fixture only. This return follows edited instructions and must remain separate from the original frozen experiment.');
+  await page.locator('#mission-import-reply').click();
+  await page.waitForFunction(()=>document.getElementById('frontier-mission-panel').dataset.state==='review');
+  assert.equal(await page.locator('#mission-experiment-bridge').isVisible(),false);
+  assert.equal(await page.locator('#mission-record-experiment').count(),0,'edited instructions cannot return work under the original frozen charter');
+  await destination(page,'mv-results');
+  if(!await page.locator('#mission-keeper').evaluate(node=>node.open))await page.locator('#mission-keeper > summary').click();
+  const unboundDownload=page.waitForEvent('download');await page.locator('#mission-export').click();
+  const unbound=JSON.parse(await readFile(await (await unboundDownload).path(),'utf8'));
+  assert.equal(unbound.sha256,fixtureDigest(unbound.mission));
+  assert.equal(unbound.mission.ambition,editedPrompt);
+  assert.equal(Object.hasOwn(unbound.mission.revisions.at(-1),'experiment'),false);
+  assert.equal(Object.hasOwn(unbound.mission.reports.at(-1),'experiment'),false);
+  assert.equal(Object.hasOwn(unbound.mission.reports.at(-1),'requestId'),false);
+  assert.match(unbound.mission.request.requestId,/^[a-f0-9]{64}$/u);
+  assert.equal(unbound.mission.request.context.some(value=>value.startsWith('FRONTIER_EXPERIMENT_BINDING ')),false);
+  await destination(page,'economic-workspace');
+  const afterEditedReturn=(await portfolioDownload(page)).experiments.find(row=>row.id===experiment.id);
+  assert.deepEqual(frozenCharter(afterEditedReturn),charter);assert.deepEqual(afterEditedReturn.results,[]);
+  await destination(page,'my-frontier');await page.locator('#mission-new').click();
+  await page.locator('#frontier-mission-panel').waitFor({state:'hidden'});
+  await destination(page,'economic-workspace');await page.locator('#portfolio-tab-experiments').click();
+  await card.getByRole('button',{name:'Use my intelligence →',exact:true}).click();
+  await page.waitForFunction(value=>document.getElementById('goal-text').value===value,stagedPrompt);
+  assert.equal(await page.locator('#goal-text').inputValue(),stagedPrompt,'an unchanged fresh handoff must still retain its exact charter');
   await page.locator('#goal-submit').click();
   await page.locator('#mission-prompt').waitFor({state:'visible'});
+  assert.equal(await page.locator('#mission-prompt').isEditable(),false,'a bound assisted brief cannot silently change the frozen instructions');
+  assert.equal(await page.locator('#mission-prompt').evaluate(node=>node.readOnly),true);
+  assert.equal(await page.locator('#mission-technical').isChecked(),false,'binding alone must not switch the human-readable brief to a technical format');
+  const boundBrief=await page.locator('#mission-prompt').inputValue();
+  assert.ok(boundBrief.includes(experiment.acceptance));assert.doesNotMatch(boundBrief,/frontier\/mission-route-result-v1|"requestId"/u);
+  await page.locator('#mission-prompt').focus();await page.keyboard.type(' changed acceptance');
+  assert.equal(await page.locator('#mission-prompt').inputValue(),boundBrief,'typing cannot alter a bound prompt');
+  assert.equal(await page.locator('#mission-bound-brief-notice').isVisible(),true);
+  await page.locator('#mission-edit-experiment-brief').click();
+  await page.locator('#goal-text').waitFor({state:'visible'});
+  assert.equal(await page.locator('#goal-text').inputValue(),stagedPrompt);
+  await page.locator('#goal-submit').click();await page.locator('#mission-prompt').waitFor({state:'visible'});
+  assert.equal(await page.locator('#mission-prompt').isEditable(),true,'explicit ordinary revision detaches the charter even when the submitted words are unchanged');
+  assert.equal(await page.locator('#mission-bound-brief-notice').isVisible(),false);
+  await page.locator('#mission-reply').fill('Browser test fixture only. Explicit ordinary revision returned this work without the frozen experiment binding.');
+  await page.locator('#mission-import-reply').click();
+  await page.waitForFunction(()=>document.getElementById('frontier-mission-panel').dataset.state==='review');
+  assert.equal(await page.locator('#mission-record-experiment').count(),0);
+  await destination(page,'mv-results');
+  if(!await page.locator('#mission-keeper').evaluate(node=>node.open))await page.locator('#mission-keeper > summary').click();
+  const revisedDownload=page.waitForEvent('download');await page.locator('#mission-export').click();
+  const revised=JSON.parse(await readFile(await (await revisedDownload).path(),'utf8'));
+  assert.equal(revised.sha256,fixtureDigest(revised.mission));
+  assert.equal(revised.mission.ambition,stagedPrompt);
+  assert.ok(revised.mission.revisions.some(row=>row.experiment?.charterSha256===charterSha256),'ordinary revision preserves the earlier bound revision in history');
+  assert.equal(Object.hasOwn(revised.mission.revisions.at(-1),'experiment'),false);
+  assert.equal(Object.hasOwn(revised.mission.reports.at(-1),'experiment'),false);
+  assert.equal(Object.hasOwn(revised.mission.reports.at(-1),'requestId'),false);
+  assert.equal(revised.mission.request.context.some(value=>value.startsWith('FRONTIER_EXPERIMENT_BINDING ')),false);
+  await destination(page,'economic-workspace');
+  const afterOrdinaryRevision=(await portfolioDownload(page)).experiments.find(row=>row.id===experiment.id);
+  assert.deepEqual(frozenCharter(afterOrdinaryRevision),charter);assert.deepEqual(afterOrdinaryRevision.results,[]);
+  await destination(page,'my-frontier');await page.locator('#mission-new').click();
+  await page.locator('#frontier-mission-panel').waitFor({state:'hidden'});
+  await destination(page,'economic-workspace');await page.locator('#portfolio-tab-experiments').click();
+  await card.getByRole('button',{name:'Use my intelligence →',exact:true}).click();
+  await page.waitForFunction(value=>document.getElementById('goal-text').value===value,stagedPrompt);
+  await page.locator('#goal-submit').click();await page.locator('#mission-prompt').waitFor({state:'visible'});
+  assert.equal(await page.locator('#mission-prompt').isEditable(),false);
+  assert.equal(await page.locator('#mission-technical').isChecked(),false);
   const reportText='Browser test fixture, not an observed discovery. The proposed arrangement has not established its acceptance criteria. Compare the strongest complete alternative before proceeding.';
   await page.locator('#mission-reply').fill(reportText);await page.locator('#mission-import-reply').click();
   await page.waitForFunction(()=>document.getElementById('frontier-mission-panel').dataset.state==='review');
@@ -875,7 +949,16 @@ async function futureEconomyUI(browser,language,width) {
     }
     await page.locator('#portfolio-save-device').click();
     assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),portfolioStorage),completed);
+    await page.locator('#portfolio-tab-experiments').click();
+    await page.locator('#portfolio-experiment-opportunity').selectOption(selected.id);
+    const scrollForReview=async selector=>page.locator(selector).evaluate(node=>{
+      const bar=document.querySelector('.mf-bar')?.getBoundingClientRect().height||0;
+      window.scrollTo({top:Math.max(0,scrollY+node.getBoundingClientRect().top-bar-16),behavior:'instant'});
+    });
+    await scrollForReview(`#portfolio-experiments [data-experiment-id="${experiment.id}"]`);
     await capture(page,language,width,'future-economy-experiment');
+    await scrollForReview(`#portfolio-experiments [data-experiment-id="${experiment.id}"] .fe-result`);
+    await capture(page,language,width,'future-economy-result');
     await page.locator('#lock').click();await page.locator('#member').waitFor({state:'hidden'});
     assert.equal(await page.locator('#opportunity-portfolio').textContent(),'');
     assert.equal(await page.locator('#economy-objective').inputValue(),'');
@@ -895,7 +978,8 @@ async function futureEconomyUI(browser,language,width) {
       provider:'isolated declared test wallet',constructionCards:4,defaultFutureEconomies:true,mobileReturnAndHeaderClearance:width===390,
       exactCustomObjective:true,sourceBoundComposition:true,canonicalPortfolioCapture:true,stableConstructionIdentity:true,explicitPersistence:true,
       frozenCharterPreserved:true,challengedObservationAppended:true,hypothesisEvidencePreserved:true,
-      missionRoundTrip:!!missionReturn,missionReceiptHashesMatched:!!missionReturn,collidingCharterRefused:!!missionReturn,
+      missionRoundTrip:!!missionReturn,editedHandoffUnbound:!!missionReturn,boundPromptReadOnly:!!missionReturn,
+      explicitOrdinaryRevisionUnbound:!!missionReturn,missionReceiptHashesMatched:!!missionReturn,collidingCharterRefused:!!missionReturn,
       lockClearsDrafts:true,explicitRestore:true,noExternalRequests:true,fixture:'Authored browser observations only; no live discovery or economic outcome asserted'});
   } finally { await page.close(); }
 }
@@ -952,19 +1036,25 @@ async function futureEconomySourceVersion(browser) {
     assert.equal(memory.changes.length,2);assert.ok(memory.changes.every(row=>row.kind==='version-added'));
     assert.equal(memory.snapshot.feedSha256,createHash('sha256').update(current.raw).digest('hex'));
     for(const fixture of primaryFixtures)assert.equal(memory.changes.find(row=>row.sourceUrl===fixture.sourceUrl).after.primarySha256,fixture.sha256);
-    const matches=page.locator('#economy-revisit-list [data-revisit-id]');assert.equal(await matches.count(),1,
-      'the same words in an unrelated paper family cannot reopen another construction');
     const matchedChange=memory.changes.find(row=>row.sourceIdentity==='arxiv:2611.34584');assert.ok(matchedChange);
-    assert.equal(await matches.first().getAttribute('data-revisit-id'),matchedChange.id+':economy-flexible-compute');
-    assert.ok((await matches.innerText()).includes(fixtureLabel));
-    assert.equal(await matches.locator('a').getAttribute('href'),primaryFixtures[0].sourceUrl);
-    await matches.getByRole('button',{name:'Review in my portfolio →',exact:true}).click();
+    const unrelatedChange=memory.changes.find(row=>row.sourceIdentity==='arxiv:2611.34462');assert.ok(unrelatedChange);
+    assert.ok(original.opportunities.find(row=>row.id==='capacity-rights').sources.some(url=>/^https:\/\/arxiv\.org\/abs\/2611\.34584(?:v\d+)?$/u.test(url)),
+      'the seeded capacity-rights opportunity explicitly shares this source family');
+    const matches=page.locator('#economy-revisit-list [data-revisit-id]');
+    assert.deepEqual((await matches.evaluateAll(nodes=>nodes.map(node=>node.dataset.revisitId))).sort(),
+      ['capacity-rights','economy-flexible-compute'].map(id=>matchedChange.id+':'+id).sort(),
+      'only the two explicitly linked opportunities should reopen; matching words do not create relevance');
+    assert.equal(await page.locator(`#economy-revisit-list [data-revisit-id^="${unrelatedChange.id}:"]`).count(),0);
+    const flexibleMatch=page.locator(`#economy-revisit-list [data-revisit-id="${matchedChange.id}:economy-flexible-compute"]`);
+    assert.ok((await flexibleMatch.innerText()).includes(fixtureLabel));
+    assert.equal(await flexibleMatch.locator('a').getAttribute('href'),primaryFixtures[0].sourceUrl);
+    await flexibleMatch.getByRole('button',{name:'Review in my portfolio →',exact:true}).click();
     const reviewed=await portfolioDownload(page),newSignals=reviewed.signals.filter(row=>!original.signals.some(prior=>prior.id===row.id));
     assert.equal(newSignals.length,1);assert.deepEqual(newSignals[0].opportunityIds,['economy-flexible-compute']);
     assert.deepEqual(reviewed.opportunities,original.opportunities,'source metadata must not silently edit an opportunity or its evidence');
     assert.deepEqual(await page.locator('#opportunity-portfolio [data-reopen-id]').evaluateAll(nodes=>nodes.map(node=>node.dataset.reopenId)),['economy-flexible-compute']);
     await destination(page,'frontier-terminal');await page.locator('#terminal-tab-revisit').click();
-    await page.locator('#economy-revisit-list [data-revisit-id]').getByRole('button',{name:'Mark source reviewed',exact:true}).click();
+    await flexibleMatch.getByRole('button',{name:'Mark source reviewed',exact:true}).click();
     assert.equal(await page.locator('#economy-revisit-list [data-revisit-id]').count(),0);
     const acknowledged=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),economyStorage);
     assert.ok(acknowledged.changes.find(row=>row.id===matchedChange.id).acknowledgedAt);
@@ -977,7 +1067,8 @@ async function futureEconomySourceVersion(browser) {
     checks.push({kind:'future-economy-source-version-fixture',viewport:1440,sourceCommit:release.source_commit,
       fixture:'Declared isolated synthetic metadata versions; not live publications or discoveries',fixtureLabel,
       baselineFeedSha256:before.release.terminal_feed_sha256,changedFeedSha256:after.release.terminal_feed_sha256,primaryFixtures,
-      realFixtureBytesHashBound:true,firstSnapshotIsBaseline:true,versionChanges:2,exactFamilyMatches:1,
+      realFixtureBytesHashBound:true,firstSnapshotIsBaseline:true,versionChanges:2,exactFamilyMatches:2,
+      explicitSharedSourceTargets:['capacity-rights','economy-flexible-compute'],
       unrelatedSameWordsRejected:true,canonicalOpportunityScope:true,opportunityEvidenceUnchanged:true,
       explicitAcknowledgmentRemovesMatch:true,acknowledgmentSurvivesRefresh:true,sourceHistoryExport:true});
   } finally { await page.close(); }
