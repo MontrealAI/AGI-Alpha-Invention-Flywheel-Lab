@@ -104,6 +104,31 @@ ASSETS += (
     'frontier-omega-alpha/foundry-ui.mjs',
     'frontier-omega-alpha/foundry-study.mjs',
 ) + DECISION_EDITION_ASSETS
+ECONOMIC_LAB_PAGES = tuple('frontier-omega-alpha/economic-lab/' + name for name in (
+    'asset-factory.html',
+    'asset-factory-fr.html',
+    'capital-release.html',
+    'capital-release-fr.html',
+))
+ECONOMIC_LAB_ASSETS = tuple('frontier-omega-alpha/economic-lab/' + name for name in (
+    'asset-factory.css',
+    'asset-factory.js',
+    'asset-factory-core.js',
+    'engine.js',
+    'LICENSE',
+    'NOTICE',
+    'ASSET-FACTORY-SOURCE.json',
+    'capital-release-core.js',
+    'capital-release-sample.js',
+    'capital-release-worker.js',
+    'capital-release.css',
+    'capital-release-words.js',
+    'capital-release-ui.js',
+    'CAPITAL-RELEASE-SOURCE.json',
+))
+PAGES += ECONOMIC_LAB_PAGES
+ASSETS += ECONOMIC_LAB_ASSETS
+ECONOMIC_LAB_FILES = ECONOMIC_LAB_PAGES + ECONOMIC_LAB_ASSETS
 FILES = PAPERS + PAGES + ASSETS + ('publication-manifest.json',)
 PUBLIC_SITE = 'https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/'
 EXTERNAL_RESEARCH_REFERENCES = frozenset({
@@ -409,7 +434,14 @@ def validate(source, *, staged=False):
                     'https://www.python.org/downloads/', PUBLIC_SITE + 'frontier-omega-alpha/#my-frontier',
                     PUBLIC_SITE + 'frontier-omega-alpha/fr.html#my-frontier',
                 )
-                if (not frontier_source and not companion_source and link not in EXTERNAL_RESEARCH_REFERENCES
+                economic_reference = name in ECONOMIC_LAB_PAGES and link in (
+                    'https://arxiv.org/html/2306.01711v3',
+                    'https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/',
+                    'https://www.driveworks.co.uk/solutions/design-automation/',
+                    'https://www.threekit.com/solutions/ai-visual-configurator',
+                    'https://www.mrpeasy.com/production-planning/',
+                )
+                if (not frontier_source and not companion_source and not economic_reference and link not in EXTERNAL_RESEARCH_REFERENCES
                         and (url.scheme != 'https' or url.netloc != 'github.com')):
                     raise ValueError(f'Unexpected external link: {link}')
                 continue

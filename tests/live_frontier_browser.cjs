@@ -34,6 +34,7 @@ async function publicAtlas(browser, language, width) {
     assert.ok(count >= 8);
     assert.equal(await page.locator('#member').isVisible(), false);
     assert.equal(await page.locator('#my-frontier').isVisible(), false);
+    if(await page.locator('#economic-discovery-lab').count()) assert.equal(await page.locator('#economic-discovery-lab').isVisible(), false);
     assert.equal(await page.locator('#double-flywheel').isVisible(), false);
     assert.equal(await page.locator('#mf-edition').isVisible(), false);
     assert.equal(await page.locator('#foundry-cascade-results').isVisible(), false);
@@ -496,6 +497,78 @@ async function ambitionInput(page) {
   if (!await input.isVisible()) await page.locator('#mission-revise').click();
   await input.waitFor({state:'visible'});
   return input;
+}
+
+
+async function economicLab(page, language, width) {
+  const lab = page.locator('#economic-discovery-lab');
+  // Legacy live revisions do not have the lab; every staged new release does.
+  const release = await (await page.request.get(base + 'atlas-release.json')).json();
+  if (!release.economic_lab_sha256) { assert.equal(await lab.count(),0); return; }
+  assert.equal(await lab.isVisible(),false);
+  await page.locator('#economic-lab-entry').click();
+  assert.equal(await lab.isVisible(),true);
+  assert.equal(await page.locator('#my-frontier').isVisible(),false);
+  assert.equal(await page.locator(':focus').getAttribute('id'),'economic-lab-title');
+  assert.equal(await page.locator('#possibility-shifts #economic-discovery-lab').count(),0);
+  const suffix=language==='fr'?'-fr':'';
+  const links=[['economic-asset-factory','asset-factory'+suffix+'.html'],['economic-capital-release','capital-release'+suffix+'.html']];
+  for(const [id,name] of links) assert.equal(await page.locator('#'+id).getAttribute('href'),'economic-lab/'+name);
+  // Exercise the actual linked pages, without leaving the member session.
+  const allowed=new URL(base).origin;
+  for (const [id,name] of links) {
+    const tool=await page.context().newPage();
+    const errors=[],outside=[];
+    tool.on('pageerror',e=>errors.push(e.message));
+    await tool.route('**/*',route=>{const url=new URL(route.request().url());if(!['http:','https:'].includes(url.protocol)||url.origin===allowed)return route.continue();outside.push(url.href);return route.abort();});
+    try{
+      const response=await tool.goto(base+'economic-lab/'+name);
+      assert.equal(response.status(),200);
+      await tool.setViewportSize(dimensions(width));
+      assert.equal(await tool.locator('html').getAttribute('lang'),language);
+      if(id==='economic-asset-factory'){
+        await tool.locator('#geometry svg').waitFor();
+        assert.equal(await tool.locator('#finish-day').textContent(),'5');
+        await tool.locator('#expand-capacity').click();
+        assert.equal(await tool.locator('#finish-day').textContent(),'3');
+        assert.equal(await tool.locator('#on-time').textContent(),'3 / 3');
+        const downloadPromise=tool.waitForEvent('download');await tool.locator('#export-design-app').click();
+        const download=await downloadPromise;assert.match(download.suggestedFilename(),/\.html$/i);
+      }else{
+        await tool.locator('#run-example').click();
+        await tool.locator('#result').waitFor({state:'visible'});
+        assert.equal(await tool.locator('#initial').textContent(),'54');
+        assert.equal(await tool.locator('#greedy').textContent(),'43');
+        assert.equal(await tool.locator('#candidate').textContent(),'40');
+        assert.match(await tool.locator('#proof').textContent(),/192/);
+        const dp=tool.waitForEvent('download');await tool.locator('#save-result').click();
+        const d=await dp;const receipt=JSON.parse(await readFile(await d.path(),'utf8'));
+        assert.equal(receipt.proof.minimum,40);
+        const option=receipt.output.successor.single_machine_outage_options[0];
+        await tool.locator('#machine').selectOption(String(option.unavailable));
+        assert.equal(await tool.locator('#save-option').isDisabled(),false);
+        // Independently authored new input, not another copy of Behnke46.
+        await tool.locator('#instance').setInputFiles({name:'fresh.fjs',mimeType:'text/plain',buffer:Buffer.from('2 2 2.0\n1 2 1 2 2 2\n1 2 1 2 2 2')});
+        await tool.locator('#schedule').setInputFiles({name:'fresh.sched',mimeType:'text/plain',buffer:Buffer.from('makespan 4\n0 0 0 0 2\n1 0 1 2 4')});
+        await tool.locator('#run-own').click();
+        await tool.waitForFunction(()=>document.getElementById('candidate').textContent==='1');
+        assert.equal(await tool.locator('#initial').textContent(),'2');
+        assert.equal(await tool.locator('#released').textContent(),'1');
+        assert.match(await tool.locator('#proof').textContent(),language==='fr'?/Aucun certificat/:/No independent/);
+        // Malformed duplicate operation must clear old results.
+        await tool.locator('#schedule').setInputFiles({name:'bad.sched',mimeType:'text/plain',buffer:Buffer.from('makespan 4\n0 0 0 0 2\n0 0 1 2 4')});
+        await tool.locator('#run-own').click();
+        await tool.waitForFunction(()=>/Duplicate schedule operation/.test(document.getElementById('status').textContent));
+        assert.equal(await tool.locator('#result').isVisible(),false);
+      }
+      assert.equal(await tool.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),true);
+      assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
+    }finally{await tool.close();}
+  }
+  await capture(page,language,width,'economic-discovery-lab');
+  await page.locator('#economic-discovery-lab a[href="#my-frontier"]').click();
+  assert.equal(await page.locator('#my-frontier').isVisible(),true);
+  checks.push({kind:'economic-discovery-lab',language,width,assetFactory:true,capitalRelease:true,localFiles:true,downloads:true,noOutsideNetwork:true});
 }
 
 async function memberWorkbench(page, language) {
@@ -1679,6 +1752,7 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('#my-intelligence').isVisible(), false);
     assert.equal(await page.locator(':focus').getAttribute('id'), 'mv-earlier-title');
     await page.locator('.mf-destinations a[href="#my-frontier"]').press('Enter');
+    await economicLab(page, language, width);
     await doubleFlywheel(page, language, width, false);
     await ownerConnectionJourney(page, language, width);
     if (width === (language === 'fr' ? 390 : 1440)) {
