@@ -92,6 +92,9 @@ const server = http.createServer((req,res) => {
     await page.locator('#reset-scenario').click();
     const recipePath=await saveDownload('download-recipe','ASSET-FACTORY-recipe.json');
     await page.locator('#import-recipe').setInputFiles(recipePath);
+    // File.text() completes asynchronously after the file-input event returns.
+    // Wait for the imported order before checking the completed interaction.
+    await page.locator('#order-rows tr').nth(3).waitFor();
     assert.equal(await page.locator('#order-rows tr').count(),4);
     checks.push('downloaded recipe imports as a real additional work order');
     await page.locator('#reset-scenario').click();
