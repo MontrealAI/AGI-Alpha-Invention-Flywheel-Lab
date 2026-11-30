@@ -1,7 +1,8 @@
+import {compareRelease, RELEASE_PASSPORT_ROWS} from '../docs/research/frontier-omega-alpha/economic-return-core.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {inspectReturn,prepareReturnedProposal} from '../docs/research/frontier-omega-alpha/economic-workspace.mjs';
-import {createDiscoveryOrigin,normalizeDiscoveryProposal,upsertDiscoveryProposal,createPortfolio,exportPortfolio,parsePortfolio} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-core.mjs';
+import {createDiscoveryOrigin,normalizeDiscoveryProposal,upsertDiscoveryProposal,createPortfolio,exportPortfolio,parsePortfolio,draftExperimentAcceptance} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-core.mjs';
 import {fingerprint} from '../docs/research/frontier-omega-alpha/outcome-receipt.mjs';
 
 const proposal={
@@ -93,4 +94,29 @@ test('ordinary prose remains research and UTF-8 resource limits do not manufactu
   assert.equal(inspectReturn(''),null);assert.equal(inspectReturn({opportunities:[proposal]}),null);
   assert.equal(inspectReturn('🧠'.repeat(8193)),null);
   assert.ok(inspectReturn('🧠'.repeat(8192)));
+});
+
+test('one complete unfenced opportunity packet after prose is recognized without promoting prose as evidence',()=>{
+ const raw='Here is the returned work.\n'+JSON.stringify({summary:'Source reported.',opportunities:[proposal],nextAction:'Test it.'},null,2)+'\nEnd.';
+ const result=inspectReturn(raw);assert.equal(result.opportunities[0].title,proposal.title);assert.equal(result.next,'Test it.');
+ const bad=inspectReturn(JSON.stringify({opportunities:[{...proposal,capabilities:['software']}]}));
+ assert.equal(bad.opportunities.length,0);assert.equal(bad.unretained[0].title,proposal.title);assert.ok(bad.issues[0].field.includes('capabilities'));
+});
+test('release passport rebases reported savings and applies both quality metrics',()=>{
+ const result=compareRelease(RELEASE_PASSPORT_ROWS,0);
+ assert.equal(result.testCount,3);assert.equal(result.adoption,'ABSTAIN');
+ assert.equal(result.rows[0].baseline.name,'Jev');assert.equal(result.rows[0].incrementalSaving,30.769231);
+ assert.equal(result.rows[2].selected.name,'AnyS1 cold');assert.equal(result.rows[2].secondaryDelta,-0.6);
+ assert.equal(result.rows[5].disposition,'KEEP_INCUMBENT');
+ const warm=result.rows.map(row=>row.warmVsCompiled);assert.equal(Math.min(...warm),28.571429);assert.equal(Math.max(...warm),43.181818);
+ assert.equal(compareRelease(RELEASE_PASSPORT_ROWS,2).testCount,6);
+ assert.throws(()=>compareRelease(RELEASE_PASSPORT_ROWS,-1),/RELEASE_INPUT/);
+ const bad=structuredClone(RELEASE_PASSPORT_ROWS);bad[0].candidates[0].saving=101;assert.throws(()=>compareRelease(bad),/RELEASE_MEASUREMENT/);
+});
+test('experiment acceptance preserves member criteria and proposes power-work acceptance',()=>{
+ assert.equal(draftExperimentAcceptance({discovery:{acceptance:'Exact agreed scope'}}),'Exact agreed scope');
+ const o={id:'economy-flexible-compute',decisiveExperiment:'Replay a curtailment'};
+ for(const lang of ['en','fr'])assert.ok(draftExperimentAcceptance(o,lang).length>100);
+ assert.match(draftExperimentAcceptance(o),/curtailment and restart/);
+ assert.equal(draftExperimentAcceptance({}), '');
 });
