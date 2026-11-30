@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {inspectReturn,prepareReturnedProposal} from '../docs/research/frontier-omega-alpha/economic-workspace.mjs';
+import {createDiscoveryOrigin,normalizeDiscoveryProposal,upsertDiscoveryProposal,createPortfolio,exportPortfolio,parsePortfolio} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-core.mjs';
+import {fingerprint} from '../docs/research/frontier-omega-alpha/outcome-receipt.mjs';
+
+const proposal={
+  title:'Construct a reusable, source-bound measurement',outcome:'Make a declared measurement attainable from authorized observations.',
+  beneficiary:'A laboratory with a defined measurement requirement.',arrangement:'Combine a calibrated observation with a bounded executable reconstruction and independent checks.',
+  constraint:'The available observation leaves some quantities underdetermined.',missingMeans:'A calibrated reconstruction interface.',
+  productiveMeans:'An instrument, its source observations, and original checks.',capturePath:'Retain the method and pursue a voluntary deployment agreement.',
+  frontierDependency:'A changed method may alter which requirements are attainable.',strongestAlternative:'Acquire another observation or use the strongest existing reconstruction package.',
+  decisiveExperiment:'Compare both complete alternatives against frozen held-out cases.',acceptance:'Match every supplied case and report unsupported quantities.',
+  nextPossibility:'Requalify the retained instrument for a different requirement.',exceptionalBecause:'The arrangement could make a formerly impractical measurement usable.',
+  assumptions:['Calibration transfers to the selected scope.'],participants:[{role:'Laboratory',contribution:'Authorized observations',outsideOption:'Acquire an additional observation',reasonToJoin:'Investigate a lower-friction measurement path'}],
+  limits:'The combined arrangement remains a hypothesis.',capabilities:['science','verification'],
+  sources:[{url:'https://example.org/primary?v=2',title:'Primary capability',version:'v2',sha256:'a'.repeat(64),publishedAt:'2026-11-30'}],
+};
+
+test('structured returns preserve full arrangements, source metadata and decisive next action',async()=>{
+  const raw=JSON.stringify({summary:'A proposed arrangement, not an observed advantage.',opportunities:[proposal],nextAction:'Acquire the authorized calibration fixture.'});
+  const result=inspectReturn(raw),card=result.opportunities[0];
+  assert.equal(result.opportunities.length,1);assert.equal(result.next,'Acquire the authorized calibration fixture.');assert.deepEqual(result.candidateIndices,[0]);
+  assert.equal(card.hypothesis,proposal.outcome);assert.equal(card.productiveAsset,proposal.productiveMeans);
+  for(const key of ['outcome','constraint','productiveMeans','capturePath','frontierDependency','strongestAlternative','decisiveExperiment','nextPossibility'])assert.equal(card[key],proposal[key]);
+  for(const key of ['beneficiary','arrangement','missingMeans','acceptance','exceptionalBecause','assumptions','participants','limits'])assert.deepEqual(card.discovery[key],proposal[key]);
+  assert.deepEqual(card.discovery.sourceReferences,proposal.sources);assert.deepEqual(card.sources,[proposal.sources[0].url]);
+  const origin=await createDiscoveryOrigin(raw,{candidateIndex:result.candidateIndices[0]});
+  const state=upsertDiscoveryProposal(createPortfolio(),card,{origin}),retained=state.opportunities[0];
+  assert.deepEqual(retained.discovery,card.discovery);assert.deepEqual(retained.origin,origin);assert.equal(retained.evidenceKind,'hypothesis');
+  assert.deepEqual(parsePortfolio(exportPortfolio(state)),state);
+});
+
+test('one fenced JSON return and a mission work fence preserve the same complete proposal',()=>{
+  const fenced='Here is the proposed arrangement.\n\n```json\n'+JSON.stringify({opportunities:[proposal],nextAction:'Compare the complete alternatives.'},null,2)+'\n```\n\nThe proposal needs a test.';
+  const direct=inspectReturn(fenced),nested=inspectReturn(JSON.stringify({work:fenced,verdict:'PASSED IN SCOPE'}));
+  assert.deepEqual(direct.opportunities,nested.opportunities);assert.equal(direct.next,nested.next);
+  assert.equal(direct.opportunities[0].discovery.acceptance,proposal.acceptance);
+  assert.equal(direct.opportunities[0].evidenceKind,'hypothesis');
+});
+
+test('explicit retention hashes the actual supplying report and snapshots context before awaiting',async()=>{
+  const missionId='01234567-89ab-4def-abcd-0123456789ab',raw=JSON.stringify({opportunities:[proposal]});
+  const context={missionId,missionRevision:2,runId:missionId+':3',requestId:'b'.repeat(64),reportSha256:'f'.repeat(64)};
+  const report={revision:2,runId:context.runId,requestId:context.requestId,work:'A short returned summary.',artifacts:[{kind:'assisted-original',content:raw}],sha256:'f'.repeat(64)};
+  const snapshot=structuredClone(report),candidate=structuredClone(proposal);
+  const pending=prepareReturnedProposal(raw,candidate,{originContext:context,originReport:report});
+  report.work='Changed after the call.';context.runId=missionId+':99';candidate.outcome='Changed after the call.';
+  const prepared=await pending;
+  assert.equal(prepared.outcome,proposal.outcome);assert.equal(prepared.origin.runId,snapshot.runId);
+  assert.equal(prepared.origin.reportSha256,await fingerprint(snapshot));assert.notEqual(prepared.origin.reportSha256,snapshot.sha256);
+  const secondReport={...snapshot,work:'A separately returned report, with the same proposed text.'};
+  const second=await prepareReturnedProposal(raw,proposal,{originContext:{missionId,missionRevision:2,runId:snapshot.runId,requestId:snapshot.requestId},originReport:secondReport});
+  assert.notEqual(prepared.id,second.id,'same text in a different actual report keeps a distinct source identity');
+  assert.equal((await prepareReturnedProposal(raw,proposal)).origin.reportSha256,null,'standalone pasted research does not invent a mission report');
+  const validContext={missionId,missionRevision:2,runId:snapshot.runId,requestId:snapshot.requestId};
+  await assert.rejects(prepareReturnedProposal(raw,proposal,{originContext:validContext,originReport:{...snapshot,runId:missionId+':4'}}),/REPORT_BINDING/);
+  await assert.rejects(prepareReturnedProposal(raw,proposal,{originContext:validContext,originReport:{...snapshot,artifacts:[]}}),/REPORT_TEXT/);
+  await assert.rejects(prepareReturnedProposal(raw,{...proposal,outcome:'An unrelated substituted claim.'}),/PROPOSAL_BINDING/);
+  await assert.rejects(prepareReturnedProposal(raw,proposal,{candidateIndex:1}),/PROPOSAL_BINDING/);
+});
+
+test('model-declared victories, links, origins and ownership never become retained authority',()=>{
+  const result=inspectReturn(JSON.stringify({opportunities:[{...proposal,id:'owned-asset',assetIds:['invented'],parentIds:['invented'],status:'retain',evidenceKind:'independent-review',origin:{verified:true},verdict:'PASSED IN SCOPE',profit:9000}]}));
+  const card=result.opportunities[0];assert.equal(card.id,undefined);assert.equal(card.origin,undefined);assert.equal(card.verdict,undefined);
+  assert.deepEqual(card.assetIds,[]);assert.deepEqual(card.parentIds,[]);assert.equal(card.evidenceKind,'hypothesis');assert.equal(card.status,'explore');
+  assert.deepEqual(inspectReturn(JSON.stringify({opportunities:[{title:'Candidate',hypothesis:'Test a useful method.',verdict:'PASSED IN SCOPE'}]})).opportunities,
+    [{title:'Candidate',hypothesis:'Test a useful method.',productiveAsset:''}]);
+});
+
+test('invalid complete proposals stay in the original response without becoming partial retained cards',()=>{
+  const invalid=[{...proposal,sources:[{url:'javascript:alert(1)'}]},{...proposal,acceptance:{approved:true}},{...proposal,title:'x'.repeat(161)},null];
+  const result=inspectReturn(JSON.stringify({opportunities:[...invalid,proposal]}));
+  assert.equal(result.opportunities.length,1);assert.deepEqual(result.candidateIndices,[4]);assert.equal(result.issues.length,invalid.length);
+  assert.equal(result.opportunities[0].title,proposal.title);
+  assert.equal(inspectReturn(JSON.stringify({opportunities:[{...proposal,strongestAlternative:'x'.repeat(2401)}]})).opportunities.length,0,'oversized comparison is not silently truncated');
+  assert.equal(inspectReturn(JSON.stringify({opportunities:{title:'Not an array'}})).opportunities.length,0);
+  assert.throws(()=>normalizeDiscoveryProposal({title:'A real title',outcome:'An outcome',sources:[{url:'https://name:secret@example.org'}]}),/URL/);
+});
+
+test('ambiguous multiple structured returns need review and candidate bounds are visible',()=>{
+  const block='```json\n'+JSON.stringify({opportunities:[proposal]})+'\n```';
+  const ambiguous=inspectReturn(block+'\n'+block);
+  assert.deepEqual(ambiguous.opportunities,[]);assert.equal(ambiguous.issues[0].reason,'AMBIGUOUS_STRUCTURED_RETURNS');
+  const small={title:'A useful direction',outcome:'A possible useful outcome.'};
+  const bounded=inspectReturn(JSON.stringify({opportunities:Array.from({length:17},()=>small)}));
+  assert.equal(bounded.opportunities.length,16);assert.equal(bounded.issues[0].reason,'CANDIDATE_LIMIT');
+});
+
+test('ordinary prose remains research and UTF-8 resource limits do not manufacture discoveries',()=>{
+  assert.equal(inspectReturn('Use the strongest existing method.').opportunities.length,0);
+  assert.equal(inspectReturn('Use the strongest existing method.').capacity,null);
+  assert.equal(inspectReturn(''),null);assert.equal(inspectReturn({opportunities:[proposal]}),null);
+  assert.equal(inspectReturn('🧠'.repeat(8193)),null);
+  assert.ok(inspectReturn('🧠'.repeat(8192)));
+});

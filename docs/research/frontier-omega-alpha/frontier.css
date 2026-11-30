@@ -1217,3 +1217,32 @@ body:has(#member:not([hidden]):not([data-public-view])) #main > :not(#member) { 
 @media(prefers-reduced-motion:no-preference){.omega-journeys article{transition:border-color .2s,box-shadow .2s;}.omega-journeys article:focus-within,.omega-journeys article:hover{border-color:#d1aa70;box-shadow:0 10px 30px #08040e66;}}
 
 .omega-discovery-lead{border-top:1px solid #795d56;padding-top:1.1rem;margin:1.6rem 0;line-height:1.7;color:#e1d2e8;}.omega-discovery-lead strong{color:#ffe1ad;}.omega-discovery-lead a{display:inline-block;color:#f3d09b;min-height:44px;padding-block:.5rem;}.omega-discovery-feature{border-color:#c4a16d;background:radial-gradient(ellipse at top right,#66422b44,transparent 65%),#1c1326;}
+
+/* Executable means: one readable contract, fresh evidence, deliberate succession. */
+.fi-workspace{margin-block:1.8rem;border:1px solid #be945e;border-radius:.75rem;background:linear-gradient(145deg,#22172c,#140e1c);padding:clamp(1rem,3vw,2rem);min-width:0;}
+.fi-workspace>h4{font:400 clamp(1.8rem,3vw,2.5rem)/1.16 var(--serif);color:#ffe2ae;margin:.5rem 0 1rem;overflow-wrap:anywhere;}
+.fi-workspace p{font-size:.9rem;line-height:1.7;color:#e5d6ed;}
+.fi-workspace form{display:grid;gap:1.1rem;}
+.fi-workspace .mv-actions{flex-wrap:wrap;}
+.fi-workspace .mv-actions button{white-space:normal;}
+.fi-workspace button:disabled{opacity:.55;cursor:default;}
+.fi-provenance{border-block:1px solid #60466f;padding-block:1rem;margin-block:1rem;}
+.fi-provenance summary{color:#f1d5aa;cursor:pointer;min-height:32px;}
+.fi-provenance .portfolio-field{margin-top:.8rem;}
+.fi-digest{overflow-wrap:anywhere;font-family:var(--mono,monospace);font-size:.75rem!important;}
+.fi-cases{min-width:0;border:1px solid #685178;border-radius:.5rem;padding:1rem;}
+.fi-cases legend{color:#f1d5aa;padding-inline:.4rem;font-size:.95rem;}
+.fi-case{padding-block:1rem;border-top:1px solid #4f3a5e;margin-top:1rem;}
+.fi-case h5{font:400 1.45rem/1.3 var(--serif);color:#f7dfba;margin:0 0 .7rem;}
+.fi-case h6{font-size:.8rem;color:#d6c0e4;margin:1rem 0 .5rem;}
+.fi-result{margin-top:1.4rem;padding:1rem;border:1px solid #795e87;border-radius:.5rem;background:#110c17;}
+.fi-result h5{font:400 1.6rem/1.3 var(--serif);color:#ffe2b2;margin:.5rem 0;}
+.fi-result[data-accepted=true]{border-color:#798c73;}
+.fi-result pre{font: .75rem/1.6 var(--mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere;max-height:32rem;overflow:auto;}
+.fi-result summary{color:#ead0ad;cursor:pointer;margin-block:1rem;}
+.fi-status{min-height:1.6em;color:#f4d4a4!important;}
+.fi-outputs{display:flex;flex-wrap:wrap;gap:1rem;margin-block:1.2rem;}
+.fi-outputs>div{min-width:7rem;padding:1rem;border:1px solid #695077;border-radius:.4rem;}
+.fi-outputs dt{font-size:.8rem;color:#d4bfdc;}
+.fi-outputs dd{margin:.35rem 0 0;font:400 1.8rem/1.2 var(--serif);color:#ffe2b2;overflow-wrap:anywhere;}
+@media(max-width:650px){.fi-workspace{padding:1rem;}.fi-cases{padding:.7rem;}.fi-workspace .entry-button{width:100%;}.fi-outputs>div{flex:1;}}

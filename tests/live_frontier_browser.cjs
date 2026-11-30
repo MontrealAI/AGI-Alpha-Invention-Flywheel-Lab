@@ -404,6 +404,9 @@ const terminalAssets = [
   'frontier-economy-editorial.mjs', 'frontier-economy.css',
   'opportunity-portfolio.mjs', 'opportunity-portfolio-core.mjs',
   'frontier-mission.mjs', 'frontier-mission-ui.mjs',
+  'frontier-retained-instruments.mjs', 'frontier-instrument-workspace.mjs', 'frontier-mission-instruments.mjs',
+  'frontier-artifact-exchange.mjs', 'foundry-core.mjs', 'harness-engine.js',
+  'outcome-receipt.mjs', 'economic-workspace.mjs',
   'experience-visuals/terminal-observatory.webp'
 ];
 const terminalStorage = 'frontier.terminal.watchlist.v1';
@@ -2627,6 +2630,221 @@ async function retainedInstrumentJourney(page, language, width) {
   checks.push({kind:'retained-instrument',language,width,sourceBinding:true,reopened:true,freshInput:true,sameInstrument:true});
 }
 
+function discoveryInstrumentFixture(language) {
+  const french=language==='fr';
+  const mission={
+    schema:'frontier/foundry-mission-v1',language,
+    objective:french?'Calculer la capacité utilisable après une réserve.':'Calculate usable capacity after a reserve.',
+    rule:french?'Soustraire la réserve de la capacité disponible; ne jamais retourner une capacité négative.':'Subtract the reserve from available capacity; never return a negative usable capacity.',
+    inputs:{available:'integer',reserved:'integer'},outputs:{usable:'integer'},
+    alternative:french?'Calcul arithmétique ordinaire sur les mêmes données; aucun avantage économique n’est présumé.':'Ordinary arithmetic on the same data; no economic advantage is assumed.',
+    acceptance:french?'Concordance exacte avec les références arithmétiques déclarées, y compris une réserve supérieure à la capacité.':'Exact agreement with the declared arithmetic references, including a reserve larger than capacity.',
+  };
+  const candidate=content('reserve-instrument.json',{
+    schema:'frontier/mission-instrument-candidate-v1',mission,
+    candidate:{name:french?'Capacité après réserve':'Capacity after reserve',inputs:['available','reserved'],
+      outputs:{usable:{op:'max',args:[0,{op:'sub',args:[{field:'available'},{field:'reserved'}]}]}}},
+  });
+  const confirmation={schema:'frontier/foundry-cases-v1',mission_sha256:fixtureDigest(mission),
+    reference:'Authored browser qualification: direct integer subtraction and zero floor, no model call.',
+    cases:[{input:{available:10,reserved:3},expected:{usable:7}},
+      {input:{available:2,reserved:5},expected:{usable:0}},
+      {input:{available:0,reserved:0},expected:{usable:0}}]};
+  const cases=content('reserve-confirmation.json',confirmation);
+  const source=content('reserve-source.json',{rows:[{available:12,reserved:4}]});
+  const fileHash=file=>createHash('sha256').update(file.buffer).digest('hex');
+  const batch=content('reserve-batch.json',{
+    schema:'frontier/mission-instrument-batch-v1',candidate_file_sha256:fileHash(candidate),
+    confirmation_file_sha256:fileHash(cases),sources:[{name:source.name,sha256:fileHash(source)}],
+    cases:[{id:'original-reserve',source:source.name,path:['rows','0']}],
+  });
+  const successor={...mission,
+    objective:french?'Vérifier une nouvelle livraison avec une autre réserve.':'Check a new delivery with a different reserve.',
+    acceptance:french?'La nouvelle entrée 21 moins 6 doit produire exactement 15.':'The fresh input 21 minus 6 must produce exactly 15.',
+  };
+  const inputs={available:21,reserved:6};
+  const suite=expected=>({schema:'frontier/foundry-cases-v1',mission_sha256:fixtureDigest(successor),
+    reference:'Authored independent successor arithmetic: 21 − 6 = 15.',
+    cases:[{input:inputs,expected:{usable:expected}}]});
+  return {mission,candidate,cases,source,batch,successor,inputs,suite,fileHash};
+}
+
+async function executableDiscoveryJourney(browser,language,width) {
+  const page=await browser.newPage({viewport:dimensions(width),reducedMotion:'reduce'});
+  const errors=[],unexpected=[],fixture=discoveryInstrumentFixture(language);
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{const url=new URL(request.url());if(request.method()==='POST'||(/^https?:$/u.test(url.protocol)&&url.origin!==new URL(base).origin))unexpected.push(request.url());});
+  const downloadJSON=async selector=>{const event=page.waitForEvent('download');await page.locator(selector).click();return JSON.parse(await readFile(await (await event).path(),'utf8'));};
+  const comparison=async accepted=>{
+    await page.locator('#instrument-run').click();
+    await page.waitForFunction(expected=>document.getElementById('instrument-result')?.dataset.accepted===String(expected)
+      &&document.getElementById('instrument-run')?.disabled===false,accepted);
+    return downloadJSON('#instrument-download-receipt');
+  };
+  const fillFresh=async parentId=>{
+    await page.locator('#instrument-opportunity').selectOption(parentId);
+    await page.locator('#instrument-title').fill(language==='fr'?'Suite de qualification du navigateur':'Browser qualification successor');
+    for(const [id,value]of [['objective',fixture.successor.objective],['rule',fixture.successor.rule],['acceptance',fixture.successor.acceptance],['alternative',fixture.successor.alternative],['reference',fixture.suite(15).reference]])await page.locator('#instrument-'+id).fill(value);
+    for(const [name,value]of Object.entries(fixture.inputs)){
+      await page.locator('#instrument-input-'+name).fill(String(value));
+      await page.locator('#instrument-case-input-'+name).fill(String(value));
+    }
+    await page.locator('#instrument-case-expected-usable').fill('15');
+  };
+  try {
+    await page.addInitScript(fakeWallet);
+    const response=await page.goto(base+(language==='fr'?'fr.html':''),{waitUntil:'networkidle'});assert.equal(response.status(),200);
+    const {release}=await terminalRelease(page);
+    assert.equal(await page.locator('#portfolio-instrument-workspace').isVisible(),false);
+    await page.locator('[data-connect="token"]').click();await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'economic-workspace');
+    await page.locator('#portfolio-new').click();
+    await page.locator('#portfolio-title').fill(language==='fr'?'Qualification de capacité réservée':'Reserve-capacity qualification');
+    await page.locator('#portfolio-outcome').fill(fixture.mission.objective);
+    await page.locator('#portfolio-productiveMeans').fill('Authored browser fixture: an executable integer instrument with independent ordinary-arithmetic cases.');
+    await page.locator('#portfolio-strongestAlternative').fill(fixture.mission.alternative);
+    await page.locator('#portfolio-decisiveExperiment').fill(fixture.mission.acceptance);
+    await page.locator('#portfolio-opportunity-save').click();
+    const initial=await portfolioDownload(page),parent=initial.opportunities.at(-1);
+    assert.equal(initial.focusOpportunityId,null,'capturing a candidate does not silently adopt it as the daily focus');
+    assert.equal(parent.evidenceKind,'hypothesis');
+
+    await destination(page,'my-frontier');
+    await page.locator('#goal-text').fill(fixture.mission.objective);await page.locator('#goal-submit').click();
+    await page.locator('#mission-prompt').waitFor({state:'visible'});
+    const files=page.locator('#mission-deliverables');if(!await files.evaluate(node=>node.open))await files.locator(':scope > summary').click();
+    const upload=page.locator('#mission-deliverable-import'),results=page.locator('#mission-instrument-list');
+    await upload.setInputFiles([fixture.candidate,fixture.cases,fixture.batch]);
+    await results.locator('li').filter({hasText:/exact source files|fichiers sources exacts/u}).first().waitFor();
+    assert.equal(await page.locator('[id^="mission-instrument-retain-"]').count(),0,'a missing bound source cannot become a retained instrument');
+    await upload.setInputFiles(fixture.source);
+    await results.locator('li').filter({hasText:'original-reserve · usable = 8'}).first().waitFor();
+    const executed=await downloadJSON('#mission-instrument-download');
+    assert.deepEqual(executed.results[0].results[0].output,{usable:8});
+    assert.equal(executed.results[0].comparison.matched,3);
+    await page.locator('#mission-instrument-retain-0').click();
+    await page.locator('#instrument-retain-opportunity').waitFor({state:'visible'});
+    await focusedBelowMemberBar(page,'#instrument-retain-title');
+    await page.locator('#instrument-retain-opportunity').selectOption(parent.id);
+    await page.locator('#instrument-retain-confirm').click();
+    await page.locator('#instrument-objective').waitFor({state:'visible'});
+    await focusedBelowMemberBar(page,'#instrument-objective');
+    const retained=await portfolioDownload(page),asset=retained.assets.find(row=>row.instrument);
+    assert.ok(asset);assert.equal(asset.instrument.schema,'frontier/retained-instrument-v1');
+    assert.deepEqual(asset.opportunityIds,[parent.id]);
+    assert.equal(asset.instrument.origin.runId,null,'imported executable files need no fictitious model report');
+    assert.equal(asset.instrument.origin.reportSha256,null);
+    assert.equal(asset.instrument.qualification.asset.comparison.matched,3);
+    assert.equal(retained.opportunities.find(row=>row.id===parent.id).evidenceKind,parent.evidenceKind);
+    assert.equal(retained.opportunities.find(row=>row.id===parent.id).status,parent.status);
+    assert.equal(retained.focusOpportunityId,null);
+    for(const expected of [fixture.candidate,fixture.cases,fixture.source,fixture.batch]){
+      const actual=asset.instrument.files.find(row=>row.name===expected.name);assert.ok(actual);
+      assert.equal(actual.content,expected.buffer.toString('utf8'));assert.equal(actual.sha256,fixture.fileHash(expected));
+    }
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),portfolioStorage),null,'retention is not silent device persistence');
+    await portfolioImport(page,retained,'retained-instrument-roundtrip.json');
+    assert.deepEqual(await portfolioDownload(page),retained);
+    const tampered=structuredClone(retained);
+    tampered.assets.find(row=>row.id===asset.id).instrument.files.find(row=>row.name===fixture.source.name).content='{"rows":[{"available":13,"reserved":4}]}';
+    await page.locator('#portfolio-file').setInputFiles(content('tampered-instrument.json',tampered));
+    await page.waitForFunction(()=>/unchanged|inchangé/u.test(document.getElementById('portfolio-status')?.textContent||''));
+    assert.equal(await page.locator('#portfolio-import-confirm').isVisible(),false);
+    assert.deepEqual(await portfolioDownload(page),retained,'a failed artifact import must preserve the current portfolio');
+    await page.locator('#portfolio-tab-means').click();await page.locator('#portfolio-instrument-open-'+asset.id).click();
+    await focusedBelowMemberBar(page,'#instrument-objective');await fillFresh(parent.id);
+    const firstPass=await comparison(true);
+    assert.equal(firstPass.disposition,'EXECUTED_QUALIFIED');assert.deepEqual(firstPass.output,{usable:15});
+    assert.equal(firstPass.relation,'new-contract-requalification');assert.equal(firstPass.original.comparison.total,3);
+    const afterPass=await portfolioDownload(page),firstExperiment=afterPass.experiments.at(-1);
+    assert.deepEqual(JSON.parse(firstExperiment.protocol).confirmation.cases[0].expected,{usable:15});
+    assert.deepEqual(JSON.parse(firstExperiment.results[0].observation).receipt,firstPass);
+    await page.locator('#instrument-case-expected-usable').fill('16');
+    assert.equal(await page.locator('#instrument-retain-successor').isDisabled(),true,'editing a supplied expectation invalidates the earlier eligible descendant');
+    const failed=await comparison(false);
+    assert.equal(failed.disposition,'EXECUTED_UNQUALIFIED');assert.equal(failed.descendantSha256,null);
+    assert.deepEqual(failed.output,{usable:15});assert.deepEqual(failed.checks[0].expected,{usable:16});
+    assert.equal(failed.checks[0].matches,false);assert.equal(await page.locator('#instrument-retain-successor').isDisabled(),true);
+    const afterFailure=await portfolioDownload(page),failedExperiment=afterFailure.experiments.at(-1);
+    assert.deepEqual(afterFailure.experiments.find(row=>row.id===firstExperiment.id),firstExperiment);
+    assert.equal(failedExperiment.results[0].outcome,'challenged');
+    assert.deepEqual(JSON.parse(failedExperiment.protocol).confirmation.cases[0].expected,{usable:16});
+    assert.deepEqual(JSON.parse(failedExperiment.results[0].observation).receipt,failed);
+    await capture(page,language,width,'discovery-cycle-failed-comparison');
+    await page.locator('#instrument-case-expected-usable').fill('15');
+    const qualified=await comparison(true);assert.deepEqual(qualified.output,{usable:15});
+    await page.locator('#instrument-retain-successor').click();
+    await page.waitForFunction(()=>document.getElementById('instrument-run')?.disabled===true
+      &&/Successor and|Suite et/u.test(document.getElementById('portfolio-status')?.textContent||''));
+    const complete=await portfolioDownload(page),successor=complete.opportunities.at(-1),descendant=complete.assets.at(-1);
+    assert.deepEqual(successor.parentIds,[parent.id]);assert.equal(successor.evidenceKind,'hypothesis');
+    assert.equal(descendant.instrument.origin.parentSha256,asset.instrument.sha256);
+    assert.equal(descendant.instrument.sha256,qualified.descendantSha256);
+    assert.equal(descendant.instrument.qualification.asset.mission_sha256,fixtureDigest(fixture.successor));
+    assert.ok(descendant.opportunityIds.includes(successor.id));
+    assert.equal(complete.experiments.length,initial.experiments.length+3);
+    assert.deepEqual(complete.experiments.find(row=>row.id===failedExperiment.id),failedExperiment,'a later success must not rewrite the failed comparison');
+    assert.deepEqual(complete.assets.find(row=>row.id===asset.id),asset,'fresh qualification preserves the original instrument');
+    assert.equal(complete.focusOpportunityId,null);
+    await page.locator('#instrument-next-discovery').click();
+    await focusedBelowMemberBar(page,'#portfolio-brief');
+    const prompt=await page.locator('#portfolio-brief').inputValue(),context=JSON.parse(prompt.slice(prompt.indexOf('\n\n{')+2));
+    assert.deepEqual(context.opportunities.map(row=>row.id),[successor.id]);
+    assert.ok(context.retainedMeans.some(row=>row.instrument?.sha256===descendant.instrument.sha256));
+    assert.ok(context.retainedMeans.filter(row=>row.instrument).every(row=>row.instrument.fileContentsShared===false));
+    const inherited=context.inheritedExperience.experience;
+    assert.equal(inherited.observationCount,3);
+    assert.ok(inherited.experiments.some(row=>row.id===failedExperiment.id&&row.results.some(result=>result.outcome==='challenged')),
+      'the next discovery must carry adverse experience from the actual parent comparison');
+    assert.equal((await portfolioDownload(page)).focusOpportunityId,null,'selecting discovery context is not a silent daily-focus mutation');
+    await page.locator('#portfolio-save-device').click();
+    assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),portfolioStorage),complete);
+    await capture(page,language,width,'discovery-cycle-successor-context');
+
+    let staleReplayStopped=false,staleReplacementStopped=false;
+    if(language==='en'&&width===1440){
+      const holdReplay=async()=>{await page.evaluate(()=>{
+        const original=crypto.subtle.digest.bind(crypto.subtle);let held=false;
+        window.discoveryDigestOriginal=original;window.discoveryDigestHeld=false;
+        crypto.subtle.digest=function(algorithm,bytes){
+          const text=new TextDecoder().decode(bytes);
+          if(!held&&text.includes('"schema":"frontier/retained-instrument-v1"')){
+            held=true;window.discoveryDigestHeld=true;
+            return new Promise((resolve,reject)=>{window.releaseDiscoveryDigest=()=>original(algorithm,bytes).then(resolve,reject);});
+          }
+          return original(algorithm,bytes);
+        };
+      });await page.locator('#instrument-run').click();await page.waitForFunction(()=>window.discoveryDigestHeld===true);};
+      const releaseReplay=()=>page.evaluate(async()=>{const release=window.releaseDiscoveryDigest;crypto.subtle.digest=window.discoveryDigestOriginal;await release();});
+      await page.locator('#portfolio-tab-means').click();await page.locator('#portfolio-instrument-open-'+asset.id).click();await fillFresh(parent.id);
+      await holdReplay();await portfolioImport(page,complete,'replacement-during-instrument-replay.json');await releaseReplay();
+      assert.equal(await page.locator('#portfolio-instrument-workspace').isVisible(),false);
+      assert.deepEqual(await portfolioDownload(page),complete,'confirmed replacement invalidates an old replay even when asset IDs and hashes are unchanged');
+      staleReplacementStopped=true;
+      await page.locator('#portfolio-tab-means').click();await page.locator('#portfolio-instrument-open-'+asset.id).click();await fillFresh(parent.id);await holdReplay();
+      await page.locator('#lock').click();await page.locator('#member').waitFor({state:'hidden'});
+      await releaseReplay();
+      staleReplayStopped=true;
+    }else{await page.locator('#lock').click();await page.locator('#member').waitFor({state:'hidden'});}
+    assert.equal(await page.locator('#opportunity-portfolio').textContent(),'');
+    assert.equal((await page.locator('#frontier-preview').textContent()).includes(parent.title),false);
+    await page.locator('[data-connect="token"]').click();await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'economic-workspace');
+    assert.equal((await portfolioDownload(page)).assets.some(row=>row.instrument),false);
+    await page.locator('#portfolio-restore').click();await page.locator('#portfolio-import-confirm').click();
+    assert.deepEqual(await portfolioDownload(page),complete,'only explicit restore reopens retained work; an old async replay adds nothing');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+    checks.push({kind:'executable-discovery-cycle',language,viewport:width,sourceCommit:release.source_commit,
+      qualificationInput:'authored independent arithmetic; no model or novelty claim',releaseAssetsMatched:true,
+      sourceMissingRefused:true,actualOriginalOutput:8,originalCases:3,canonicalRetention:true,actualBytesRoundTrip:true,
+      tamperedImportRefused:true,newContractOutput:15,failedExpectation:16,failedReceiptRetained:true,
+      editInvalidatesQualification:true,qualifiedSuccessor:true,originalEvidencePreserved:true,
+      nextDiscoveryIncludesAdverseExperience:true,explicitFocusPreserved:true,explicitSaveRestore:true,
+      noExternalDispatch:true,lockClearsPrivateWork:true,staleReplayStopped,staleReplacementStopped});
+  }finally{await page.close();}
+}
+
 async function pairedRevisionJourney(browser, language) {
   const page = await browser.newPage({viewport:dimensions(1440)});
   try {
@@ -3831,13 +4049,16 @@ async function walletPaths(browser, language, width) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.FRONTIER_CHROME ?? '/usr/bin/google-chrome' });
   try {
-    if (process.argv.includes('--connection-discovery-only')) {
+    if (process.argv.includes('--discovery-cycle-only')) {
+      for (const language of ['en','fr']) for (const width of [1440,390]) await executableDiscoveryJourney(browser,language,width);
+    } else if (process.argv.includes('--connection-discovery-only')) {
       await connectionDiscoveryOnly(browser);
     } else if (process.argv.includes('--terminal-only')) {
       for (const language of ['en','fr']) for (const width of [1440,390]) {
         await morningJourney(browser,language,width);
         await terminalJourney(browser,language,width);
         await futureEconomyUI(browser,language,width);
+        await executableDiscoveryJourney(browser,language,width);
       }
       await terminalSourceRecovery(browser);
       await futureEconomySourceVersion(browser);
@@ -3848,6 +4069,7 @@ async function walletPaths(browser, language, width) {
         await morningJourney(browser, language, width);
         await terminalJourney(browser, language, width);
         await futureEconomyUI(browser, language, width);
+        await executableDiscoveryJourney(browser, language, width);
         await walletPaths(browser, language, width);
       }
       await compactPublicEntrance(browser, language);
@@ -3856,7 +4078,7 @@ async function walletPaths(browser, language, width) {
       await revokedSourceRetry(browser, language);
       await pairedStatusRecovery(browser, language);
     }
-    if(!process.argv.includes('--terminal-only')&&!process.argv.includes('--connection-discovery-only')) {
+    if(!process.argv.includes('--terminal-only')&&!process.argv.includes('--connection-discovery-only')&&!process.argv.includes('--discovery-cycle-only')) {
       await terminalSourceRecovery(browser);
       await futureEconomySourceVersion(browser);
     }
