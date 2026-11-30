@@ -4305,6 +4305,12 @@ async function intelligenceConnectionJourney(browser,language,width){
     assert.equal(entrance.status(),200);
     await page.locator('[data-connect="token"]').click();
     await page.locator('#member').waitFor({state:'visible'});
+    await page.locator('#morning-discover-local').waitFor({state:'visible'});
+    await page.locator('#morning-discover-local').click();
+    await page.waitForFunction(()=>document.getElementById('mission-ambition-full')?.textContent.includes('FRONTIER_NATIVE_DISCOVERY_ARTIFACT_V1'));
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(),true,'One gesture from Today must open a native local discovery');
+    assert.ok((await page.locator('#mission-ambition').innerText()).length<100,'The generated research context is not the user-facing ambition');
+    assert.deepEqual(outgoing,[],'No unapproved request is sent before a companion is paired');
     await destination(page,'my-intelligence');
     const href=language==='fr'?'connect-intelligence-fr.html':'connect-intelligence.html';
     assert.equal(await page.locator('#frontier-independent-title').count(),1);
@@ -4331,7 +4337,7 @@ async function intelligenceConnectionJourney(browser,language,width){
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
     assert.deepEqual(errors,[]);
     checks.push({kind:'intelligence-connection',language,viewport:width,guidePublished:true,repositoryMarketplace:true,
-      localDiscoveryExplicitGesture:true,manualTransportNotRequired:true,localCompanionNotInvented:true,
+      localDiscoveryExplicitGesture:true,morningDirectDiscovery:true,manualTransportNotRequired:true,localCompanionNotInvented:true,
       publicPrivateBoundary:true,noNetworkPost:true,clearOnLock:true,
       scope:'Fixture verifies entry and safe setup only; no authenticated local model, proprietary data or economic result is claimed'});
   }finally{await page.close();}
