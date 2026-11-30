@@ -4277,6 +4277,66 @@ async function walletPaths(browser, language, width) {
   }
 }
 
+/** Test the actual staged EN/FR member journey without any credentials,
+ * model request, remote endpoint or real wallet. */
+async function intelligenceConnectionJourney(browser,language,width){
+  const page=await browser.newPage({viewport:dimensions(width),reducedMotion:'reduce'});
+  const errors=[],outgoing=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{
+    const url=new URL(request.url());
+    if(request.method()==='POST'||url.origin!==new URL(base).origin)outgoing.push(request.url());
+  });
+  try{
+    await page.addInitScript(fakeWallet);
+    const guide=language==='fr'?'connect-intelligence-fr.html':'connect-intelligence.html';
+    const intro=await page.goto(base+guide,{waitUntil:'networkidle'});
+    assert.equal(intro.status(),200,'The bilingual intelligence guide is an actual published page');
+    assert.equal(await page.locator('html').getAttribute('lang'),language);
+    assert.equal(await page.locator('#main').count(),1);
+    const actualCommand=await page.locator('#marketplace pre code').first().innerText();
+    assert.ok(actualCommand.includes('codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab'));
+    assert.ok(actualCommand.includes('--ref frontier/integrated-product-20261130'));
+    assert.ok((await page.locator('#chatgpt').innerText()).includes('https://mcp.montreal.ai/mcp'),'Proposed endpoint must be labeled rather than silently used');
+    assert.equal(await page.locator('a[href^="https://mcp.montreal.ai/"]').count(),0,'A hypothetical server is never an active connection link');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
+    await capture(page,language,width,'intelligence-connection-guide');
+    const entrance=await page.goto(base+(language==='fr'?'fr.html':''),{waitUntil:'networkidle'});
+    assert.equal(entrance.status(),200);
+    await page.locator('[data-connect="token"]').click();
+    await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'my-intelligence');
+    const href=language==='fr'?'connect-intelligence-fr.html':'connect-intelligence.html';
+    assert.equal(await page.locator('#frontier-independent-title').count(),1);
+    assert.equal(await page.locator('#my-intelligence a[href="'+href+'#marketplace"]').count(),1);
+    assert.equal(await page.locator('#my-intelligence a[href="'+href+'#chatgpt"]').count(),1);
+    await destination(page,'economic-workspace');
+    await page.locator('#portfolio-discover').click();
+    assert.equal(await page.locator('#portfolio-run-local-discovery').isVisible(),true);
+    const brief=await page.locator('#portfolio-brief').inputValue();
+    assert.match(brief,/^FRONTIER Ω —/u);
+    await page.locator('#portfolio-run-local-discovery').click();
+    await page.waitForFunction(()=>document.getElementById('mission-ambition-full')?.textContent.includes('FRONTIER_NATIVE_DISCOVERY_ARTIFACT_V1'));
+    const display=await page.locator('#mission-ambition').innerText();
+    assert.ok(display.length<100,'The discovery task summary must not expose its serialized context');
+    assert.ok(!display.includes('SQLite'));
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(),true);
+    assert.ok((await page.locator('#intelligence-route-status').textContent()).trim().length>0,'A missing local companion must lead to an actionable setup, not silent failure');
+    assert.equal(await page.locator('#mission-execution').getAttribute('data-state'),null,'No model run should be invented before local pairing');
+    assert.deepEqual(outgoing,[],'The first local discovery gesture never sends an unauthorized request');
+    await capture(page,language,width,'intelligence-local-first-use');
+    await page.locator('#lock').click();
+    await page.locator('#member').waitFor({state:'hidden'});
+    assert.equal(await page.locator('#execution-discovery-delivery').textContent(),'');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
+    assert.deepEqual(errors,[]);
+    checks.push({kind:'intelligence-connection',language,viewport:width,guidePublished:true,repositoryMarketplace:true,
+      localDiscoveryExplicitGesture:true,manualTransportNotRequired:true,localCompanionNotInvented:true,
+      publicPrivateBoundary:true,noNetworkPost:true,clearOnLock:true,
+      scope:'Fixture verifies entry and safe setup only; no authenticated local model, proprietary data or economic result is claimed'});
+  }finally{await page.close();}
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.FRONTIER_CHROME ?? '/usr/bin/google-chrome' });
   try {
@@ -4293,6 +4353,7 @@ async function walletPaths(browser, language, width) {
         await terminalJourney(browser,language,width);
         await futureEconomyUI(browser,language,width);
         await executableDiscoveryJourney(browser,language,width);
+        await intelligenceConnectionJourney(browser,language,width);
       }
       await terminalSourceRecovery(browser);
       await futureEconomySourceVersion(browser);
@@ -4305,6 +4366,7 @@ async function walletPaths(browser, language, width) {
         await terminalJourney(browser, language, width);
         await futureEconomyUI(browser, language, width);
         await executableDiscoveryJourney(browser, language, width);
+        await intelligenceConnectionJourney(browser,language,width);
         await walletPaths(browser, language, width);
       }
       await compactPublicEntrance(browser, language);
