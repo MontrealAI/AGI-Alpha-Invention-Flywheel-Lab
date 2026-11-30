@@ -53,8 +53,8 @@ export function missionDisplayText(value,lang='en'){
   const labels={discovery:['Discover the next productive possibility','Découvrir la prochaine possibilité productive'],investigation:['Develop the selected economic opportunity','Développer la possibilité économique choisie'],challenge:['Compare competing economic opportunities','Comparer les possibilités économiques concurrentes']};
   return {summary:labels[kind][lang==='fr'?1:0],full:raw};
  }
- const characters=Array.from(raw.trim());
- return characters.length>360?{summary:characters.slice(0,357).join('').trimEnd()+'…',full:raw}:{summary:raw,full:''};
+ // Only generated briefs are collapsed. Preserve ordinary member-authored ambitions exactly.
+ return {summary:raw,full:''};
 }
 export function rankOpportunities(records, goal) {
   if(portfolioBriefKind(goal.text))return [];
