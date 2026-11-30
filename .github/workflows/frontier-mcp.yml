@@ -34,6 +34,12 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Qualify both MCP transports and evidence gates
         run: npm test
+      - name: Resolve canonical HARNESS source pin
+        run: |
+          pin="$(sed -n "s/^HARNESS_PIN = '\([a-f0-9]\{40\}\)'$/\1/p" ../../scripts/frontier_member_value.py)"
+          test "${#pin}" -eq 40
+          git cat-file -e "$pin:products/alpha-genesis-harness/app/engine.js" || git fetch --no-tags --depth=1 origin "$pin"
+          git cat-file -e "$pin:products/alpha-genesis-harness/app/engine.js"
       - name: Build independent desktop marketplace
         run: npm run package:plugin
       - name: Qualify packaged server
