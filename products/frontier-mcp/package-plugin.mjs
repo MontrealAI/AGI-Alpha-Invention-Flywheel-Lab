@@ -16,11 +16,11 @@ await build({entryPoints:[path.join(root,'server.mjs')],outfile:path.join(runtim
 // derived from the qualified checkout; no package installation at plugin launch.
 const pkg=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
 const lock=JSON.parse(await readFile(path.join(root,'package-lock.json'),'utf8'));
-delete pkg.devDependencies;delete pkg.scripts;
+// Keep the manifest and lockfile consistent; npm ci --omit=dev excludes development packages.
 await writeFile(path.join(runtime,'package.json'),JSON.stringify(pkg,null,2)+'\n');
 await writeFile(path.join(runtime,'package-lock.json'),JSON.stringify(lock,null,2)+'\n');
 execFileSync(process.platform==='win32'?'npm.cmd':'npm',['ci','--omit=dev','--ignore-scripts','--no-audit','--no-fund'],{cwd:runtime,stdio:'inherit'});
-await writeFile(path.join(dist,'.agents','plugins','marketplace.json'),JSON.stringify({name:'montreal-ai-frontier',interface:{displayName:'MONTREAL.AI — Independent plugins'},plugins:[{name:'frontier-omega',source:{source:'local',path:'./plugins/frontier-omega'},policy:{installation:'AVAILABLE'},category:'Productivity'}]},null,2)+'\n');
+await writeFile(path.join(dist,'.agents','plugins','marketplace.json'),JSON.stringify({name:'montreal-ai-frontier',interface:{displayName:'MONTREAL.AI — Independent Plugin Marketplace'},plugins:[{name:'frontier-omega',source:{source:'local',path:'./plugins/frontier-omega'},policy:{installation:'AVAILABLE',authentication:'ON_INSTALL'},category:'Productivity'}]},null,2)+'\n');
 await cp(path.join(root,'README.md'),path.join(dist,'README.md'));
 await stat(path.join(runtime,'index.mjs'));
 console.log('Desktop marketplace staged at '+dist);
