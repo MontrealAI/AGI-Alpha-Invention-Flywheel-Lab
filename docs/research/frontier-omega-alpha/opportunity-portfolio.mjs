@@ -155,6 +155,13 @@ export function setupOpportunityPortfolio(member) {
     briefPanel.append(n('h4',t('Your next investigation','Votre prochaine investigation')),n('p',t('Review this brief, then choose your intelligence in My Frontier. It includes the selected opportunity, retained means and earlier judgments.','Relisez cette consigne, puis choisissez votre intelligence dans My Frontier. Elle comprend la piste choisie, les moyens conservés et les jugements précédents.')));
     const sourceSummary=n('section',undefined,'portfolio-discovery-sources');sourceSummary.id='portfolio-discovery-sources';sourceSummary.hidden=true;briefPanel.append(sourceSummary);
     const briefInput=field(briefPanel,'portfolio-brief',t('Investigation brief','Consigne d’investigation'),{area:true,max:24576});briefInput.readOnly=true;briefInput.rows=12;
+    const runDiscovery=button(t('Run discovery locally','Lancer la découverte locale'),'portfolio-run-local-discovery',()=>{
+      if(!active()||!brief)return;
+      const accepted=window.dispatchEvent(new CustomEvent('frontier:run-local-discovery',{cancelable:true,detail:{prompt:brief}}));
+      if(!accepted)tell(t('Finish or pause current work and remove unrelated mission attachments before starting local discovery. The selected brief remains available.','Terminez ou mettez en pause le travail actuel et retirez les pièces jointes non liées avant de lancer la découverte locale. La consigne sélectionnée reste disponible.'));
+    },'entry-button');
+    runDiscovery.hidden=true;
+    briefPanel.append(runDiscovery);
     briefPanel.append(actions(button(t('Use My Frontier','Utiliser My Frontier'),'portfolio-use-frontier',()=>{window.dispatchEvent(new CustomEvent('frontier:portfolio-investigate',{detail:{prompt:brief}}));},'entry-button'),
       button(t('Copy brief','Copier la consigne'),'portfolio-copy-brief',async()=>{const token=epoch;try{await navigator.clipboard.writeText(brief);if(active()&&token===epoch)tell(t('Investigation brief copied.','Consigne copiée.'));}catch{if(active()&&token===epoch){briefInput.focus();briefInput.select();tell(t('Brief selected. Use your browser’s Copy command.','Consigne sélectionnée. Utilisez la commande Copier du navigateur.'));}}}),
       button(t('Download brief','Télécharger la consigne'),'portfolio-download-brief',()=>saveText(brief,'FRONTIER-OMEGA-investigation.txt','text/plain'))));root.append(briefPanel);
@@ -166,12 +173,13 @@ export function setupOpportunityPortfolio(member) {
       n('p',t('Import replaces the open portfolio. Labels and judgments remain the author’s records; importing does not verify them.','L’importation remplace le portefeuille ouvert. Étiquettes et jugements restent les déclarations de leur auteur; l’importation ne les vérifie pas.')),
       actions(button(t('Use this portfolio','Utiliser ce portefeuille'),'portfolio-import-confirm',()=>{if(!pendingImport)return;const next=pendingImport;pendingImport=undefined;missionReturns.clear();clearDrafts();editing=editingAsset=undefined;selected=next.opportunities[0]?.id;brief='';change(next,t('Portfolio restored for your review.','Portefeuille restauré pour examen.'));el.hidden=true;}),button(t('Cancel','Annuler'),'portfolio-import-cancel',()=>{importSerial++;pendingImport=undefined;el.hidden=true;})));el.scrollIntoView({block:'nearest'});
   }
-  function showBrief(text){brief=text;const el=by('portfolio-brief-panel');by('portfolio-brief').value=text;const sources=by('portfolio-discovery-sources');sources.replaceChildren();sources.hidden=true;el.hidden=false;el.scrollIntoView({block:'start'});by('portfolio-brief').focus({preventScroll:true});}
+  function showBrief(text){brief=text;by('portfolio-run-local-discovery').hidden=true;const el=by('portfolio-brief-panel');by('portfolio-brief').value=text;const sources=by('portfolio-discovery-sources');sources.replaceChildren();sources.hidden=true;el.hidden=false;el.scrollIntoView({block:'start'});by('portfolio-brief').focus({preventScroll:true});}
   function investigate(id){showBrief(buildInvestigationPrompt(state,id,{lang}));}
   function discover({opportunityId,scope='focus',sourceContext=[],sourceCoverage}={}){
     if(!active())return;
     const context=opportunityId?setPortfolioFocus(state,opportunityId):state;
     showBrief(buildDiscoveryPrompt(context,{lang,scope,sourceContext,...(sourceCoverage===undefined?{}:{sourceCoverage})}));
+    by('portfolio-run-local-discovery').hidden=false;
     const sources=by('portfolio-discovery-sources');
     if(sourceContext.length||sourceCoverage){sources.hidden=false;sources.append(n('h5',sourceContext.length?t('The evidence you selected','Les preuves que vous avez choisies'):t('Discover from your current context','Découvrir à partir du contexte actuel')));
       sources.append(n('p',scope==='portfolio'?t('Your open portfolio is included because you chose it explicitly.','Votre portefeuille ouvert est inclus à votre demande explicite.'):context.focusOpportunityId?t('Includes your chosen focus and its linked experience. Other private opportunities are omitted.','Inclut votre priorité choisie et son expérience liée. Les autres pistes privées sont omises.'):t('No daily focus selected. No private portfolio records are included.','Aucune priorité du jour sélectionnée. Aucun élément privé du portefeuille n’est inclus.')));
