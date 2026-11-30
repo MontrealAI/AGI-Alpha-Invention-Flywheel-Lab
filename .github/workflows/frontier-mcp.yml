@@ -3,12 +3,16 @@ on:
   pull_request:
     paths:
       - 'products/frontier-mcp/**'
+      - 'plugins/frontier-omega/**'
+      - '.agents/plugins/marketplace.json'
       - '.github/workflows/frontier-mcp.yml'
       - 'docs/research/frontier-omega-alpha/**'
   push:
     branches: [main]
     paths:
       - 'products/frontier-mcp/**'
+      - 'plugins/frontier-omega/**'
+      - '.agents/plugins/marketplace.json'
       - '.github/workflows/frontier-mcp.yml'
       - 'docs/research/frontier-omega-alpha/**'
   workflow_dispatch:
