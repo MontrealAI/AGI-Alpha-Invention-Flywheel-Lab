@@ -4,7 +4,7 @@ import {buildMorningBrief, buildOpportunityWire, exportMorningBrief} from './fro
 import {economyEdition} from './frontier-economy-editorial.mjs';
 import {captureEconomy, recordRevisitSignals} from './frontier-economy-core.mjs';
 import {captureOpportunity, localized, safeSourceURL, safeInstrumentURL} from './frontier-terminal-core.mjs';
-import {linkedAssets} from './opportunity-portfolio-core.mjs';
+import {linkedAssets,buildDiscoveryPrompt} from './opportunity-portfolio-core.mjs';
 import {buildSourceDiscoveryContext, MAX_DISCOVERY_SOURCES} from './frontier-source-discovery.mjs';
 
 /** The member's morning opening. All durable private state belongs to Portfolio Ω. */
@@ -53,6 +53,21 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
     }
   }
 
+  function discoverLocally(){
+    if(!brief||!active())return;
+    // The member explicitly selects this operation. Carry only the selected
+    // public source changes and the chosen portfolio focus, never all private
+    // work or an invented fresh capability observation.
+    const snapshot=getSnapshot(),state=portfolio.read();
+    const selected=brief.updates.filter(update=>discoverySources.has(update.id));
+    const context=selected.length
+      ? buildSourceDiscoveryContext({snapshot:snapshot.discoverySnapshot,updates:selected,coverage:brief.coverage,window:brief.window,refreshFailed:!!snapshot.feedError})
+      : {};
+    const prompt=buildDiscoveryPrompt(state,{lang,scope:'focus',...context});
+    const started=window.dispatchEvent(new CustomEvent('frontier:run-local-discovery',{cancelable:true,detail:{prompt}}));
+    if(!started)tell(t('Complete the current operation or its setup before starting another discovery. Your chosen source context remains here.','Terminez le travail ou sa configuration en cours avant de lancer une autre découverte. Vos sources sélectionnées restent ici.'));
+  }
+
   function renderLead(parent,state,focus,row) {
     const card=n('article',undefined,'fm-lead');card.id='morning-lead';
     const id=focus?focus.id:row?.opportunityId||row?.id||'';card.dataset.opportunityId=id;if(!focus&&row?.ingredients)card.dataset.constructionId=row.id;
@@ -68,6 +83,7 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
     const sources=n('div',undefined,'fm-source-links');for(const s of focus?focus.sources:row?.sources||[row?.source,...(row?.additionalSources||[])])sourceLink(sources,s);evidence.append(sources);card.append(evidence);
     const actions=n('div',undefined,'fm-inline-actions');
     if(!focus)actions.append(button(t('Make this my focus','En faire ma priorité'),'morning-adopt-focus',()=>{const id=capture(row);portfolio.focus(id);focusDraft=null;refresh();moveFocus(by('morning-primary-action'));tell(t('Focus selected in your open portfolio. Save or export it to keep it for your next visit.','Priorité choisie dans le portefeuille ouvert. Enregistrez-le ou exportez-le pour la prochaine visite.'));},'ft-text-button'));
+    actions.append(button(t('Discover with my local AI →','Découvrir avec mon IA locale →'),'morning-discover-local',discoverLocally,'ft-text-button'));
     actions.append(button(focus?t('Open the complete opportunity','Ouvrir la possibilité complète'):t('Inspect the complete construction','Examiner la construction complète'),'morning-open-lead',()=>focus?portfolio.open(focus.id):openRow(row),'ft-text-button'));card.append(actions);
     parent.append(card);
   }
