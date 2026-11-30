@@ -151,3 +151,27 @@ test('native discovery delivers local artifact with exact run and byte binding',
  assert.throws(()=>nativeDiscoveryBrief('Ordinary mission'),/NATIVE_DISCOVERY_BRIEF/);
  assert.throws(()=>nativeDiscoveryBrief(brief+'x'.repeat(25000)),/NATIVE_DISCOVERY_BRIEF_SIZE/);
 });
+
+test('structured discovery without narrative never displays serialized JSON in the lead',()=>{
+  const raw=JSON.stringify({opportunities:[proposal],nextAction:'Test a true held-out case.'});
+  const value=inspectReturn(raw);
+  assert.equal(value.opportunities.length,1);
+  assert.equal(value.lead,'');
+  assert.equal(value.title,proposal.title);
+  assert.equal(value.next,'Test a true held-out case.');
+  const missing=inspectReturn(JSON.stringify({opportunities:[{...proposal,acceptance:{not:'text'}}]}));
+  assert.equal(missing.opportunities.length,0);assert.equal(missing.unretained.length,1);
+  assert.equal(missing.lead,'');
+});
+test('native discovery brief instructs exact bounded document delivery in both languages',()=>{
+  for(const [lang,prefix] of [['en','FRONTIER Ω — Discover the next productive possibility.\\nConstruct at least three materially distinct candidates.'],['fr','FRONTIER Ω — Découvrir la prochaine possibilité productive.\\nConstruis au moins trois pistes matériellement différentes.']]){
+    const brief=nativeDiscoveryBrief(prefix,lang);
+    assert.match(brief,/write_document/);
+    assert.match(brief,/frontier-opportunities\\.txt/);
+    assert.match(brief,/opportunities/);
+    assert.match(brief,/nextAction/);
+    assert.match(brief,/strongestAlternative/);
+    assert.match(brief,/FRONTIER_NATIVE_DISCOVERY_ARTIFACT_V1/);
+    assert.ok(new TextEncoder().encode(brief).length<=24576);
+  }
+});
