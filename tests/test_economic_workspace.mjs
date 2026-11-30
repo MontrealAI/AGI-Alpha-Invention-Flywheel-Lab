@@ -119,4 +119,5 @@ test('experiment acceptance preserves member criteria and proposes power-work ac
  for(const lang of ['en','fr'])assert.ok(draftExperimentAcceptance(o,lang).length>100);
  assert.match(draftExperimentAcceptance(o),/curtailment and restart/);
  assert.equal(draftExperimentAcceptance({}), '');
+ for(const lang of ['en','fr'])assert.equal(draftExperimentAcceptance({id:'custom-member-opportunity',decisiveExperiment:'A member-defined experiment'},lang),'','Unreviewed custom experiments must not acquire synthetic acceptance criteria on restore.');
 });
