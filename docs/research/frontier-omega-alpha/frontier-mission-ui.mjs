@@ -1130,13 +1130,19 @@ export function setupMissionConsole(member, shell) {
   // Explicit member gesture; never transmit prior mission attachments or
   // interrupt unrelated native work through this shortcut.
   window.addEventListener('frontier:run-local-discovery',event=>{
-    if(!active()||files().length||activeRequest||mission?.status==='running'||
-      execution.hasActiveWork()||execution.hasPendingSetup()){event.preventDefault();return;}
+    const reject=code=>{if(event.detail&&typeof event.detail==='object')event.detail.reason=code;event.preventDefault();};
+    if(!active()){reject('MEMBER_LOCKED');return;}
+    if(files().length){reject('SOURCE_FILES');return;}
+    if(activeRequest||mission?.status==='running'||execution.hasActiveWork()||execution.hasPendingSetup()){
+      reject('ACTIVE_MISSION');return;
+    }
     try{
       const brief=nativeDiscoveryBrief(event.detail?.prompt,language);
       stagedExperiment=null;
-      if(!start(brief,{localDiscovery:true}))event.preventDefault();
-    }catch{event.preventDefault();}
+      if(!start(brief,{localDiscovery:true}))reject('INVALID_DISCOVERY_BRIEF');
+    }catch(error){
+      reject(error.message==='NATIVE_DISCOVERY_BRIEF_SIZE'?'SOURCE_SELECTION_TOO_LARGE':'INVALID_DISCOVERY_BRIEF');
+    }
   });
 
   async function requestForMission() {
