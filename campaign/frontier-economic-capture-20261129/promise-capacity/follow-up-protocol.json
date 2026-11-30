@@ -1,0 +1,13 @@
+{
+  "schema": "frontier/promise-capacity-follow-up-protocol-v1",
+  "status": "registered after independent replay of both initial arms and before evaluating the follow-up",
+  "priorReceiptSha256": "094edb18d702cae611ecf827e3ee993e5b1e8873a9832ccf1d233b6ab6106207",
+  "priorVerifiedAssetSha256": "4a090bc830a00dab4037abd5e0623a8a64db140de4b898d80116c80c39a26624",
+  "observation": "The reservation arm protected both single-offer options but denied joint fulfillment on separate due days. A late start to cutting the committed second-day batch delayed its assembly and fragmented the available second-day window. The ordinary complete schedule accepted.",
+  "changedMeans": "Replay the already verified cutting segments from the first retained calendar. Schedule only the committed final assembly in order of due day, at the earliest available same-day slot after the retained cut for that order. Do not move retained cutting, add operators, buy stock, or extend due-day windows.",
+  "acceptance": "Verify both standalone offers, reject joint first-day exercise, verify the joint day-one/day-two alternative, and replay one fresh positive plus a fresh oversized stress case. Keep both initial arm failures; run the same ordinary whole-work controls. Report gains only for the fixed-calendar offering scope.",
+  "freshProbes": [
+    {"id":"fresh-later-delivery","offers":[{"id":"A","quantity":4,"dueDay":1},{"id":"G","quantity":2,"dueDay":3}]},
+    {"id":"fresh-oversized-later-delivery","offers":[{"id":"A","quantity":4,"dueDay":1},{"id":"F","quantity":5,"dueDay":2}]}
+  ]
+}
