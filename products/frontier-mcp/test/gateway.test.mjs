@@ -88,3 +88,25 @@ test('stdio round trip',{timeout:30000},async()=>{
   await qualify(client);
  }finally{await client.close();}
 });
+
+test('repository marketplace has one explicit installable plugin path and a loopback-only connection',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const repoRoot=new URL('../../../',import.meta.url);
+ const read=async path=>JSON.parse(await readFile(new URL(path,repoRoot),'utf8'));
+ const market=await read('.agents/plugins/marketplace.json');
+ assert.equal(market.name,'montreal-ai-frontier');
+ assert.equal(market.plugins.length,1);
+ const entry=market.plugins[0];
+ assert.equal(entry.name,'frontier-omega');
+ assert.deepEqual(entry.source,{source:'local',path:'./plugins/frontier-omega'});
+ assert.equal(entry.policy.installation,'AVAILABLE');
+ assert.equal(entry.policy.authentication,'ON_INSTALL');
+ const plugin=await read('plugins/frontier-omega/plugin.json');
+ assert.equal(plugin.name,entry.name);
+ const mcp=await read('plugins/frontier-omega/mcp.json');
+ assert.deepEqual(mcp.mcpServers['frontier-omega'],{type:'streamable-http',url:'http://127.0.0.1:38501/mcp'});
+ for(const skill of ['connect-frontier','frontier-discovery']){
+  const raw=await readFile(new URL('plugins/frontier-omega/skills/'+skill+'/SKILL.md',repoRoot),'utf8');
+  assert.ok(raw.startsWith('---\n'));
+ }
+});
