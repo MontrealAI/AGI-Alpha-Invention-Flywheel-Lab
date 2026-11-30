@@ -4330,7 +4330,7 @@ async function intelligenceConnectionJourney(browser,language,width){
     assert.ok((await page.locator('#intelligence-route-status').textContent()).trim().length>0,'A missing local companion must lead to an actionable setup, not silent failure');
     assert.equal(await page.locator('#mission-execution').getAttribute('data-state'),null,'No model run should be invented before local pairing');
     const rejected=await page.evaluate(()=>{
-      const prompt='FRONTIER Ω — Discover the next productive possibility.\\nConstruct at least three materially distinct candidates.'+'x'.repeat(25000);
+      const prompt='FRONTIER Ω — Discover the next productive possibility.\nConstruct at least three materially distinct candidates.'+'x'.repeat(25000);
       const event=new CustomEvent('frontier:run-local-discovery',{cancelable:true,detail:{prompt}});
       return {accepted:dispatchEvent(event),reason:event.detail.reason};
     });
