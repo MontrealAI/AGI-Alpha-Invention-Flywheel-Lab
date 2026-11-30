@@ -4329,6 +4329,12 @@ async function intelligenceConnectionJourney(browser,language,width){
     assert.equal(await page.locator('#frontier-mission-panel').isVisible(),true);
     assert.ok((await page.locator('#intelligence-route-status').textContent()).trim().length>0,'A missing local companion must lead to an actionable setup, not silent failure');
     assert.equal(await page.locator('#mission-execution').getAttribute('data-state'),null,'No model run should be invented before local pairing');
+    const rejected=await page.evaluate(()=>{
+      const prompt='FRONTIER Ω — Discover the next productive possibility.\\nConstruct at least three materially distinct candidates.'+'x'.repeat(25000);
+      const event=new CustomEvent('frontier:run-local-discovery',{cancelable:true,detail:{prompt}});
+      return {accepted:dispatchEvent(event),reason:event.detail.reason};
+    });
+    assert.deepEqual(rejected,{accepted:false,reason:'SOURCE_SELECTION_TOO_LARGE'},'Over-limit briefs must be rejected explicitly, never silently truncated or submitted');
     assert.deepEqual(outgoing,[],'The first local discovery gesture never sends an unauthorized request');
     await capture(page,language,width,'intelligence-local-first-use');
     await page.locator('#lock').click();
