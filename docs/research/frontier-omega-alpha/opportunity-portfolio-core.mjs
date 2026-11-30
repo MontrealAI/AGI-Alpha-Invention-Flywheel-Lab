@@ -847,8 +847,7 @@ export function draftExperimentAcceptance(opportunity,lang='en'){
  if(opportunity.id==='economy-flexible-compute')return fr
   ? 'Avant l’essai, figer les tâches, leurs échéances, le profil énergie/mémoire, les enveloppes autorisées et la réserve de reprise. Accepter uniquement les résultats terminés conformes à chaque échéance, sans violation de l’enveloppe ni de la réserve, y compris lors de la réduction de charge et du redémarrage. Comparer le nombre de tâches acceptées, les ressources et le coût complet au meilleur ordonnanceur à information complète. Une violation, un délai manqué, une réserve insuffisante ou des données manquantes réfute ou rend inconclusif le résultat; aucun avantage économique ne peut être déclaré sur des profils simulés.'
   : 'Before execution, freeze jobs, deadlines, energy/memory profiles, permitted envelopes and recovery reserve. Count only completed outputs that meet every acceptance deadline without envelope or reserve violations, including curtailment and restart. Compare accepted jobs, resources and complete costs with the strongest full-information scheduler. A violation, missed deadline, inadequate reserve or missing data refutes or leaves the result inconclusive; simulated profiles cannot establish real economic advantage.';
- if(!opportunity.decisiveExperiment?.trim())return '';
- return fr
-  ? 'Proposition à préciser avant de figer : définir le résultat observable et ses seuils mesurables pour le protocole ci-dessus; utiliser les mêmes entrées et permissions pour la meilleure alternative. Un résultat manquant, une violation ou des coûts non établis ne prouvent aucun avantage. Consigner les échecs et distinguer résultat technique et valeur commerciale.'
-  : 'Draft to refine before freezing: specify the observable output and measurable thresholds for the protocol above; give the strongest alternative identical inputs and permissions. Missing outputs, constraint violations or unresolved costs do not establish an advantage. Record failures and separate technical results from commercial value.';
+ // Arbitrary member-defined opportunities have no reviewed acceptance contract.
+ // Do not populate a generic checklist as though it were a freezeable criterion.
+ return '';
 }
