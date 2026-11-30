@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+import {mountReleasePassport} from './economic-return-core.mjs';
 import {buildMorningBrief, buildOpportunityWire, exportMorningBrief} from './frontier-morning-core.mjs';
 import {economyEdition} from './frontier-economy-editorial.mjs';
 import {captureEconomy, recordRevisitSignals} from './frontier-economy-core.mjs';
@@ -214,6 +215,7 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
     copy.append(button(brief.updates.length+' '+t('dated source entries · See changes','éléments sources datés · Voir les changements'),'morning-see-changes',()=>moveFocus(by('morning-updates-title')),'ft-text-button fm-pulse'));
     const tools=n('div',undefined,'fm-header-tools');tools.append(button(t('Choose my focus','Choisir ma priorité'),'morning-personalize',()=>moveFocus(by('morning-focus')),'ft-text-button'),button(t('Download brief ↓','Télécharger le brief ↓'),'morning-export',download,'ft-text-button'));header.append(copy,tools);host.append(header);
     const top=n('div',undefined,'fm-top-grid');renderLead(top,state,focus,row);renderUpdates(top);host.append(top);
+    const passport=n('div');passport.id='morning-release-passport';mountReleasePassport(passport,lang);host.append(passport);
     renderOpenings(host);renderFocus(host,state,focus);renderMeans(host,state,focus,row);
     const message=n('p',undefined,'fm-status');message.id='morning-status';message.setAttribute('role','status');host.append(message);
     paintDiscoverySelection();
