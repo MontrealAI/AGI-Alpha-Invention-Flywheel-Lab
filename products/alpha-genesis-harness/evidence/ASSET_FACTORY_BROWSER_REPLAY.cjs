@@ -125,7 +125,7 @@ const server = http.createServer((req,res) => {
       await standalone.close();
     }
     checks.push('both independently downloaded products execute from local files with external networking blocked and French enabled');
-    const packageDir=path.join(output,'ASSET-FACTORY-package');
+    const packageDir=path.resolve(process.env.HARNESS_ASSET_FACTORY_PACKAGE_DIR||path.join(output,'ASSET-FACTORY-package'));
     execFileSync(process.execPath,[path.join(product,'scripts','build_asset_factory.cjs'),packageDir],{stdio:'pipe'});
     const portable=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});
     portable.on('pageerror',e=>errors.push(e.message));
