@@ -21,6 +21,18 @@ npm start
 
 The last command is a stdio MCP server: configure a compatible client to launch `node` with the **absolute** path to this directory's `server.mjs`. Do not expect an interactive terminal UI. For local HTTP inspection run `npm run start:http`, then use `http://127.0.0.1:38501/mcp`. The HTTP server binds loopback, validates Host/Origin and exposes public data only.
 
+## Independent GitHub marketplace
+
+The repository catalogue is `.agents/plugins/marketplace.json`. Its first entry is FRONTIER Ω at `plugins/frontier-omega/`. The repository plugin uses the loopback HTTP gateway, which must be started separately from this checkout (default port 38501). On a compatible desktop client with the Codex CLI installed, add the candidate marketplace using:
+
+```sh
+codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab --ref frontier/mcp-gateway-20261130
+```
+
+Restart ChatGPT desktop, select Work or Codex, open Plugins Directory, select **MONTREAL.AI — Independent Plugin Marketplace**, and install FRONTIER Ω. Test that it retrieves a reviewed economic opportunity. The branch is a development candidate, not a stable release; use the default-branch command only after the marketplace is merged and qualified. Installation consent and client compatibility still apply. Do not use a localhost address for ChatGPT web.
+
+**FR :** Depuis un clone approuvé, démarrez d'abord la passerelle avec `npm run start:http`. Ajoutez ensuite le marché GitHub à l'aide de la commande ci-dessus. Redémarrez ChatGPT bureau, choisissez Work ou Codex, puis le marché MONTREAL.AI et le plugin FRONTIER Ω. La branche est une version candidate; l'installation réelle reste à qualifier.
+
 ## Independent desktop package
 
 Run `npm run package:plugin` after installing dependencies. The build stages a self-contained plugin under `dist/marketplace/plugins/frontier-omega` with a bundled first-party server, runtime dependencies and skills. The surrounding marketplace includes `.agents/plugins/marketplace.json`. Use the extracted marketplace directory in compatible desktop local/repo marketplace settings, or distribute the qualified build through your own GitHub release. A source-only clone of the plugin template is not an installable package. Node.js 22+ must still be present. No lifecycle hook or automatic installation occurs.
