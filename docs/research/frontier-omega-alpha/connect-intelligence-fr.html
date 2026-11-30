@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0918"><meta name="color-scheme" content="dark">
+<meta name="description" content="Connectez ChatGPT, Codex et vos modèles locaux à FRONTIER Ω avec des plugins indépendants et MCP. Guide bilingue de MONTREAL.AI.">
+<title>Connectez votre intelligence · FRONTIER Ω · MONTREAL.AI</title>
+<link rel="canonical" href="https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/frontier-omega-alpha/connect-intelligence-fr.html">
+<link rel="alternate" hreflang="en" href="https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/frontier-omega-alpha/connect-intelligence.html">
+<link rel="stylesheet" href="connect-intelligence.css">
+</head>
+<body>
+<a class="skip" href="#main">Aller au guide</a>
+<div class="wrap">
+<nav class="top" aria-label="Navigation">
+<a class="brand" href="fr.html#access">MONTREAL.AI <span aria-hidden="true">×</span> QUÉBEC.AI</a>
+<div class="lang"><a href="fr.html#access">Mon FRONTIER Ω</a><a href="connect-intelligence.html" lang="en" hreflang="en">EN</a><a href="connect-intelligence-fr.html" aria-current="page" lang="fr">FR</a></div>
+</nav>
+<header class="hero">
+<p class="eyebrow">FRONTIER Ω · PASSERELLE D’INTELLIGENCE</p>
+<h1>Connectez votre intelligence.<br><em>Multipliez les possibles.</em></h1>
+<p class="lead">Amenez l’IA que vous utilisez déjà dans FRONTIER Ω, et retrouvez nos recherches de pointe et nos instruments productifs dans votre IA. Votre intelligence reste la vôtre. Votre avantage productif peut se multiplier.</p>
+<div class="status"><span aria-hidden="true"></span>Intégration indépendante · Version candidate · Sans approbation du répertoire public</div>
+</header>
+<main id="main">
+<section aria-labelledby="choose-title">
+<p class="eyebrow">Choisissez votre voie</p><h2 id="choose-title">Une plateforme. Plusieurs intelligences.</h2>
+<div class="grid">
+<article class="card"><div class="tag">01 · ORDINATEUR</div><h3>ChatGPT et Codex</h3><p>Installez le plugin indépendant FRONTIER Ω à partir du marché GitHub de MONTREAL.AI dans un environnement de bureau compatible.</p><a href="#marketplace">Configurer le marché</a></article>
+<article class="card"><div class="tag">02 · CHATGPT WEB</div><h3>Connexion MCP personnelle</h3><p>Connectez une passerelle HTTPS publique qualifiée depuis un compte ChatGPT admissible. Le service public FRONTIER Ω n’est pas encore disponible.</p><a href="#chatgpt">Comprendre la connexion web</a></article>
+<article class="card"><div class="tag">03 · VOTRE MACHINE</div><h3>IA locale et HARNESS</h3><p>Gardez l’inférence locale et l’exécution membre sous votre contrôle. La passerelle publique et le compagnon HARNESS privé ont des autorisations différentes.</p><a href="#local">Démarrer la passerelle locale</a></article>
+<article class="card"><div class="tag">04 · NORME OUVERTE</div><h3>Autres clients MCP</h3><p>Utilisez les mêmes outils publics avec des applications MCP compatibles. L’inférence est fournie par l’environnement d’IA que vous choisissez.</p><a href="#other">Examiner les outils disponibles</a></article>
+</div>
+</section>
+<section class="block" id="marketplace" aria-labelledby="marketplace-title">
+<p class="eyebrow">Distribution GitHub indépendante</p><h2 id="marketplace-title">Marché de plugins MONTREAL.AI</h2>
+<p>Notre catalogue se trouve dans <code class="inline">.agents/plugins/marketplace.json</code> du dépôt <a href="https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab">AGI-Alpha-Invention-Flywheel-Lab</a>. Son premier plugin phare est FRONTIER Ω. Aucun nouveau compte GitHub, dépôt au répertoire public OpenAI ou API d’inférence payante n’est requis pour le développer et le distribuer indépendamment.</p>
+<div class="rule"><strong>Version candidate.</strong> Le marché est dans la branche d’intégration pendant les qualifications. Il ne sera sur la branche principale qu’après fusion. L’installation exige un client compatible et le consentement du membre.</div>
+<p><strong>Pour la branche d’intégration actuelle :</strong></p>
+<pre><code>codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab --ref frontier/integrated-product-20261130</code></pre>
+<p><strong>Après qualification et fusion dans main :</strong></p>
+<pre><code>codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab</code></pre>
+<ol>
+<li>Dans un environnement de bureau compatible, enregistrez le marché avec la commande ci-dessus.</li>
+<li>Démarrez la passerelle locale publique comme indiqué ci-dessous. Le plugin du dépôt ne la lance pas automatiquement.</li>
+<li>Redémarrez ChatGPT sur ordinateur, ouvrez Work ou Codex, choisissez le marché MONTREAL.AI et installez FRONTIER Ω.</li>
+<li>Essayez : <em>« Trouve une possibilité productive examinée, sa meilleure alternative et son expérience décisive. »</em> Vérifiez les limites des preuves.</li>
+</ol>
+<a class="cta" href="https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/646">Examiner la PR d’intégration #646</a>
+<a class="cta secondary" href="https://developers.openai.com/plugins/build/plugins">Documentation OpenAI sur les plugins</a>
+</section>
+<section class="block" id="local" aria-labelledby="local-title">
+<p class="eyebrow">Votre intelligence locale</p><h2 id="local-title">Exécutez la passerelle publique sur votre machine.</h2>
+<p>Le plugin du dépôt se connecte à <code class="inline">http://127.0.0.1:38501/mcp</code> sur le même ordinateur. Cette adresse est locale : ChatGPT web ne peut pas l’atteindre. Depuis une copie examinée de la branche d’intégration :</p>
+<pre><code>git clone https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab.git
+cd AGI-Alpha-Invention-Flywheel-Lab
+git checkout frontier/integrated-product-20261130
+cd products/frontier-mcp
+npm install --ignore-scripts --no-audit --no-fund
+npm test
+npm run start:http</code></pre>
+<p>Node.js 22+ est requis. Laissez la passerelle démarrée pendant l’utilisation. Elle n’expose que sept opérations MCP publiques et bornées : aucun portefeuille, fournisseur de modèles payants, données privées de membres ni activité financière automatique.</p>
+<div class="rule"><strong>Les opérations privées restent séparées.</strong> Le compagnon HARNESS authentifie et exécute les tâches locales autorisées; ne l’exposez jamais à Internet simplement pour connecter le plugin. La construction par modèles locaux et l’amélioration continue demandent leurs propres contrôles d’autorisation.</div>
+</section>
+<section class="block" id="chatgpt" aria-labelledby="chatgpt-title">
+<p class="eyebrow">ChatGPT web · connexion personnalisée</p><h2 id="chatgpt-title">Connectez uniquement une véritable adresse HTTPS.</h2>
+<p>ChatGPT prend en charge les serveurs MCP personnalisés dans Plugins, selon les autorisations du compte et de l’espace de travail. Sur ChatGPT Pro, les connexions MCP personnalisées prennent actuellement en charge la lecture et la récupération; les outils d’écriture complets restent limités. Un abonnement Pro ne constitue <strong>pas</strong> une API d’inférence autonome.</p>
+<div class="rule"><strong>Aucun point d’accès public FRONTIER Ω n’est actif dans cette version candidate.</strong> Une adresse comme <code class="inline">https://mcp.montreal.ai/mcp</code> est un projet de déploiement, pas un serveur disponible. Ne la saisissez pas comme adresse fonctionnelle.</div>
+<p>Lorsqu’un service HTTPS sécurisé et qualifié sera disponible : ouvrez Plugins, ajoutez un serveur MCP personnalisé, vérifiez les outils, l’authentification et l’avertissement de risque, puis créez le plugin. N’utilisez jamais le port du compagnon privé comme point d’accès externe.</p>
+<a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">Conditions actuelles des connexions MCP selon OpenAI</a>
+</section>
+<section class="block" id="other" aria-labelledby="other-title">
+<p class="eyebrow">Capacités réellement disponibles</p><h2 id="other-title">Des outils typés, pas des modèles de consignes.</h2>
+<p>La passerelle publique offre <code class="inline">get_frontier_delta</code>, <code class="inline">find_opportunities</code>, <code class="inline">get_opportunity</code>, <code class="inline">list_productive_instruments</code>, <code class="inline">run_capacity_scenario</code>, <code class="inline">search</code> et <code class="inline">fetch</code>.</p>
+<p>Ces outils consultent des hypothèses examinées, des sources datées et des instruments publics, ou exécutent un calcul synthétique borné. Ils ne donnent pas encore accès aux portefeuilles membres privés, ne construisent pas librement des logiciels, ne prouvent aucun droit de propriété et n’exécutent pas une machine d’invention sans surveillance.</p>
+<a class="cta secondary" href="fr.html#access">Revenir à FRONTIER Ω</a>
+</section>
+</main>
+<footer><p><strong>🌌♾️ FRONTIER Ω</strong> · Anticiper. Inventer. Capter. Amplifier. </p><p>Votre intelligence. Votre économie à inventer. Votre avantage à amplifier.</p><div class="footer-links"><a href="connect-intelligence.html" hreflang="en" lang="en">English version</a><a href="fr.html#access">Accès membre</a><a href="https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab">Source et preuves</a></div></footer>
+</div>
+</body></html>
