@@ -92,6 +92,7 @@ PUBLIC_MISSIONS = MAIN / 'publication/universal'
 MISSION_ASSETS = ('frontier-mission.mjs', 'frontier-mission-router.mjs', 'frontier-mission-ui.mjs', 'frontier-assisted-work.mjs',
                   'frontier-mission-context.mjs', 'frontier-artifact-exchange.mjs', 'frontier-native-work.mjs',
                   'frontier-mission-instruments.mjs', 'frontier-retained-instruments.mjs', 'frontier-instrument-workspace.mjs',
+                  'frontier-source-discovery.mjs',
                   'foundry-core.mjs', 'harness-engine.js', 'outcome-receipt.mjs',
                   'dpp-source-review.mjs',
                   'frontier-battery-source-example.json',

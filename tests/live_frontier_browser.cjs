@@ -399,6 +399,7 @@ async function memberIntentJourney(browser, language, width) {
 
 const terminalAssets = [
   'frontier-terminal.mjs', 'frontier-terminal-core.mjs', 'frontier-terminal-editorial.mjs',
+  'frontier-source-discovery.mjs',
   'frontier-morning.mjs', 'frontier-morning-core.mjs', 'frontier-morning.css',
   'frontier-terminal.css', 'frontier-economy.mjs', 'frontier-economy-core.mjs',
   'frontier-economy-editorial.mjs', 'frontier-economy.css',
@@ -407,6 +408,8 @@ const terminalAssets = [
   'frontier-retained-instruments.mjs', 'frontier-instrument-workspace.mjs', 'frontier-mission-instruments.mjs',
   'frontier-artifact-exchange.mjs', 'foundry-core.mjs', 'harness-engine.js',
   'outcome-receipt.mjs', 'economic-workspace.mjs',
+  'research-cases/flexible-compute-discovery.en.json',
+  'research-cases/flexible-compute-discovery.fr.json',
   'experience-visuals/terminal-observatory.webp'
 ];
 const terminalStorage = 'frontier.terminal.watchlist.v1';
@@ -781,6 +784,234 @@ function morningFeedState(feed,{refreshError=false,now=Date.now()}={}) {
   if(feed.status==='empty')return 'empty';
   if(refreshError||feed.status==='partial')return 'partial';
   return feed.status==='complete'?'current':'unavailable';
+}
+
+async function sourceDiscoveryJourney(browser,language,width) {
+  const page=await browser.newPage({viewport:dimensions(width),reducedMotion:'reduce'});
+  const errors=[],unexpected=[];page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{const url=new URL(request.url());if(request.method()==='POST'||(/^https?:$/u.test(url.protocol)&&url.origin!==new URL(base).origin))unexpected.push(request.url());});
+  const readBrief=async()=>{
+    await page.locator('#portfolio-brief').waitFor({state:'visible'});
+    const text=await page.locator('#portfolio-brief').inputValue(),start=text.indexOf('\n\n{');
+    assert.ok(start>=0,'discovery brief must preserve inspectable structured context');
+    return {text,data:JSON.parse(text.slice(start+2))};
+  };
+  try {
+    const {release,feed}=await terminalRelease(page);
+    const checkedAt=new Date(Date.now()-30000).toISOString(),intakeAt=new Date(Date.now()-60000).toISOString();
+    const sourceBytes=Buffer.from('AUTHORED BROWSER FIXTURE: source identity and selection only; no research finding.');
+    const retainedBytes=Buffer.from('AUTHORED BROWSER FIXTURE: previously available source metadata only.');
+    const source={id:'browser-fixture:source-a-v7',identity:'url:https://example.org/frontier-browser-fixture/source-a/v7',
+      source:'browser-fixture',source_version:'authored-v7',stream:'declared-browser-fixture',
+      url:'https://example.org/frontier-browser-fixture/source-a/v7',title:'BROWSER FIXTURE — uncurated observation instrument',
+      source_published_at:'2026-01-15',source_published_precision:'day',
+      primary_sha256:createHash('sha256').update(sourceBytes).digest('hex'),
+      source_checked_at:checkedAt,source_fetched_at:checkedAt,source_status:'available',metadata_status:'current',
+      intake_observed_at:intakeAt,intake_commit:release.source_commit,error:null};
+    const retained={...source,id:'browser-fixture:source-b-v3',identity:'url:https://example.org/frontier-browser-fixture/source-b/v3',
+      source_version:'authored-v3',url:'https://example.org/frontier-browser-fixture/source-b/v3',
+      title:'BROWSER FIXTURE — retained unavailable source',primary_sha256:createHash('sha256').update(retainedBytes).digest('hex'),
+      source_status:'unavailable',metadata_status:'retained',source_fetched_at:'2026-01-16T12:00:00Z',error:'declared fixture source unavailable'};
+    const selectedFeed={...structuredClone(feed),checked_at:checkedAt,status:'partial',records:[source,retained],
+      counts:{selected:2,available:1,unavailable:1,invalid:0}};
+    if(selectedFeed.inbox?.observed_at)selectedFeed.inbox.observed_at=intakeAt;
+    const bytes=Buffer.from(JSON.stringify(selectedFeed));
+    const fixtureRelease={...release,terminal_feed_sha256:createHash('sha256').update(bytes).digest('hex')};
+    await page.route('**/atlas-release.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(fixtureRelease)}));
+    await page.route('**/frontier-feed.json',route=>route.fulfill({status:200,contentType:'application/json',body:bytes}));
+    await page.addInitScript(fakeWallet);
+    const response=await page.goto(base+(language==='fr'?'fr.html':''),{waitUntil:'networkidle'});assert.equal(response.status(),200);
+    await page.locator('[data-connect="token"]').click();await page.locator('#member').waitFor({state:'visible'});
+    await page.waitForFunction(({key,hash})=>document.getElementById('terminal-refresh')?.disabled===false&&JSON.parse(localStorage.getItem(key)||'null')?.snapshot?.feedSha256===hash,
+      {key:economyStorage,hash:fixtureRelease.terminal_feed_sha256});
+    await destination(page,'economic-workspace');
+    const privatePortfolio=await portfolioDownload(page),focused=privatePortfolio.opportunities[0],excluded=privatePortfolio.opportunities[1];
+    focused.outcome='PRIVATE SELECTED AMBITION — source discovery browser fixture';
+    excluded.outcome='PRIVATE UNSELECTED AMBITION — must never enter focused source research';
+    privatePortfolio.focusOpportunityId=null;
+    await portfolioImport(page,privatePortfolio,'source-discovery-private-fixture.json');
+
+    const inspectSource=async row=>{
+      await destination(page,'frontier-terminal');await page.locator('#terminal-tab-frontier').click();
+      await page.locator('#terminal-search').fill(row.title);
+      await page.locator(`#terminal-feed-list [data-signal-id="live-${row.id}"]`).click();
+      await page.locator('#terminal-investigate').click();
+      return readBrief();
+    };
+    const first=await inspectSource(source);
+    assert.equal(first.data.scope,'focus');assert.equal(first.data.focusOpportunityId,null);
+    assert.deepEqual(first.data.opportunities,[]);assert.deepEqual(first.data.retainedMeans,[]);
+    assert.ok(!first.text.includes(focused.outcome)&&!first.text.includes(excluded.outcome));
+    assert.equal(first.data.sourceContext.length,1);
+    const selectedSource=first.data.sourceContext[0];
+    assert.equal(selectedSource.url,source.url);assert.equal(selectedSource.version,source.source_version);
+    assert.equal(selectedSource.sha256,source.primary_sha256);assert.equal(selectedSource.publishedAt,source.source_published_at);
+    assert.deepEqual(selectedSource.provenance.record,source);assert.equal(selectedSource.provenance.selection,'live-record');
+    assert.ok(JSON.stringify(first.data.sourceCoverage).includes(fixtureRelease.terminal_feed_sha256));
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(),false);
+    assert.deepEqual(await portfolioDownload(page),privatePortfolio,'source research preparation changes no opportunity or daily focus');
+    await page.locator('#portfolio-use-frontier').click();
+    assert.equal(await page.locator('#goal-text').inputValue(),first.text);
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(),false,'source discovery remains explicit before model activation');
+
+    await destination(page,'frontier-terminal');await page.locator('#terminal-tab-today').click();
+    const intake=page.locator(`#morning-updates [data-source-version="${source.source_version}"]`);
+    assert.equal(await intake.count(),1);assert.equal(await intake.getAttribute('data-event-kind'),'watch-intake');
+    assert.match(await intake.innerText(),language==='fr'?/travaux peuvent être antérieurs/u:/underlying research may be older/u);
+    assert.equal(await intake.locator('[data-discovery-source]').isChecked(),false);
+    await page.locator('#morning-focus').selectOption(focused.id);await page.locator('#morning-set-focus').click();
+    await intake.locator('[data-discovery-source]').check();
+    await page.locator('#morning-discover-sources').click();
+    const morning=await readBrief();
+    assert.equal(morning.data.sourceContext.length,1);assert.equal(morning.data.sourceContext[0].url,source.url);
+    assert.deepEqual(morning.data.sourceContext[0].provenance.record,source);
+    assert.equal(morning.data.sourceContext[0].provenance.selection,'morning-update');
+    assert.equal(morning.data.sourceContext[0].provenance.update.kind,'watch-intake');
+    assert.equal(morning.data.sourceContext[0].provenance.update.publishedAt,source.source_published_at);
+    assert.equal(morning.data.opportunities.length,1);assert.equal(morning.data.opportunities[0].id,focused.id);
+    assert.ok(morning.text.includes(focused.outcome)&&!morning.text.includes(excluded.outcome));
+    assert.equal((await portfolioDownload(page)).focusOpportunityId,focused.id);
+    const unavailable=await inspectSource(retained);
+    assert.equal(unavailable.data.sourceContext.length,1);
+    assert.deepEqual(unavailable.data.sourceContext[0].provenance.record,retained);
+    assert.ok(unavailable.text.includes('unavailable')&&unavailable.text.includes('retained'));
+    assert.equal(unavailable.data.sourceContext[0].sha256,retained.primary_sha256,'retained bytes must keep their original identity and status');
+    assert.ok(!unavailable.text.includes(excluded.outcome));
+
+    await destination(page,'economic-workspace');
+    const beforeWorkedCase=await portfolioDownload(page),inputDraft='UNFINISHED MEMBER RESEARCH DRAFT — preserve while inspecting the published example';
+    await page.locator('#economic-research-input').fill(inputDraft);
+    const workedResponse=await page.request.get(base+`research-cases/flexible-compute-discovery.${language}.json`);
+    assert.equal(workedResponse.status(),200);const workedRaw=await workedResponse.body(),workedCase=JSON.parse(workedRaw.toString('utf8'));
+    assert.equal(workedCase.opportunities.length,3);
+    await page.locator('#economic-worked-case').click();
+    await page.waitForFunction(title=>document.querySelector('#economic-review [data-discovery-candidate="0"] h5')?.textContent===title,workedCase.opportunities[0].title);
+    assert.equal(await page.locator('#economic-review [data-discovery-candidate]').count(),3);
+    assert.deepEqual(await page.locator('#economic-review [data-discovery-candidate] h5').allTextContents(),workedCase.opportunities.map(row=>row.title));
+    assert.equal(await page.locator('#economic-research-input').inputValue(),inputDraft,'opening the worked example must preserve an unfinished member response');
+    assert.match(await page.locator('#economic-status').innerText(),language==='fr'?/exemple|cas/iu:/example|case/iu);
+    assert.equal(await page.locator('#economic-review').getAttribute('data-research-example'),'true');
+    assert.deepEqual(await portfolioDownload(page),beforeWorkedCase,'worked research does not adopt any proposal or change the member portfolio');
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(),false);
+    let workedExampleLateReadStopped=false;
+    if(language==='en'&&width===1440){
+      await page.locator('#economic-clear').click();await page.locator('#economic-research-input').fill(inputDraft);
+      let heldRoute,ready;const held=new Promise(resolve=>{ready=resolve;});
+      const pattern='**/research-cases/flexible-compute-discovery.en.json';
+      const hold=route=>{heldRoute=route;ready();};await page.route(pattern,hold);
+      await page.locator('#economic-worked-case').click();await held;
+      const revisedDraft=inputDraft+' — changed while the example loads';
+      await page.locator('#economic-research-input').fill(revisedDraft);
+      try{await heldRoute.fulfill({status:200,contentType:'application/json',body:workedRaw});}catch{/* The member edit deliberately aborted this pending response. */}
+      await page.unroute(pattern,hold);
+      await page.waitForFunction(()=>document.getElementById('economic-worked-case')?.disabled===false);
+      assert.equal(await page.locator('#economic-research-input').inputValue(),revisedDraft);
+      assert.equal(await page.locator('#economic-review [data-discovery-candidate]').count(),0,'a delayed example must not override a new member draft');
+      assert.deepEqual(await portfolioDownload(page),beforeWorkedCase);
+      workedExampleLateReadStopped=true;
+    }
+
+    const longAcceptance='AUTHORED CASE REQUIREMENTS: '+Array.from({length:60},(_,i)=>`Case ${i+1}: retain the exact input, reject unsupported output, compare the complete route.`).join('\n');
+    assert.ok(longAcceptance.length>4000&&longAcceptance.length<6000,'qualification exercises the complete supported acceptance bound');
+    const reference={url:source.url,title:source.title,version:source.source_version,sha256:source.primary_sha256,publishedAt:source.source_published_at};
+    const proposal={title:'BROWSER FIXTURE — shared calibration capability',outcome:'An authored possibility requiring independent calibration evidence.',
+      beneficiary:'Research teams sharing a declared observation requirement.',arrangement:'A public reference asset plus a portable reconstruction and an independent comparison.',
+      constraint:'The calibration needed for reuse is not yet established.',missingMeans:'A portable calibration contract and a discriminating test.',
+      productiveMeans:'The calibrated procedure, source inputs and explicit failure conditions.',capturePath:'A proposed voluntary deployment; no contract or profit is asserted.',
+      frontierDependency:'Investigate the selected source version under its actual reported conditions.',
+      strongestAlternative:'Use a complete established measurement service with the same observation and acceptance permissions.',
+      decisiveExperiment:'Compare candidate and established route against independent reference observations before retaining a reusable procedure.',
+      acceptance:longAcceptance,nextPossibility:'A fresh measurement requirement that would need its own qualification.',
+      exceptionalBecause:'The complete arrangement might make a shared scientific reference usable across independent teams; this is the author’s hypothesis.',
+      assumptions:['Calibration can transfer only after independent comparison.'],limits:'Authored browser qualification only; no scientific or economic result.',
+      participants:[{role:'Research team',contribution:'Authorized observations',outsideOption:'Use the established service',reasonToJoin:'Evaluate the complete proposed route'}],
+      capabilities:['science','verification'],sources:[reference]};
+    const raw=JSON.stringify({summary:'Authored browser fixture: compare possibilities without declaring a winner.',opportunities:[
+      {...proposal,title:'BROWSER FIXTURE — direct conventional route',outcome:'Use an existing service without constructing a new means.',acceptance:'Preserve the ordinary service acceptance.',exceptionalBecause:'A simpler route may win.'},
+      proposal,
+      {...proposal,title:'BROWSER FIXTURE — conditional capacity arrangement',outcome:'Explore a voluntary capacity-sharing arrangement with explicit outside options.',acceptance:'Check each participant’s conditions before any commitment.',exceptionalBecause:'Different coordination could matter; no agreement exists.'}
+    ],nextAction:'Select a consequential construction and freeze its decisive comparison before execution.'});
+    await destination(page,'economic-workspace');
+    const beforeReturn=await portfolioDownload(page);
+    await page.locator('#economic-research-input').fill(raw);await page.locator('#economic-analyze').click();
+    assert.equal(await page.locator('#economic-review [data-discovery-candidate]').count(),3);
+    const chosen=page.locator('#economic-review [data-discovery-candidate="1"]');
+    const comparison=chosen.locator('[data-discovery-comparison]');
+    if(await comparison.evaluate(node=>node.tagName==='DETAILS'&&!node.open))await comparison.locator(':scope > summary').click();
+    const visible=await chosen.innerText();
+    for(const value of [proposal.exceptionalBecause,proposal.strongestAlternative,proposal.decisiveExperiment])assert.ok(visible.includes(value),'complete decision information must be visible before retention');
+    const shownAcceptance=chosen.locator('p').filter({hasText:'AUTHORED CASE REQUIREMENTS:'});
+    assert.equal(await shownAcceptance.isVisible(),true);assert.equal(await shownAcceptance.textContent(),longAcceptance);
+    assert.equal(await chosen.locator(`a[href="${source.url}"]`).count(),1);
+    assert.deepEqual(await portfolioDownload(page),beforeReturn,'inspecting a returned comparison does not retain or promote it');
+    await comparison.locator(':scope > summary').click();
+    await chosen.locator('h5').scrollIntoViewIfNeeded();await capture(page,language,width,'source-discovery-choice');
+    await chosen.locator('[data-portfolio-experiment]').click();
+    await page.locator('#portfolio-experiment-acceptance').waitFor({state:'visible'});
+    await focusedBelowMemberBar(page,'#portfolio-experiment-question');
+    assert.equal(await page.locator('#portfolio-experiment-question').inputValue(),proposal.outcome);
+    assert.equal(await page.locator('#portfolio-experiment-protocol').inputValue(),proposal.decisiveExperiment);
+    assert.equal(await page.locator('#portfolio-experiment-acceptance').inputValue(),longAcceptance);
+    assert.equal(await page.locator('#portfolio-experiment-alternative').inputValue(),proposal.strongestAlternative);
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(),false);
+    const staged=await portfolioDownload(page),retainedProposal=staged.opportunities.find(row=>row.origin?.candidateIndex===1);
+    assert.ok(retainedProposal);assert.equal(retainedProposal.evidenceKind,'hypothesis');assert.equal(retainedProposal.status,'explore');
+    assert.equal(retainedProposal.origin.returnSha256,createHash('sha256').update(raw).digest('hex'));
+    assert.deepEqual(retainedProposal.discovery.sourceReferences,[reference]);assert.equal(staged.focusOpportunityId,focused.id);
+    assert.deepEqual(staged.experiments,beforeReturn.experiments,'preparation must not freeze or run a comparison');
+    assert.deepEqual(staged.assets,beforeReturn.assets,'a returned proposal is not an acquired instrument');
+    const revisedAcceptance=longAcceptance+'\nMEMBER EDIT: preserve this complete draft until explicitly frozen.';
+    await page.locator('#portfolio-experiment-acceptance').fill(revisedAcceptance);
+    await page.locator('#economic-review [data-discovery-candidate="1"] [data-portfolio-experiment]').click();
+    assert.equal(await page.locator('#portfolio-experiment-acceptance').inputValue(),revisedAcceptance,'recapture must preserve the member’s active test draft');
+    assert.equal((await portfolioDownload(page)).opportunities.length,staged.opportunities.length,'same returned identity must not create duplicates');
+    await page.locator('#portfolio-experiment-acceptance').fill('');await page.locator('#portfolio-experiment-create').click();
+    assert.deepEqual((await portfolioDownload(page)).experiments,beforeReturn.experiments,'empty acceptance cannot freeze a purported experiment');
+    await page.locator('#portfolio-experiment-acceptance').fill(revisedAcceptance);await page.locator('#portfolio-experiment-create').click();
+    const frozen=await portfolioDownload(page),experiment=frozen.experiments.at(-1);
+    assert.equal(experiment.opportunityId,retainedProposal.id);assert.equal(experiment.acceptance,revisedAcceptance);
+    assert.deepEqual(experiment.opportunitySnapshot.discovery.sourceReferences,[reference]);
+    assert.deepEqual(experiment.sourceSnapshot,[reference]);
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(),false,'even explicit freezing does not execute the mission');
+    await page.locator('#portfolio-save-device').click();
+    assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),portfolioStorage),frozen);
+    await page.locator('#portfolio-experiment-heading-'+experiment.id).scrollIntoViewIfNeeded();
+    await capture(page,language,width,'source-discovery-frozen-test');
+
+    let staleReturnStopped=false;
+    if(language==='en'&&width===1440){
+      await page.evaluate(expected=>{
+        const original=crypto.subtle.digest.bind(crypto.subtle);window.sourceDiscoveryOriginalDigest=original;
+        crypto.subtle.digest=function(algorithm,payload){
+          if(new TextDecoder().decode(payload)===expected){window.sourceDiscoveryDigestHeld=true;return new Promise((resolve,reject)=>{window.releaseSourceDiscoveryDigest=()=>original(algorithm,payload).then(resolve,reject);});}
+          return original(algorithm,payload);
+        };
+      },raw);
+      await page.locator('#economic-review [data-discovery-candidate="2"] [data-portfolio-experiment]').click();
+      await page.waitForFunction(()=>window.sourceDiscoveryDigestHeld===true);
+      await page.locator('#lock').click();await page.locator('#member').waitFor({state:'hidden'});
+      await page.evaluate(async()=>{crypto.subtle.digest=window.sourceDiscoveryOriginalDigest;await window.releaseSourceDiscoveryDigest();});
+      staleReturnStopped=true;
+    }else{await page.locator('#lock').click();await page.locator('#member').waitFor({state:'hidden'});}
+    assert.equal(await page.locator('#economic-research-input').inputValue(),'');
+    assert.equal(await page.locator('#opportunity-portfolio').textContent(),'');
+    assert.equal((await page.locator('#frontier-preview').textContent()).includes(focused.outcome),false);
+    await page.locator('[data-connect="token"]').click();await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'economic-workspace');await page.locator('#portfolio-restore').click();await page.locator('#portfolio-import-confirm').click();
+    assert.deepEqual(await portfolioDownload(page),frozen,'only explicit restoration recovers saved work; a late return adds nothing');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+    checks.push({kind:'source-discovery-to-experiment',language,viewport:width,sourceCommit:release.source_commit,
+      fixture:'Authored source metadata and proposed arrangements in an isolated test wallet; no actual discovery or economic claim',
+      releaseAssetsMatched:true,selectedFeedSha256:fixtureRelease.terminal_feed_sha256,sourceBytesSha256:source.primary_sha256,
+      exactSelectedSourceRecord:true,uncuratedSourceSupported:true,oldPublicationSeparateFromIntake:true,unavailableMetadataPreserved:true,
+      noPrivateContextWithoutFocus:true,focusedContextOnly:true,explicitMorningSourceSelection:true,sourceResearchPreparedOnly:true,
+      researchedWorkedExample:true,workedExampleCandidates:3,workedExamplePreservesInput:true,workedExampleNotAdopted:true,workedExampleLateReadStopped,
+      completeComparisonBeforeRetention:true,nonFirstCandidateSelected:true,completeAcceptanceCharacters:longAcceptance.length,
+      canonicalHypothesisRetained:true,exactReturnIdentity:true,sourceReferencesPreserved:true,memberDraftPreserved:true,
+      invalidAcceptanceRefused:true,explicitFreezeOnly:true,noAutomaticExecution:true,dailyFocusPreserved:true,
+      explicitSaveRestore:true,lockClearsPrivateWork:true,staleReturnStopped,noExternalDispatch:true});
+  } finally { await page.close(); }
 }
 
 async function morningJourney(browser,language,width) {
@@ -4049,13 +4280,16 @@ async function walletPaths(browser, language, width) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.FRONTIER_CHROME ?? '/usr/bin/google-chrome' });
   try {
-    if (process.argv.includes('--discovery-cycle-only')) {
+    if (process.argv.includes('--source-discovery-only')) {
+      for (const language of ['en','fr']) for (const width of [1440,390]) await sourceDiscoveryJourney(browser,language,width);
+    } else if (process.argv.includes('--discovery-cycle-only')) {
       for (const language of ['en','fr']) for (const width of [1440,390]) await executableDiscoveryJourney(browser,language,width);
     } else if (process.argv.includes('--connection-discovery-only')) {
       await connectionDiscoveryOnly(browser);
     } else if (process.argv.includes('--terminal-only')) {
       for (const language of ['en','fr']) for (const width of [1440,390]) {
         await morningJourney(browser,language,width);
+        await sourceDiscoveryJourney(browser,language,width);
         await terminalJourney(browser,language,width);
         await futureEconomyUI(browser,language,width);
         await executableDiscoveryJourney(browser,language,width);
@@ -4067,6 +4301,7 @@ async function walletPaths(browser, language, width) {
         await publicAtlas(browser, language, width);
         await memberIntentJourney(browser, language, width);
         await morningJourney(browser, language, width);
+        await sourceDiscoveryJourney(browser, language, width);
         await terminalJourney(browser, language, width);
         await futureEconomyUI(browser, language, width);
         await executableDiscoveryJourney(browser, language, width);
@@ -4078,7 +4313,7 @@ async function walletPaths(browser, language, width) {
       await revokedSourceRetry(browser, language);
       await pairedStatusRecovery(browser, language);
     }
-    if(!process.argv.includes('--terminal-only')&&!process.argv.includes('--connection-discovery-only')&&!process.argv.includes('--discovery-cycle-only')) {
+    if(!process.argv.includes('--terminal-only')&&!process.argv.includes('--connection-discovery-only')&&!process.argv.includes('--discovery-cycle-only')&&!process.argv.includes('--source-discovery-only')) {
       await terminalSourceRecovery(browser);
       await futureEconomySourceVersion(browser);
     }

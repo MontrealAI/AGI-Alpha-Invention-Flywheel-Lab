@@ -1,0 +1,644 @@
+{
+  "schema": "frontier/source-discovery-example-replay-v1",
+  "gridInstrumentSourceCommit": "4bf9223f54330b28d50c4013dae86f08eb579898",
+  "command": "node campaign/frontier-source-discovery-20261129/replay.cjs campaign/frontier-source-discovery-20261129/RESULT.json",
+  "commandSha256": "d24b768d5958b24adb47dd185181de95aa5d74834711ad08a2ccbcbe50160516",
+  "runtime": "v24.22.3",
+  "dependenciesSha256": {
+    "campaign/frontier-source-discovery-20261129/PROTOCOL.json": "51733a44a48e7e8e5687dc064403107c2bb8bec105f4a8c01cf741c7e1736272",
+    "campaign/frontier-source-discovery-20261129/replay.cjs": "99f0d4f6408bcf14d37a1318ce883b224c0932916e3da197bf3417f47777c4e4",
+    "campaign/connection-discovery-20261129/independent/REVIEW.json": "422265ee4582f2d8e680a5e435acf138814c628c659b82759cebd80ec28d54a1",
+    "docs/research/frontier-omega-alpha/economic-lab/connection-discovery-core.js": "31a49401c46762e19a632c580c28d265025b196a8ea36ac06b19f4567d116491",
+    "docs/research/frontier-omega-alpha/economic-lab/connection-discovery-data.js": "4ccf09a0957f11953d12c5bf5da85a6a5949d31fd80f79f435e4017b576181ec",
+    "docs/research/frontier-omega-alpha/economic-lab/capacity-genesis-data.js": "f6ea8ea2356529e830bbafdc21b96b7d85d13f2861e74203050409fcd011dc65"
+  },
+  "sourceSha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+  "offerSha256": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+  "offerBytes": 6169,
+  "witnessSha256": "6e4d993beb25cc9a456c15930fcf721a233ed550558191dd22cf6d578b535026",
+  "records": [
+    {
+      "request": {
+        "target_mw": 1000,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "original",
+        "target_bus": "82",
+        "target_mw": 1000,
+        "helper_bus": "80",
+        "helper_mw": 156.09235028815195,
+        "weights": [
+          {
+            "vertex": "original:7",
+            "weight": 0.03733377853009512
+          },
+          {
+            "vertex": "original:8",
+            "weight": 0.9626662214699049
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1000,
+            "helper_bus": "80",
+            "helper_mw": 156.09235028815195
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified-dc-research",
+        "mode": "original",
+        "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+        "offer_sha256": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+        "target_mw": 1000,
+        "helper_mw": 156.09235028815195,
+        "checks": {
+          "max_balance_mw": 2.609112925711088e-11,
+          "max_ohm_mw": 1.3793410857942945e-11,
+          "max_bound_violation_mw": 0,
+          "max_angle_violation_rad": 0
+        },
+        "scope": "Source-bound linear DC construction. AC feasibility, contingency security and real grid permission require separate evidence."
+      },
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": true,
+          "demand_mw": [
+            1000,
+            156.0923502881515
+          ]
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    },
+    {
+      "request": {
+        "target_mw": 1000,
+        "allowed_modes": [
+          "original",
+          "switch-63"
+        ]
+      },
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1000,
+        "helper_bus": "80",
+        "helper_mw": 0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.15174615092051535
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.8482538490794846
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1000,
+            "helper_bus": "80",
+            "helper_mw": 0
+          },
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1000,
+            "helper_bus": "80",
+            "helper_mw": 156.09235028815195
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified-dc-research",
+        "mode": "switch-63",
+        "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+        "offer_sha256": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+        "target_mw": 1000,
+        "helper_mw": 0,
+        "checks": {
+          "max_balance_mw": 1.7564616427989677e-11,
+          "max_ohm_mw": 9.944045586962602e-12,
+          "max_bound_violation_mw": 0,
+          "max_angle_violation_rad": 0
+        },
+        "scope": "Source-bound linear DC construction. AC feasibility, contingency security and real grid permission require separate evidence."
+      },
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": true,
+          "demand_mw": [
+            1000,
+            156.0923502881515
+          ]
+        },
+        {
+          "mode": "switch-63",
+          "feasible": true,
+          "demand_mw": [
+            1000,
+            0
+          ]
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    },
+    {
+      "request": {
+        "target_mw": 1000,
+        "allowed_modes": [
+          "original",
+          "switch-63",
+          "relocate-20"
+        ]
+      },
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1000,
+        "helper_bus": "80",
+        "helper_mw": 0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.15174615092051535
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.8482538490794846
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1000,
+            "helper_bus": "80",
+            "helper_mw": 0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1000,
+            "helper_bus": "80",
+            "helper_mw": 0
+          },
+          {
+            "mode": "original",
+            "target_bus": "82",
+            "target_mw": 1000,
+            "helper_bus": "80",
+            "helper_mw": 156.09235028815195
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified-dc-research",
+        "mode": "switch-63",
+        "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+        "offer_sha256": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+        "target_mw": 1000,
+        "helper_mw": 0,
+        "checks": {
+          "max_balance_mw": 1.7564616427989677e-11,
+          "max_ohm_mw": 9.944045586962602e-12,
+          "max_bound_violation_mw": 0,
+          "max_angle_violation_rad": 0
+        },
+        "scope": "Source-bound linear DC construction. AC feasibility, contingency security and real grid permission require separate evidence."
+      },
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": true,
+          "demand_mw": [
+            1000,
+            156.0923502881515
+          ]
+        },
+        {
+          "mode": "switch-63",
+          "feasible": true,
+          "demand_mw": [
+            1000,
+            0
+          ]
+        },
+        {
+          "mode": "relocate-20",
+          "feasible": true,
+          "demand_mw": [
+            1000,
+            0
+          ]
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    },
+    {
+      "request": {
+        "target_mw": 1150,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1150,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "verification": null,
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": false
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    },
+    {
+      "request": {
+        "target_mw": 1150,
+        "allowed_modes": [
+          "original",
+          "switch-63"
+        ]
+      },
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1150,
+        "helper_bus": "80",
+        "helper_mw": 0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.024508073558592636
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9754919264414074
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1150,
+            "helper_bus": "80",
+            "helper_mw": 0
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified-dc-research",
+        "mode": "switch-63",
+        "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+        "offer_sha256": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+        "target_mw": 1150,
+        "helper_mw": 0,
+        "checks": {
+          "max_balance_mw": 2.015099198615644e-11,
+          "max_ohm_mw": 1.9532819806045154e-11,
+          "max_bound_violation_mw": 0,
+          "max_angle_violation_rad": 0
+        },
+        "scope": "Source-bound linear DC construction. AC feasibility, contingency security and real grid permission require separate evidence."
+      },
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "feasible": true,
+          "demand_mw": [
+            1150,
+            0
+          ]
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    },
+    {
+      "request": {
+        "target_mw": 1150,
+        "allowed_modes": [
+          "original",
+          "switch-63",
+          "relocate-20"
+        ]
+      },
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "switch-63",
+        "target_bus": "82",
+        "target_mw": 1150,
+        "helper_bus": "80",
+        "helper_mw": 0,
+        "weights": [
+          {
+            "vertex": "switch-63:0",
+            "weight": 0.024508073558592636
+          },
+          {
+            "vertex": "switch-63:1",
+            "weight": 0.9754919264414074
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "switch-63",
+            "target_bus": "82",
+            "target_mw": 1150,
+            "helper_bus": "80",
+            "helper_mw": 0
+          },
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1150,
+            "helper_bus": "80",
+            "helper_mw": 0
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified-dc-research",
+        "mode": "switch-63",
+        "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+        "offer_sha256": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+        "target_mw": 1150,
+        "helper_mw": 0,
+        "checks": {
+          "max_balance_mw": 2.015099198615644e-11,
+          "max_ohm_mw": 1.9532819806045154e-11,
+          "max_bound_violation_mw": 0,
+          "max_angle_violation_rad": 0
+        },
+        "scope": "Source-bound linear DC construction. AC feasibility, contingency security and real grid permission require separate evidence."
+      },
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "feasible": true,
+          "demand_mw": [
+            1150,
+            0
+          ]
+        },
+        {
+          "mode": "relocate-20",
+          "feasible": true,
+          "demand_mw": [
+            1150,
+            0
+          ]
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    },
+    {
+      "request": {
+        "target_mw": 1250,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1250,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "verification": null,
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": false
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    },
+    {
+      "request": {
+        "target_mw": 1250,
+        "allowed_modes": [
+          "original",
+          "switch-63"
+        ]
+      },
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1250,
+        "allowed_modes": [
+          "original",
+          "switch-63"
+        ]
+      },
+      "verification": null,
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "feasible": false
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    },
+    {
+      "request": {
+        "target_mw": 1250,
+        "allowed_modes": [
+          "original",
+          "switch-63",
+          "relocate-20"
+        ]
+      },
+      "choice": {
+        "status": "constructed-dc-research",
+        "mode": "relocate-20",
+        "target_bus": "20",
+        "target_mw": 1250,
+        "helper_bus": "80",
+        "helper_mw": 0,
+        "weights": [
+          {
+            "vertex": "relocate-20:0",
+            "weight": 0.05239017795061063
+          },
+          {
+            "vertex": "relocate-20:1",
+            "weight": 0.9476098220493894
+          }
+        ],
+        "alternatives": [
+          {
+            "mode": "relocate-20",
+            "target_bus": "20",
+            "target_mw": 1250,
+            "helper_bus": "80",
+            "helper_mw": 0
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified-dc-research",
+        "mode": "relocate-20",
+        "source_sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+        "offer_sha256": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+        "target_mw": 1250,
+        "helper_mw": 0,
+        "checks": {
+          "max_balance_mw": 1.5688783605583012e-11,
+          "max_ohm_mw": 1.9532819806045154e-11,
+          "max_bound_violation_mw": 0,
+          "max_angle_violation_rad": 0
+        },
+        "scope": "Source-bound linear DC construction. AC feasibility, contingency security and real grid permission require separate evidence."
+      },
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "feasible": false
+        },
+        {
+          "mode": "relocate-20",
+          "feasible": true,
+          "demand_mw": [
+            1250,
+            0
+          ]
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    },
+    {
+      "request": {
+        "target_mw": 1320,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1320,
+        "allowed_modes": [
+          "original"
+        ]
+      },
+      "verification": null,
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": false
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    },
+    {
+      "request": {
+        "target_mw": 1320,
+        "allowed_modes": [
+          "original",
+          "switch-63"
+        ]
+      },
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1320,
+        "allowed_modes": [
+          "original",
+          "switch-63"
+        ]
+      },
+      "verification": null,
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "feasible": false
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    },
+    {
+      "request": {
+        "target_mw": 1320,
+        "allowed_modes": [
+          "original",
+          "switch-63",
+          "relocate-20"
+        ]
+      },
+      "choice": {
+        "status": "no-offered-construction",
+        "target_mw": 1320,
+        "allowed_modes": [
+          "original",
+          "switch-63",
+          "relocate-20"
+        ]
+      },
+      "verification": null,
+      "fullInformationReference": [
+        {
+          "mode": "original",
+          "feasible": false
+        },
+        {
+          "mode": "switch-63",
+          "feasible": false
+        },
+        {
+          "mode": "relocate-20",
+          "feasible": false
+        }
+      ],
+      "matchesRetainedIndependentComparison": true
+    }
+  ],
+  "counts": {
+    "requests": 12,
+    "verifiedDispatches": 6,
+    "refusals": 6
+  },
+  "alteredTargetRejected": true,
+  "comparison": "All registered choices match the retained independently executed full-information LP results. The LP was not rerun by this command.",
+  "verdict": "PASS existing source-bound instrument replay; proposed temporal completion connector NOT TESTED.",
+  "scope": "Source-bound single-snapshot linear-DC grid replay only. No computing workload, temporal capacity, physical grid operation or commercial offer is executed.",
+  "costScope": "Local command wall time may be observed, but complete construction, hardware, maintenance, financing and commercial costs are unknown. Included execution is not zero economic cost.",
+  "lesson": "A permission change can remove the companion requirement. A static power-capacity result still supplies no deadline-completion promise; qualify temporal capacity and recovery demand before reuse for that outcome."
+}

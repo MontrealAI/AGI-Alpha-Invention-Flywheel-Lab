@@ -1,0 +1,35 @@
+{
+  "schema": "frontier/source-discovery-independent-replay-v1",
+  "purpose": "Fresh execution of the existing independent LP reviewer corroborating the retained source-bound grid ingredient; no new optimizer or temporal workload result.",
+  "commands": [
+    "python campaign/capacity-genesis-20261129/fetch_sources.py",
+    "python campaign/connection-discovery-20261129/independent/review_offer.py --source campaign/capacity-genesis-20261129/.cache/16h-maryland_model.json --subject campaign/connection-discovery-20261129 --out /workspace/scratch/e14e998b0de0/frontier-source-discovery-independent.json"
+  ],
+  "commandsSha256": [
+    "417ab5419b295fc1d3d6be57a4ce013e816fb2380539b8c4df608568fd12fc59",
+    "660bf8ccef9e7c50aeba611915d5d3710c22f490003cf417aa891e8eacd381b8"
+  ],
+  "runtime": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "dependenciesSha256": {
+    "campaign/connection-discovery-20261129/independent/review_offer.py": "afc30af46453caa7bdab8ff8762f49c0d2e6ad93ed019c346b0fe9527170c2fd",
+    "campaign/capacity-topology-20261129/independent/review_switch.py": "efa25730a613dd2406fb6fba8baf6044fb354ae873df8b6c01bb65c6864f0ab7",
+    "campaign/connection-discovery-20261129/constructor.py": "c069b6cc973c3dc1b9c336d4bbc1cad79784c48397ea35af25de34cfe29e0904",
+    "campaign/connection-discovery-20261129/reproduce.py": "8389ef3d483222796af7340786d0841601c72447d9717fceeae56979f993aa22",
+    "campaign/connection-discovery-20261129/offer.json": "d280bc789d5a32efd7ebd1fa1fbc92d3070e2225260e843afdc07fdc71a7a4c4",
+    "campaign/connection-discovery-20261129/operator-witnesses.json": "6e4d993beb25cc9a456c15930fcf721a233ed550558191dd22cf6d578b535026"
+  },
+  "sourceSha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+  "resultSha256": "422265ee4582f2d8e680a5e435acf138814c628c659b82759cebd80ec28d54a1",
+  "retainedResultSha256": "422265ee4582f2d8e680a5e435acf138814c628c659b82759cebd80ec28d54a1",
+  "resultMatchesRetainedBytes": true,
+  "vertexCount": 22,
+  "facetCount": 22,
+  "requestCount": 48,
+  "adversarialRejections": 27,
+  "verdict": "PASS source-bound linear-DC numerical projection, minimum-helper selection and request-bound retained-dispatch replay for this pinned input.",
+  "scope": "Known convex projection and optimal-transmission-switching methods. No novel algorithm, AC convexity, information-theoretic privacy, operator authorization, security-constrained dispatch, market value or physical qualification established."
+}
