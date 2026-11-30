@@ -4339,7 +4339,8 @@ async function intelligenceConnectionJourney(browser,language,width){
     await capture(page,language,width,'intelligence-local-first-use');
     await page.locator('#lock').click();
     await page.locator('#member').waitFor({state:'hidden'});
-    assert.equal(await page.locator('#execution-discovery-delivery').textContent(),'');
+    assert.equal(await page.locator('#execution-discovery-delivery').isVisible(),false,'Local discovery panel clears when membership locks');
+    assert.equal(await page.locator('#execution-discovery-delivery [role="status"]').textContent(),'','The private discovery summary clears on lock');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
     assert.deepEqual(errors,[]);
     checks.push({kind:'intelligence-connection',language,viewport:width,guidePublished:true,repositoryMarketplace:true,
