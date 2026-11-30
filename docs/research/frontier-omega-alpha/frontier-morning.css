@@ -122,3 +122,19 @@
 .fm-wire-lead{justify-content:flex-start}
 .fm-wire-lead>.ft-button{margin-top:auto}
 @media(max-width:760px){.fm-wire-grid{grid-template-columns:1fr}.fm-wire-card{padding:1rem}.fm-wire-counts>div{padding:.65rem .55rem}.fm-wire-counts strong{font-size:1.45rem}.fm-wire-counts span{font-size:.65rem}.fm-wire-actions>.ft-primary{width:100%}}
+
+.mission-context-disclosure{margin:.5rem 0;color:#e7cda3;font-size:.78rem}
+.mission-context-disclosure summary{cursor:pointer;min-height:28px}
+.mission-context-disclosure pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto;padding:.75rem;color:#d8cbe4;background:#140e1b;border:1px solid #53405d;border-radius:5px;font-size:.72rem}
+.fm-passport{margin:1.2rem 0;padding:1.35rem;border:1px solid #725a54;border-radius:7px;background:linear-gradient(125deg,#30213b,#19121e);min-width:0}
+.fm-passport h3{font:450 clamp(1.4rem,2vw,1.9rem)/1.25 var(--serif,Georgia);color:#f5dbac;margin:.45rem 0}
+.fm-passport p{font-size:.82rem;line-height:1.6;color:#d9cbe4}
+.fm-passport a{font-size:.75rem;display:inline-block;margin:.5rem 0}
+.fm-passport .fm-passport-result{font-weight:650;color:#f6dfb8;margin:.75rem 0}
+.fm-passport label{display:block;font-size:.77rem;color:#ead8b8;margin:.7rem 0}
+.fm-passport select{display:block;margin:.4rem 0;min-height:42px;padding:.5rem;background:#140e1d;color:#f4e9fb;border:1px solid #80678c;border-radius:4px}
+.fm-passport-table{overflow:auto;margin:.8rem 0}
+.fm-passport-table table{border-collapse:collapse;width:100%;font-size:.75rem}
+.fm-passport-table th,.fm-passport-table td{padding:.6rem;text-align:left;border-bottom:1px solid #654c6c;vertical-align:top;min-width:6rem}
+.fm-passport-table caption{text-align:left;color:#ccb8d8;font-size:.7rem;padding:.4rem 0}
+@media(max-width:760px){.fm-passport{padding:1rem}.fm-passport-table table{min-width:630px}}
