@@ -4,7 +4,7 @@ import {
   createPortfolio, parsePortfolio, exportPortfolio, upsertOpportunity, upsertAsset, addSignal, setPortfolioFocus,
   recordJudgment, recordChallenge, reopenQueue, portfolioSummary, buildInvestigationPrompt, buildChallengePrompt,
   createExperiment, recordExperimentResult, experimentCharterDigest, normalizeExperimentMissionReceipt, verifyExperimentReceiptBindings,
-  normalizeDiscoveryProposal, upsertDiscoveryProposal, buildDiscoveryPrompt,
+  normalizeDiscoveryProposal, upsertDiscoveryProposal, buildDiscoveryPrompt, draftExperimentAcceptance,
 } from './opportunity-portfolio-core.mjs';
 import {seedPortfolio} from './opportunity-portfolio-seed.mjs';
 import {setupInstrumentWorkspace} from './frontier-instrument-workspace.mjs';
@@ -340,7 +340,7 @@ export function setupOpportunityPortfolio(member) {
     const create=n('details',undefined,'portfolio-editor');create.id='portfolio-experiment-editor';create.open=draft?.open??!history.childElementCount;create.append(n('summary',t('Prepare a decisive experiment','Préparer une expérience décisive')));const form=n('form');
     field(form,'portfolio-experiment-question',t('The question this test must resolve','La question que l’essai doit trancher'),{value:value('question',o.outcome),area:true,required:true,max:2400});
     field(form,'portfolio-experiment-protocol',t('Inputs, procedure and observations','Entrées, procédure et observations'),{value:value('protocol',o.decisiveExperiment),area:true,required:true,max:12000});
-    field(form,'portfolio-experiment-acceptance',t('Acceptance and falsification criteria','Critères d’acceptation et de réfutation'),{value:value('acceptance',o.discovery?.acceptance||''),area:true,required:true,max:6000});
+    field(form,'portfolio-experiment-acceptance',t('Acceptance and falsification criteria','Critères d’acceptation et de réfutation'),{value:value('acceptance',draftExperimentAcceptance(o,lang)),area:true,required:true,max:6000});
     field(form,'portfolio-experiment-alternative',t('Strongest complete alternative under the same permissions','Meilleure solution complète avec les mêmes permissions'),{value:value('alternative',o.strongestAlternative),area:true,required:true,max:4000});
     field(form,'portfolio-experiment-costs',t('Costs and effort the comparison must include','Coûts et effort à inclure dans la comparaison'),{value:value('costs',t('Construction, failed attempts, data and rights, execution, checking, human intervention, adaptation and maintenance. Record unknown costs explicitly.','Construction, essais échoués, données et droits, exécution, vérification, intervention humaine, adaptation et entretien. Consigner explicitement les coûts inconnus.')),area:true,required:true,max:2400});
     retainDraft(form,create,experimentDrafts,o.id,o.id,['question','protocol','acceptance','alternative','costs'].map(key=>'portfolio-experiment-'+key));
