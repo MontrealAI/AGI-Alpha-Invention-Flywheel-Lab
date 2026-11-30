@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from bridge.adapters import BridgeError, Runtime
 from bridge.output_schema import prepare_schema, validate_output
-from bridge.universal_missions import UniversalMissionService
+from bridge.universal_missions import DISCOVERY_ARTIFACT, DISCOVERY_CHECKPOINTS, DISCOVERY_FIELDS, DISCOVERY_HEADINGS, DISCOVERY_MARKER, UniversalMissionService
 from bridge.workflow_demo import FixtureRuntime
 from bridge.workflows import portable_digest
 
@@ -58,6 +58,55 @@ class UniversalMissionTests(unittest.TestCase):
         service = UniversalMissionService(runtime, self.workspace, **policy)
         self.addCleanup(service.close)
         return service, runtime
+
+    def test_local_discovery_checkpoints_and_completes_delivery_without_claim_acceptance(self):
+        candidates = [{field: f"Hypothesis {i} for {field}" for field in DISCOVERY_FIELDS} for i in range(3)]
+        for candidate, (outcome, means) in zip(candidates, [
+            ("Make verified delivery windows available to rural shops", "Publish a protected cutting and assembly calendar"),
+            ("Give archivists early notice of pages that decode incorrectly", "Compare optical character output with page-level hashes"),
+            ("Reduce uncertainty in a backlog of municipal repairs", "Build a source ledger for contractor access and crew assignments"),
+        ]):
+            candidate.update(outcome=outcome, missingMeans=means)
+        service, first_runtime = self.service([candidates[0]])
+        evidence = '{\n  "focus": "Public shop case", "sources": []\n}'
+        ambition = DISCOVERY_HEADINGS["en"].rstrip("\n") + DISCOVERY_MARKER + "Legacy delivery prompt\n\n" + evidence
+        opened = service.submit(specification(ambition=ambition, language="en", member_workspace=True))
+        ident = opened["id"]
+        first = service.step(ident)
+        self.assertEqual(first["status"], "ready")
+        self.assertEqual(first["discovery_progress"], 1)
+        self.assertEqual(set(first["artifacts"]), {DISCOVERY_CHECKPOINTS[0]})
+        service.close()
+        near_copy = {**candidates[0], "title": "A new title for the same idea",
+                     "outcome": candidates[0]["outcome"] + " now", "missingMeans": candidates[0]["missingMeans"] + " today"}
+        service, runtime = self.service([near_copy, candidates[1], candidates[2]])
+        duplicate = service.step(ident)
+        self.assertEqual(duplicate["actions"], 1)
+        self.assertEqual(duplicate["events"][-1]["kind"], "response_refused")
+        second = service.step(ident)
+        self.assertEqual(set(second["artifacts"]), set(DISCOVERY_CHECKPOINTS))
+        result = service.step(ident)
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["discovery_progress"], 3)
+        self.assertEqual(result["actions"], 3)
+        self.assertEqual(result["model_calls"], 4)
+        self.assertFalse(result["verification"]["passed"])
+        self.assertIsNone(result["capability_id"])
+        self.assertEqual(service.capabilities()["capabilities"], [])
+        export = service.export(ident)
+        self.assertEqual(json.loads(export["files"][DISCOVERY_ARTIFACT])["opportunities"], candidates)
+        self.assertEqual(export["state"]["spec"]["objective"], ambition)
+        self.assertTrue(all(evidence in call["prompt"] and "Legacy delivery prompt" not in call["prompt"]
+                            for call in first_runtime.calls + runtime.calls))
+        self.assertIn(candidates[1]["title"], runtime.calls[-1]["prompt"])
+
+    def test_native_discovery_refuses_an_incompatible_operator_scope(self):
+        service, _ = self.service([])
+        ambition = DISCOVERY_HEADINGS["en"].rstrip("\n") + DISCOVERY_MARKER
+        for extra in ({"max_turns": 2}, {"max_actions": 2}, {"tools": []}):
+            with self.subTest(extra=extra), self.assertRaises(BridgeError) as failure:
+                service.submit(specification(ambition=ambition, language="en", member_workspace=True, **extra))
+            self.assertEqual(failure.exception.code, "MISSION_DISCOVERY_SCOPE")
 
     def test_multiturn_repairs_actual_result_and_stops_for_separate_acceptance(self):
         service, runtime = self.service([propose(construct(False), compute()), propose(construct(), compute(), done=True)])

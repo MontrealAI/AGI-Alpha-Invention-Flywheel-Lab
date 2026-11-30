@@ -110,7 +110,7 @@ function discoveryDetails(value, field = 'discovery') {
 }
 /** Origin identifies returned bytes and supplied run references; it does not certify their claims. */
 export function normalizeDiscoveryOrigin(value, field = 'discovery origin') {
-  object(value, ['schema','returnSha256','returnBytes','candidateIndex','missionId','missionRevision','runId','requestId','reportSha256'], field);
+  object(value, ['schema','returnSha256','returnBytes','candidateIndex','missionId','missionRevision','runId','requestId','reportSha256','nativeRunId'], field);
   if (value.schema !== DISCOVERY_ORIGIN_SCHEMA) fail('SCHEMA', field);
   if (!Number.isSafeInteger(value.returnBytes) || value.returnBytes < 1 || value.returnBytes > 32768) fail('BYTES', field);
   if (!Number.isSafeInteger(value.candidateIndex) || Object.is(value.candidateIndex,-0) || value.candidateIndex < 0 || value.candidateIndex >= 16) fail('INDEX', field);
@@ -122,14 +122,18 @@ export function normalizeDiscoveryOrigin(value, field = 'discovery origin') {
     const sequence = typeof runId === 'string' && runId.startsWith(missionId + ':') ? runId.slice(missionId.length + 1) : '';
     if (!/^[1-9][0-9]*$/.test(sequence) || !Number.isSafeInteger(Number(sequence))) fail('ID', field + '.runId');
   }
+  const reportSha256 = value.reportSha256 == null ? null : digest(value.reportSha256,field + '.reportSha256');
+  const nativeRunId = value.nativeRunId;
+  if (nativeRunId !== undefined && (typeof nativeRunId !== 'string' || !/^wf_[a-f0-9]{24}$/u.test(nativeRunId)
+      || missionId !== null || value.requestId != null || reportSha256 === null)) fail('ID', field + '.nativeRunId');
   return immutable({schema:DISCOVERY_ORIGIN_SCHEMA,returnSha256:digest(value.returnSha256,field + '.returnSha256'),
     returnBytes:value.returnBytes,candidateIndex:value.candidateIndex,missionId,missionRevision,runId,
     requestId:value.requestId === undefined || value.requestId === null ? null : digest(value.requestId,field + '.requestId'),
-    reportSha256:value.reportSha256 === undefined || value.reportSha256 === null ? null : digest(value.reportSha256,field + '.reportSha256')});
+    reportSha256,...(nativeRunId === undefined ? {} : {nativeRunId})});
 }
 export async function createDiscoveryOrigin(raw, context = {}, cryptoImpl = globalThis.crypto) {
   if (typeof raw !== 'string' || !raw.trim()) fail('TEXT','returned discovery');
-  object(context, ['candidateIndex','missionId','missionRevision','runId','requestId','reportSha256'], 'discovery context');
+  object(context, ['candidateIndex','missionId','missionRevision','runId','requestId','reportSha256','nativeRunId'], 'discovery context');
   const bytes = new TextEncoder().encode(raw);
   // Normalize all mutable caller data before the asynchronous digest.
   const pending = normalizeDiscoveryOrigin({schema:DISCOVERY_ORIGIN_SCHEMA,returnSha256:'0'.repeat(64),returnBytes:bytes.length,

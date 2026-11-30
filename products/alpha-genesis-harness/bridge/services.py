@@ -143,7 +143,7 @@ class AccessRuntime:
             lease.expected_provider = provider if name not in {"chatgpt", "codex"} else None
             yield lease
 
-    def generate(self, data, on_event=None, _admission=None):
+    def generate(self, data, on_event=None, _admission=None, *, on_stream_progress=None):
         run_id = data.get("run_id") if isinstance(data, dict) else None
         cancel = threading.Event()
         with self._lock:
@@ -151,10 +151,11 @@ class AccessRuntime:
                 raise BridgeError("RUN_ID", "This run ID already has a queued or active request.", 409)
             self._queued_requests[run_id] = cancel
         try:
+            options = {} if on_stream_progress is None else {"on_stream_progress": on_stream_progress}
             if _admission is None:
                 with self.execution_slot(data, cancelled=cancel.is_set) as admission:
-                    return self._generate_admitted(data, on_event, admission, cancel)
-            return self._generate_admitted(data, on_event, _admission, cancel)
+                    return self._generate_admitted(data, on_event, admission, cancel, **options)
+            return self._generate_admitted(data, on_event, _admission, cancel, **options)
         finally:
             with self._lock:
                 self._queued_requests.pop(run_id, None)
@@ -176,7 +177,7 @@ class AccessRuntime:
             raise
         return route
 
-    def _generate_admitted(self, data, on_event, admission, cancel):
+    def _generate_admitted(self, data, on_event, admission, cancel, *, on_stream_progress=None):
         name = self._consume_admission(data, admission, cancel)[0]
         if name in {"chatgpt", "codex"}:
             return self.service(name).generate(data, on_event=on_event, expected_execution_identity=admission.identity,
@@ -187,6 +188,8 @@ class AccessRuntime:
             options["cancelled_before_dispatch"] = lambda: cancel.is_set() or admission.cancelled()
         if "expected_provider" in parameters:
             options["expected_provider"] = admission.expected_provider
+        if on_stream_progress is not None and "on_stream_progress" in parameters:
+            options["on_stream_progress"] = on_stream_progress
         return self.base.generate(data, **options)
 
     def generate_admitted_external(self, data, generate, admission, on_event=None):

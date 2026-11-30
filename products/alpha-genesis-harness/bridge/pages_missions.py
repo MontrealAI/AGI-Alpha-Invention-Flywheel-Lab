@@ -296,6 +296,7 @@ class PagesMissions:
                 "verification": {"passed": verification.get("passed", False), "scope": verification.get("scope")},
                 "evidence": state.get("evidence"), "outcome": state.get("outcome"),
                 "actions": state.get("actions", 0), "model_calls": state.get("model_calls", 0), "proposal": proposal,
+                **({"discovery_progress": state["discovery_progress"]} if "discovery_progress" in state else {}),
                 "events": events, "artifacts": artifacts}
 
     def _mission_spec(self, ambition, language):

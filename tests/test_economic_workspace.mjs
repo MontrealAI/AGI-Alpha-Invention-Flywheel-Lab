@@ -138,7 +138,10 @@ test('native discovery delivers local artifact with exact run and byte binding',
  const selected=inspectReturn(delivered.raw).opportunities[0];
  const retained=await prepareReturnedProposal(delivered.raw,selected,{originContext:delivered.originContext,candidateIndex:0});
  assert.equal(retained.origin.returnSha256,sha(raw));assert.equal(retained.origin.reportSha256,sha(bytes));
+ assert.equal(retained.origin.nativeRunId,id);
  assert.equal(retained.evidenceKind,'hypothesis');
+ const incomplete=structuredClone(archive);incomplete.state.spec.mission.native_discovery=1;
+ await assert.rejects(verifyNativeDiscoveryArtifact(result,enc.encode(JSON.stringify(incomplete)),webcrypto),/NATIVE_DISCOVERY_FORMAT/);
  await assert.rejects(verifyNativeDiscoveryArtifact({...result,status:'exhausted'},bytes,webcrypto),/NATIVE_DISCOVERY_RUN/);
  await assert.rejects(verifyNativeDiscoveryArtifact({...result,worker_active:true},bytes,webcrypto),/NATIVE_DISCOVERY_RUN/);
  await assert.rejects(verifyNativeDiscoveryArtifact({...result,id:'wf_'+'b'.repeat(24)},bytes,webcrypto),/NATIVE_DISCOVERY_BINDING/);

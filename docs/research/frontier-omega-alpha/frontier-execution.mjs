@@ -82,7 +82,9 @@ export async function verifyNativeDiscoveryArtifact(result,bytes,cryptoImpl=glob
   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!Array.isArray(parsed.opportunities))throw Error('NATIVE_DISCOVERY_FORMAT');
   const inspected=inspectReturn(raw);
   if(!inspected||(inspected.opportunities.length===0&&!inspected.unretained?.length&&!inspected.issues?.length))throw Error('NATIVE_DISCOVERY_FORMAT');
-  return {raw,originContext:{reportSha256:await hexDigest(bytes,cryptoImpl)},runId:result.id,artifactSha256:record.sha256};
+  if(state.spec.mission.native_discovery===1&&(parsed.opportunities.length!==3||inspected.opportunities.length!==3))
+    throw Error('NATIVE_DISCOVERY_FORMAT');
+  return {raw,originContext:{nativeRunId:result.id,reportSha256:await hexDigest(bytes,cryptoImpl)},runId:result.id,artifactSha256:record.sha256};
 }
 
 
@@ -572,7 +574,15 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
     const panel = node('mission-execution');
     panel.hidden = false;
     panel.dataset.state = result.status;
-    status(nativeDiscoveryConnectionFailure(result, language)?.status ?? words.statuses[result.status] ?? result.status);
+    const count = result.discovery_progress;
+    const validProgress = isNativeDiscovery(result.ambition) && Number.isInteger(count) && count >= 0 && count <= 3;
+    let progressMessage;
+    if (validProgress && activeStates.has(result.status) && count < 3) {
+      progressMessage = language === 'fr' ? `Préparation de la piste ${count + 1} sur 3…` : `Preparing opportunity ${count + 1} of 3…`;
+    } else if (validProgress && result.status === 'complete' && count === 3) {
+      progressMessage = language === 'fr' ? 'Trois hypothèses à examiner.' : 'Three hypotheses ready to review.';
+    }
+    status(nativeDiscoveryConnectionFailure(result, language)?.status ?? progressMessage ?? words.statuses[result.status] ?? result.status);
     text('execution-counts', `${words.actions} ${result.actions ?? 0} · ${words.model} ${result.model_calls ?? 0}`);
     text('execution-proposal', result.proposal ?? '');
     node('execution-understanding').hidden = !result.proposal;
