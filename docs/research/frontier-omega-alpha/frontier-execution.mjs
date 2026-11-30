@@ -13,8 +13,8 @@ const hexDigest = async (bytes, cryptoImpl) => Array.from(new Uint8Array(await c
 export function nativeDiscoveryBrief(brief,lang='en'){
   if(!['en','fr'].includes(lang)||portfolioBriefKind(brief)!=='discovery'||brief.includes(DISCOVERY_MARKER))throw Error('NATIVE_DISCOVERY_BRIEF');
   const contract=lang==='fr'
-    ? '\nUtilisez write_document pour conserver la réponse JSON complète de découverte, sans Markdown ni bloc de code, dans frontier-opportunities.txt. Le contenu UTF-8 ne doit pas dépasser 32 Kio. Ne prétendez pas avoir inspecté des sources dont le contenu ne vous est pas accessible. Les propositions restent des hypothèses.'
-    : '\nUse write_document to save the complete discovery JSON response, without Markdown or code fences, in frontier-opportunities.txt. The UTF-8 content must not exceed 32 KiB. Do not claim to have inspected sources whose contents are unavailable. Proposals remain hypotheses.';
+    ? '\nLivraison locale requise : appelez write_document avec name="frontier-opportunities.txt" et content contenant UN seul objet JSON UTF-8 (pas de Markdown, ni bloc de code). Champs racine : summary (chaîne), opportunities (3 pistes distinctes), nextAction (chaîne). Chaque piste comporte au minimum title, outcome, beneficiary, missingMeans, strongestAlternative, decisiveExperiment, acceptance, capturePath, nextPossibility (chaînes) et capabilities (liste parmi inference, reasoning, agents, engineering, science, verification, coordination; [] si inconnue). Ajoutez les autres champs du contrat ci-dessus seulement si justifiés; sources=[] si les sources primaires ne sont pas disponibles. Restez sous 32 Kio, omettez les valeurs inventées, marquez les pistes comme hypothèses et préservez les résultats défavorables. Le texte de conversation seul n’est pas une livraison.'
+    : '\nRequired local delivery: call write_document with name="frontier-opportunities.txt" and content containing ONE UTF-8 JSON object (no Markdown or code fences). Top-level fields: summary (string), opportunities (3 distinct candidates), nextAction (string). Each candidate includes at least title, outcome, beneficiary, missingMeans, strongestAlternative, decisiveExperiment, acceptance, capturePath, nextPossibility (strings), capabilities (array chosen from inference, reasoning, agents, engineering, science, verification, coordination; [] if unknown). Include additional fields from the import contract above only when supported; use sources=[] when primary sources are unavailable. Keep under 32 KiB, do not invent measurements, state uncertainty and adverse results, and treat all proposals as hypotheses. Conversation-only text is not a delivery.';
   const value=brief+DISCOVERY_MARKER+contract;
   if(new TextEncoder().encode(value).length>24576)throw Error('NATIVE_DISCOVERY_BRIEF_SIZE');
   return value;
@@ -290,7 +290,11 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
       if(blob.size>MAX_NATIVE_EXPORT)throw Error('NATIVE_DISCOVERY_SIZE');
       const delivered=await verifyNativeDiscoveryArtifact(result,new Uint8Array(await blob.arrayBuffer()));
       if(!current())return;
-      discoveryStatus.textContent=fr?'Dossier local lié à l’exécution · propositions à éprouver, non des résultats vérifiés.':'Local discovery bound to its run · hypotheses to test, not verified outcomes.';
+      const inspected=inspectReturn(delivered.raw);
+      const usable=inspected?.opportunities?.length??0;
+      discoveryStatus.textContent=usable
+        ? (fr?`${usable} piste(s) locale(s) liées à l’exécution · hypothèses à éprouver, non des résultats vérifiés.`:`${usable} proposal(s) bound to the local run · hypotheses to test, not verified outcomes.`)
+        : (fr?'Livraison liée à l’exécution, mais aucune piste admissible. Les erreurs et le texte d’origine restent consultables.':'Run-bound response received, but no admissible opportunity cards. Review the validation errors and original work.');
       renderReturn(discoveryCards,delivered.raw,{fr,originContext:delivered.originContext});
     }catch{
       if(current()){
