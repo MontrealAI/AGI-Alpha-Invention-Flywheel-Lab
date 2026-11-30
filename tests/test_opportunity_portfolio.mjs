@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   SCHEMA, MAX_BYTES, MAX_PROMPT_BYTES, createPortfolio, validatePortfolio,
-  parsePortfolio, exportPortfolio, upsertOpportunity, upsertAsset, addSignal,
+  parsePortfolio, exportPortfolio, upsertOpportunity, upsertAsset, addSignal, setPortfolioFocus,
   recordJudgment, recordChallenge, reopenQueue, linkedAssets, portfolioSummary,
   buildInvestigationPrompt, buildChallengePrompt, createExperiment, recordExperimentResult,
   experimentCharterDigest, normalizeExperimentMissionReceipt, verifyExperimentReceiptBindings,
@@ -39,6 +39,44 @@ const experimentCharter = {
   costScope:'Record construction, execution, checking, maintenance, and unknown bills separately.',
   sources:[{url:'https://example.org/method/v1',version:'v1.0.0',sha256:'a'.repeat(64)}],
 };
+
+test('daily focus is absent from fresh examples and old files until explicitly selected', () => {
+  for(const language of ['en','fr']){
+    const seeded=seedPortfolio(language);
+    assert.equal(seeded.focusOpportunityId,null,'investigate statuses and available example means do not imply member focus');
+    const legacy=JSON.parse(exportPortfolio(seeded));delete legacy.focusOpportunityId;
+    const restored=parsePortfolio(JSON.stringify(legacy));
+    assert.equal(restored.focusOpportunityId,null);
+    for(const key of Object.keys(legacy))assert.deepEqual(restored[key],legacy[key]);
+  }
+  assert.equal(createPortfolio().focusOpportunityId,null);
+});
+
+test('explicit focus survives export and edits without changing frozen evidence or opportunity revisions',async()=>{
+  const initial=createExperiment(createPortfolio({opportunities:[inference,engineering]}),'capacity',experimentCharter);
+  const before=exportPortfolio(initial),charterHash=await experimentCharterDigest(initial.experiments[0]);
+  const focused=setPortfolioFocus(initial,'engineering');
+  assert.equal(focused.focusOpportunityId,'engineering');assert.equal(exportPortfolio(initial),before);
+  for(const key of ['opportunities','assets','signals','judgments','challenges','experiments'])assert.deepEqual(focused[key],initial[key]);
+  assert.equal(await experimentCharterDigest(focused.experiments[0]),charterHash);
+  assert.deepEqual(parsePortfolio(exportPortfolio(focused)),focused);
+  const edited=upsertOpportunity(focused,{id:'engineering',title:'A refined direction'});
+  assert.equal(edited.focusOpportunityId,'engineering');
+  assert.equal(await experimentCharterDigest(edited.experiments[0]),charterHash);
+  assert.deepEqual(setPortfolioFocus(focused,null),initial);
+  assert.deepEqual(setPortfolioFocus(focused,'engineering'),focused);
+  assert.equal(createPortfolio({opportunities:[inference],focusOpportunityId:'capacity'}).focusOpportunityId,'capacity');
+});
+
+test('daily focus rejects malformed or missing targets without changing the original portfolio',()=>{
+  const initial=createPortfolio({opportunities:[inference]}),before=exportPortfolio(initial);
+  for(const value of ['',undefined,0,{},[],true,'not a valid id'])assert.throws(()=>setPortfolioFocus(initial,value),/PORTFOLIO_ID/);
+  assert.throws(()=>setPortfolioFocus(initial,'missing'),/MISSING_REFERENCE/);
+  assert.throws(()=>validatePortfolio({...initial,focusOpportunityId:'missing'}),/MISSING_REFERENCE/);
+  assert.throws(()=>parsePortfolio(JSON.stringify({...initial,focusOpportunityId:'missing'})),/MISSING_REFERENCE/);
+  assert.throws(()=>createPortfolio({focusOpportunityId:'capacity'}),/MISSING_REFERENCE/);
+  assert.equal(exportPortfolio(initial),before);
+});
 
 test('source-linked signals select only explicit opportunities without guessing capability tags or widening immutable scope', () => {
   const base = createPortfolio({opportunities:[inference,engineering,{...inference,id:'untagged',capabilities:[]}]});
@@ -86,6 +124,9 @@ test('typed mission receipts preserve byte identities without promoting claims a
     reportedReferences:[{label:'Declared source',url:'https://example.org/report',sha256:'5'.repeat(64)}]};
   state=recordExperimentResult(state,exp.id,{outcome:'supported',observation:'Member-reported comparison passed.',costNote:'This is a member observation.',missionReceipt:receipt});
   assert.deepEqual(await verifyExperimentReceiptBindings(state),state);
+  const focused=setPortfolioFocus(state,'capacity');
+  assert.deepEqual(await verifyExperimentReceiptBindings(focused),focused);
+  assert.deepEqual(focused.experiments,state.experiments,'selecting a focus cannot change a retained mission receipt or charter');
   assert.deepEqual(parsePortfolio(exportPortfolio(state)).experiments[0].results[0].missionReceipt,receipt);
   assert.equal(state.opportunities[0].evidenceKind,'hypothesis');
   assert.equal(state.opportunities[0].status,'explore');
@@ -388,7 +429,7 @@ test('compete-to-surpass records a reasoned comparison and immutable snapshots, 
 test('a near-limit Unicode portfolio exports and restores within the same UTF-8 byte bound', () => {
   const bytes = value => new TextEncoder().encode(value).length;
   const count = 200;
-  const state = createPortfolio({opportunities:Array.from({length:count}, (_, index) => ({
+  const state = createPortfolio({focusOpportunityId:'boundary-0',opportunities:Array.from({length:count}, (_, index) => ({
     id:'boundary-'+index, title:'Retained opportunity '+index, outcome:'A useful accepted outcome.',
   }))});
   const repeats = Math.floor((MAX_BYTES - bytes(JSON.stringify(state)) - 128) / (count * bytes('界')));
@@ -405,6 +446,25 @@ test('a near-limit Unicode portfolio exports and restores within the same UTF-8 
   const oversized = structuredClone(state);
   oversized.opportunities.at(-1).productiveMeans += '界';
   assert.throws(() => exportPortfolio(oversized), /TOO_LARGE/, 'multibyte content cannot exceed the normalized document bound');
+});
+
+test('a legacy v1 portfolio at the byte boundary keeps its complete content after focus normalization',()=>{
+  const bytes=value=>new TextEncoder().encode(value).length,count=200;
+  const legacy=createPortfolio({opportunities:Array.from({length:count},(_,index)=>({id:'legacy-'+index,title:'Retained '+index,outcome:'Useful accepted outcome.'}))});
+  delete legacy.focusOpportunityId;
+  const repeats=Math.floor((MAX_BYTES-bytes(JSON.stringify(legacy))-128)/(count*bytes('界')));
+  for(const item of legacy.opportunities)item.productiveMeans='界'.repeat(repeats);
+  legacy.opportunities.at(-1).productiveMeans+='x'.repeat(MAX_BYTES-1-bytes(JSON.stringify(legacy)));
+  const raw=JSON.stringify(legacy);assert.equal(bytes(raw),MAX_BYTES-1);
+  const restored=parsePortfolio(raw);assert.equal(restored.focusOpportunityId,null);
+  for(const key of Object.keys(legacy))assert.deepEqual(restored[key],legacy[key]);
+  assert.ok(bytes(JSON.stringify(restored))>MAX_BYTES,'only the normalized optional default crosses the old limit');
+  const exported=exportPortfolio(restored);assert.equal(exported,raw,'the optional null can remain implicit without losing any record');
+  assert.deepEqual(parsePortfolio(exported),restored);
+  assert.throws(()=>setPortfolioFocus(restored,'legacy-0'),/TOO_LARGE/,'a real selection cannot be silently omitted to fit');
+  assert.throws(()=>parsePortfolio(raw+'  '),/TOO_LARGE/,'the original raw input bound is unchanged');
+  const oversized=structuredClone(restored);oversized.opportunities.at(-1).productiveMeans+='界';
+  assert.throws(()=>exportPortfolio(oversized),/TOO_LARGE/,'content cannot exceed the portable bound');
 });
 
 test('portable exports round trip and reject unsupported claims, malformed references and unsafe sources', () => {

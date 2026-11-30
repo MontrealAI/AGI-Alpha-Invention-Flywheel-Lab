@@ -22,6 +22,7 @@ MAX_BYTES = 500_000
 ASSETS = (
     'frontier-terminal.mjs', 'frontier-terminal-core.mjs',
     'frontier-terminal-editorial.mjs', 'frontier-terminal.css',
+    'frontier-morning.mjs', 'frontier-morning-core.mjs', 'frontier-morning.css',
     'frontier-economy.mjs', 'frontier-economy-core.mjs',
     'frontier-economy-editorial.mjs', 'frontier-economy.css',
     'opportunity-portfolio-core.mjs', 'opportunity-portfolio.mjs',

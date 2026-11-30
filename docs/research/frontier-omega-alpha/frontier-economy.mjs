@@ -4,7 +4,7 @@ import {validateEconomyEdition,sourceIdentity,createSourceMemory,parseSourceMemo
 import {localized,safeSourceURL} from './frontier-terminal-core.mjs';
 
 /** A working view of proposed economies, sharing the canonical portfolio. */
-export function setupFrontierEconomy({member,host,portfolio,terminalEdition,onCount,onMode}){
+export function setupFrontierEconomy({member,host,portfolio,terminalEdition,onCount,onMode,onSourceChange}){
   const doc=member.ownerDocument,fr=doc.documentElement.lang==='fr',lang=fr?'fr':'en',t=(en,f)=>fr?f:en,local=v=>localized(v,lang);
   const edition=validateEconomyEdition(economyEdition,terminalEdition),rows=edition.constructions;
   const storage='frontier.economy.sources.v1';
@@ -81,12 +81,15 @@ export function setupFrontierEconomy({member,host,portfolio,terminalEdition,onCo
     }
     coverageList.replaceChildren();for(const row of rows){const box=n('section');box.append(n('h4',local(row.title)));for(const watch of row.watch){const p=n('p');p.append(n('span',!feed?t('Coverage not checked yet · ','Couverture non vérifiée · '):watched(watch.sourceUrl)?t('In current watch · ','Dans la veille actuelle · '):t('Outside current watch · ','Hors de la veille actuelle · ')),link(watch.sourceUrl,watch.sourceUrl));box.append(p);}coverageList.append(box);}if(memory.retention?.discardedChanges)coverageList.append(n('p',t('Earlier change receipts outside retained history: ','Anciens changements hors de l’historique conservé : ')+memory.retention.discardedChanges));paintCoverage();
   }
-  function saveMemory(){try{localStorage.setItem(storage,exportSourceMemory(memory));storageError=false;}catch{storageError=true;}}
+  function saveMemory(){try{localStorage.setItem(storage,exportSourceMemory(memory));storageError=false;}catch{storageError=true;}onSourceChange?.();}
   async function observe(raw,release){pendingFeed=[raw,release];if(!active())return;const token=epoch,attempt=++serial;try{const result=await observeSourceBytes(memory,raw,release);if(!active()||token!==epoch||attempt!==serial)return;if(result.status==='older-or-ambiguous-snapshot'){watchStatus.textContent=t('An older or ambiguous snapshot was ignored. The retained source baseline remains in force.','Un instantané ancien ou ambigu a été ignoré. La référence conservée reste en vigueur.');return;}memory=result.memory;feed=result.feed;saveMemory();paintRevisit();}catch{if(active()&&token===epoch&&attempt===serial){watchStatus.textContent=t('Source comparison unavailable. The previous verified history is retained.','Comparaison des sources indisponible. L’historique vérifié précédent est conservé.');}}}
   function restore(){if(restored)return;restored=true;memory=createSourceMemory();try{const raw=localStorage.getItem(storage);if(raw)memory=parseSourceMemory(raw);}catch{storageError=true;}}
   window.addEventListener('frontier:portfolio-change',()=>{if(active())paintRevisit();});
   window.addEventListener('frontier:member-enter',()=>{epoch++;restore();paintRevisit();if(pendingFeed)void observe(...pendingFeed);});
   window.addEventListener('frontier:member-lock',()=>{epoch++;serial++;restored=false;memory=createSourceMemory();constructed=null;form.reset();formStatus.textContent='';constructedView.replaceChildren();constructedView.hidden=true;builder.hidden=true;host.classList.remove('fe-has-selection');revisitList.replaceChildren();message.textContent='';});
   paintCards();paintDossier();
-  return {count:rows.length,show(value){mode=value;host.hidden=!['economies','revisit'].includes(value);economies.hidden=value!=='economies';builder.hidden=true;revisit.hidden=value!=='revisit';if(value==='revisit'&&active())paintRevisit();},observe,construct:showConstructor};
+  return {count:rows.length,show(value){mode=value;host.hidden=!['economies','revisit'].includes(value);economies.hidden=value!=='economies';builder.hidden=true;revisit.hidden=value!=='revisit';if(value==='revisit'&&active())paintRevisit();},observe,construct:showConstructor,
+    readMemory(){return active()?structuredClone(memory):null;},
+    open(id){if(!active()||!rows.some(row=>row.id===id))return;selected=id;onMode?.('economies');paintCards();paintDossier();host.classList.add('fe-has-selection');const heading=dossier.querySelector('h3');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}scrollTo(dossier);}
+  };
 }

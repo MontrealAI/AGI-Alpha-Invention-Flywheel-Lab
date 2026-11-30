@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 import {
   CAPABILITIES, DECISIONS, EVIDENCE_KINDS, ASSET_KINDS, ACCESS_KINDS, SIGNAL_EFFECTS, MAX_BYTES,
-  createPortfolio, parsePortfolio, exportPortfolio, upsertOpportunity, upsertAsset, addSignal,
+  createPortfolio, parsePortfolio, exportPortfolio, upsertOpportunity, upsertAsset, addSignal, setPortfolioFocus,
   recordJudgment, recordChallenge, reopenQueue, portfolioSummary, buildInvestigationPrompt, buildChallengePrompt,
   createExperiment, recordExperimentResult, experimentCharterDigest, normalizeExperimentMissionReceipt, verifyExperimentReceiptBindings,
 } from './opportunity-portfolio-core.mjs';
@@ -26,7 +26,7 @@ export function setupOpportunityPortfolio(member) {
   const fr = doc.documentElement.lang === 'fr', lang = fr ? 'fr' : 'en';
   const t = (en,f) => fr ? f : en, label = value => labels[value]?.[fr ? 1 : 0] || value;
   const n = (tag, text, cls) => { const el = doc.createElement(tag); if (text !== undefined) el.textContent = text; if (cls) el.className = cls; return el; };
-  const by = id => root.querySelector('#'+id);
+  const by = id => {const node=doc.getElementById(id);return node&&root.contains(node)?node:null;};
   let state = seedPortfolio(lang), selected = state.opportunities[0]?.id, tab = 'opportunities';
   let editing, editingAsset, pendingImport, epoch = 0, importSerial = 0, initialized = false, brief = '';
   const missionReturns=new Map();
@@ -109,6 +109,12 @@ export function setupOpportunityPortfolio(member) {
     const request=portfolioFocus;if(request)queueMicrotask(()=>focusPortfolio(request));
   });
   function change(next,message) {state=next;epoch++;importSerial++;brief='';if(by('portfolio-brief'))by('portfolio-brief').value='';render();if(message)tell(message);window.dispatchEvent(new CustomEvent('frontier:portfolio-change'));}
+  function changeFocus(id){
+    change(setPortfolioFocus(state,id),id===null
+      ? t('Daily focus cleared. Save or export the portfolio to keep this change.','Priorité du jour retirée. Enregistrez ou exportez le portefeuille pour conserver ce changement.')
+      : t('Daily focus selected. Save or export the portfolio to keep it.','Priorité du jour choisie. Enregistrez ou exportez le portefeuille pour la conserver.'));
+    return state.focusOpportunityId;
+  }
   function showTab(value,focus=false) {
     tab=value;
     for(const panel of root.querySelectorAll('[data-portfolio-panel]'))panel.hidden=panel.dataset.portfolioPanel!==value;
@@ -164,11 +170,15 @@ export function setupOpportunityPortfolio(member) {
     const panel=by('portfolio-panel-opportunities');panel.replaceChildren();
     const grid=n('div',undefined,'portfolio-layout'),list=n('div',undefined,'portfolio-list');list.id='portfolio-opportunities';
     for(const o of state.opportunities){const card=button('','',()=>choose(o.id),'portfolio-opportunity');card.dataset.opportunityId=o.id;card.setAttribute('aria-pressed',String(o.id===selected));
-      card.append(n('span',label(o.status),'portfolio-badge'),n('strong',o.title),n('span',o.outcome),n('small',`${label(o.evidenceKind)} · ${assetsFor(o.id).length} ${t('linked means','moyens liés')}`));list.append(card);}
+      card.append(n('span',label(o.status),'portfolio-badge'),n('strong',o.title),n('span',o.outcome),n('small',`${label(o.evidenceKind)} · ${assetsFor(o.id).length} ${t('linked means','moyens liés')}`));if(state.focusOpportunityId===o.id)card.append(n('span',t('Daily focus','Priorité du jour'),'portfolio-badge'));list.append(card);}
     if(!state.opportunities.length)list.append(n('p',t('Start with an important outcome that could become attainable.','Partez d’un résultat important qui pourrait devenir accessible.')));
     const detail=n('article',undefined,'portfolio-detail');detail.id='portfolio-detail';detail.tabIndex=-1;const o=state.opportunities.find(item=>item.id===selected);
     if(o){
       detail.append(n('p',t('RECOGNIZE → INVESTIGATE → SURPASS','RECONNAÎTRE → APPROFONDIR → DÉPASSER'),'packet-meta'),n('h4',o.title),n('p',o.outcome,'portfolio-outcome'));
+      const focused=state.focusOpportunityId===o.id;
+      detail.append(actions(button(focused?t('Clear daily focus','Retirer la priorité du jour'):t('Make my daily focus','En faire ma priorité du jour'),focused?'portfolio-clear-focus':'portfolio-set-focus',()=>{
+        changeFocus(focused?null:o.id);by(focused?'portfolio-set-focus':'portfolio-clear-focus')?.focus({preventScroll:true});
+      })));
       detail.append(actions(button(t('Investigate with My Frontier','Approfondir avec My Frontier'),'portfolio-investigate',()=>investigate(o.id),'entry-button'),button(t('Edit opportunity','Modifier la piste'),'portfolio-edit',()=>openEditor(o)),
         button(t('Construct a successor','Construire une suite'),'portfolio-successor',()=>openEditor({title:t('Successor: ','Suite : ')+o.title,outcome:o.nextPossibility,productiveMeans:o.productiveMeans,assetIds:assetsFor(o.id).map(a=>a.id),parentIds:[o.id],capabilities:o.capabilities})),
         button(t('Challenge this candidate','Contester ce candidat'),'portfolio-challenge-selected',()=>{showTab('compete');if(by('portfolio-incumbent')){by('portfolio-incumbent').value=o.id;renderComparison();}})));
@@ -210,7 +220,8 @@ export function setupOpportunityPortfolio(member) {
       n('p',t('Methods, software, knowledge, processes and legitimate access can survive one product generation. Their usefulness and rights still depend on the recorded conditions.','Méthodes, logiciels, connaissances, procédés et accès légitimes peuvent survivre à une génération de produits. Leur utilité et leurs droits dépendent des conditions consignées.')),
       actions(button(t('Retain productive means','Conserver un moyen productif'),'portfolio-new-asset',()=>openAssetEditor())));
     const cards=n('div',undefined,'portfolio-asset-grid');cards.id='portfolio-assets';for(const a of state.assets){const card=n('article',undefined,'portfolio-asset');card.dataset.assetId=a.id;
-      card.append(n('p',label(a.kind)+' · '+label(a.maturity),'packet-meta'),n('h5',a.title),n('p',a.description),n('p',t('Recorded access · ','Accès consigné · ')+label(a.access),'portfolio-badge'),n('p',t('Reuse limits · ','Limites de réutilisation · ')+a.reuseLimits));
+      const heading=n('h5',a.title);heading.id='portfolio-asset-heading-'+a.id;heading.tabIndex=-1;
+      card.append(n('p',label(a.kind)+' · '+label(a.maturity),'packet-meta'),heading,n('p',a.description),n('p',t('Recorded access · ','Accès consigné · ')+label(a.access),'portfolio-badge'),n('p',t('Reuse limits · ','Limites de réutilisation · ')+a.reuseLimits));
       const uses=state.opportunities.filter(o=>o.assetIds.includes(a.id)||a.opportunityIds.includes(o.id));for(const o of uses)card.append(button('↗ '+o.title,'',()=>choose(o.id)));
       card.append(actions(button(t('Edit means','Modifier ce moyen'),'',()=>openAssetEditor(a))));if(a.sourceUrl)card.append(link(t('Source / artifact ↗','Source / artefact ↗'),a.sourceUrl));cards.append(card);}panel.append(cards);
     const editor=n('details',undefined,'portfolio-editor');editor.id='portfolio-asset-editor';editor.append(n('summary',t('Productive means editor','Éditeur de moyen productif')));const form=n('form');form.id='portfolio-asset-form';editor.append(form);panel.append(editor);renderAssetEditor();
@@ -267,7 +278,8 @@ export function setupOpportunityPortfolio(member) {
     const history=n('div',undefined,'fe-experiment-history');history.id='portfolio-experiments';
     for(const exp of (state.experiments||[]).filter(item=>item.opportunityId===o.id)){
       const card=n('article',undefined,'fe-experiment');card.dataset.experimentId=exp.id;
-      card.append(n('span',t('FROZEN PLAN','PLAN FIXÉ')+' · '+exp.id+' · v'+exp.opportunityRevision,'portfolio-badge'),n('h5',exp.opportunitySnapshot.title));
+      const title=n('h5',exp.opportunitySnapshot.title);title.id='portfolio-experiment-heading-'+exp.id;title.tabIndex=-1;
+      card.append(n('span',t('FROZEN PLAN','PLAN FIXÉ')+' · '+exp.id+' · v'+exp.opportunityRevision,'portfolio-badge'),title);
       const charter=n('details');charter.append(n('summary',t('Inspect the original test plan','Examiner le plan d’origine')));
       for(const [title,key]of [[t('Question','Question'),'question'],[t('Protocol','Protocole'),'protocol'],[t('Acceptance','Acceptation'),'acceptance'],[t('Strongest complete alternative','Meilleure solution complète'),'strongestAlternative'],[t('Complete cost scope','Périmètre des coûts complets'),'costScope']]){const item=n('div',undefined,'fe-charter-field');item.append(n('strong',title),n('p',exp[key]));charter.append(item);}
       for(const source of exp.sourceSnapshot||[])charter.append(link(source.url,source.url));card.append(charter);
@@ -350,9 +362,12 @@ export function setupOpportunityPortfolio(member) {
   // records. Every read is a copy; private state is unavailable after lock.
   return {
     read(){return active()?parsePortfolio(exportPortfolio(state)):null;},
+    focus(id){if(!active())throw Error('Member workspace is locked');return changeFocus(id);},
     apply(fn){if(!active())throw Error('Member workspace is locked');change(fn(parsePortfolio(exportPortfolio(state))));return parsePortfolio(exportPortfolio(state));},
     capture(record){if(!active())throw Error('Member workspace is locked');const prior=state.opportunities.find(o=>o.id===record.id);if(!prior)change(upsertOpportunity(state,record));return (prior||state.opportunities.find(o=>o.id===record.id)||state.opportunities.at(-1)).id;},
     open(id,view='opportunities'){if(!active())return;if(id)selected=id;render();showTab(view);revealPortfolio(view==='opportunities'?'portfolio-detail':'portfolio-panel-'+view);},
+    openAsset(id){if(!active())return;if(!state.assets.some(asset=>asset.id===id))throw Error('Retained means not found');showTab('means');revealPortfolio('portfolio-asset-heading-'+id);},
+    openExperiment(id){if(!active())return;const experiment=state.experiments.find(item=>item.id===id);if(!experiment)throw Error('Frozen experiment not found');selected=experiment.opportunityId;render();showTab('experiments');revealPortfolio('portfolio-experiment-heading-'+id);},
     investigate(id){if(!active())return;selected=id;render();investigate(id);revealPortfolio('portfolio-brief');},
     experiment(id){if(!active())return;selected=id;render();showTab('experiments');const editor=by('portfolio-experiment-editor');if(editor)editor.open=true;revealPortfolio('portfolio-experiment-question');},
   };

@@ -399,6 +399,7 @@ async function memberIntentJourney(browser, language, width) {
 
 const terminalAssets = [
   'frontier-terminal.mjs', 'frontier-terminal-core.mjs', 'frontier-terminal-editorial.mjs',
+  'frontier-morning.mjs', 'frontier-morning-core.mjs', 'frontier-morning.css',
   'frontier-terminal.css', 'frontier-economy.mjs', 'frontier-economy-core.mjs',
   'frontier-economy-editorial.mjs', 'frontier-economy.css',
   'opportunity-portfolio.mjs', 'opportunity-portfolio-core.mjs',
@@ -491,7 +492,7 @@ async function terminalJourney(browser, language, width) {
     assert.equal(await page.locator('[data-member-view]:visible').count(),1);
     assert.equal(await page.locator('.mf-destinations [aria-current="page"]').getAttribute('href'),'#frontier-terminal');
     await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
-    assert.equal(await page.locator('#terminal-tab-economies').getAttribute('aria-selected'),'true');
+    assert.equal(await page.locator('#terminal-tab-today').getAttribute('aria-selected'),'true');
     await setTab('opportunities');
     assert.equal(await page.locator('#terminal-count-opportunities').innerText(),String(edition.signals.length));
     assert.equal(await page.locator('#terminal-count-sources').innerText(),String(feed.records.length));
@@ -506,8 +507,8 @@ async function terminalJourney(browser, language, width) {
     await page.locator('#terminal-tab-opportunities').focus();await page.keyboard.press('End');
     await focused('terminal-tab-saved');assert.equal(await page.locator('#terminal-tab-saved').getAttribute('aria-selected'),'true');
     assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),0);
-    await page.keyboard.press('Home');await focused('terminal-tab-economies');
-    assert.equal(await page.locator('#terminal-tab-economies').getAttribute('aria-selected'),'true');
+    await page.keyboard.press('Home');await focused('terminal-tab-today');
+    assert.equal(await page.locator('#terminal-tab-today').getAttribute('aria-selected'),'true');
     await setTab('opportunities');
     await page.locator('#terminal-title').focus();await page.keyboard.press('/');await focused('terminal-search');
     await page.locator('#terminal-search').fill('spectrum-recovery');
@@ -672,14 +673,23 @@ async function terminalSourceRecovery(browser) {
     }
     const oldBytes=Buffer.from(JSON.stringify(old));
     const oldRelease={...release,terminal_feed_sha256:createHash('sha256').update(oldBytes).digest('hex')};
+    const empty={...structuredClone(feed),checked_at:new Date(Math.max(Date.now(),Date.parse(feed.checked_at)+1000)).toISOString(),
+      status:'empty',records:[],counts:{selected:0,available:0,unavailable:0,invalid:0,held:feed.counts.held}};
+    const emptyBytes=Buffer.from(JSON.stringify(empty));
+    const emptyRelease={...release,terminal_feed_sha256:createHash('sha256').update(emptyBytes).digest('hex')};
     let mode='tampered';
-    await page.route('**/atlas-release.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(mode==='stale'?oldRelease:release)}));
+    await page.route('**/atlas-release.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(mode==='stale'?oldRelease:mode==='empty'?emptyRelease:release)}));
     // The healthy fixture must use the exact deployed bytes, including formatting.
-    await page.route('**/frontier-feed.json',route=>route.fulfill({status:200,contentType:'application/json',body:mode==='stale'?oldBytes:mode==='tampered'?Buffer.from('{}'):originalBytes}));
+    await page.route('**/frontier-feed.json',route=>route.fulfill({status:200,contentType:'application/json',body:mode==='stale'?oldBytes:mode==='empty'?emptyBytes:mode==='tampered'?Buffer.from('{}'):originalBytes}));
     await page.goto(base,{waitUntil:'networkidle'});
     await page.locator('[data-connect="token"]').click();
     await page.waitForFunction(()=>document.getElementById('member')?.hidden===false&&document.getElementById('terminal-refresh')?.disabled===false);
     assert.match(await page.locator('#terminal-feed-status').innerText(),/snapshot unavailable/i);
+    assert.equal(await page.locator('#terminal-tab-today').getAttribute('aria-selected'),'true');
+    assert.equal(await page.locator('#terminal-today').getAttribute('data-feed-state'),'unavailable');
+    assert.equal(await page.locator('#terminal-today').getAttribute('data-history-state'),'unavailable');
+    assert.equal(await page.locator('#morning-primary-action').isVisible(),true,'a failed source response does not remove the usable reviewed construction');
+    await page.locator('#terminal-tab-economies').click();
     assert.equal(await page.locator('#terminal-count-opportunities').innerText(),'4');
     await page.locator('#terminal-tab-opportunities').click();
     assert.equal(await page.locator('#terminal-count-opportunities').innerText(),'7');
@@ -690,17 +700,36 @@ async function terminalSourceRecovery(browser) {
     await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
     assert.match(await page.locator('#terminal-feed-status').innerText(),/snapshot is stale/i);
     assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),old.records.length);
+    await page.locator('#terminal-tab-today').click();
+    assert.equal(await page.locator('#terminal-today').getAttribute('data-feed-state'),'stale');
+    await page.waitForFunction(()=>document.getElementById('terminal-today')?.dataset.historyState==='baseline');
+    assert.match(await page.locator('#morning-coverage').innerText(),/overdue|partial view/i);
+    await page.locator('#terminal-tab-frontier').click();
     mode='healthy';await page.locator('#terminal-refresh').click();
     await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
     assert.doesNotMatch(await page.locator('#terminal-feed-status').innerText(),/Refresh unavailable|snapshot unavailable/i);
     assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),feed.records.length);
+    await page.locator('#terminal-tab-today').click();
+    assert.equal(await page.locator('#terminal-today').getAttribute('data-feed-state'),morningFeedState(feed));
+    await page.locator('#terminal-tab-frontier').click();
     mode='tampered';await page.locator('#terminal-refresh').click();
     await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
     assert.match(await page.locator('#terminal-feed-status').innerText(),/Refresh unavailable; showing last checked snapshot/i);
     assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),feed.records.length);
+    await page.locator('#terminal-tab-today').click();
+    assert.equal(await page.locator('#terminal-today').getAttribute('data-feed-state'),morningFeedState(feed,{refreshError:true}));
+    assert.equal(await page.locator('#morning-checked-at').getAttribute('datetime'),feed.checked_at,'failed refresh retains the actual last checked date');
+    mode='empty';await page.locator('#terminal-refresh').click();
+    await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
+    assert.equal(await page.locator('#terminal-today').getAttribute('data-feed-state'),'empty');
+    assert.match(await page.locator('#morning-coverage').innerText(),/no selected sources/i);
+    assert.equal(await page.locator('#morning-primary-action').isVisible(),true);
+    await page.locator('#terminal-tab-frontier').click();assert.equal(await page.locator('#terminal-feed-list [data-signal-id]').count(),0);
     assert.deepEqual(errors,[]);
     checks.push({kind:'frontier-terminal-source-recovery',viewport:1440,fixture:'declared synthetic source-response mutation in isolated browser page',
-      invalidHashRejected:true,editorialRemainsUsable:true,oldSnapshotMarkedStale:true,healthyRecovery:true,lastGoodSnapshotRetained:true});
+      invalidHashRejected:true,editorialRemainsUsable:true,oldSnapshotMarkedStale:true,healthyRecovery:true,lastGoodSnapshotRetained:true,
+      morningUnavailableAndBaselineStates:true,morningStaleAndPartialStates:true,emptySnapshotHonest:true,
+      staleFeedSha256:oldRelease.terminal_feed_sha256,emptyFeedSha256:emptyRelease.terminal_feed_sha256});
   }finally{await page.close();}
 }
 
@@ -741,6 +770,232 @@ async function focusedBelowMemberBar(page,selector) {
   const label=await page.locator(selector).evaluate(node=>({control:node.matches('input,select,textarea'),
     top:(node.closest('label')||node.labels?.[0])?.getBoundingClientRect().top??null}));
   if(label.control)assert.ok(label.top!==null&&label.top>=bar.y+bar.height-1,selector+' label must also clear the sticky member header');
+}
+
+function morningFeedState(feed,{refreshError=false,now=Date.now()}={}) {
+  if(!feed)return refreshError?'unavailable':'loading';
+  if(now-Date.parse(feed.checked_at)>3*60*60*1000)return 'stale';
+  if(feed.status==='empty')return 'empty';
+  if(refreshError||feed.status==='partial')return 'partial';
+  return feed.status==='complete'?'current':'unavailable';
+}
+
+async function morningJourney(browser,language,width) {
+  const page=await browser.newPage({viewport:dimensions(width),reducedMotion:'reduce'});
+  const errors=[],unexpected=[];page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{
+    const url=new URL(request.url());
+    if(request.method()==='POST'||(/^https?:$/u.test(url.protocol)&&url.origin!==new URL(base).origin))unexpected.push(request.url());
+  });
+  try {
+    await page.addInitScript(fakeWallet);
+    const response=await page.goto(base+(language==='fr'?'fr.html':''),{waitUntil:'networkidle'});assert.equal(response.status(),200);
+    assert.equal(await page.locator('#terminal-today').isVisible(),false);
+    const {release,feed}=await terminalRelease(page);
+    const editions=await page.evaluate(async()=>({
+      terminal:(await import(new URL('frontier-terminal-editorial.mjs',location.href))).terminalEdition,
+      economy:(await import(new URL('frontier-economy-editorial.mjs',location.href))).economyEdition
+    }));
+    const today=page.locator('#terminal-today');
+    const openToday=async()=>{
+      await destination(page,'frontier-terminal');await page.locator('#terminal-tab-today').click();
+      await today.waitFor({state:'visible'});
+    };
+    const focus=async id=>{
+      await page.locator('#morning-focus').selectOption(id);await page.locator('#morning-set-focus').click();
+      await page.waitForFunction(value=>document.getElementById('morning-primary-action')?.dataset.opportunityId===value,id);
+      await focusedBelowMemberBar(page,'#morning-primary-action');
+    };
+    await page.locator('[data-connect="token"]').click();
+    await page.waitForFunction(({key,hash})=>document.getElementById('member')?.hidden===false
+      &&document.getElementById('terminal-refresh')?.disabled===false
+      &&JSON.parse(localStorage.getItem(key)||'null')?.snapshot?.feedSha256===hash,
+    {key:economyStorage,hash:release.terminal_feed_sha256});
+    assert.equal(await page.locator('#terminal-tab-today').getAttribute('aria-selected'),'true');
+    assert.equal(await today.isVisible(),true);assert.equal(await today.getAttribute('role'),'tabpanel');
+    assert.equal(await today.getAttribute('aria-labelledby'),'terminal-tab-today');
+    assert.equal(await today.getAttribute('data-feed-state'),morningFeedState(feed));
+    assert.equal(await today.getAttribute('data-history-state'),'baseline');
+    assert.equal(await page.locator('[data-member-view]:visible').count(),1);
+    const windowStart=await page.locator('#morning-window-start').getAttribute('datetime');
+    const windowEnd=await page.locator('#morning-window-end').getAttribute('datetime');
+    assert.ok(Number.isFinite(Date.parse(windowStart))&&Number.isFinite(Date.parse(windowEnd)));
+    assert.equal(Date.parse(windowEnd)-Date.parse(windowStart),24*60*60*1000);
+    assert.ok(Math.abs(Date.now()-Date.parse(windowEnd))<60*1000,'the brief states its current trailing window');
+    assert.equal(await page.locator('#morning-updates [data-event-kind="version-added"]').count(),0,
+      'a first browser baseline does not invent a source version observation');
+    const sourceURLs=new Set([
+      ...feed.records.map(row=>row.url),
+      ...editions.terminal.signals.flatMap(row=>[row.source.url,...(row.additionalSources||[]).map(source=>typeof source==='string'?source:source.url)]),
+      ...editions.economy.constructions.flatMap(row=>row.sources.map(source=>source.url))
+    ].filter(Boolean).map(url=>new URL(url).href));
+    const updates=await page.locator('#morning-updates [data-event-kind]').evaluateAll(nodes=>nodes.map(node=>({
+      kind:node.dataset.eventKind,identity:node.dataset.sourceId,version:node.dataset.sourceVersion,
+      source:node.querySelector('a')?.href,at:node.querySelector('time')?.dateTime
+    })));
+    for(const update of updates){
+      assert.ok(['watch-intake','source-publication'].includes(update.kind),'a new browser shows only dated public intake or publication evidence');
+      assert.ok(sourceURLs.has(update.source),'every morning item links an exact released source');
+      assert.ok(update.identity);assert.ok(Number.isFinite(Date.parse(update.at)));
+      if(update.kind==='watch-intake'){
+        const source=feed.records.find(row=>row.url&&new URL(row.url).href===update.source);assert.ok(source);
+        if(source.source_version)assert.equal(update.version,source.source_version);
+        assert.equal(update.at,source.intake_observed_at,'watch intake uses its own timestamp, not the publication or check time');
+      }
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
+    if(width===390){
+      const bar=await page.locator('.mf-bar').boundingBox();
+      for(const selector of ['#morning-lead-title','#morning-primary-action']){
+        const box=await page.locator(selector).boundingBox();assert.ok(bar&&box);
+        assert.ok(box.y>=bar.y+bar.height-1&&box.y+box.height<=dimensions(width).height,
+          'Today must show its first opportunity and useful action on mobile arrival: '+selector);
+      }
+    }
+    await capture(page,language,width,'morning-arrival');
+    const publicLead=await page.locator('#morning-primary-action').getAttribute('data-opportunity-id');
+    assert.ok(editions.economy.constructions.some(row=>row.id===publicLead));
+    await page.locator('#morning-open-portfolio').click();
+    const initial=await portfolioDownload(page);assert.equal(initial.focusOpportunityId,null);
+    assert.equal(initial.opportunities.length,4);assert.equal(initial.experiments.length,0);
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),portfolioStorage),null,'examples do not silently become saved personal work');
+
+    // A valid personal ambition can start with only its name and desired outcome.
+    // Unanswered private fields must never inherit a different public construction.
+    const minimalTitle=language==='fr'?'Rendre mes archives familiales consultables':'Make my family archive searchable';
+    const minimalOutcome=language==='fr'
+      ?'Retrouver une lettre nommée dans mes archives autorisées en conservant la référence à la page originale. Exemple de navigateur uniquement.'
+      :'Find a named letter in my authorized archive while retaining the original page reference. Browser fixture only.';
+    await page.locator('#portfolio-new').click();await page.locator('#portfolio-title').fill(minimalTitle);
+    await page.locator('#portfolio-outcome').fill(minimalOutcome);await page.locator('#portfolio-opportunity-save').click();
+    const withMinimal=await portfolioDownload(page),minimal=withMinimal.opportunities.find(row=>row.title===minimalTitle);assert.ok(minimal);
+    assert.equal(minimal.outcome,minimalOutcome);assert.equal(withMinimal.focusOpportunityId,null);
+    for(const field of ['constraint','productiveMeans','capturePath','frontierDependency','strongestAlternative','decisiveExperiment','nextPossibility','evidenceNote'])
+      assert.equal(minimal[field],'','the minimal fixture intentionally leaves this optional personal field unanswered: '+field);
+    assert.deepEqual(minimal.sources,[]);assert.deepEqual(minimal.assetIds,[]);
+    await openToday();await focus(minimal.id);
+    assert.equal(await page.locator('#morning-lead-title').innerText(),minimalTitle);
+    assert.equal(await page.locator('#morning-lead .fm-outcome').innerText(),minimalOutcome);
+    assert.equal(await page.locator('#morning-lead').getAttribute('data-construction-id'),null,
+      'the personal lead is not identified as an unrelated public construction');
+    const placeholder=language==='fr'?'À définir dans la prochaine comparaison.':'Define this in the next comparison.';
+    for(const [selector,count]of [['#morning-lead .fm-lead-facts .fm-fact > p',3],
+      ['#morning-lead-evidence .fm-fact > p',4],['#morning-means .fm-compound-grid .fm-fact > p',3]]){
+      assert.deepEqual(await page.locator(selector).allTextContents(),Array(count).fill(placeholder),
+        'optional personal fields remain visibly unanswered rather than borrowing public content: '+selector);
+    }
+    const privateRegion=(await page.locator('#morning-lead').textContent())+'\n'+(await page.locator('#morning-means .fm-compound-grid').textContent());
+    const unrelatedLead=editions.economy.constructions.find(row=>row.id===publicLead);
+    for(const field of ['reported','missingMeans','decisiveExperiment','limits','strongestAlternative','capturePath','retainedAsset','successor']){
+      const value=typeof unrelatedLead[field]==='string'?unrelatedLead[field]:unrelatedLead[field]?.[language];
+      if(value)assert.equal(privateRegion.includes(value),false,'the personal ambition must not inherit the public construction’s '+field);
+    }
+    assert.equal(await page.locator('#morning-lead .fm-source-links a').count(),0);
+    assert.equal(await page.locator('#morning-means [data-asset-id], #morning-means [data-tool-id]').count(),0,
+      'an ambition with no linked means must not be assigned an unrelated public instrument');
+    assert.equal(await page.locator('#morning-no-linked-means').isVisible(),true);
+    assert.equal(await page.locator('#morning-link-means').isVisible(),true,'the member can explicitly add or link suitable means');
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),portfolioStorage),null);
+    await page.locator('#morning-clear-focus').click();await focusedBelowMemberBar(page,'#morning-focus');
+    assert.equal(await page.locator('#morning-focus').inputValue(),'');
+
+    await openToday();await page.locator('#morning-new-ambition').click();
+    assert.equal(await page.locator('#terminal-tab-economies').getAttribute('aria-selected'),'true');
+    await page.locator('#economy-builder').waitFor({state:'visible'});
+    const privateMarker=`PRIVATE MORNING BROWSER FIXTURE ${language}-${width}`;
+    const objective=(language==='fr'?'Rendre une mesure fiable accessible à un laboratoire indépendant.':'Make a reliable measurement accessible to an independent laboratory.')+'\n'+privateMarker;
+    const beneficiary=language==='fr'?'Laboratoire indépendant; critères d’acceptation à convenir.':'Independent laboratory; acceptance criteria remain to agree.';
+    const obstruction='Browser fixture: compare existing instruments first; keep Δ → Ω and inert <img src=x onerror="window.morningInjected=true">.';
+    const signalIds=['proof-preserving-software','stronger-engineering-builders'];
+    await page.locator('#economy-objective').fill(objective);await page.locator('#economy-beneficiary').fill(beneficiary);await page.locator('#economy-obstruction').fill(obstruction);
+    for(const id of signalIds)await page.locator(`#economy-ingredients input[value="${id}"]`).check();
+    await page.locator('#economy-construct').click();await focusedBelowMemberBar(page,'#economy-constructed h3');
+    assert.equal(await page.locator('#economy-constructed img').count(),0);assert.equal(await page.evaluate(()=>window.morningInjected),undefined);
+    await page.locator('#economy-keep-construction').click();
+    const captured=await portfolioDownload(page),custom=captured.opportunities.find(row=>row.outcome.includes(privateMarker));assert.ok(custom);
+    assert.equal(custom.outcome,objective+'\n'+(language==='fr'?'Bénéficiaire : ':'Beneficiary: ')+beneficiary);
+    assert.ok(custom.constraint.includes(obstruction));assert.equal(custom.evidenceKind,'hypothesis');
+    for(const id of signalIds)assert.ok(custom.sources.includes(editions.terminal.signals.find(row=>row.id===id).source.url));
+    assert.equal(captured.focusOpportunityId,null,'capturing a possibility does not choose a personal focus');
+    assert.equal(captured.experiments.length,0);assert.equal(await page.evaluate(key=>localStorage.getItem(key),portfolioStorage),null);
+    await openToday();await page.locator('#morning-focus').selectOption(custom.id);
+    assert.equal(await page.locator('#morning-primary-action').getAttribute('data-opportunity-id'),publicLead,'selection alone does not commit a focus');
+    await page.locator('#terminal-refresh').click();await page.waitForFunction(()=>document.getElementById('terminal-refresh')?.disabled===false);
+    assert.equal(await page.locator('#morning-focus').inputValue(),custom.id,'a public source refresh preserves the uncommitted focus choice');
+    assert.equal(await page.locator('#morning-primary-action').getAttribute('data-opportunity-id'),publicLead);
+    await focus(custom.id);
+    assert.equal(await page.locator('#morning-lead-title').innerText(),custom.title);
+    assert.ok((await page.locator('#morning-lead .fm-outcome').innerText()).includes(privateMarker));
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),portfolioStorage),null,'setting focus remains session-only until explicit persistence');
+    const morningDownload=page.waitForEvent('download');await page.locator('#morning-export').click();
+    const morningFile=await morningDownload;assert.match(morningFile.suggestedFilename(),/^FRONTIER-OMEGA-morning-\d{4}-\d{2}-\d{2}\.md$/u);
+    const morningText=await readFile(await morningFile.path(),'utf8');
+    assert.ok(morningText.includes(custom.id));assert.ok(morningText.includes(custom.outcome));
+    for(const source of custom.sources)assert.ok(morningText.includes(source));
+    assert.equal(await page.locator('#frontier-mission-panel').isVisible(),false);
+    await capture(page,language,width,'morning-personal-focus');
+    await page.locator('#morning-primary-action').click();await focusedBelowMemberBar(page,'#portfolio-experiment-question');
+    assert.equal(await page.locator('#portfolio-experiment-opportunity').inputValue(),custom.id);
+    const prepared=await portfolioDownload(page);assert.equal(prepared.focusOpportunityId,custom.id);assert.equal(prepared.experiments.length,0,
+      'the daily action prepares an editable comparison without freezing a plan or running intelligence');
+    let continuedExperiment=null;
+    if(language==='en'&&width===1440){
+      await page.locator('#portfolio-experiment-acceptance').fill('MORNING BROWSER FIXTURE: freeze the comparison only; no result or capability claim is asserted.');
+      await page.locator('#portfolio-experiment-create').click();
+      const planned=await portfolioDownload(page);continuedExperiment=planned.experiments.find(row=>row.opportunityId===custom.id);assert.ok(continuedExperiment);
+      assert.deepEqual(continuedExperiment.results,[]);
+      await openToday();assert.equal(await page.locator('#morning-primary-action').getAttribute('data-experiment-id'),continuedExperiment.id);
+      await page.locator('#morning-primary-action').click();await focusedBelowMemberBar(page,'#portfolio-experiment-heading-'+continuedExperiment.id);
+      assert.deepEqual(await portfolioDownload(page),planned,'continuation opens the exact frozen comparison without adding a result or changing its charter');
+    }
+
+    await openToday();await focus('capacity-genesis');
+    const asset=initial.assets.find(row=>row.id==='capacity-genesis-instrument');assert.ok(asset);
+    const means=page.locator(`#morning-means [data-asset-id="${asset.id}"]`);await means.waitFor({state:'visible'});
+    assert.ok((await means.innerText()).includes(asset.description));assert.ok((await means.innerText()).includes(asset.reuseLimits));
+    assert.ok((await means.locator('.fm-asset-state').innerText()).includes(language==='fr'?'Réutilisable publiquement':'Publicly reusable'));
+    assert.ok((await means.locator('.fm-asset-state').innerText()).includes(language==='fr'?'Testé dans la portée consignée':'Tested in recorded scope'));
+    await page.locator('#morning-asset-'+asset.id).click();await focusedBelowMemberBar(page,'#portfolio-asset-heading-'+asset.id);
+    assert.equal(await page.locator('#portfolio-tab-means').getAttribute('aria-selected'),'true');
+    const reused=await portfolioDownload(page);assert.deepEqual(reused.assets,initial.assets,'opening a linked public means neither changes it nor asserts ownership');
+    assert.equal(reused.focusOpportunityId,'capacity-genesis');
+    await capture(page,language,width,'morning-retained-means');
+    await openToday();await page.locator('#morning-clear-focus').click();await focusedBelowMemberBar(page,'#morning-focus');
+    assert.equal(await page.locator('#morning-focus').inputValue(),'');assert.equal(await page.locator('#morning-clear-focus').count(),0);
+    await page.locator('#morning-open-portfolio').click();assert.equal((await portfolioDownload(page)).focusOpportunityId,null);
+    await openToday();await focus(custom.id);await page.locator('#morning-open-portfolio').click();
+    const saved=await portfolioDownload(page);assert.equal(saved.focusOpportunityId,custom.id);
+    assert.equal(saved.experiments.length,continuedExperiment?1:0);
+    await page.locator('#portfolio-save-device').click();
+    assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),portfolioStorage),saved);
+    assert.equal((await page.locator('#frontier-preview').textContent()).includes(privateMarker),false);
+    assert.equal((await page.evaluate(key=>localStorage.getItem(key)||'',economyStorage)).includes(privateMarker),false,
+      'private ambition is not copied into public-source history');
+    await openToday();await page.locator('#lock').click();await page.locator('#member').waitFor({state:'hidden'});
+    assert.equal(await today.textContent(),'');assert.equal(await page.locator('#opportunity-portfolio').textContent(),'');
+    assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),portfolioStorage),saved);
+    await page.locator('[data-connect="token"]').click();await page.locator('#member').waitFor({state:'visible'});
+    await page.waitForFunction(()=>!!document.getElementById('morning-primary-action'));
+    assert.equal(await page.locator('#terminal-tab-today').getAttribute('aria-selected'),'true');
+    assert.equal((await today.textContent()).includes(privateMarker),false,'locking clears the open personal brief even when an explicit device copy exists');
+    await page.locator('#morning-open-portfolio').click();
+    const fresh=await portfolioDownload(page);assert.equal(fresh.focusOpportunityId,null);assert.equal(fresh.opportunities.some(row=>row.id===custom.id),false);
+    await page.locator('#portfolio-restore').click();await page.locator('#portfolio-import-confirm').click();
+    assert.deepEqual(await portfolioDownload(page),saved,'only explicit restore reopens the saved canonical ambition and focus');
+    await openToday();assert.equal(await page.locator('#morning-primary-action').getAttribute('data-opportunity-id'),custom.id);
+    assert.equal(await page.locator('#morning-focus').inputValue(),custom.id);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
+    assert.doesNotMatch(await today.innerText(),/\[object Object\]/u);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+    checks.push({kind:'frontier-morning-ui',language,viewport:width,sourceCommit:release.source_commit,
+      provider:'isolated declared test wallet',releaseAssetsMatched:true,defaultToday:true,explicit24HourWindow:true,
+      baselineDoesNotInventVersions:true,sourceLinkedUpdates:true,firstActionAboveFold:width===390,
+      minimalPersonalAmbitionPreserved:true,blankFocusFieldsDoNotBorrowPublicContent:true,noUnrelatedInstrumentAssigned:true,
+      canonicalCustomAmbition:true,captureDoesNotAutoFocus:true,uncommittedChoiceSurvivesRefresh:true,explicitFocus:true,
+      focusedComparisonPreparation:true,exactFrozenContinuation:!!continuedExperiment,sourceBoundPrivateBriefDownload:true,
+      exactPublicMeansNavigation:true,meansBoundsPreserved:true,clearFocus:true,explicitPersistence:true,
+      lockClearsOpenFocus:true,explicitRestore:true,privateFocusExcludedFromSourceHistory:true,noExternalRequests:true,
+      fixture:'Authored ambition and navigation only; no new discovery, executed experiment or economic outcome asserted'});
+  } finally { await page.close(); }
 }
 
 async function economyMissionReturn(page,experiment) {
@@ -925,7 +1180,8 @@ async function futureEconomyUI(browser,language,width) {
     assert.equal(constructions.length,4);assert.ok(selected);
     await page.locator('[data-connect="token"]').click();
     await page.waitForFunction(()=>document.getElementById('member')?.hidden===false&&document.activeElement?.id==='terminal-title');
-    assert.equal(await page.locator('#terminal-tab-economies').getAttribute('aria-selected'),'true');
+    assert.equal(await page.locator('#terminal-tab-today').getAttribute('aria-selected'),'true');
+    await page.locator('#terminal-tab-economies').click();
     assert.deepEqual(await page.locator('#economy-cards [data-economy-id]').evaluateAll(nodes=>nodes.map(node=>node.dataset.economyId)),constructions.map(row=>row.id));
     assert.equal(await page.locator('#terminal-count-opportunities').innerText(),String(constructions.length),'the active view count describes its four constructions');
     assert.equal(await page.locator('#terminal-results').isVisible(),false);
@@ -1100,7 +1356,7 @@ async function futureEconomyUI(browser,language,width) {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
     checks.push({kind:'future-economy-ui',language,viewport:width,sourceCommit:release.source_commit,
-      provider:'isolated declared test wallet',constructionCards:4,defaultFutureEconomies:true,mobileReturnAndHeaderClearance:width===390,
+      provider:'isolated declared test wallet',constructionCards:4,explicitFutureEconomiesSelection:true,mobileReturnAndHeaderClearance:width===390,
       firstConstructionActionAboveFold:width===390,activeConstructionCount:true,constructorCompletionFocused:true,constructorBackFocused:true,
       exactCustomObjective:true,sourceBoundComposition:true,canonicalPortfolioCapture:true,stableConstructionIdentity:true,explicitPersistence:true,
       experimentPreparationFocused:true,planDraftsSurviveChooser:true,outcomeDraftSurvivesAssetUpdate:true,
@@ -1152,10 +1408,22 @@ async function futureEconomySourceVersion(browser) {
     await page.waitForFunction(({key,hash})=>JSON.parse(localStorage.getItem(key)||'null')?.snapshot?.feedSha256===hash,
       {key:economyStorage,hash:before.release.terminal_feed_sha256});
     const initial=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),economyStorage);assert.deepEqual(initial.changes,[]);
+    assert.equal(await page.locator('#terminal-today').getAttribute('data-history-state'),'baseline');
+    assert.equal(await page.locator('#morning-updates [data-event-kind="version-added"]').count(),0);
+    const intake=page.locator(`#morning-updates [data-source-id="arxiv:2611.34584"][data-source-version="${matched.source_version}"]`);
+    assert.equal(await intake.count(),1);assert.equal(await intake.getAttribute('data-event-kind'),'watch-intake');
+    assert.equal(await intake.locator('time').first().getAttribute('datetime'),baselineAt);
+    assert.equal(await intake.locator('[id^="morning-publication-"]').getAttribute('datetime'),matched.source_published_at);
+    assert.ok(Date.parse(matched.source_published_at)+24*60*60*1000<Date.parse(await page.locator('#morning-window-start').getAttribute('datetime')),
+      'the declared recent-intake fixture uses an older source publication');
+    assert.match(await intake.innerText(),/underlying research may be older/i);
+    assert.equal(await intake.locator('a').getAttribute('href'),matched.url);
+    await page.locator('#terminal-tab-economies').click();
     await page.locator('#economy-cards [data-economy-id="economy-flexible-compute"]').click();
     await page.locator('#economy-develop-top').click();
+    await page.locator('#portfolio-set-focus').click();
     const original=await portfolioDownload(page),opportunity=original.opportunities.find(row=>row.id==='economy-flexible-compute');assert.ok(opportunity);
-    assert.equal(opportunity.evidenceKind,'hypothesis');
+    assert.equal(opportunity.evidenceKind,'hypothesis');assert.equal(original.focusOpportunityId,opportunity.id);
     await destination(page,'frontier-terminal');await page.locator('#terminal-tab-revisit').click();
     assert.equal(await page.locator('#economy-revisit-list [data-revisit-id]').count(),0,'first verified feed establishes a baseline without invented new discoveries');
     current=after;await page.locator('#terminal-refresh').click();
@@ -1177,7 +1445,22 @@ async function futureEconomySourceVersion(browser) {
     const flexibleMatch=page.locator(`#economy-revisit-list [data-revisit-id="${matchedChange.id}:economy-flexible-compute"]`);
     assert.ok((await flexibleMatch.innerText()).includes(fixtureLabel));
     assert.equal(await flexibleMatch.locator('a').getAttribute('href'),primaryFixtures[0].sourceUrl);
-    await flexibleMatch.getByRole('button',{name:'Review in my portfolio →',exact:true}).click();
+    await page.locator('#terminal-tab-today').click();
+    assert.equal(await page.locator('#terminal-today').getAttribute('data-history-state'),'retained');
+    const versions=page.locator('#morning-updates [data-event-kind="version-added"]');assert.equal(await versions.count(),2);
+    for(const change of memory.changes){
+      const card=page.locator(`#morning-updates [data-event-kind="version-added"][data-source-id="${change.sourceIdentity}"][data-source-version="${change.sourceVersion}"]`);
+      assert.equal(await card.count(),1);assert.equal(await card.locator('a').getAttribute('href'),change.sourceUrl);
+      assert.equal(await card.locator('time').first().getAttribute('datetime'),change.observedAt);
+      assert.ok((await card.innerText()).includes(fixtureLabel));
+    }
+    assert.equal(await page.locator('#morning-reopen [data-opportunity-id]').count(),1);
+    assert.equal(await page.locator('#morning-reopen [data-opportunity-id]').getAttribute('data-opportunity-id'),opportunity.id);
+    assert.equal(await page.locator('#morning-reopen a').getAttribute('href'),primaryFixtures[0].sourceUrl);
+    await page.locator('#morning-open-portfolio').click();assert.deepEqual(await portfolioDownload(page),original,
+      'source activity does not append a personal reassessment or alter evidence until the member acts');
+    await destination(page,'frontier-terminal');await page.locator('#terminal-tab-today').click();
+    await page.locator('#morning-reassess').click();
     const reviewed=await portfolioDownload(page),newSignals=reviewed.signals.filter(row=>!original.signals.some(prior=>prior.id===row.id));
     assert.equal(newSignals.length,1);assert.deepEqual(newSignals[0].opportunityIds,['economy-flexible-compute']);
     assert.deepEqual(reviewed.opportunities,original.opportunities,'source metadata must not silently edit an opportunity or its evidence');
@@ -1197,6 +1480,7 @@ async function futureEconomySourceVersion(browser) {
       fixture:'Declared isolated synthetic metadata versions; not live publications or discoveries',fixtureLabel,
       baselineFeedSha256:before.release.terminal_feed_sha256,changedFeedSha256:after.release.terminal_feed_sha256,primaryFixtures,
       realFixtureBytesHashBound:true,firstSnapshotIsBaseline:true,versionChanges:2,exactFamilyMatches:2,
+      morningIntakeAndPublicationSeparated:true,morningExactVersionEvents:true,morningExplicitPersonalReassessment:true,
       explicitSharedSourceTargets:['capacity-rights','economy-flexible-compute'],
       unrelatedSameWordsRejected:true,canonicalOpportunityScope:true,opportunityEvidenceUnchanged:true,
       explicitAcknowledgmentRemovesMatch:true,acknowledgmentSurvivesRefresh:true,sourceHistoryExport:true});
@@ -3551,6 +3835,7 @@ async function walletPaths(browser, language, width) {
       await connectionDiscoveryOnly(browser);
     } else if (process.argv.includes('--terminal-only')) {
       for (const language of ['en','fr']) for (const width of [1440,390]) {
+        await morningJourney(browser,language,width);
         await terminalJourney(browser,language,width);
         await futureEconomyUI(browser,language,width);
       }
@@ -3560,6 +3845,7 @@ async function walletPaths(browser, language, width) {
       for (const width of [1440,390]) {
         await publicAtlas(browser, language, width);
         await memberIntentJourney(browser, language, width);
+        await morningJourney(browser, language, width);
         await terminalJourney(browser, language, width);
         await futureEconomyUI(browser, language, width);
         await walletPaths(browser, language, width);
