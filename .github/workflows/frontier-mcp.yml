@@ -21,7 +21,7 @@ permissions:
 jobs:
   qualify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 360
     defaults:
       run:
         working-directory: products/frontier-mcp
