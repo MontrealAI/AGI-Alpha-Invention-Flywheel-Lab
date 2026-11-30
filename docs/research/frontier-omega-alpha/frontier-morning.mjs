@@ -64,8 +64,13 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
       ? buildSourceDiscoveryContext({snapshot:snapshot.discoverySnapshot,updates:selected,coverage:brief.coverage,window:brief.window,refreshFailed:!!snapshot.feedError})
       : {};
     const prompt=buildDiscoveryPrompt(state,{lang,scope:'focus',...context});
-    const started=window.dispatchEvent(new CustomEvent('frontier:run-local-discovery',{cancelable:true,detail:{prompt}}));
-    if(!started)tell(t('Complete the current operation or its setup before starting another discovery. Your chosen source context remains here.','Terminez le travail ou sa configuration en cours avant de lancer une autre découverte. Vos sources sélectionnées restent ici.'));
+    const detail={prompt};
+    const started=window.dispatchEvent(new CustomEvent('frontier:run-local-discovery',{cancelable:true,detail}));
+    if(!started)tell(detail.reason==='SOURCE_SELECTION_TOO_LARGE'
+      ? t('The complete source selection exceeds the local mission limit. Choose fewer sources; none were silently dropped.','La sélection complète des sources dépasse la limite locale. Choisissez moins de sources; aucune n’a été omise silencieusement.')
+      : detail.reason==='SOURCE_FILES'
+        ? t('Remove unrelated mission attachments first. No files were shared.','Retirez d’abord les pièces jointes non liées. Aucun fichier n’a été partagé.')
+        : t('Complete your current operation or setup before starting another discovery. Your selected evidence remains here.','Terminez le travail ou sa configuration en cours avant une autre découverte. Vos preuves sélectionnées sont conservées.'));
   }
 
   function renderLead(parent,state,focus,row) {
