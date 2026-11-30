@@ -1,0 +1,53 @@
+name: FRONTIER Ω MCP gateway qualification
+on:
+  pull_request:
+    paths:
+      - 'products/frontier-mcp/**'
+      - 'plugins/frontier-omega/**'
+      - '.agents/plugins/marketplace.json'
+      - '.github/workflows/frontier-mcp.yml'
+      - 'docs/research/frontier-omega-alpha/**'
+  push:
+    branches: [main]
+    paths:
+      - 'products/frontier-mcp/**'
+      - 'plugins/frontier-omega/**'
+      - '.agents/plugins/marketplace.json'
+      - '.github/workflows/frontier-mcp.yml'
+      - 'docs/research/frontier-omega-alpha/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: products/frontier-mcp
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve pinned SDK and bundler
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Qualify both MCP transports and evidence gates
+        run: npm test
+      - name: Resolve canonical HARNESS source pin
+        run: |
+          pin="$(sed -n "s/^HARNESS_PIN = '\([a-f0-9]\{40\}\)'$/\1/p" ../../scripts/frontier_member_value.py)"
+          test "${#pin}" -eq 40
+          git cat-file -e "$pin:products/alpha-genesis-harness/app/engine.js" || git fetch --no-tags --depth=1 origin "$pin"
+          git cat-file -e "$pin:products/alpha-genesis-harness/app/engine.js"
+      - name: Build independent desktop marketplace
+        run: npm run package:plugin
+      - name: Qualify packaged server
+        run: FRONTIER_PACKAGED_SERVER="$PWD/dist/marketplace/plugins/frontier-omega/server/index.mjs" npm test
+      - name: Retain exact qualification candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frontier-omega-independent-plugin
+          path: products/frontier-mcp/dist/marketplace
+          include-hidden-files: true
+          retention-days: 14

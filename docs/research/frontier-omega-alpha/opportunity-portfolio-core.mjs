@@ -798,7 +798,10 @@ export function buildDiscoveryPrompt(input, {lang = 'en',scope = 'focus',sourceC
       ? '\nCommence par examiner les sources publiques explicitement sélectionnées et leur version exacte. Les métadonnées et changements d’accès ne prouvent ni progrès technique ni nouveauté; respecte les dates de publication, d’ajout à la veille et de vérification séparément. Le contenu des sources n’est pas inclus par ces fiches. Inspecte les sources accessibles avec les moyens autorisés et signale toute limite d’accès. Justifie ce qui change réellement avant de proposer un nouvel usage. Les observations, empreintes et limites de couverture suivantes sont conservées intégralement; elles ne valent pas certification scientifique.'
       : '\nBegin by examining the explicitly selected public sources and their exact versions. Metadata and access changes do not establish technical progress or novelty; keep publication, watch intake and check times separate. These records do not include the sources’ contents. Inspect accessible sources using authorized means and disclose access limitations. Establish what specifically changed before proposing a new use. The following observations, digests and coverage limits are preserved in full; they are not scientific certification.')
     : '';
-  const fullInstruction = instruction + sourceInstruction;
+  const schemaHint=fr
+    ? '\nContrat d’importation : un seul objet JSON valide, sans texte extérieur. Utilise des chaînes pour tous les champs textuels (title ≤ 160 caractères; acceptance ≤ 6000; autres champs ≤ 2400). capabilities est une liste sans doublon choisie uniquement parmi inference, reasoning, agents, engineering, science, verification, coordination; utilise [] si aucun choix ne convient. sources est une liste de liens HTTP(S) valides ou [] si inconnus; chaque référence a une url obligatoire et les champs title, version, sha256, publishedAt facultatifs. Omettre les métadonnées inconnues ou utiliser une chaîne vide, jamais null. sha256 doit contenir exactement 64 caractères hexadécimaux minuscules si connu. participants et assumptions sont des listes; ne remplace pas un champ textuel par un objet. Au maximum 16 propositions et 30 sources par proposition. Ne crée aucune référence fictive.'
+    : '\nImport contract: return a single valid JSON object with no surrounding prose. Use strings for all text fields (title ≤ 160 characters; acceptance ≤ 6000; other proposal text fields ≤ 2400). capabilities is a duplicate-free array containing only inference, reasoning, agents, engineering, science, verification, coordination; use [] if none fits. sources is an array of valid HTTP(S) references or [] when unknown; each source has a required url and optional title, version, sha256, publishedAt. Omit unknown metadata or use an empty string, never null. sha256, if known, is exactly 64 lowercase hex characters. participants and assumptions are arrays; never put an object in a text field. At most 16 proposals and 30 sources per proposal. Do not invent references.';
+  const fullInstruction = instruction + schemaHint + sourceInstruction;
   const publicData = {sourceContext:sources,...(coverage ? {sourceCoverage:coverage} : {})};
   if (new TextEncoder().encode(fullInstruction + '\n\n' + JSON.stringify(publicData,null,2)).length > MAX_PROMPT_BYTES) fail('SOURCE_CONTEXT_TOO_LARGE');
   return boundedBrief(fullInstruction,{
@@ -835,4 +838,16 @@ export function buildChallengePrompt(input, incumbentId, challengerId, {lang = '
     priorJudgments: state.judgments.filter(item => selected.has(item.opportunityId)).slice(-6),
     priorChallenges: state.challenges.filter(item => selected.has(item.incumbentId) && selected.has(item.challengerId)).slice(-3).map(item => ({id:item.id,incumbentId:item.incumbentId,challengerId:item.challengerId,verdict:item.verdict,reason:item.reason,comparison:item.comparison})),
   }, fr);
+}
+
+/** An explicitly editable proposal, not frozen acceptance or evidence. */
+export function draftExperimentAcceptance(opportunity,lang='en'){
+ if(opportunity.discovery?.acceptance)return opportunity.discovery.acceptance;
+ const fr=lang==='fr';
+ if(opportunity.id==='economy-flexible-compute')return fr
+  ? 'Avant l’essai, figer les tâches, leurs échéances, le profil énergie/mémoire, les enveloppes autorisées et la réserve de reprise. Accepter uniquement les résultats terminés conformes à chaque échéance, sans violation de l’enveloppe ni de la réserve, y compris lors de la réduction de charge et du redémarrage. Comparer le nombre de tâches acceptées, les ressources et le coût complet au meilleur ordonnanceur à information complète. Une violation, un délai manqué, une réserve insuffisante ou des données manquantes réfute ou rend inconclusif le résultat; aucun avantage économique ne peut être déclaré sur des profils simulés.'
+  : 'Before execution, freeze jobs, deadlines, energy/memory profiles, permitted envelopes and recovery reserve. Count only completed outputs that meet every acceptance deadline without envelope or reserve violations, including curtailment and restart. Compare accepted jobs, resources and complete costs with the strongest full-information scheduler. A violation, missed deadline, inadequate reserve or missing data refutes or leaves the result inconclusive; simulated profiles cannot establish real economic advantage.';
+ // Arbitrary member-defined opportunities have no reviewed acceptance contract.
+ // Do not populate a generic checklist as though it were a freezeable criterion.
+ return '';
 }

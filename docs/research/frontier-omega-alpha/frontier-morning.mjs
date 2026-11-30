@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-import {buildMorningBrief, exportMorningBrief} from './frontier-morning-core.mjs';
+import {mountReleasePassport} from './economic-return-core.mjs';
+import {buildMorningBrief, buildOpportunityWire, exportMorningBrief} from './frontier-morning-core.mjs';
 import {economyEdition} from './frontier-economy-editorial.mjs';
 import {captureEconomy, recordRevisitSignals} from './frontier-economy-core.mjs';
 import {captureOpportunity, localized, safeSourceURL, safeInstrumentURL} from './frontier-terminal-core.mjs';
@@ -38,11 +39,11 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
     const clear=by('morning-clear-sources');if(clear)clear.hidden=!count;
     const note=by('morning-source-selection-note');if(note)note.textContent=selectionNote;
   }
-  function discoverFromSources(){
+  function discoverFromSources(ids=discoverySources){
     if(!brief)return;
     try{
       const snapshot=getSnapshot(),state=portfolio.read();
-      const context=buildSourceDiscoveryContext({snapshot:snapshot.discoverySnapshot,updates:brief.updates.filter(update=>discoverySources.has(update.id)),coverage:brief.coverage,window:brief.window,refreshFailed:!!snapshot.feedError});
+      const context=buildSourceDiscoveryContext({snapshot:snapshot.discoverySnapshot,updates:brief.updates.filter(update=>ids.has(update.id)),coverage:brief.coverage,window:brief.window,refreshFailed:!!snapshot.feedError});
       portfolio.discover({scope:'focus',...(state?.focusOpportunityId?{opportunityId:state.focusOpportunityId}:{}),...context});
     }catch(error){
       tell(/TOO_LARGE|LIMIT/.test(error.message)
@@ -108,12 +109,57 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
     rail.append(button(t('Open the full source watch →','Ouvrir la veille complète →'),'morning-open-watch',()=>onMode('frontier'),'ft-text-button'));parent.append(rail);
   }
 
-  function renderOpenings(parent,lead) {
-    const section=n('section',undefined,'fm-section');section.id='morning-openings';
-    const head=n('div',undefined,'fm-section-head');head.append(n('span','02','fm-index'),n('h3',t('Possibilities at the intersection','Possibilités à la croisée des avancées')));section.append(head,n('p',t('What the ingredients could make possible together. Each complete arrangement still needs its decisive test.','Ce que les ingrédients pourraient rendre possible ensemble. Chaque organisation complète reste à éprouver.'),'fm-section-intro'));
-    const grid=n('div',undefined,'fm-opening-grid');
-    const chosen=brief.openings.filter(o=>o.constructionId&&o.constructionId!==lead?.id).slice(0,3);
-    for(const opening of chosen){const row=catalogRow(opening);if(!row)continue;const card=n('article',undefined,'fm-opening');card.dataset.constructionId=row.id;card.append(n('span',t('PROPOSED CONNECTION','CONNEXION PROPOSÉE'),'ft-badge'),n('h4',local(row.title)),n('p',local(row.exceptionalBecause)));const why=opening.updateIds?.length?(opening.timingPrecision==='day-overlap'?t('Related publication · hour unknown','Publication liée · heure inconnue'):t('Linked source activity to inspect','Activité source liée à examiner')):t('Reviewed construction · ongoing investigation','Construction analysée · recherche en cours');card.append(n('p',why,'fm-opening-basis'),button(t('See the invention & test →','Voir l’invention et l’essai →'),'morning-opening-'+row.id,()=>economy.open(row.id),'ft-text-button'));grid.append(card);}section.append(grid);parent.append(section);
+  function renderOpenings(parent) {
+    const wire=buildOpportunityWire(brief),section=n('section',undefined,'fm-section fm-wire');section.id='morning-openings';
+    const head=n('div',undefined,'fm-section-head');head.append(n('span','02','fm-index'),n('h3',t('Economic opportunity wire Ω','Fil des possibilités économiques Ω')));section.append(head,n('p',t('From dated frontier evidence to an invention, a proposed way to create value, and a decisive next action. Reviewed opportunities are hypotheses unless their specific results have been demonstrated.','Des preuves datées aux inventions, aux voies de création de valeur proposées et à une action décisive. Les possibilités examinées restent des hypothèses sauf pour les résultats effectivement démontrés.'),'fm-section-intro'));
+    const stats=n('div',undefined,'fm-wire-counts');
+    for(const [count,label] of [[wire.linked.length,t('reviewed directions with dated links','directions examinées liées à des événements datés')],[wire.unreviewed.length,t('source leads to investigate','sources à explorer')],[wire.ongoing.length,t('ongoing directions','directions en cours')]]){
+      const metric=n('div');metric.append(n('strong',String(count)),n('span',label));stats.append(metric);
+    }
+    section.append(stats);
+    const eventLabels={'watch-intake':t('Added to watch','Ajout à la veille'),'source-added':t('First observed here','Première observation ici'),'version-added':t('Version observed','Version observée'),'metadata-revised':t('Metadata revised','Métadonnées révisées'),'source-publication':t('Source publication','Publication source')};
+    function eventLine(parent,update){
+      const item=n('div',undefined,'fm-wire-event'),p=n('p',undefined,'fm-opening-basis');
+      const events=update.events.filter(event=>Object.hasOwn(eventLabels,event.kind));
+      for(const [i,event] of events.entries()){if(i)p.append(n('span',' · '));p.append(n('span',eventLabels[event.kind]+' · '),date(event.at,null,event.precision));}
+      item.append(p);
+      if(update.sourceVersion)item.append(n('p',t('Version · ','Version · ')+update.sourceVersion,'fm-opening-basis'));
+      if(update.sourceStatus==='unavailable')item.append(n('p',t('Source access is unavailable; retained evidence only.','Source indisponible; preuves conservées seulement.'),'fm-update-note'));
+      sourceLink(item,{url:update.sourceUrl,title:update.title||t('Inspect source','Examiner la source')});
+      parent.append(item);
+    }
+    function card(item){
+      const {opening,matches}=item,row=catalogRow(opening);if(!row)return null;
+      const el=n('article',undefined,'fm-opening fm-wire-card');el.dataset.openingId=opening.id;if(opening.constructionId)el.dataset.constructionId=opening.constructionId;else el.dataset.signalId=opening.signalId;
+      el.append(n('p',matches.length?t('DATED SOURCE LINK · REASSESS','LIEN SOURCE DATÉ · RÉEXAMINER'):t('ONGOING RESEARCH · NOT NEW TODAY','RECHERCHE EN COURS · PAS DE NOUVEAUTÉ AUJOURD’HUI'),'ft-kicker'),n('h4',local(opening.title)),n('p',local(opening.possibility),'fm-wire-outcome'));
+      el.append(block(t('Who could benefit','Qui pourrait en bénéficier'),opening.beneficiary),block(t('What to invent','Quoi inventer'),opening.missingMeans),block(t('How value could be captured','Comment créer et capter la valeur'),opening.capturePath),block(t('The next decisive action','La prochaine action décisive'),opening.nextAction,'fm-next-artifact'));
+      const evidence=n('details',undefined,'fm-evidence fm-wire-evidence');evidence.id='morning-wire-evidence-'+opening.id;
+      evidence.append(n('summary',t('Why now, evidence & strongest alternative','Pourquoi maintenant, preuves et meilleure alternative')),block(t('Timing and relevance','Date et pertinence'),opening.whyNow),block(t('Reported result','Résultat rapporté'),opening.reported),block(t('Best complete alternative','Meilleure alternative complète'),opening.strongestAlternative),block(t('Reusable means to retain','Moyens réutilisables à conserver'),opening.retainedAsset),block(t('Evidence limits','Limites des preuves'),opening.limits));
+      if(opening.successor)evidence.append(block(t('What this could enable next','Ce que cela pourrait permettre ensuite'),opening.successor));
+      if(matches.length){const links=n('div',undefined,'fm-source-links');for(const update of matches)eventLine(links,update);evidence.append(links);}
+      const sources=n('div',undefined,'fm-source-links');for(const source of opening.sourceDates)sourceLink(sources,{url:source.sourceUrl,title:source.title||source.sourceUrl});evidence.append(sources);
+      el.append(evidence);
+      const actions=n('div',undefined,'fm-wire-actions');
+      actions.append(button(t('Prepare experiment →','Préparer l’expérience →'),'morning-capture-'+opening.id,()=>{const current=portfolio.read();if(current)prepare(null,row,current);},'ft-button ft-primary'),button(t('Inspect full opportunity →','Examiner la possibilité complète →'),'morning-opening-'+opening.id,()=>openRow(row),'ft-text-button'));
+      el.append(actions);return el;
+    }
+    function grid(items){const el=n('div',undefined,'fm-wire-grid');for(const item of items){const c=card(item);if(c)el.append(c);}return el;}
+    const recent=n('div',undefined,'fm-wire-group');recent.append(n('h4',t('What deserves a fresh look','Ce qui mérite un nouvel examen')));
+    if(wire.linked.length)recent.append(grid(wire.linked));else recent.append(n('p',t('No reviewed direction has a qualifying dated link in this window. The research catalogue remains available below.','Aucune direction examinée ne possède de lien daté admissible dans cette période. Le catalogue de recherche reste disponible ci-dessous.'),'fm-update-note'));
+    section.append(recent);
+    if(wire.unreviewed.length){
+      const research=n('div',undefined,'fm-wire-group');research.append(n('h4',t('Unreviewed frontier leads','Pistes de pointe non examinées')),n('p',t('No economic opportunity has been established from these source events. Open the exact evidence and discover a possible productive arrangement with the existing research workflow.','Aucune possibilité économique n’a été établie à partir de ces événements. Ouvrez les preuves précises et explorez une organisation productive avec le parcours de recherche existant.'),'fm-section-intro'));
+      const list=n('div',undefined,'fm-wire-grid');
+      for(const [index,update] of wire.unreviewed.entries()){
+        const el=n('article',undefined,'fm-opening fm-wire-card fm-wire-lead');el.append(n('p',t('SOURCE LEAD · NOT AN OPPORTUNITY YET','PISTE SOURCE · PAS ENCORE UNE POSSIBILITÉ'),'ft-kicker'),n('h4',update.title||t('Source update','Mise à jour source')));eventLine(el,update);
+        el.append(button(t('Discover from this evidence →','Découvrir à partir de ces preuves →'),'morning-wire-discover-'+index,()=>discoverFromSources(new Set([update.id])),'ft-button ft-primary'));list.append(el);
+      }
+      research.append(list);section.append(research);
+    }
+    const ongoing=n('details',undefined,'fm-wire-group fm-wire-ongoing');ongoing.id='morning-wire-ongoing';ongoing.open=!wire.linked.length&&!wire.unreviewed.length;
+    ongoing.append(n('summary',t('All ongoing reviewed directions · ','Toutes les directions examinées en cours · ')+wire.ongoing.length),grid(wire.ongoing));section.append(ongoing);
+    if(wire.excludedCount)section.append(n('p',wire.excludedCount+' '+t('availability-only or invalid source observation(s) remain in the source watch, not the economic wire.','observation(s) d’accès seulement ou invalides restent dans la veille des sources, pas dans le fil économique.'),'ft-local-note'));
+    section.append(n('p',t('No automated claim of novelty, customer demand, exclusive rights, realized return or autonomous improvement. Review the source, compare alternatives and record the outcome before advancing.','Aucune affirmation automatique de nouveauté, de demande, de droits exclusifs, de rendement réalisé ou d’amélioration autonome. Examinez la source, comparez les alternatives et consignez le résultat avant d’avancer.'),'ft-local-note'));parent.append(section);
   }
 
   function renderFocus(parent,state,focus) {
@@ -169,7 +215,8 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
     copy.append(button(brief.updates.length+' '+t('dated source entries · See changes','éléments sources datés · Voir les changements'),'morning-see-changes',()=>moveFocus(by('morning-updates-title')),'ft-text-button fm-pulse'));
     const tools=n('div',undefined,'fm-header-tools');tools.append(button(t('Choose my focus','Choisir ma priorité'),'morning-personalize',()=>moveFocus(by('morning-focus')),'ft-text-button'),button(t('Download brief ↓','Télécharger le brief ↓'),'morning-export',download,'ft-text-button'));header.append(copy,tools);host.append(header);
     const top=n('div',undefined,'fm-top-grid');renderLead(top,state,focus,row);renderUpdates(top);host.append(top);
-    renderOpenings(host,focus?null:row);renderFocus(host,state,focus);renderMeans(host,state,focus,row);
+    const passport=n('div');passport.id='morning-release-passport';mountReleasePassport(passport,lang);host.append(passport);
+    renderOpenings(host);renderFocus(host,state,focus);renderMeans(host,state,focus,row);
     const message=n('p',undefined,'fm-status');message.id='morning-status';message.setAttribute('role','status');host.append(message);
     paintDiscoverySelection();
     for(const id of disclosures){const el=by(id);if(el)el.open=true;}if(focused)by(focused)?.focus({preventScroll:true});

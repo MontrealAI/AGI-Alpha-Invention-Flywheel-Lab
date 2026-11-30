@@ -1,4 +1,5 @@
 import {parseMissionResponse} from './frontier-mission-router.mjs';
+import {portfolioBriefKind} from './frontier-goals.mjs';
 
 export const maximumReturnedBytes = 32 * 1024;
 const encoder = new TextEncoder();
@@ -22,7 +23,11 @@ const briefWords = {
 
 export function createAssistedBrief(request, context = [], continuing = false) {
   const words = briefWords[request.language];
-  const parts = [continuing ? words.continuation : words.instruction, words.evidence,
+  const discovery=portfolioBriefKind(request.ambition)==='discovery';
+  const evidence=discovery
+    ? (request.language==='fr'?'Respectez le format JSON de découverte indiqué ci-dessous; ne renvoyez pas une enveloppe de mission différente. Préservez les limites, les données et les preuves réellement consultées.':'Follow the discovery JSON reply contract below; do not return a different mission envelope. Preserve limits, data and evidence actually inspected.')
+    : words.evidence;
+  const parts = [continuing ? words.continuation : words.instruction, evidence,
     `${words.ambition}\n${request.ambition}`];
   if (request.originalAmbition !== request.ambition) parts.push(`${words.original}\n${request.originalAmbition}`);
   if (context.length) parts.push(`${words.context}\n${context.join('\n\n')}`);

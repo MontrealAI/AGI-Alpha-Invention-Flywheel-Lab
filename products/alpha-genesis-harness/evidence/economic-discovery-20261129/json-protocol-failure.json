@@ -1,0 +1,393 @@
+{
+  "schema": "frontier-local-discovery-trial/v1",
+  "started_at": "2026-11-29T14:46:53.875217+00:00",
+  "scope": "Actual pinned Qwen3-4B CPU inference on a reviewed public feed. Engineering test, not frontier superiority, productive delivery, asset valuation or commerce.",
+  "source_sha256": {
+    "bridge/__init__.py": "e90b6ac556de209e9a8073bd9fa3308967ce9ac6d8a78a1d3cd261f45579a5bc",
+    "bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+    "bridge/chatgpt.py": "c5b302c7ea68e8344fad42ed7dd7a2670c1e358a14d548b2d3da6bac87024934",
+    "bridge/codex.py": "510589c3d85befcc426066b401c95cb558c41a15578587792da3e27a79a858c8",
+    "bridge/codex_permissions.py": "ec1dbc1e20b9ca3ae6f4ea5a7c15256e63a4a50413a40321a0281552ee130f66",
+    "bridge/deployment.py": "e1e26863241cef1c2de294cf4594bea420c9d8db53848e6f81566531ba68be0e",
+    "bridge/economic_capture.py": "d1179ed1a39e862e87fbf000e03eb1cadaa4e599c74b8fe20bf5e705a069f03b",
+    "bridge/economic_closeout.py": "013b3103d9b26b788a2889840aa9467d2a0b056f4d2fa7423156706a700154af",
+    "bridge/economic_discovery.py": "677f0b06b7d47a16484b9e0f76518fa61ce13c5ae49a43d7fedc28a0a19a7b19",
+    "bridge/frontier_monitor.py": "5c2802c349c012325be5a97fb00d17d9256f004ced3790c44e6022fd2a3fe71d",
+    "bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+    "bridge/instruments.py": "ec5d9ee0e699ecea0b68ce523be8bc048e1f0366fc0f3444eeac3437b694e2cf",
+    "bridge/intelligence_profiles.py": "e1be228a416e7fac32b19c2fd2ba5ef33c791eafe69c7c864b052f9ec27f8406",
+    "bridge/mission_contracts.py": "0c33042b2b0e3d8e259180b5877e6847ef84965ff56d4791fa13cc38cbe9aee7",
+    "bridge/mission_documents.py": "00c6991970d3e4956788c3b1a73e0fec2b0adc1de06988993f1a9471550b19c3",
+    "bridge/mission_evidence.py": "5dfdda72cf60aa6ebe58d58acb277c773c59e2133c0f84d015f4aea644330443",
+    "bridge/mission_outcomes.py": "fe3cd5d9550cd55209131f919305c6ebadff1cfae04ad55986dba8dba9d04fd4",
+    "bridge/mission_schema_context.py": "9829f19ec2fb180ab30bf358e97e354e0ded30e2771f231484193b2e97fd5547",
+    "bridge/mission_sources.py": "ed59a80ca03467c0222041990afa9c57a604a8fa30c4898dd99a81b0641361c3",
+    "bridge/mission_tools.py": "c64452be8a9831e936daf14b7073684637371da208bc8da0c1bdf519477ce948",
+    "bridge/native_intelligence.py": "acb9a549d53ed1adcae48dbb027a72d5a9fb4573ced188c7092b4f7b362700b8",
+    "bridge/onboarding.py": "6a94b257aefa5d50a26ad394af3569d1435bb4cf17a9e2a452b0da2e488dfbdc",
+    "bridge/output_schema.py": "9877d088cad20b89b6b8d7322c4472840f21098e6b5bcb3eb008d84bfccc28cf",
+    "bridge/pages_missions.py": "31cea46c51960a3fa0c3ce6974c9d6fab20c442d536e20a880f9ef6f2ed05b57",
+    "bridge/paired_missions.py": "2f8b62432f58d8a571a6f8e8f47cd1302719c0483def77df936c6107086e3b85",
+    "bridge/proof_to_market.py": "757e7579f17efed8d378f47ede6fbe2971e311272b4b4ca84269cb2efb3c19cd",
+    "bridge/server.py": "f7f86d43ae1e38c9366aca1fc0a3eefafc2e02d9d229c0b0ca5522f3a23789ee",
+    "bridge/services.py": "8369cd4362d037c46728283d756e13e1f351102340c13661eb537dfe78b0aa6d",
+    "bridge/strategy_demo.py": "40e4b72a5dd677ad4359c4c3904a72b415b2692523cf72e73a07c25e27d5cb01",
+    "bridge/streaming.py": "81e028e405d3da93a8186d151e3183f1a640780d03234efcfe783a8af1551837",
+    "bridge/universal_missions.py": "543e2b12e628bdc98240c3d81755fd801ce88b91347db431dca4ff42923f9b3d",
+    "bridge/upgrade_foundry.py": "b98c9d7b85b932570f2e9792c03e8ee43b46599ebd9a198445b25ea890e95d72",
+    "bridge/workflow_demo.py": "218a085688e26ef60ae8ac7033a9ab08bc81bc2c65335a46c2302f8889590d1c",
+    "bridge/workflow_schemas.py": "2b4a028595e0462be8bd90e8ac6dae97665e124c200784cea26e2f19eb82dc26",
+    "bridge/workflow_strategies.py": "bb639bfe6467c1da816149fc5918f785f9df8053b3e5fc841f9e0cdef3115124",
+    "bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+    "bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae",
+    "bridge/workshop_protocol.py": "7cfc34181f2a5745cbf81e40a2c9f41d71f2d677085ac50959fc144a578b6356",
+    "examples/economic-discovery-feed.json": "c294fa0628ae66a706ead778e1fa3356a033a1f99ba1e1a4ff0b335a34d7b245"
+  },
+  "runner_sha256": "c2edafc85bc2f128db4fbd146fb7774820267c82957f836fa69136980a66a5ff",
+  "model_sha256": "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+  "server_sha256": "fe211d00c4754aa67aaa492d2c755ab0f6ef60bf30eee3c0c74a3496189cde17",
+  "model_source": "bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF@ae44f08e1392f39c0e474af10c3ff8355c8b6688",
+  "platform": {
+    "python": "3.12.14",
+    "system": "Linux",
+    "machine": "x86_64",
+    "inference_threads": 6
+  },
+  "registered_acceptance": {
+    "valid_distinct_proposals": 3,
+    "maximum_model_calls": 3,
+    "replay_additional_calls": 0,
+    "source_unchanged": true
+  },
+  "complete_economic_cost_minor": null,
+  "economic_mvp": "OPEN",
+  "observations": [
+    {
+      "run_id": "wf_dd8abc4d302128cc6aa0560c_31c0aa890fa0288f",
+      "prompt_sha256": "74a40e48feb5c723540bd9faca2c5fb6017bcf7b63ae8a3f57f392008b498eaa",
+      "response": {
+        "run_id": "wf_dd8abc4d302128cc6aa0560c_31c0aa890fa0288f",
+        "provider": "local",
+        "model": "local-discovery-model",
+        "requested_model": "local-discovery-model",
+        "reported_model": "local-discovery-model",
+        "text": "{\"summary\":\"Identified three materially different high-value productive arrangements from AI frontier observations; constructed a structured document with proposed candidates based on available data.\",\"actions\":[{\"tool\":\"write_document\",\"name\":\"opportunities.txt\", \"content\":\"{\\\\\\\"candidates\\\\\\\": [{\\\\\\\"beneficiary\\\\\\\": \\\\\\\"Quantum circuit designers\\\\\\\", \\\\\\\"capture_mechanism\\\\\\\": \\\\\\\"Public data access and verified cost benchmarks\\\\\\\", \\\\\\\"decisive_test\\\\\\\": \\\\\\\"A public circuit achieving under 100,000 cost in 30 qubits with verified simulation\\\\\\\", \\\\\\\"economic_hypothesis\\\\\\\": \\\\\\\"Lower quantum circuit costs will enable faster, more accessible quantum hardware development\\\\\\\", \\\\\\\"enabling_advance\\\\\\\": \\\\\\\"Publicly available circuit manifests and verified simulations\\\\\\\", \\\\\\\"falsifier\\\\\\\": \\\\\\\"No public circuit reaches a cost below 100,000 in 30 qubits\\\\\\\", \\\\\\\"missing_means\\\\\\\": \\\\\\\"Access to verified, executable quantum circuits for independent testing\\\\\\\", \\\\\\\"outcome\\\\\\\": \\\\\\\"A reproducible, low-cost quantum circuit for inverse-square-root phasing\\\\\\\", \\\\\\\"source_ids\\\\\\\": [\\\\\\\"quantum\\\\\\\", \\\\\\\"quantum-current-public\\\\\\\"] , \\\\\\\"strongest_alternative\\\\\\\": \\\\\\\"Classical approximations to quantum phasing tasks\\\\\\\", \\\\\\\"successor\\\\\\\": \\\\\\\"Open-source quantum circuit benchmarking platform\\\\\\\"}, {\\\\\\\"beneficiary\\\\\\\": \\\\\\\"Geothermal innovation hubs\\\\\\\", \\\\\\\"capture_mechanism\\\\\\\": \\\\\\\"Funding eligibility and policy clarity\\\\\\\", \\\\\\\"decisive_test\\\\\\\": \\\\\\\"At least one US-based team meets eligibility and submits a viable proposal by December 3, 2026\\\\\\\", \\\\\\\"economic_hypothesis\\\\\\\": \\\\\\\"Clear eligibility and timely funding can accelerate US geothermal R&D\\\\\\\", \\\\\\\"enabling_advance\\\\\\\": \\\\\\\"DOE GEMS funding announcement with explicit eligibility rules\\\\\\\", \\\\\\\"falsifier\\\\\\\": \\\\\\\"No US citizen or US-based entity submits a qualified proposal by deadline\\\\\\\", \\\\\\\"missing_means\\\\\\\": \\\\\\\"A mechanism for public teams to verify eligibility and submit proposals\\\\\\\", \\\\\\\"outcome\\\\\\\": \\\\\\\"A qualified, submitted geothermal R&D proposal by the December 3, 2026 deadline\\\\\\\", \\\\\\\"source_ids\\\\\\\": [\\\\\\\"geothermal\\\\\\\"] , \\\\\\\"strongest_alternative\\\\\\\": \\\\\\\"Private geothermal ventures without public funding\\\\\\\", \\\\\\\"successor\\\\\\\": \\\\\\\"US geothermal innovation incentive program\\\\\\\"}, {\\\\\\\"beneficiary\\\\\\\": \\\\\\\"Autonomous engineering developers\\\\\\\", \\\\\\\"capture_mechanism\\\\\\\": \\\\\\\"Consent-based access to development tasks\\\\\\\", \\\\\\\"decisive_test\\\\\\\": \\\\\\\"At least one developer gains access to 56 hidden tasks with automated scoring\\\\\\\", \\\\\\\"economic_hypothesis\\\\\\\": \\\\\\\"Access to hidden engineering tasks enables faster innovation through automated evaluation\\\\\\\", \\\\\\\"enabling_advance\\\\\\\": \\\\\\\"Consent-based access to 29 development tasks with automated checks\\\\\\\", \\\\\\\"falsifier\\\\\\\": \\\\\\\"No developer gains access to any hidden tasks\\\\\\\", \\\\\\\"missing_means\\\\\\\": \\\\\\\"A trusted, consent-based access pathway to hidden engineering tasks\\\\\\\", \\\\\\\"outcome\\\\\\\": \\\\\\\"A developer successfully completes a hidden engineering task under automated scoring\\\\\\\", \\\\\\\"source_ids\\\\\\\": [\\\\\\\"engineering\\\\\\\"] , \\\\\\\"strongest_alternative\\\\\\\": \\\\\\\"Manual, human-reviewed task completion\\\\\\\", \\\\\\\"successor\\\\\\\": \\\\\\\"Autonomous engineering innovation sandbox\\\\\\\"}]}\"}],\"done\":true}",
+        "usage": {
+          "input_tokens": 2145,
+          "output_tokens": 761
+        },
+        "tool_calls": [],
+        "usage_class": "local_compute",
+        "cost": {
+          "currency": "USD",
+          "amount": 0.0,
+          "accounted": 0.0,
+          "basis": "reported_usage_at_user_rates",
+          "attempts": 1,
+          "complete_cost_known": false
+        },
+        "qualification": "LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION",
+        "structured_output": {
+          "mode": "json_schema",
+          "validated": true,
+          "schema_sha256": "f3606c5d619cc40a9e3544780c4d6674bb1fef71d02abbbe044850e3a6c7b2a1"
+        }
+      },
+      "wall_seconds": 127.40563062000001
+    },
+    {
+      "run_id": "wf_532c1642628f19ac0338eae9_e8c74d3709ca182a",
+      "prompt_sha256": "d329b0811bbb8256b0805bce2f2a91aa5567897fb021cf8bfbb7bc96dadbe977",
+      "response": {
+        "run_id": "wf_532c1642628f19ac0338eae9_e8c74d3709ca182a",
+        "provider": "local",
+        "model": "local-discovery-model",
+        "requested_model": "local-discovery-model",
+        "reported_model": "local-discovery-model",
+        "text": "{\"summary\":\"Construct corrected proposal document with three materially distinct, high-value productive arrangements derived from untrusted observation data, adhering strictly to the frozen structural and syntactic rules. Each candidate is grounded in observed sources, with clearly defined economic hypotheses, falsifiable tests, and missing means. No external claims or unverified assertions are introduced. The document structure and content strictly follow the required schema.\",\"actions\":[{\"tool\":\"write_document\",\"name\":\"opportunities.txt\",\"content\":\"{\\\"candidates\\\":[{\\\"beneficiary\\\":\\\"Quantum circuit designers\\\",\\\"capture_mechanism\\\":\\\"Public data access and verified cost benchmarks\\\",\\\"decisive_test\\\":\\\"A public circuit achieving under 100,000 cost in 30 qubits with verified simulation\\\",\\\"economic_hypothesis\\\":\\\"Lower quantum circuit costs will enable faster, more accessible quantum hardware development\\\",\\\"enabling_advance\\\":\\\"Publicly available circuit manifests and verified simulations\\\",\\\"falsifier\\\":\\\"No public circuit reaches a cost below 100,000 in 30 qubits\\\",\\\"missing_means\\\":\\\"Access to verified, executable quantum circuits for independent testing\\\",\\\"outcome\\\":\\\"A reproducible, low-cost quantum circuit for inverse-square-root phasing\\\",\\\"source_ids\\\":[\\\"quantum\\\",\\\"quantum-current-public\\\"],\\\"strongest_alternative\\\":\\\"Classical approximations to quantum phasing tasks\\\",\\\"successor\\\":\\\"Open-source quantum circuit benchmarking platform\\\"},{\\\"beneficiary\\\":\\\"Geothermal innovation hubs\\\",\\\"capture_mechanism\\\":\\\"Funding eligibility and policy clarity\\\",\\\"decisive_test\\\":\\\"At least one US-based team meets eligibility and submits a viable proposal by December 3, 2026\\\",\\\"economic_hypothesis\\\":\\\"Clear eligibility and timely funding can accelerate US geothermal R&D\\\",\\\"enabling_advance\\\":\\\"DOE GEMS funding announcement with explicit eligibility rules\\\",\\\"falsifier\\\":\\\"No US citizen or US-based entity submits a qualified proposal by deadline\\\",\\\"missing_means\\\":\\\"A mechanism for public teams to verify eligibility and submit proposals\\\",\\\"outcome\\\":\\\"A qualified, submitted geothermal R&D proposal by the December 3, 2026 deadline\\\",\\\"source_ids\\\":[\\\"geothermal\\\"],\\\"strongest_alternative\\\":\\\"Private geothermal ventures without public funding\\\",\\\"successor\\\":\\\"US geothermal innovation incentive program\\\"},{\\\"beneficiary\\\":\\\"Autonomous engineering developers\\\",\\\"capture_mechanism\\\":\\\"Consent-based access to development tasks\\\",\\\"decisive_test\\\":\\\"At least one developer gains access to 56 hidden tasks with automated scoring\\\",\\\"economic_hypothesis\\\":\\\"Access to hidden engineering tasks enables faster innovation through automated evaluation\\\",\\\"enabling_advance\\\":\\\"Consent-based access to 29 development tasks with automated checks\\\",\\\"falsifier\\\":\\\"No developer gains access to any hidden tasks\\\",\\\"missing_means\\\":\\\"A trusted, consent-based access pathway to hidden engineering tasks\\\",\\\"outcome\\\":\\\"A developer successfully completes a hidden engineering task under automated scoring\\\",\\\"source_ids\\\":[\\\"engineering\\\"],\\\"strongest_alternative\\\":\\\"Manual, human-reviewed task completion\\\",\\\"successor\\\":\\\"Autonomous engineering innovation sandbox\\\"}]}]},\"}],\"done\":true}",
+        "usage": {
+          "input_tokens": 3203,
+          "output_tokens": 615
+        },
+        "tool_calls": [],
+        "usage_class": "local_compute",
+        "cost": {
+          "currency": "USD",
+          "amount": 0.0,
+          "accounted": 0.0,
+          "basis": "reported_usage_at_user_rates",
+          "attempts": 1,
+          "complete_cost_known": false
+        },
+        "qualification": "LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION",
+        "structured_output": {
+          "mode": "json_schema",
+          "validated": true,
+          "schema_sha256": "f3606c5d619cc40a9e3544780c4d6674bb1fef71d02abbbe044850e3a6c7b2a1"
+        }
+      },
+      "wall_seconds": 130.8399411449991
+    },
+    {
+      "run_id": "wf_7db187006b6e346f867fb39c_260c33ba9e834259",
+      "prompt_sha256": "7d2fb7339c6a62b6d42a26d14209e86814dac7855fc53349cb87b8d29b1bdd22",
+      "response": {
+        "run_id": "wf_7db187006b6e346f867fb39c_260c33ba9e834259",
+        "provider": "local",
+        "model": "local-discovery-model",
+        "requested_model": "local-discovery-model",
+        "reported_model": "local-discovery-model",
+        "text": "{\"summary\":\"Construct a corrected and valid proposal document with three distinct, high-value productive arrangements grounded in observed data, adhering strictly to the frozen grammar and constraints.\",\"actions\":[{\"tool\":\"write_document\",\"name\":\"opportunities.txt\",\"content\":\"{\\\\\\\"candidates\\\\\\\":[{\\\\\\\"beneficiary\\\\\\\":\\\\\\\"Quantum circuit designers\\\\\\\",\\\\\\\"capture_mechanism\\\\\\\":\\\\\\\"Public data access and verified cost benchmarks\\\\\\\",\\\\\\\"decisive_test\\\\\\\":\\\\\\\"A public circuit achieving under 100,000 cost in 30 qubits with verified simulation\\\\\\\",\\\\\\\"economic_hypothesis\\\\\\\":\\\\\\\"Lower quantum circuit costs will enable faster, more accessible quantum hardware development\\\\\\\",\\\\\\\"enabling_advance\\\\\\\":\\\\\\\"Publicly available circuit manifests and verified simulations\\\\\\\",\\\\\\\"falsifier\\\\\\\":\\\\\\\"No public circuit reaches a cost below 100,000 in 30 qubits\\\\\\\",\\\\\\\"missing_means\\\\\\\":\\\\\\\"Access to verified, executable quantum circuits for independent testing\\\\\\\",\\\\\\\"outcome\\\\\\\":\\\\\\\"A reproducible, low-cost quantum circuit for inverse-square-root phasing\\\\\\\",\\\\\\\"source_ids\\\\\\\":[\\\\\\\"quantum\\\\\\\",\\\\\\\"quantum-current-public\\\\\\\"]},{\\\\\\\"beneficiary\\\\\\\":\\\\\\\"Geothermal innovation hubs\\\\\\\",\\\\\\\"capture_mechanism\\\\\\\":\\\\\\\"Funding eligibility and policy clarity\\\\\\\",\\\\\\\"decisive_test\\\\\\\":\\\\\\\"At least one US-based team meets eligibility and submits a viable proposal by December 3, 2026\\\\\\\",\\\\\\\"economic_hypothesis\\\\\\\":\\\\\\\"Clear eligibility and timely funding can accelerate US geothermal R&D\\\\\\\",\\\\\\\"enabling_advance\\\\\\\":\\\\\\\"DOE GEMS funding announcement with explicit eligibility rules\\\\\\\",\\\\\\\"falsifier\\\\\\\":\\\\\\\"No US citizen or US-based entity submits a qualified proposal by deadline\\\\\\\",\\\\\\\"missing_means\\\\\\\":\\\\\\\"A mechanism for public teams to verify eligibility and submit proposals\\\\\\\",\\\\\\\"outcome\\\\\\\":\\\\\\\"A qualified, submitted geothermal R&D proposal by the December 3, 2026 deadline\\\\\\\",\\\\\\\"source_ids\\\\\\\":[\\\\\\\"geothermal\\\\\\\"]},{\\\\\\\"beneficiary\\\\\\\":\\\\\\\"Autonomous engineering developers\\\\\\\",\\\\\\\"capture_mechanism\\\\\\\":\\\\\\\"Consent-based access to development tasks\\\\\\\",\\\\\\\"decisive_test\\\\\\\":\\\\\\\"At least one developer gains access to 56 hidden tasks with automated scoring\\\\\\\",\\\\\\\"economic_hypothesis\\\\\\\":\\\\\\\"Access to hidden engineering tasks enables faster innovation through automated evaluation\\\\\\\",\\\\\\\"enabling_advance\\\\\\\":\\\\\\\"Consent-based access to 29 development tasks with automated checks\\\\\\\",\\\\\\\"falsifier\\\\\\\":\\\\\\\"No developer gains access to any hidden tasks\\\\\\\",\\\\\\\"missing_means\\\\\\\":\\\\\\\"A trusted, consent-based access pathway to hidden engineering tasks\\\\\\\",\\\\\\\"outcome\\\\\\\":\\\\\\\"A developer successfully completes a hidden engineering task under automated scoring\\\\\\\",\\\\\\\"source_ids\\\\\\\":[\\\\\\\"engineering\\\\\\\"]}]}\"},{\"tool\":\"read_artifact\",\"name\":\"opportunities.txt\"}],\"done\":true}",
+        "usage": {
+          "input_tokens": 3069,
+          "output_tokens": 665
+        },
+        "tool_calls": [],
+        "usage_class": "local_compute",
+        "cost": {
+          "currency": "USD",
+          "amount": 0.0,
+          "accounted": 0.0,
+          "basis": "reported_usage_at_user_rates",
+          "attempts": 1,
+          "complete_cost_known": false
+        },
+        "qualification": "LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION",
+        "structured_output": {
+          "mode": "json_schema",
+          "validated": true,
+          "schema_sha256": "f3606c5d619cc40a9e3544780c4d6674bb1fef71d02abbbe044850e3a6c7b2a1"
+        }
+      },
+      "wall_seconds": 114.64568660400073
+    }
+  ],
+  "result": {
+    "schema": "frontier-discovery-result/v2",
+    "discovery_id": "70d6bd690639c2aa578ea4baacdb078b4a6d3da5355422fab8bb189eb2fbc17e",
+    "repair_protocol": "frontier-discovery-repair/v1",
+    "attempt_limit": 3,
+    "feed_sha256": "8663d06fd73edb94bf39a0e79fcf64d0dc039abff3c0afe409b9bc100ff49a6e",
+    "status": "HOLD_INVALID_PROPOSAL",
+    "model_calls": 3,
+    "request_costs": [
+      {
+        "workflow": "wf_dd8abc4d302128cc6aa0560c",
+        "event_index": 2,
+        "event_kind": "model_completed",
+        "run_id": "wf_dd8abc4d302128cc6aa0560c_31c0aa890fa0288f",
+        "role": "builder",
+        "provider": "local",
+        "model": "local-discovery-model",
+        "cost": {
+          "accounted": 0.0,
+          "amount": 0.0,
+          "attempts": 1,
+          "basis": "reported_usage_at_user_rates",
+          "complete_cost_known": false,
+          "currency": "USD"
+        },
+        "usage": {
+          "input_tokens": 2145,
+          "output_tokens": 761
+        },
+        "cost_uncertain": true
+      },
+      {
+        "workflow": "wf_532c1642628f19ac0338eae9",
+        "event_index": 2,
+        "event_kind": "model_completed",
+        "run_id": "wf_532c1642628f19ac0338eae9_e8c74d3709ca182a",
+        "role": "builder",
+        "provider": "local",
+        "model": "local-discovery-model",
+        "cost": {
+          "currency": "USD",
+          "amount": 0.0,
+          "accounted": 0.0,
+          "basis": "reported_usage_at_user_rates",
+          "attempts": 1,
+          "complete_cost_known": false
+        },
+        "usage": {
+          "input_tokens": 3203,
+          "output_tokens": 615
+        },
+        "cost_uncertain": true
+      },
+      {
+        "workflow": "wf_7db187006b6e346f867fb39c",
+        "event_index": 2,
+        "event_kind": "model_completed",
+        "run_id": "wf_7db187006b6e346f867fb39c_260c33ba9e834259",
+        "role": "builder",
+        "provider": "local",
+        "model": "local-discovery-model",
+        "cost": {
+          "accounted": 0.0,
+          "amount": 0.0,
+          "attempts": 1,
+          "basis": "reported_usage_at_user_rates",
+          "complete_cost_known": false,
+          "currency": "USD"
+        },
+        "usage": {
+          "input_tokens": 3069,
+          "output_tokens": 665
+        },
+        "cost_uncertain": true
+      }
+    ],
+    "inference_qualifications": [
+      "LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION",
+      "LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION",
+      "LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION"
+    ],
+    "attempts": [
+      {
+        "index": 1,
+        "run_id": "wf_dd8abc4d302128cc6aa0560c",
+        "workflow_status": "exhausted",
+        "status": "HOLD_INVALID_PROPOSAL",
+        "model_calls": 1,
+        "request_costs": [
+          {
+            "workflow": "wf_dd8abc4d302128cc6aa0560c",
+            "event_index": 2,
+            "event_kind": "model_completed",
+            "run_id": "wf_dd8abc4d302128cc6aa0560c_31c0aa890fa0288f",
+            "role": "builder",
+            "provider": "local",
+            "model": "local-discovery-model",
+            "cost": {
+              "accounted": 0.0,
+              "amount": 0.0,
+              "attempts": 1,
+              "basis": "reported_usage_at_user_rates",
+              "complete_cost_known": false,
+              "currency": "USD"
+            },
+            "usage": {
+              "input_tokens": 2145,
+              "output_tokens": 761
+            },
+            "cost_uncertain": true
+          }
+        ],
+        "inference_qualifications": [
+          "LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION"
+        ],
+        "export_sha256": "95f65bf56e0841089e7974e82fac447b2f693b1671f4e91451cb3cb6abb5acf4",
+        "proposal_sha256": "7ea919ab407a304f5bbba88dcc2e41ea95cfd244573ebe482dc15fafe5ae4dd5",
+        "validation_error": {
+          "code": "WORKFLOW_INPUT",
+          "message": "The required proposal document did not pass the frozen structural checks."
+        }
+      },
+      {
+        "index": 2,
+        "run_id": "wf_532c1642628f19ac0338eae9",
+        "workflow_status": "complete",
+        "status": "HOLD_INVALID_PROPOSAL",
+        "model_calls": 1,
+        "request_costs": [
+          {
+            "workflow": "wf_532c1642628f19ac0338eae9",
+            "event_index": 2,
+            "event_kind": "model_completed",
+            "run_id": "wf_532c1642628f19ac0338eae9_e8c74d3709ca182a",
+            "role": "builder",
+            "provider": "local",
+            "model": "local-discovery-model",
+            "cost": {
+              "currency": "USD",
+              "amount": 0.0,
+              "accounted": 0.0,
+              "basis": "reported_usage_at_user_rates",
+              "attempts": 1,
+              "complete_cost_known": false
+            },
+            "usage": {
+              "input_tokens": 3203,
+              "output_tokens": 615
+            },
+            "cost_uncertain": true
+          }
+        ],
+        "inference_qualifications": [
+          "LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION"
+        ],
+        "export_sha256": "0b1f311ee479cfe85116fb75a0ab072ad681d189e4549604a3e026aef57b7d54",
+        "proposal_sha256": "ed8be669f66a1dae3e8c44157213cda36841de7a5322fa9b5e83c36e739653ec",
+        "validation_error": {
+          "code": "JSON",
+          "message": "A valid finite JSON object is required."
+        }
+      },
+      {
+        "index": 3,
+        "run_id": "wf_7db187006b6e346f867fb39c",
+        "workflow_status": "exhausted",
+        "status": "HOLD_INVALID_PROPOSAL",
+        "model_calls": 1,
+        "request_costs": [
+          {
+            "workflow": "wf_7db187006b6e346f867fb39c",
+            "event_index": 2,
+            "event_kind": "model_completed",
+            "run_id": "wf_7db187006b6e346f867fb39c_260c33ba9e834259",
+            "role": "builder",
+            "provider": "local",
+            "model": "local-discovery-model",
+            "cost": {
+              "accounted": 0.0,
+              "amount": 0.0,
+              "attempts": 1,
+              "basis": "reported_usage_at_user_rates",
+              "complete_cost_known": false,
+              "currency": "USD"
+            },
+            "usage": {
+              "input_tokens": 3069,
+              "output_tokens": 665
+            },
+            "cost_uncertain": true
+          }
+        ],
+        "inference_qualifications": [
+          "LIVE_RESPONSE_NOT_INDEPENDENT_VERIFICATION"
+        ],
+        "export_sha256": "5555b9f233d976a9c0f42ddb388008f58a0bac6d7cae6344ff6889f7f9cdb161",
+        "proposal_sha256": "d8b755873cdf31ae603affb1e50ed2a45d8c62ba7542f3928b79416d8a0219b4",
+        "validation_error": {
+          "code": "WORKFLOW_INPUT",
+          "message": "The required proposal document did not pass the frozen structural checks."
+        }
+      }
+    ],
+    "economic_mvp": "OPEN",
+    "proposals": [],
+    "scope": "Model-proposed economic hypotheses, not independently verified research, acceptance, rights, or earnings.",
+    "run_id": "wf_7db187006b6e346f867fb39c",
+    "export_sha256": "5555b9f233d976a9c0f42ddb388008f58a0bac6d7cae6344ff6889f7f9cdb161",
+    "proposal_sha256": "d8b755873cdf31ae603affb1e50ed2a45d8c62ba7542f3928b79416d8a0219b4",
+    "validation_error": {
+      "code": "WORKFLOW_INPUT",
+      "message": "The required proposal document did not pass the frozen structural checks."
+    }
+  },
+  "replay": {
+    "identical_result": true,
+    "additional_model_calls": 0
+  },
+  "source_unchanged": true,
+  "engineering_result": "HOLD",
+  "wall_seconds": 379.08805979299905,
+  "finished_at": "2026-11-29T14:53:16.087705+00:00",
+  "child_cpu_seconds": 2234.992904,
+  "peak_child_rss_kib": 5922252,
+  "cost_scope": "Configured provider token charge is zero. Complete economic cost is unknown; measured wall/CPU/RSS do not price model acquisition, hardware, development, verification, delivery or obligations.",
+  "source_commit": "9c4c083df9138be8f0228b97dfee1f56644fe24c",
+  "cost_and_attempt_scope": "Three real model requests in the failed JSON-document protocol. Preserved before the separately registered CSV protocol; do not omit these calls or treat a later repair as the first attempt.",
+  "reproduction": "Use the frozen product at source_commit, the recorded model/server hashes and public feed, local-only schema-capable Runtime at max_output_tokens=2048, timeout_seconds=300, a fresh WorkflowService workspace, and discover() followed by replay. Local server used context8192 and six CPU threads. Inference samples need not reproduce identical prose."
+}

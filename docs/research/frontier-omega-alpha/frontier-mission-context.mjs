@@ -1,3 +1,4 @@
+import {portfolioBriefKind} from './frontier-goals.mjs';
 const contextSchema = 'frontier/mission-context-v1';
 const packageSchema = 'frontier/mission-intelligence-package-v1';
 const repository = 'https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab';
@@ -326,6 +327,8 @@ function recent(item, release) {
 /** Select from the released public evidence. The ambition and private work stay on this device. */
 export function selectMissionContext({ambition, instruction, language = 'en', atlas, opportunity, memberValue, release} = {}) {
   language = language === 'fr' ? 'fr' : 'en';
+  if(portfolioBriefKind(ambition)&&!(typeof instruction==='string'&&instruction.trim()))
+    return {schema:contextSchema,language,items:[],gap:'EXPLICIT_PORTFOLIO_CONTEXT'};
   const query = typeof ambition === 'string' && ambition.trim()
     ? normalize(typeof instruction === 'string' && instruction.trim() ? instruction : ambition) : '';
   const items = [];
