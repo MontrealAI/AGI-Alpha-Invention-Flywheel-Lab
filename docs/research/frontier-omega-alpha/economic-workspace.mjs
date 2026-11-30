@@ -48,8 +48,18 @@ export function inspectReturn(raw){
   const candidateIndices=[];
   const issues=[],unretained=[];
   let obj=parsed.value;
-  if(obj){body=limited(obj.work,32768)||limited(obj.summary,32768)||raw;
-    if(!Array.isArray(obj.opportunities)&&body!==raw){const nested=returnedObject(body);if(nested.value?.opportunities||nested.ambiguous){parsed=nested;obj=nested.value;}}
+  if(obj){
+    // A structured response is data, not presentation text. Never surface its
+    // serialized JSON as a member-facing overview, even without a summary.
+    const prose=limited(obj.work,32768)||limited(obj.summary,32768);
+    body=Object.hasOwn(obj,'opportunities') ? (limited(obj.summary,32768)||'') : (prose||raw);
+    if(!Array.isArray(obj.opportunities)&&body!==raw){
+      const nested=returnedObject(prose);
+      if(nested.value?.opportunities||nested.ambiguous){
+        parsed=nested;obj=nested.value;
+        body=limited(obj?.summary,32768)||'';
+      }
+    }
   }
   if(parsed.ambiguous){structured=true;issues.push({index:null,reason:'AMBIGUOUS_STRUCTURED_RETURNS'});}
   if(obj&&Object.hasOwn(obj,'opportunities')){
@@ -124,7 +134,7 @@ export function renderReturn(target,raw,{fr=false,onContinue,originContext={},or
   const doc=target.ownerDocument,t=(en,f)=>fr?f:en,n=(tag,text,cls)=>node(doc,tag,text,cls),workspace=workspaceEpoch(doc);
   target.dataset.actionable=String(Boolean(result.opportunities.length||result.capacity||result.next));
   if(example)target.dataset.researchExample='true';
-  target.append(n('p',example?t('WORKED RESEARCH CASE · LOCAL REVIEW','CAS DE RECHERCHE · EXAMEN LOCAL'):t('RETURNED DISCOVERY · LOCAL REVIEW','DÉCOUVERTE RETOURNÉE · EXAMEN LOCAL'),'packet-meta'),n('h4',result.title||t('Your returned research','Votre recherche retournée')),n('p',result.lead,'economic-copy'));
+  target.append(n('p',example?t('WORKED RESEARCH CASE · LOCAL REVIEW','CAS DE RECHERCHE · EXAMEN LOCAL'):t('RETURNED DISCOVERY · LOCAL REVIEW','DÉCOUVERTE RETOURNÉE · EXAMEN LOCAL'),'packet-meta'),n('h4',result.title||t('Your returned research','Votre recherche retournée')),n('p',result.lead||t('Review the proposed opportunities and compare their evidence before retaining them.','Examinez les possibilités proposées et comparez leurs preuves avant de les conserver.'),'economic-copy'));
   const cards=n('div',undefined,'economic-cards');
   for(const [index,o] of result.opportunities.entries()){
     const card=n('article',undefined,'economic-card economic-discovery-card');card.dataset.discoveryCandidate=String(result.candidateIndices?.[index]??index);
