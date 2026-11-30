@@ -4,6 +4,8 @@ import test from 'node:test';
 import {inspectReturn,prepareReturnedProposal} from '../docs/research/frontier-omega-alpha/economic-workspace.mjs';
 import {createDiscoveryOrigin,normalizeDiscoveryProposal,upsertDiscoveryProposal,createPortfolio,exportPortfolio,parsePortfolio,draftExperimentAcceptance} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-core.mjs';
 import {fingerprint} from '../docs/research/frontier-omega-alpha/outcome-receipt.mjs';
+import {nativeDiscoveryBrief,verifyNativeDiscoveryArtifact} from '../docs/research/frontier-omega-alpha/frontier-execution.mjs';
+import {createHash,webcrypto} from 'node:crypto';
 
 const proposal={
   title:'Construct a reusable, source-bound measurement',outcome:'Make a declared measurement attainable from authorized observations.',
@@ -120,4 +122,32 @@ test('experiment acceptance preserves member criteria and proposes power-work ac
  assert.match(draftExperimentAcceptance(o),/curtailment and restart/);
  assert.equal(draftExperimentAcceptance({}), '');
  for(const lang of ['en','fr'])assert.equal(draftExperimentAcceptance({id:'custom-member-opportunity',decisiveExperiment:'A member-defined experiment'},lang),'','Unreviewed custom experiments must not acquire synthetic acceptance criteria on restore.');
+});
+
+test('native discovery delivers local artifact with exact run and byte binding',async()=>{
+ const enc=new TextEncoder(),sha=value=>createHash('sha256').update(value).digest('hex');
+ const brief='FRONTIER Ω — Discover the next productive possibility.\nConstruct at least three materially distinct candidates.';
+ const ambition=nativeDiscoveryBrief(brief),id='wf_'+'a'.repeat(24),name='frontier-opportunities.txt';
+ const raw=JSON.stringify({summary:'Hypotheses, not validation.',opportunities:[proposal],nextAction:'Compare the two arrangements.'});
+ const record={kind:'document',sha256:sha(raw),bytes:enc.encode(raw).length};
+ const result={id,status:'complete',worker_active:false,ambition,original_ambition:ambition,language:'en',artifacts:[{name,kind:'document',sha256:record.sha256}]};
+ const archive={schema:'alpha-genesis-workflow-export/v1',state:{id,status:'complete',spec:{objective:ambition,local_only:true,mission:{language:'en',original_ambition:ambition}},artifacts:{[name]:record}},files:{[name]:raw}};
+ const bytes=enc.encode(JSON.stringify(archive)),delivered=await verifyNativeDiscoveryArtifact(result,bytes,webcrypto);
+ assert.equal(delivered.raw,raw);assert.equal(delivered.runId,id);assert.equal(delivered.artifactSha256,record.sha256);
+ assert.equal(delivered.originContext.reportSha256,sha(bytes));
+ const selected=inspectReturn(delivered.raw).opportunities[0];
+ const retained=await prepareReturnedProposal(delivered.raw,selected,{originContext:delivered.originContext,candidateIndex:0});
+ assert.equal(retained.origin.returnSha256,sha(raw));assert.equal(retained.origin.reportSha256,sha(bytes));
+ assert.equal(retained.evidenceKind,'hypothesis');
+ await assert.rejects(verifyNativeDiscoveryArtifact({...result,status:'exhausted'},bytes,webcrypto),/NATIVE_DISCOVERY_RUN/);
+ await assert.rejects(verifyNativeDiscoveryArtifact({...result,worker_active:true},bytes,webcrypto),/NATIVE_DISCOVERY_RUN/);
+ await assert.rejects(verifyNativeDiscoveryArtifact({...result,id:'wf_'+'b'.repeat(24)},bytes,webcrypto),/NATIVE_DISCOVERY_BINDING/);
+ const remote=structuredClone(archive);remote.state.spec.local_only=false;
+ await assert.rejects(verifyNativeDiscoveryArtifact(result,enc.encode(JSON.stringify(remote)),webcrypto),/NATIVE_DISCOVERY_BINDING/);
+ const tampered=structuredClone(archive);tampered.files[name]=raw+' ';
+ await assert.rejects(verifyNativeDiscoveryArtifact(result,enc.encode(JSON.stringify(tampered)),webcrypto),/NATIVE_DISCOVERY_DIGEST/);
+ await assert.rejects(verifyNativeDiscoveryArtifact({...result,artifacts:[]},bytes,webcrypto),/NATIVE_DISCOVERY_ARTIFACT/);
+ assert.throws(()=>nativeDiscoveryBrief(ambition),/NATIVE_DISCOVERY_BRIEF/);
+ assert.throws(()=>nativeDiscoveryBrief('Ordinary mission'),/NATIVE_DISCOVERY_BRIEF/);
+ assert.throws(()=>nativeDiscoveryBrief(brief+'x'.repeat(25000)),/NATIVE_DISCOVERY_BRIEF_SIZE/);
 });
