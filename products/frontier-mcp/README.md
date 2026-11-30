@@ -35,7 +35,7 @@ Restart ChatGPT desktop, select Work or Codex, open Plugins Directory, select **
 
 ## Independent desktop package
 
-Run `npm run package:plugin` after installing dependencies. The build stages a self-contained plugin under `dist/marketplace/plugins/frontier-omega` with a bundled first-party server, runtime dependencies and skills. The surrounding marketplace includes `.agents/plugins/marketplace.json`. Use the extracted marketplace directory in compatible desktop local/repo marketplace settings, or distribute the qualified build through your own GitHub release. A source-only clone of the plugin template is not an installable package. Node.js 22+ must still be present. No lifecycle hook or automatic installation occurs.
+Run `npm run package:plugin` after installing dependencies in a Git checkout containing the canonical HARNESS commit pinned by `scripts/frontier_member_value.py`. The package build refuses to substitute another engine; shallow clones must fetch that pinned commit first. The build stages a self-contained plugin under `dist/marketplace/plugins/frontier-omega` with a bundled first-party server, runtime dependencies and skills. The surrounding marketplace includes `.agents/plugins/marketplace.json`. Use the extracted marketplace directory in compatible desktop local/repo marketplace settings, or distribute the qualified build through your own GitHub release. A source-only clone of the plugin template is not an installable package. Node.js 22+ must still be present. No lifecycle hook or automatic installation occurs.
 
 ## ChatGPT web custom integration
 
