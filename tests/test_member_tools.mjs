@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {screen} from '../docs/research/frontier-omega-alpha/endpoint-screen.mjs';
 import {fingerprint, freezeScreen, outcome, verifyOutcome} from '../docs/research/frontier-omega-alpha/outcome-receipt.mjs';
-import {rankOpportunities, readSavedGoal, reviewSaved} from '../docs/research/frontier-omega-alpha/frontier-goals.mjs';
+import {rankOpportunities, readSavedGoal, reviewSaved, missionDisplayText, portfolioBriefKind} from '../docs/research/frontier-omega-alpha/frontier-goals.mjs';
 
 const input = {
   schema:'frontier/endpoint-screen-v1', source:'example local authorized data',
@@ -158,3 +158,16 @@ import {inspectReturn, sample as economicSample} from '../docs/research/frontier
 import {analyze as analyzeCapacity} from '../docs/research/frontier-omega-alpha/economic-return-core.mjs';
 test('economic return preserves explicit opportunities and executes scoped scenario',()=>{const r=inspectReturn("Research\n1. A new direction worth investigating\nA new arrangement may improve productive capacity.\nI propose the research designation:\nRESOURCE CAPACITY Ω\nNormal computational capacity per interval\t100 units\nConstrained computational capacity\t70 units\nExisting protected workload\t40 units\nRecurring constrained intervals\t3 out of every 12\nComputational work per new job\t4 units\nEssential immediate work\t1 unit\nPermitted completion delay\t2 intervals\n5. Four opportunities\n01 — RESOURCE CAPACITY Ω\nIncrease useful work.\nRetain: outcome contracts.\n02 — SOFTWARE REGENERATION Ω\nPreserve behavior.\nRetain: executable tests.\n8. Proposed next operation\nMeasure a real workload.\n9. Judgment\nSynthetic example.");assert.equal(r.title,'RESOURCE CAPACITY Ω');assert.equal(r.opportunities.length,2);assert.equal(r.next,'Measure a real workload.');assert.deepEqual(r.capacity,economicSample);const a=analyzeCapacity(r.capacity);assert.deepEqual([a.baseline,a.flexible,a.additionalPerCycle,a.periodic],[7,13,72,true]);assert.equal(analyzeCapacity({...economicSample,delay:0}).flexible,7);assert.equal(analyzeCapacity({...economicSample,immediate:4}).flexible,7);assert.throws(()=>analyzeCapacity({...economicSample,protected:71}));});
 test('unstructured research is not promoted to fabricated opportunities',()=>{assert.equal(inspectReturn('Try an existing method.').opportunities.length,0);assert.equal(inspectReturn('Try an existing method.').capacity,null);assert.equal(inspectReturn('x'.repeat(32769)),null);const r=inspectReturn(JSON.stringify({opportunities:[{title:'Candidate',hypothesis:'Test a useful method.',verdict:'PASSED IN SCOPE'}]}));assert.deepEqual(r.opportunities,[{title:'Candidate',hypothesis:'Test a useful method.',productiveAsset:''}]);});
+
+test('generated portfolio discovery does not route incidental endpoint words as the member goal',()=>{
+ const en='FRONTIER Ω — Discover the next productive possibility.\nConstruct at least three materially distinct candidates.\n{"retainedMeans":[{"description":"endpoint SQLite latency throughput"}]}';
+ const fr='FRONTIER Ω — Découvrir la prochaine possibilité productive.\nConstruis au moins trois pistes matériellement différentes.\n{"retainedMeans":[{"description":"endpoint SQLite latency throughput"}]}';
+ for(const [brief,lang] of [[en,'en'],[fr,'fr']]){
+  assert.equal(portfolioBriefKind(brief),'discovery');
+  assert.deepEqual(rankOpportunities(records,{text:brief}),[]);
+  const display=missionDisplayText(brief,lang);
+  assert.equal(display.full,brief);assert.ok(!display.summary.includes('SQLite'));assert.ok(display.summary.length<100);
+ }
+ assert.equal(rankOpportunities(records,{text:'check endpoint latency on real traffic'})[0].record.id,'endpoint');
+ const long='x'.repeat(1000);assert.equal(missionDisplayText(long).full,long);assert.ok(missionDisplayText(long).summary.length<=360);
+});
