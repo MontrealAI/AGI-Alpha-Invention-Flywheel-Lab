@@ -37,6 +37,29 @@ class ResearchSiteTests(unittest.TestCase):
             else:
                 self.assertEqual((self.source / name).read_bytes(), (out / name).read_bytes())
 
+    def test_bilingual_intelligence_connection_guide_is_allowlisted_and_honest(self):
+        english = 'frontier-omega-alpha/connect-intelligence.html'
+        french = 'frontier-omega-alpha/connect-intelligence-fr.html'
+        self.assertIn(english, site.PAGES)
+        self.assertIn(french, site.PAGES)
+        self.assertIn('frontier-omega-alpha/connect-intelligence.css', site.FILES)
+        for path, lang, alternate in ((english, 'en', 'fr'), (french, 'fr', 'en')):
+            body = (self.source / path).read_text()
+            self.assertIn(f'<html lang="{lang}">', body)
+            self.assertIn(f'hreflang="{alternate}"', body)
+            self.assertIn('frontier/integrated-product-20261130', body)
+            self.assertIn('http://127.0.0.1:38501/mcp', body)
+            self.assertIn('https://mcp.montreal.ai/mcp', body)
+            self.assertIn('get_frontier_delta', body)
+            self.assertIn('run_capacity_scenario', body)
+            self.assertIn('id="marketplace"', body)
+            self.assertIn('id="chatgpt"', body)
+            self.assertIn('id="local"', body)
+        english_member = (ROOT / 'products/frontier-member-tools/member.en.html').read_text()
+        french_member = (ROOT / 'products/frontier-member-tools/member.fr.html').read_text()
+        self.assertIn('href="connect-intelligence.html#marketplace"', english_member)
+        self.assertIn('href="connect-intelligence-fr.html#marketplace"', french_member)
+
     def test_possibility_feed_rejects_invalid_content_without_staging(self):
         import json
         path = self.source / site.POSSIBILITY_INPUT
