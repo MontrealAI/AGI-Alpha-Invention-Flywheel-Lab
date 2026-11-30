@@ -42,3 +42,237 @@ function mountCapacity(container, model, language='en', {example=false}={}){
  run.addEventListener('click',render);reset.addEventListener('click',()=>{for(const [k] of fields)inputs[k].value=model[k];render();});return render();
 }
 export {review, analyze, mountCapacity};
+
+/* RELEASE PASSPORT Ω — arithmetic on the author's reported Table 2, not model execution. */
+export const RELEASE_PASSPORT_SOURCE='https://arxiv.org/html/2611.23751v1#S4.T2';
+const passportRows=[
+  {
+    "backbone": "DeepSeek-V4.1-Flash",
+    "task": "SOPBench",
+    "incumbents": [
+      {
+        "name": "All-S2",
+        "saving": 86,
+        "quality": 83.2,
+        "time": 25
+      },
+      {
+        "name": "Jev",
+        "saving": 87,
+        "quality": 84,
+        "time": 23.9
+      }
+    ],
+    "candidates": [
+      {
+        "name": "AnyS1 warm",
+        "saving": 91,
+        "quality": 84.3,
+        "time": 15.6
+      },
+      {
+        "name": "AnyS1 cold",
+        "saving": 87,
+        "quality": 83.2,
+        "time": 21.2
+      }
+    ]
+  },
+  {
+    "backbone": "DeepSeek-V4.1-Flash",
+    "task": "ALFWorld",
+    "incumbents": [
+      {
+        "name": "All-S2",
+        "saving": 81,
+        "quality": 96.3,
+        "time": 21.3
+      },
+      {
+        "name": "Jev",
+        "saving": 84,
+        "quality": 96.3,
+        "time": 20.5
+      }
+    ],
+    "candidates": [
+      {
+        "name": "AnyS1 warm",
+        "saving": 88,
+        "quality": 95.5,
+        "time": 12.9
+      },
+      {
+        "name": "AnyS1 cold",
+        "saving": 85,
+        "quality": 95.5,
+        "time": 15.7
+      }
+    ]
+  },
+  {
+    "backbone": "DeepSeek-V4.1-Flash",
+    "task": "WebShop",
+    "incumbents": [
+      {
+        "name": "All-S2",
+        "saving": 76,
+        "quality": 66.9,
+        "secondary": 38,
+        "time": 29
+      },
+      {
+        "name": "Jev",
+        "saving": 83,
+        "quality": 67.1,
+        "secondary": 38.6,
+        "time": 17.3
+      }
+    ],
+    "candidates": [
+      {
+        "name": "AnyS1 warm",
+        "saving": 86,
+        "quality": 68.1,
+        "secondary": 38.8,
+        "time": 17.1
+      },
+      {
+        "name": "AnyS1 cold",
+        "saving": 89,
+        "quality": 67.9,
+        "secondary": 38,
+        "time": 12.7
+      }
+    ]
+  },
+  {
+    "backbone": "GPT-6 Sol",
+    "task": "SOPBench",
+    "incumbents": [
+      {
+        "name": "All-S2",
+        "saving": 86,
+        "quality": 82.1,
+        "time": 124
+      }
+    ],
+    "candidates": [
+      {
+        "name": "AnyS1 warm",
+        "saving": 91,
+        "quality": 82.5,
+        "time": 75.8
+      },
+      {
+        "name": "AnyS1 cold",
+        "saving": 88,
+        "quality": 82.5,
+        "time": 107
+      }
+    ]
+  },
+  {
+    "backbone": "GPT-6 Sol",
+    "task": "ALFWorld",
+    "incumbents": [
+      {
+        "name": "All-S2",
+        "saving": 56,
+        "quality": 96.3,
+        "time": 193
+      }
+    ],
+    "candidates": [
+      {
+        "name": "AnyS1 warm",
+        "saving": 75,
+        "quality": 95.5,
+        "time": 101
+      },
+      {
+        "name": "AnyS1 cold",
+        "saving": 69,
+        "quality": 94,
+        "time": 134
+      }
+    ]
+  },
+  {
+    "backbone": "GPT-6 Sol",
+    "task": "WebShop",
+    "incumbents": [
+      {
+        "name": "All-S2",
+        "saving": 72,
+        "quality": 70.6,
+        "secondary": 41.8,
+        "time": 81.4
+      }
+    ],
+    "candidates": [
+      {
+        "name": "AnyS1 warm",
+        "saving": 80,
+        "quality": 70.4,
+        "secondary": 40,
+        "time": 49.4
+      },
+      {
+        "name": "AnyS1 cold",
+        "saving": 86,
+        "quality": 70.1,
+        "secondary": 40.4,
+        "time": 33.3
+      }
+    ]
+  }
+];
+export const RELEASE_PASSPORT_ROWS=Object.freeze(passportRows.map(row=>Object.freeze({...row,incumbents:Object.freeze(row.incumbents.map(Object.freeze)),candidates:Object.freeze(row.candidates.map(Object.freeze))})));
+export function compareRelease(rows,tolerance=0){
+ if(!Number.isFinite(tolerance)||tolerance<0||tolerance>100||!Array.isArray(rows)||!rows.length||rows.length>200)throw Error("RELEASE_INPUT");
+ const finite=(x,min,max)=>typeof x==="number"&&Number.isFinite(x)&&x>=min&&x<=max;
+ const round=x=>Math.round(x*1000000)/1000000;
+ const outcomes=rows.map(row=>{
+  if(!row||typeof row.task!=="string"||!row.task.trim()||typeof row.backbone!=="string"||!row.backbone.trim()||!Array.isArray(row.incumbents)||!row.incumbents.length||!Array.isArray(row.candidates)||!row.candidates.length||row.incumbents.length+row.candidates.length>40)throw Error("RELEASE_ROW");
+  const all=[...row.incumbents,...row.candidates],reference=row.incumbents[0],secondary=reference?.secondary!==undefined;
+  if(new Set(all.map(a=>a?.name)).size!==all.length||all.some(a=>!a||typeof a.name!=="string"||!a.name.trim()||!finite(a.saving,-1000000,100)||!finite(a.quality,0,100)||!finite(a.time,0,1e12)||(secondary?!finite(a.secondary,0,100):a.secondary!==undefined)))throw Error("RELEASE_MEASUREMENT");
+  const eligible=a=>round(reference.quality-a.quality)<=tolerance&&(!secondary||round(reference.secondary-a.secondary)<=tolerance);
+  const order=(a,b)=>b.saving-a.saving||a.time-b.time||a.name.localeCompare(b.name);
+  const baseline=row.incumbents.filter(eligible).slice().sort(order)[0],candidate=row.candidates.filter(eligible).slice().sort(order)[0]||null;
+  const choose=!!candidate&&candidate.saving>baseline.saving;
+  const selected=choose?candidate:baseline;
+  const warm=row.candidates.find(a=>a.name==="AnyS1 warm");
+  return {backbone:row.backbone,task:row.task,reference:{...reference},baseline:{...baseline},selected:{...selected},candidate:candidate?{...candidate}:null,disposition:choose?"TEST_CANDIDATE":"KEEP_INCUMBENT",incrementalSaving:choose&&baseline.saving<100?round(100*(selected.saving-baseline.saving)/(100-baseline.saving)):0,primaryDelta:round(selected.quality-baseline.quality),secondaryDelta:secondary?round(selected.secondary-baseline.secondary):null,warmVsCompiled:warm&&reference.saving<100?round(100*(warm.saving-reference.saving)/(100-reference.saving)):null,rejectedCandidates:row.candidates.filter(a=>!eligible(a)).map(a=>({name:a.name,primaryDelta:round(a.quality-reference.quality),secondaryDelta:secondary?round(a.secondary-reference.secondary):null}))};
+ });
+ return {schema:"frontier/release-comparison-v1",tolerance,rows:outcomes,testCount:outcomes.filter(row=>row.disposition==="TEST_CANDIDATE").length,adoption:"ABSTAIN",scope:"Arithmetic on supplied same-reference source-reported benchmark costs and point estimates; no uncertainty or complete adoption cost. No deployment or economic return established."};
+}
+
+export function mountReleasePassport(container,language='en'){
+ const doc=container.ownerDocument,fr=language==='fr',t=(en,f)=>fr?f:en;
+ const n=(tag,copy,cls)=>{const e=doc.createElement(tag);if(copy!==undefined)e.textContent=String(copy);if(cls)e.className=cls;return e;};
+ const number=new Intl.NumberFormat(fr?'fr-CA':'en-CA',{maximumFractionDigits:1});
+ const section=n('section',undefined,'fm-passport');section.setAttribute('aria-label',t('Release Passport Ω','Passeport de version Ω'));
+ section.append(n('p',t('OPERATE NOW · SOURCE-REPORTED EVIDENCE','OPÉRER MAINTENANT · PREUVES RAPPORTÉES'),'ft-kicker'),n('h3','RELEASE PASSPORT Ω'),n('p',t('Which new AI capability deserves an adoption experiment? AnyS1, 18 November 2026: a native comparison of warm and cold delegation with compiled All-S2 and, where reported, Jev.','Quelle nouvelle capacité d’IA mérite un essai d’adoption ? AnyS1, 18 novembre 2026 : une comparaison locale des délégations warm et cold avec All-S2 compilé et, lorsque disponible, Jev.')));
+ const source=n('a',t('Primary source · Table 2','Source primaire · tableau 2'));source.href=RELEASE_PASSPORT_SOURCE;source.target='_blank';source.rel='noopener noreferrer';section.append(source);
+ const summary=n('p',undefined,'fm-passport-result');summary.setAttribute('aria-live','polite');section.append(summary);
+ const detail=n('details',undefined,'fm-evidence');detail.append(n('summary',t('Operate the comparison & inspect evidence','Opérer la comparaison et examiner les preuves')));
+ const label=n('label',t('Maximum allowed loss vs compiled All-S2 on each quality metric (points)','Perte maximale autorisée par rapport à All-S2 compilé sur chaque mesure de qualité (points)'));
+ const select=n('select');for(const v of [0,0.5,1,2,3]){const opt=n('option',number.format(v));opt.value=String(v);select.append(opt);}label.append(select);detail.append(label,n('p',t('Among reported incumbents satisfying the floor, use the cheapest. A new candidate must satisfy the same floor and reduce reported episode cost. WebShop must satisfy both score and exact-match success. A stricter buyer may reject a trade-off against Jev even when it meets the All-S2 floor.','Parmi les méthodes de référence satisfaisant le seuil, retenir la moins coûteuse. Une nouvelle méthode doit respecter le même seuil et réduire le coût rapporté par épisode. WebShop doit satisfaire le score et la réussite exacte. Un acheteur plus exigeant peut rejeter un compromis face à Jev même s’il respecte le seuil All-S2.'),'fm-update-note'));
+ const output=n('div',undefined,'fm-passport-table');detail.append(output);
+ const status=n('p',undefined,'fm-update-note');status.setAttribute('role','status');
+ const download=n('button',t('Download inputs, decision & source ↓','Télécharger les entrées, la décision et la source ↓'),'ft-button');download.type='button';
+ detail.append(download,status);section.append(detail,n('p',t('The result identifies trials worth considering, not local performance or permission to deploy. Measure absolute costs, calibration, failures, serving overhead, independent acceptance and migration on the same authorized workload before adoption.','Le résultat identifie des essais à considérer, non des performances locales ou une autorisation de déployer. Mesurer les coûts absolus, l’étalonnage, les échecs, les frais de service, l’acceptation indépendante et la migration sur la même charge autorisée avant l’adoption.'),'fm-update-note'));
+ let result;
+ function paint(){
+  result=compareRelease(RELEASE_PASSPORT_ROWS,Number(select.value));
+  const warm=result.rows.map(r=>r.warmVsCompiled).filter(v=>v!==null);
+  summary.textContent=t('Test candidates: ','Pistes à tester : ')+result.testCount+' / '+result.rows.length+' · '+t('Warm savings vs compiled: ','Économie warm par rapport à All-S2 : ')+number.format(Math.min(...warm))+'–'+number.format(Math.max(...warm))+'% · '+t('Adoption: not established','Adoption : non établie');
+  const table=n('table');const caption=n('caption',t('Reported benchmark data; no fresh model run.','Données de référence rapportées ; aucune nouvelle exécution du modèle.'));table.append(caption);
+  const h=table.createTHead().insertRow();for(const title of [t('Workload','Charge'),t('Best eligible incumbent','Référence admissible'),t('Decision','Décision'),t('Incremental savings','Économie supplémentaire'),t('Quality change vs incumbent (pts)','Variation de qualité (pts)')]){const th=n('th',title);th.scope='col';h.append(th);}
+  const body=table.createTBody();for(const r of result.rows){const tr=body.insertRow();for(const value of [r.backbone+' · '+r.task,r.baseline.name,(r.disposition==='TEST_CANDIDATE'?t('Test ','Tester '):t('Keep ','Conserver '))+r.selected.name,number.format(r.incrementalSaving)+'%',number.format(r.primaryDelta)+(r.secondaryDelta===null?'':' / '+number.format(r.secondaryDelta))])tr.insertCell().textContent=value;}
+  output.replaceChildren(table);
+ }
+ select.addEventListener('change',paint);download.addEventListener('click',()=>{if(container.closest('#member')?.hidden)return;const payload={source:RELEASE_PASSPORT_SOURCE,publication:'2026-11-18',table:2,inputs:RELEASE_PASSPORT_ROWS,result};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=n('a');a.href=url;a.download='FRONTIER-OMEGA-release-passport.json';doc.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent=t('Decision and input record downloaded.','Dossier de décision et entrées téléchargés.');});
+ container.append(section);paint();return result;
+}
