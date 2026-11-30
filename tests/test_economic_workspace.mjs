@@ -164,10 +164,10 @@ test('structured discovery without narrative never displays serialized JSON in t
   assert.equal(missing.lead,'');
 });
 test('native discovery brief instructs exact bounded document delivery in both languages',()=>{
-  for(const [lang,prefix] of [['en','FRONTIER Ω — Discover the next productive possibility.\\nConstruct at least three materially distinct candidates.'],['fr','FRONTIER Ω — Découvrir la prochaine possibilité productive.\\nConstruis au moins trois pistes matériellement différentes.']]){
+  for(const [lang,prefix] of [['en','FRONTIER Ω — Discover the next productive possibility.\nConstruct at least three materially distinct candidates.'],['fr','FRONTIER Ω — Découvrir la prochaine possibilité productive.\nConstruis au moins trois pistes matériellement différentes.']]){
     const brief=nativeDiscoveryBrief(prefix,lang);
     assert.match(brief,/write_document/);
-    assert.match(brief,/frontier-opportunities\\.txt/);
+    assert.match(brief,/frontier-opportunities\.txt/);
     assert.match(brief,/opportunities/);
     assert.match(brief,/nextAction/);
     assert.match(brief,/strongestAlternative/);
