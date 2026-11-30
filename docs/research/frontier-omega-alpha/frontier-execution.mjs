@@ -1,5 +1,51 @@
 import {connectCompanion} from './frontier-companion-link.mjs';
 import {missionPacket} from './frontier-mission.mjs';
+import {portfolioBriefKind} from './frontier-goals.mjs';
+import {renderReturn,inspectReturn} from './economic-workspace.mjs';
+
+const DISCOVERY_ARTIFACT = 'frontier-opportunities.txt';
+const DISCOVERY_MARKER = '\n\nFRONTIER_NATIVE_DISCOVERY_ARTIFACT_V1';
+const MAX_NATIVE_EXPORT = 16 * 1024 * 1024;
+const MAX_DISCOVERY_ARTIFACT = 32 * 1024;
+const hexDigest = async (bytes, cryptoImpl) => Array.from(new Uint8Array(await cryptoImpl.subtle.digest('SHA-256',bytes)), x=>x.toString(16).padStart(2,'0')).join('');
+
+/** Use the existing local HARNESS document tool. This adds no execution authority. */
+export function nativeDiscoveryBrief(brief,lang='en'){
+  if(!['en','fr'].includes(lang)||portfolioBriefKind(brief)!=='discovery'||brief.includes(DISCOVERY_MARKER))throw Error('NATIVE_DISCOVERY_BRIEF');
+  const contract=lang==='fr'
+    ? '\nUtilisez write_document pour conserver la réponse JSON complète de découverte, sans Markdown ni bloc de code, dans frontier-opportunities.txt. Le contenu UTF-8 ne doit pas dépasser 32 Kio. Ne prétendez pas avoir inspecté des sources dont le contenu ne vous est pas accessible. Les propositions restent des hypothèses.'
+    : '\nUse write_document to save the complete discovery JSON response, without Markdown or code fences, in frontier-opportunities.txt. The UTF-8 content must not exceed 32 KiB. Do not claim to have inspected sources whose contents are unavailable. Proposals remain hypotheses.';
+  const value=brief+DISCOVERY_MARKER+contract;
+  if(new TextEncoder().encode(value).length>24576)throw Error('NATIVE_DISCOVERY_BRIEF_SIZE');
+  return value;
+}
+function isNativeDiscovery(ambition){
+  return portfolioBriefKind(ambition)==='discovery'&&ambition.includes(DISCOVERY_MARKER);
+}
+
+/** Bind exact artifact bytes to a completed, local-only run.
+ * This proves delivery identity, not independent validation of model claims. */
+export async function verifyNativeDiscoveryArtifact(result,bytes,cryptoImpl=globalThis.crypto){
+  if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>MAX_NATIVE_EXPORT||
+    result?.status!=='complete'||result.worker_active||!/^wf_[a-f0-9]{24}$/u.test(result.id??'')||!isNativeDiscovery(result.ambition))throw Error('NATIVE_DISCOVERY_RUN');
+  const matches=(result.artifacts??[]).filter(a=>a?.name===DISCOVERY_ARTIFACT);
+  if(matches.length!==1||matches[0].kind!=='document'||!/^[a-f0-9]{64}$/u.test(matches[0].sha256??''))throw Error('NATIVE_DISCOVERY_ARTIFACT');
+  const archive=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),state=archive?.state,record=state?.artifacts?.[DISCOVERY_ARTIFACT];
+  if(archive?.schema!=='alpha-genesis-workflow-export/v1'||state?.id!==result.id||state.status!=='complete'||
+    state.spec?.local_only!==true||state.spec.objective!==result.ambition||state.spec.mission?.language!==result.language||
+    state.spec.mission?.original_ambition!==result.original_ambition||record?.kind!=='document'||record.sha256!==matches[0].sha256)throw Error('NATIVE_DISCOVERY_BINDING');
+  const raw=archive.files?.[DISCOVERY_ARTIFACT];
+  if(typeof raw!=='string'||!raw.trim())throw Error('NATIVE_DISCOVERY_ARTIFACT');
+  const artifactBytes=new TextEncoder().encode(raw);
+  if(artifactBytes.length>MAX_DISCOVERY_ARTIFACT||record.bytes!==artifactBytes.length||
+    await hexDigest(artifactBytes,cryptoImpl)!==record.sha256)throw Error('NATIVE_DISCOVERY_DIGEST');
+  const parsed=JSON.parse(raw);
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!Array.isArray(parsed.opportunities))throw Error('NATIVE_DISCOVERY_FORMAT');
+  const inspected=inspectReturn(raw);
+  if(!inspected||(inspected.opportunities.length===0&&!inspected.unretained?.length&&!inspected.issues?.length))throw Error('NATIVE_DISCOVERY_FORMAT');
+  return {raw,originContext:{reportSha256:await hexDigest(bytes,cryptoImpl)},runId:result.id,artifactSha256:record.sha256};
+}
+
 
 const base = 'http://127.0.0.1:38463/api/frontier-missions/';
 const node = id => document.getElementById(id);
@@ -206,6 +252,53 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
   let queuedAmbition, ready = false, setupBusy = false;
   let selectedRoute, localSelection, nativeSetup, previousRun, viewMissionKey;
   let pairingRequest;
+  let discoveryDelivery;
+  const discoveryPanel=document.createElement('section');
+  discoveryPanel.id='execution-discovery-delivery';
+  discoveryPanel.className='economic-return';
+  discoveryPanel.hidden=true;
+  const discoveryStatus=document.createElement('p');
+  discoveryStatus.setAttribute('role','status');
+  const discoveryCards=document.createElement('div');
+  const discoveryRetry=document.createElement('button');
+  discoveryRetry.type='button';discoveryRetry.className='quiet';
+  discoveryRetry.textContent=language==='fr'?'Réessayer de lire la livraison':'Retry reading delivery';
+  discoveryRetry.hidden=true;
+  discoveryRetry.addEventListener('click',()=>{if(available()&&view)void deliverDiscovery(view);});
+  discoveryPanel.append(discoveryStatus,discoveryCards,discoveryRetry);
+  node('execution-delivery').before(discoveryPanel);
+  function clearDiscoveryDelivery(){
+    discoveryDelivery=undefined;discoveryStatus.textContent='';discoveryRetry.hidden=true;
+    renderReturn(discoveryCards,'');discoveryPanel.hidden=true;
+  }
+  async function deliverDiscovery(result){
+    if(!available()||!session||result.status!=='complete'||result.worker_active||!isNativeDiscovery(result.ambition)||viewMissionKey!==missionKey())return;
+    const artifact=(result.artifacts??[]).find(a=>a.name===DISCOVERY_ARTIFACT);
+    const key=result.id+':'+(artifact?.sha256??'missing');
+    if(discoveryDelivery===key)return;
+    clearDiscoveryDelivery();discoveryDelivery=key;discoveryPanel.hidden=false;
+    const fr=language==='fr', token=serial, pairing=session, missionBinding=viewMissionKey;
+    const current=()=>available()&&serial===token&&session===pairing&&view?.id===result.id&&viewMissionKey===missionBinding&&missionKey()===missionBinding&&discoveryDelivery===key;
+    if(!artifact){
+      discoveryStatus.textContent=fr?'Le compagnon n’a pas livré le dossier de découverte attendu. Son travail demeure dans le journal.':'The companion did not deliver the required discovery file. Its work remains in the journal.';
+      return;
+    }
+    discoveryStatus.textContent=fr?'Vérification du dossier de découverte local…':'Checking the local discovery delivery…';
+    try{
+      const blob=await request('export',{id:result.id});
+      if(!current())return;
+      if(blob.size>MAX_NATIVE_EXPORT)throw Error('NATIVE_DISCOVERY_SIZE');
+      const delivered=await verifyNativeDiscoveryArtifact(result,new Uint8Array(await blob.arrayBuffer()));
+      if(!current())return;
+      discoveryStatus.textContent=fr?'Dossier local lié à l’exécution · propositions à éprouver, non des résultats vérifiés.':'Local discovery bound to its run · hypotheses to test, not verified outcomes.';
+      renderReturn(discoveryCards,delivered.raw,{fr,originContext:delivered.originContext});
+    }catch{
+      if(current()){
+        discoveryDelivery=undefined;discoveryRetry.hidden=false;
+        discoveryStatus.textContent=fr?'La livraison ne correspond pas au format ou à l’empreinte attendus. Le journal original reste disponible.':'The delivery failed its format or identity check. The original journal remains available.';
+      }
+    }
+  }
   const desktop = localDevice();
   const pairingPanel = member.querySelector('.mission-execution-connection');
   const status = message => {
@@ -476,6 +569,8 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
       return li;
     }));
     if (nativeSetup?.id === result.id) updateNativeSetup(result, nativeSetup);
+    if(result.status==='complete'&&isNativeDiscovery(result.ambition))void deliverDiscovery(result);
+    else clearDiscoveryDelivery();
     updateControls();
     clearTimeout(timer);
     if (session && (result.worker_active || activeStates.has(result.status)
@@ -607,6 +702,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
     serial++;
     clearTimeout(timer);
     view = pending = queuedAmbition = viewMissionKey = undefined;
+    clearDiscoveryDelivery();
     if (!preservePrevious) previousRun = undefined;
     delete node('mission-execution').dataset.state;
     node('mission-execution').hidden = true;
@@ -652,6 +748,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
     pending = {ambition,body,command,key};
     queuedAmbition = undefined;
     view = undefined;
+    clearDiscoveryDelivery();
     node('mission-execution').hidden = false;
     delete node('mission-execution').dataset.state;
     for (const id of ['execution-pause','execution-resume','execution-cancel','execution-retry','execution-send-current']) node(id).hidden = true;
@@ -1027,7 +1124,15 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
       if (busyEpoch === epoch) { busyEpoch = undefined; updateControls(); }
     }
   }
-  return {activate, clearView, updateControls, cancelPendingSetup,
+  async function runLocalDiscovery(ambition){
+    if(!available()||currentAmbition()!==ambition||!isNativeDiscovery(ambition)||filesAttached())return;
+    if(session&&ready&&selectedRoute!=='api'&&['local','hybrid'].includes(localSelection?.mode)){
+      selectedRoute=localSelection.mode;
+      return activate(ambition);
+    }
+    return chooseIntelligence('local');
+  }
+  return {activate, runLocalDiscovery, clearView, updateControls, cancelPendingSetup,
     pauseActive,
     summary() {
       const key = missionKey();
