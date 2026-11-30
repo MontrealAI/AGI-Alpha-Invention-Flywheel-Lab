@@ -1,7 +1,7 @@
 import {downloadJSON,missionDisplayText,portfolioBriefKind} from './frontier-goals.mjs';
 import {renderReturn,inspectReturn} from './economic-workspace.mjs';
 import {browserModelAvailability, runBrowserStarter} from './frontier-browser-model.mjs';
-import {setupExecution} from './frontier-execution.mjs';
+import {setupExecution,nativeDiscoveryBrief} from './frontier-execution.mjs';
 import {
   createMission, reviseMission, prepareMission, beginMission, recordMission, interruptMission,
   cancelMission, continueMission, exportMission, importMission, missionPacket, bindMissionRequest,
@@ -1086,7 +1086,7 @@ export function setupMissionConsole(member, shell) {
     });
   }
 
-  function start(ambition, {execute = false, atlasLead} = {}) {
+  function start(ambition, {execute = false, atlasLead, localDiscovery = false} = {}) {
     if (!active()) return false;
     experimentStageSerial++;
     try {
@@ -1099,7 +1099,7 @@ export function setupMissionConsole(member, shell) {
         if (updated !== mission) {
           stopRequest();
           resetHandoff();
-          execution.clearView({preservePrevious:true});
+          execution.clearView({preservePrevious:!localDiscovery});
           mission = updated;
         }
         editingAmbition = false;
@@ -1114,7 +1114,8 @@ export function setupMissionConsole(member, shell) {
         atlas = atlasLead;
         render();
         shell.show(node('frontier-mission-panel'), {remember:true});
-        if (execute) activateWork();
+        if(localDiscovery)void execution.runLocalDiscovery(mission.ambition);
+        else if (execute) activateWork();
         else execution.clearView();
       };
       if (updated !== mission) afterPendingSetup(open, {stopWork:true});
@@ -1125,6 +1126,18 @@ export function setupMissionConsole(member, shell) {
       return false;
     }
   }
+
+  // Explicit member gesture; never transmit prior mission attachments or
+  // interrupt unrelated native work through this shortcut.
+  window.addEventListener('frontier:run-local-discovery',event=>{
+    if(!active()||files().length||activeRequest||mission?.status==='running'||
+      execution.hasActiveWork()||execution.hasPendingSetup()){event.preventDefault();return;}
+    try{
+      const brief=nativeDiscoveryBrief(event.detail?.prompt,language);
+      stagedExperiment=null;
+      if(!start(brief,{localDiscovery:true}))event.preventDefault();
+    }catch{event.preventDefault();}
+  });
 
   async function requestForMission() {
     const packet = missionPacket(mission);
