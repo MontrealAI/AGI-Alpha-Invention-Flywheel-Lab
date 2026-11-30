@@ -157,8 +157,16 @@ export function setupOpportunityPortfolio(member) {
     const briefInput=field(briefPanel,'portfolio-brief',t('Investigation brief','Consigne d’investigation'),{area:true,max:24576});briefInput.readOnly=true;briefInput.rows=12;
     const runDiscovery=button(t('Run discovery locally','Lancer la découverte locale'),'portfolio-run-local-discovery',()=>{
       if(!active()||!brief)return;
-      const accepted=window.dispatchEvent(new CustomEvent('frontier:run-local-discovery',{cancelable:true,detail:{prompt:brief}}));
-      if(!accepted)tell(t('Finish or pause current work and remove unrelated mission attachments before starting local discovery. The selected brief remains available.','Terminez ou mettez en pause le travail actuel et retirez les pièces jointes non liées avant de lancer la découverte locale. La consigne sélectionnée reste disponible.'));
+      const detail={prompt:brief};
+      const accepted=window.dispatchEvent(new CustomEvent('frontier:run-local-discovery',{cancelable:true,detail}));
+      if(!accepted){
+        const over=detail.reason==='SOURCE_SELECTION_TOO_LARGE',attachments=detail.reason==='SOURCE_FILES';
+        tell(over
+          ? t('This complete discovery brief exceeds the local mission limit. Select fewer sources; none were silently omitted. Your original brief remains available.','Cette consigne complète dépasse la limite de la mission locale. Choisissez moins de sources; aucune n’a été omise silencieusement. La consigne originale reste disponible.')
+          : attachments
+            ? t('Remove unrelated mission attachments before starting local discovery. No files were shared.','Retirez les pièces jointes non liées avant cette découverte locale. Aucun fichier n’a été partagé.')
+            : t('Finish or pause current work before starting another discovery. Your brief is preserved.','Terminez ou mettez en pause le travail en cours avant une nouvelle découverte. Votre consigne est conservée.'));
+      }
     },'entry-button');
     runDiscovery.hidden=true;
     briefPanel.append(runDiscovery);
