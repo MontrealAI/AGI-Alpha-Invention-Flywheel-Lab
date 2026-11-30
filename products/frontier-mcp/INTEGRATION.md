@@ -33,6 +33,8 @@ This candidate integrates three disjoint implementation tracks into the current 
 
 The currently available local discovery operation is member-initiated, not an unattended watch-to-invention loop. A public metadata observation is not a verified capability advance. A released local tool is not an accepted beneficiary outcome. Model hypotheses and authored fixtures do not prove new economic power.
 
+The [native discovery replay](evidence/native-discovery-20261130/README.md) captures actual browser pairing, local model readiness, discovery dispatch and the exported pause. The [deadline-backed offer experiment](../../campaign/frontier-economic-capture-20261129/promise-capacity/README.md) exercises a retained Asset Factory calendar and a fresh successor under modeled shop conditions.
+
 ## Protected member connection
 
 The independent marketplace offers seven public research tools. The member page's wallet check controls browser access. The local companion authorizes access to its private workspace through owner-controlled pairing, scoped sessions and model permission. A paired local workspace does not supply a verified wallet identity to MCP.

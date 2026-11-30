@@ -26,7 +26,9 @@ The last command is a stdio MCP server: configure a compatible client to launch 
 The repository catalogue is `.agents/plugins/marketplace.json`. Its first entry is FRONTIER Ω at `plugins/frontier-omega/`. The repository plugin requires local execution and uses the loopback HTTP gateway. Run `npm run start:http` from the same integration checkout before using it. Register the integration candidate in a compatible local Codex client:
 
 ```sh
-codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab --ref frontier/integrated-product-20261130
+codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab \
+  --ref frontier/integrated-product-20261130 \
+  --sparse .agents/plugins --sparse plugins/frontier-omega
 ```
 
 Restart ChatGPT desktop, open the Plugins Directory in Work or Codex, choose **MONTREAL.AI — Independent Plugin Marketplace**, and install FRONTIER Ω. In Codex CLI, run `codex plugin add frontier-omega@montreal-ai-frontier`. Start a new session and ask FRONTIER Ω for a reviewed opportunity and its strongest alternative. Use `codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab` after the marketplace is qualified and merged. For a source-matched replay, substitute the exact tested commit SHA for the candidate branch in `--ref` and use the same SHA in the gateway checkout.

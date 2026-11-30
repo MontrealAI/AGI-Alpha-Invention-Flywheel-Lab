@@ -3302,6 +3302,79 @@ async function pairedStatusRecovery(browser, language) {
   } finally { await page.close(); }
 }
 
+async function nativeDiscoveryRecovery(browser, language) {
+  const page = await browser.newPage({viewport:dimensions(1440)});
+  const origin = new URL(base).origin;
+  const endpoint = 'http://127.0.0.1:38463/api/frontier-missions/';
+  const operations = [];
+  const session = 'S'.repeat(43);
+  const id = 'wf_' + '5'.repeat(24);
+  const modelError = {kind:'model_error', code:'PROVIDER_CONNECTION'};
+  let running, resumed = false;
+  try {
+    await page.addInitScript(fakeWallet);
+    await page.clock.install();
+    await page.context().grantPermissions(['local-network-access'], {origin});
+    await page.route(endpoint + '**', async route => {
+      const request = route.request();
+      const headers = {'access-control-allow-origin':origin, 'access-control-allow-methods':'POST',
+        'access-control-allow-headers':'Content-Type, X-Frontier-Session, X-Frontier-Command',
+        'access-control-allow-private-network':'true'};
+      if (request.method() === 'OPTIONS') return route.fulfill({status:204, headers});
+      assert.equal(request.method(), 'POST');
+      const action = request.url().slice(endpoint.length);
+      const body = request.postDataJSON();
+      operations.push({action, body});
+      const send = json => route.fulfill({status:200, headers, json});
+      if (action === 'pair') return send({session, command_scope:'0'.repeat(24),
+        scope:{model:'local-fixture'}, intelligence:{selection:{mode:'local', ready:true, model_label:'Local fixture'}},
+        expires_at:'2080-01-01T00:00:00Z'});
+      assert.equal(request.headers()['x-frontier-session'], session);
+      if (action === 'submit') {
+        assert.match(body.ambition, /FRONTIER_NATIVE_DISCOVERY_ARTIFACT_V1/u);
+        assert.equal(body.language, language);
+        assert.equal(running, undefined, 'Recovery must not submit a second discovery');
+        running = {id, ambition:body.ambition, original_ambition:body.ambition, language,
+          status:'running', worker_active:true, actions:0, model_calls:1, events:[], artifacts:[]};
+        return send(running);
+      }
+      assert.deepEqual(body, {id}, 'The paired operation must address the original discovery');
+      if (action === 'get') return send(resumed ? running : {...running, status:'paused', worker_active:false,
+        events:[modelError]});
+      if (action === 'resume') {
+        resumed = true;
+        running = {...running, events:[modelError, {kind:'resumed'}]};
+        return send(running);
+      }
+      throw Error('Unexpected isolated fixture operation ' + action);
+    });
+
+    await page.goto(base + (language === 'fr' ? 'fr.html' : ''));
+    await page.locator('[data-connect="token"]').click();
+    await page.locator('#member').waitFor({state:'visible'});
+    await page.locator('#morning-discover-local').click();
+    const code = page.locator('#execution-manual-code');
+    if (!await code.evaluate(node => node.open)) await code.locator(':scope > summary').click();
+    await page.locator('#execution-code').fill('P'.repeat(43));
+    await page.locator('#execution-code-form button').click();
+    await page.locator('#mission-execution[data-state="paused"]').waitFor();
+    assert.match(await page.locator('#execution-status').textContent(), language === 'fr'
+      ? /réponse complète du modèle local.*sauvegardée/u : /complete response from the local model.*saved/u);
+    assert.match(await page.locator('#mission-next').textContent(), language === 'fr'
+      ? /modèle local est toujours actif.*reprenez/u : /local model is still running.*resume/u);
+    assert.match(await page.locator('#execution-events').textContent(), /PROVIDER_CONNECTION/u);
+    assert.equal(await page.locator('#execution-discovery-delivery').isVisible(), false);
+    await page.clock.fastForward(10000);
+    assert.deepEqual(operations.map(item => item.action), ['pair','submit','get']);
+    await page.locator('#execution-resume').click();
+    await page.locator('#mission-execution[data-state="running"]').waitFor();
+    assert.match(await page.locator('#execution-events').textContent(), /PROVIDER_CONNECTION/u);
+    assert.deepEqual(operations.filter(item => item.action !== 'get').map(item => item.action), ['pair','submit','resume']);
+    checks.push({kind:'native-discovery-provider-recovery-fixture', language, recoveryInstructions:true,
+      explicitResume:true, sameRun:true, providerErrorRetained:true});
+  } finally { await page.close(); }
+}
+
 async function universalMission(page, language, width) {
   const panel = page.locator('#frontier-mission-panel');
   const original = 'Build Frontier AI for Game Theory.';
@@ -4297,6 +4370,7 @@ async function intelligenceConnectionJourney(browser,language,width){
     const actualCommand=await page.locator('#marketplace pre code').first().innerText();
     assert.ok(actualCommand.includes('codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab'));
     assert.ok(actualCommand.includes('--ref frontier/integrated-product-20261130'));
+    assert.ok(actualCommand.includes('--sparse .agents/plugins --sparse plugins/frontier-omega'));
     assert.ok((await page.locator('#chatgpt').innerText()).includes('https://mcp.montreal.ai/mcp'),'Proposed endpoint must be labeled rather than silently used');
     assert.equal(await page.locator('a[href^="https://mcp.montreal.ai/"]').count(),0,'A hypothetical server is never an active connection link');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
@@ -4387,6 +4461,7 @@ async function intelligenceConnectionJourney(browser,language,width){
       await pairedRevisionJourney(browser, language);
       await revokedSourceRetry(browser, language);
       await pairedStatusRecovery(browser, language);
+      await nativeDiscoveryRecovery(browser, language);
     }
     if(!process.argv.includes('--terminal-only')&&!process.argv.includes('--connection-discovery-only')&&!process.argv.includes('--discovery-cycle-only')&&!process.argv.includes('--source-discovery-only')) {
       await terminalSourceRecovery(browser);

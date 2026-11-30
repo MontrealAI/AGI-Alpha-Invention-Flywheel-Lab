@@ -51,6 +51,17 @@ function isNativeDiscovery(ambition){
   return portfolioBriefKind(ambition)==='discovery'&&ambition.includes(DISCOVERY_MARKER);
 }
 
+export function nativeDiscoveryConnectionFailure(result, lang='en') {
+  const event = result.events?.at(-1);
+  if (result.status !== 'paused' || !isNativeDiscovery(result.ambition)
+      || event?.kind !== 'model_error' || event.code !== 'PROVIDER_CONNECTION') return;
+  return lang === 'fr'
+    ? {status:'Le compagnon n’a pas reçu de réponse complète du modèle local. La découverte est sauvegardée.',
+      nextAction:'Vérifiez que le modèle local est toujours actif, puis reprenez la découverte.'}
+    : {status:'The companion did not receive a complete response from the local model. Your discovery is saved.',
+      nextAction:'Check that the local model is still running, then resume the discovery.'};
+}
+
 /** Bind exact artifact bytes to a completed, local-only run.
  * This proves delivery identity, not independent validation of model claims. */
 export async function verifyNativeDiscoveryArtifact(result,bytes,cryptoImpl=globalThis.crypto){
@@ -561,7 +572,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
     const panel = node('mission-execution');
     panel.hidden = false;
     panel.dataset.state = result.status;
-    status(words.statuses[result.status] ?? result.status);
+    status(nativeDiscoveryConnectionFailure(result, language)?.status ?? words.statuses[result.status] ?? result.status);
     text('execution-counts', `${words.actions} ${result.actions ?? 0} · ${words.model} ${result.model_calls ?? 0}`);
     text('execution-proposal', result.proposal ?? '');
     node('execution-understanding').hidden = !result.proposal;
@@ -1170,7 +1181,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
       const key = missionKey();
       if (!key) return;
       if (view && viewMissionKey === key) return {status:node('execution-status').textContent,
-        nextAction:words.next[view.status] ?? words.nextReview};
+        nextAction:nativeDiscoveryConnectionFailure(view, language)?.nextAction ?? words.next[view.status] ?? words.nextReview};
       if (pending?.key === key) return {status:node('execution-status').textContent,
         nextAction:words.next.ready};
     },

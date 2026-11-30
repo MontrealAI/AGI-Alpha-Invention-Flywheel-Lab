@@ -4,7 +4,7 @@ import test from 'node:test';
 import {inspectReturn,prepareReturnedProposal} from '../docs/research/frontier-omega-alpha/economic-workspace.mjs';
 import {createDiscoveryOrigin,normalizeDiscoveryProposal,upsertDiscoveryProposal,createPortfolio,exportPortfolio,parsePortfolio,draftExperimentAcceptance} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-core.mjs';
 import {fingerprint} from '../docs/research/frontier-omega-alpha/outcome-receipt.mjs';
-import {nativeDiscoveryBrief,verifyNativeDiscoveryArtifact} from '../docs/research/frontier-omega-alpha/frontier-execution.mjs';
+import {nativeDiscoveryBrief,nativeDiscoveryConnectionFailure,verifyNativeDiscoveryArtifact} from '../docs/research/frontier-omega-alpha/frontier-execution.mjs';
 import {createHash,webcrypto} from 'node:crypto';
 
 const proposal={
@@ -174,6 +174,20 @@ test('native discovery brief instructs exact bounded document delivery in both l
     assert.match(brief,/FRONTIER_NATIVE_DISCOVERY_ARTIFACT_V1/);
     assert.ok(new TextEncoder().encode(brief).length<=24576);
   }
+});
+
+test('paused local discovery gives recovery instructions in both languages',()=>{
+  const ambition=nativeDiscoveryBrief('FRONTIER Ω — Discover the next productive possibility.\nConstruct at least three materially distinct candidates.');
+  const result={ambition,status:'paused',events:[{kind:'model_error',code:'PROVIDER_CONNECTION'}]};
+  const english=nativeDiscoveryConnectionFailure(result,'en');
+  assert.match(english.status,/complete response from the local model.*saved/u);
+  assert.match(english.nextAction,/local model is still running.*resume/u);
+  const french=nativeDiscoveryConnectionFailure(result,'fr');
+  assert.match(french.status,/réponse complète du modèle local.*sauvegardée/u);
+  assert.match(french.nextAction,/modèle local est toujours actif.*reprenez/u);
+  assert.equal(nativeDiscoveryConnectionFailure({...result,status:'running'}),undefined);
+  assert.equal(nativeDiscoveryConnectionFailure({...result,ambition:'An unrelated local mission'}),undefined);
+  assert.equal(nativeDiscoveryConnectionFailure({...result,events:[...result.events,{kind:'paused'}]}),undefined);
 });
 
 

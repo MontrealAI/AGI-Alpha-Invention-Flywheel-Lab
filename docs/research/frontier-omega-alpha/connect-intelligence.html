@@ -37,7 +37,9 @@
 <p>Our catalogue lives in <code class="inline">.agents/plugins/marketplace.json</code> in the existing <a href="https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab">AGI-Alpha-Invention-Flywheel-Lab repository</a>. Its first flagship plugin is FRONTIER Ω. No new GitHub account, OpenAI public-directory submission or paid inference API is required to develop or independently distribute it.</p>
 <div class="rule"><strong>Development candidate.</strong> The marketplace is on the integration branch while release qualification proceeds. Do not assume it is available on the default branch until PR #646 is merged. Installation remains subject to compatible client and member consent.</div>
 <p><strong>For the current integration branch:</strong></p>
-<pre><code>codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab --ref frontier/integrated-product-20261130</code></pre>
+<pre><code>codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab \
+  --ref frontier/integrated-product-20261130 \
+  --sparse .agents/plugins --sparse plugins/frontier-omega</code></pre>
 <p><strong>After qualification and merge into main:</strong></p>
 <pre><code>codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab</code></pre>
 <ol>
