@@ -175,3 +175,22 @@ test('native discovery brief instructs exact bounded document delivery in both l
     assert.ok(new TextEncoder().encode(brief).length<=24576);
   }
 });
+
+
+test('native shortlist preserves exact selected public observations and focus without conflicting rich-output instructions',()=>{
+  const context={scope:'focus',focusOpportunityId:'economy-flexible-compute',opportunities:[],retainedMeans:[],
+    sourceContext:[{id:'reviewed-source-1',url:'https://example.org/paper/v2',version:'v2',observation:'Test the actual bytes, not a title.'}],
+    sourceCoverage:{selectedCount:1},priorJudgments:[{decision:'unresolved',reason:'No accepted proof yet.'}]};
+  const lead='FRONTIER Ω — Discover the next productive possibility.\nConstruct at least three materially distinct candidates.\nRich manual import contract: every field required, enormous long-form JSON.';
+  const original=lead+'\n\n'+JSON.stringify(context,null,2);
+  const native=nativeDiscoveryBrief(original,'en');
+  assert.equal(native.startsWith('FRONTIER Ω — Discover the next productive possibility.'),true);
+  assert.ok(native.includes('write_document'));
+  assert.ok(native.includes('2,500 bytes'));
+  assert.ok(!native.includes('Rich manual import contract'));
+  const exact=native.slice(native.indexOf('\n\n{\n')+2);
+  assert.equal(exact,JSON.stringify(context,null,2),'Selected source evidence is not shortened or silently omitted');
+  assert.deepEqual(JSON.parse(exact),context);
+  assert.throws(()=>nativeDiscoveryBrief(lead+'\n\n{invalid json'),/NATIVE_DISCOVERY_CONTEXT/);
+  assert.throws(()=>nativeDiscoveryBrief(lead+'\n\n'+JSON.stringify({scope:'focus',sourceContext:[]})),/NATIVE_DISCOVERY_CONTEXT/);
+});
