@@ -169,5 +169,6 @@ test('generated portfolio discovery does not route incidental endpoint words as 
   assert.equal(display.full,brief);assert.ok(!display.summary.includes('SQLite'));assert.ok(display.summary.length<100);
  }
  assert.equal(rankOpportunities(records,{text:'check endpoint latency on real traffic'})[0].record.id,'endpoint');
- const long='x'.repeat(1000);assert.equal(missionDisplayText(long).full,long);assert.ok(missionDisplayText(long).summary.length<=360);
+ const long='Create an interoperable time-series certificate.\n'+'Δ → α\n'.repeat(300);
+ assert.deepEqual(missionDisplayText(long),{summary:long,full:''});
 });
