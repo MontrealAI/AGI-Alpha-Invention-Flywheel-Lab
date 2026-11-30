@@ -98,3 +98,27 @@
 .fm-source-discovery .ft-button{width:100%;text-align:left;white-space:normal;}
 .fm-source-discovery .ft-button:disabled{opacity:.5;cursor:not-allowed;}
 .fm-source-discovery .ft-text-button{margin-top:.4rem;}
+
+/* Economic wire: legible evidence, capture and action on every reviewed direction. */
+.fm-wire-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#52405e;border:1px solid #52405e;border-radius:6px;overflow:hidden;margin:1rem 0 1.5rem}
+.fm-wire-counts>div{display:flex;flex-direction:column;gap:.35rem;padding:.9rem 1rem;background:#1b1424;min-width:0}
+.fm-wire-counts strong{color:#f4d39f;font:450 1.85rem/1.15 var(--serif,Georgia)}
+.fm-wire-counts span{font-size:.72rem;line-height:1.45;color:#d8c9e3;overflow-wrap:anywhere}
+.fm-wire-group{margin:1.3rem 0}
+.fm-wire-group>h4,.fm-wire-group>summary{font:450 1.2rem/1.35 var(--serif,Georgia);color:#f1ddba;margin:0 0 .8rem}
+.fm-wire-group>summary{cursor:pointer;min-height:44px;padding:.65rem 0}
+.fm-wire-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.fm-wire-card{border:1px solid #56405f!important;border-radius:6px;min-width:0;padding:1.25rem;gap:.65rem}
+.fm-wire-card>h4{font-size:1.3rem;margin:.2rem 0;color:#f8dfb6;overflow-wrap:anywhere}
+.fm-wire-card>.fm-wire-outcome{color:#eadcf1;font-size:.9rem;line-height:1.6}
+.fm-wire-card>.fm-fact{width:100%}
+.fm-wire-card>.fm-fact h4{font-size:.74rem}
+.fm-wire-card>.fm-evidence{width:100%;margin:.35rem 0}
+.fm-wire-card .fm-wire-actions{display:flex;flex-wrap:wrap;gap:.35rem .8rem;align-items:center;margin-top:auto;width:100%}
+.fm-wire-actions>.ft-button,.fm-wire-lead>.ft-button{min-height:44px}
+.fm-wire-event{padding:.45rem 0;border-bottom:1px solid #5b426566;overflow-wrap:anywhere}
+.fm-wire-event a{font-size:.75rem;overflow-wrap:anywhere}
+.fm-wire-event .fm-opening-basis{color:#d1bedf;font-size:.69rem;line-height:1.5}
+.fm-wire-lead{justify-content:flex-start}
+.fm-wire-lead>.ft-button{margin-top:auto}
+@media(max-width:760px){.fm-wire-grid{grid-template-columns:1fr}.fm-wire-card{padding:1rem}.fm-wire-counts>div{padding:.65rem .55rem}.fm-wire-counts strong{font-size:1.45rem}.fm-wire-counts span{font-size:.65rem}.fm-wire-actions>.ft-primary{width:100%}}
