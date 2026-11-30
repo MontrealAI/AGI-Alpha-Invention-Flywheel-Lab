@@ -6,7 +6,7 @@ import {
   recordJudgment, recordChallenge, reopenQueue, linkedAssets, portfolioSummary,
   buildInvestigationPrompt, buildChallengePrompt, createExperiment, recordExperimentResult,
   experimentCharterDigest, normalizeExperimentMissionReceipt, verifyExperimentReceiptBindings,
-  normalizeDiscoveryProposal, upsertDiscoveryProposal, createDiscoveryOrigin, normalizeDiscoveryOrigin, buildDiscoveryPrompt,
+  normalizeDiscoveryProposal, upsertDiscoveryProposal, createDiscoveryOrigin, normalizeDiscoveryOrigin, buildDiscoveryPrompt, experimentSourcesForOpportunity,
 } from '../docs/research/frontier-omega-alpha/opportunity-portfolio-core.mjs';
 import {seedPortfolio} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-seed.mjs';
 
@@ -701,4 +701,33 @@ test('maximum-field Unicode pairwise handoff remains under20KiB with both source
     assert.equal(data.parentOpportunities.challenger[0].status, 'retain');
   }
   assert.equal(exportPortfolio(state), prior);
+});
+
+test('a returned proposal freezes complete acceptance and current supplied source identities',async()=>{
+  const acceptance='Reject a completion promise unless every allowed interruption preserves the accepted output and deadline. '.repeat(48);
+  assert.ok(acceptance.length>4000&&acceptance.length<6000);
+  const source={url:'https://example.org/operating-envelope/v2',title:'Declared operating envelope',version:'v2',sha256:'b'.repeat(64),publishedAt:'2026-11-24'};
+  const candidate={title:'Conditional power to accepted work',outcome:'Deliver an accepted computation under a declared operating envelope.',productiveMeans:'A portable completion contract.',strongestAlternative:'The strongest direct scheduler under the same power and information.',decisiveExperiment:'Compare complete jobs with independent interruption cases.',acceptance,sources:[source]};
+  const raw=JSON.stringify({opportunities:[candidate]});
+  const origin=await createDiscoveryOrigin(raw,{candidateIndex:0});
+  let state=upsertDiscoveryProposal(createPortfolio(),candidate,{origin});
+  const opportunity=state.opportunities[0];
+  assert.deepEqual(experimentSourcesForOpportunity(opportunity),[source]);
+  state=createExperiment(state,opportunity.id,{question:opportunity.outcome,protocol:opportunity.decisiveExperiment,acceptance:opportunity.discovery.acceptance,strongestAlternative:opportunity.strongestAlternative,costScope:'Construction, recovery, execution, verification and unknown hardware costs.'});
+  const frozen=state.experiments[0];
+  assert.equal(frozen.acceptance,acceptance.trim());
+  assert.deepEqual(frozen.sourceSnapshot,[source]);
+  const edited=upsertOpportunity(state,{...opportunity,discovery:{...opportunity.discovery,acceptance:'A later proposal with different criteria.'}});
+  assert.equal(edited.experiments[0].acceptance,acceptance.trim());
+  assert.deepEqual(parsePortfolio(exportPortfolio(edited)).experiments[0].sourceSnapshot,[source]);
+});
+
+test('experiment source references follow edited source links and keep distinct supplied versions',()=>{
+  let state=upsertDiscoveryProposal(createPortfolio(),{title:'Portable reconstruction',outcome:'Reconstruct an accepted result.',sources:[{url:'https://example.org/source',version:'v1',sha256:'a'.repeat(64)},{url:'https://example.org/source',version:'v2',sha256:'b'.repeat(64)},{url:'https://example.org/removed',version:'old'}]});
+  const item=state.opportunities[0];
+  state=upsertOpportunity(state,{...item,sources:['https://example.org/source','https://example.org/new']});
+  const sources=experimentSourcesForOpportunity(state.opportunities[0]);
+  assert.equal(sources.length,3);
+  assert.deepEqual(sources.map(source=>[source.url,source.version]),[['https://example.org/source','v1'],['https://example.org/source','v2'],['https://example.org/new','']]);
+  assert.equal(sources.some(source=>source.url.includes('removed')),false);
 });

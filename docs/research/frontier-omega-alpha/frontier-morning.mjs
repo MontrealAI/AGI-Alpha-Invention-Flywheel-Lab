@@ -4,13 +4,16 @@ import {economyEdition} from './frontier-economy-editorial.mjs';
 import {captureEconomy, recordRevisitSignals} from './frontier-economy-core.mjs';
 import {captureOpportunity, localized, safeSourceURL, safeInstrumentURL} from './frontier-terminal-core.mjs';
 import {linkedAssets} from './opportunity-portfolio-core.mjs';
+import {buildSourceDiscoveryContext, MAX_DISCOVERY_SOURCES} from './frontier-source-discovery.mjs';
 
 /** The member's morning opening. All durable private state belongs to Portfolio Ω. */
 export function setupFrontierMorning({member,host,portfolio,economy,terminalEdition,getSnapshot,onMode,onOpenSignal}) {
   const doc=member.ownerDocument,fr=doc.documentElement.lang==='fr',lang=fr?'fr':'en',t=(en,f)=>fr?f:en;
   const local=value=>typeof value==='string'?value:localized(value,lang);
   const active=()=>!member.hidden;
-  let brief=null,shown=false,focusDraft=null;
+  let brief=null,shown=false,focusDraft=null,selectionSnapshot=null,selectionNote='';
+  const discoverySources=new Set();
+  const selectedObservations=new Map();
   const n=(tag,text,cls)=>{const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
   const by=id=>{const el=doc.getElementById(id);return el&&host.contains(el)?el:null;};
   function tell(text){const el=by('morning-status');if(el)el.textContent=text;}
@@ -28,6 +31,26 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
   function prepare(opportunity,row,state){const id=opportunity?.id||capture(row);const existing=[...(state.experiments||[])].reverse().find(e=>e.opportunityId===id&&e.opportunityRevision===state.opportunities.find(o=>o.id===id)?.revision&&!e.results.length);if(existing)portfolio.openExperiment(existing.id);else portfolio.experiment(id);}
   function feedState(){const snapshot=getSnapshot();if(!snapshot.feed)return snapshot.feedError?'unavailable':'loading';if(brief.coverage.stale)return 'stale';if(snapshot.feed.status==='empty')return 'empty';if(snapshot.feedError||snapshot.feed.status==='partial'||brief.coverage.historyAheadOfFeed||brief.coverage.dateIssues?.length)return 'partial';if(snapshot.feed.status!=='complete')return 'unavailable';return 'current';}
   function historyState(){if(!brief.coverage.baselineAt)return 'unavailable';return brief.coverage.historyCount?'retained':'baseline';}
+  function paintDiscoverySelection(){
+    const count=discoverySources.size,summary=by('morning-source-selection'),action=by('morning-discover-sources');
+    if(summary)summary.textContent=count+' '+t('source change(s) selected. Only your chosen daily focus accompanies this research.','changement(s) source(s) sélectionné(s). Seule votre priorité du jour accompagne cette recherche.');
+    if(action)action.disabled=!count;
+    const clear=by('morning-clear-sources');if(clear)clear.hidden=!count;
+    const note=by('morning-source-selection-note');if(note)note.textContent=selectionNote;
+  }
+  function discoverFromSources(){
+    if(!brief)return;
+    try{
+      const snapshot=getSnapshot(),state=portfolio.read();
+      const context=buildSourceDiscoveryContext({snapshot:snapshot.discoverySnapshot,updates:brief.updates.filter(update=>discoverySources.has(update.id)),coverage:brief.coverage,window:brief.window,refreshFailed:!!snapshot.feedError});
+      portfolio.discover({scope:'focus',...(state?.focusOpportunityId?{opportunityId:state.focusOpportunityId}:{}),...context});
+    }catch(error){
+      tell(/TOO_LARGE|LIMIT/.test(error.message)
+        ?t('The complete selected evidence does not fit in one research brief. Choose fewer sources; no selected details were dropped.','Les preuves complètes sélectionnées ne tiennent pas dans une consigne. Choisissez moins de sources; aucun détail sélectionné n’a été supprimé.')
+        :t('The selected source context could not be prepared. Review the current changes and select them again.','Le contexte des sources sélectionnées n’a pas pu être préparé. Examinez les changements actuels et sélectionnez-les de nouveau.'));
+      moveFocus(by('morning-updates-title'));
+    }
+  }
 
   function renderLead(parent,state,focus,row) {
     const card=n('article',undefined,'fm-lead');card.id='morning-lead';
@@ -63,6 +86,9 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
     for(const [index,event]of brief.updates.entries()){
       const card=n('article',undefined,'fm-update');card.dataset.eventKind=event.kind;card.dataset.sourceId=event.sourceIdentity||event.sourceId||'';card.dataset.sourceVersion=event.sourceVersion||'';
       card.append(n('p',labels[event.kind]||t('SOURCE UPDATE','MISE À JOUR SOURCE'),'ft-kicker'),n('h4',event.title));
+      const choose=n('label',undefined,'fm-discovery-choice'),checkbox=n('input');checkbox.type='checkbox';checkbox.id='morning-source-'+index;checkbox.dataset.discoverySource=event.id;checkbox.checked=discoverySources.has(event.id);
+      choose.append(checkbox,n('span',t('Use in my discovery','Utiliser pour ma découverte')));
+      checkbox.addEventListener('change',()=>{if(!active())return;if(checkbox.checked){if(discoverySources.size>=MAX_DISCOVERY_SOURCES){checkbox.checked=false;selectionNote=t('Choose fewer source changes for a complete research brief.','Choisissez moins de changements pour une consigne de recherche complète.');}else{discoverySources.add(event.id);selectedObservations.set(event.id,JSON.stringify(event));selectionNote='';}}else{discoverySources.delete(event.id);selectedObservations.delete(event.id);selectionNote='';}paintDiscoverySelection();});card.append(choose);
       const when=n('p',undefined,'fm-update-time');when.append(date(event.at,'morning-update-time-'+index,event.precision));card.append(when);
       if(event.sourceVersion)card.append(n('p',t('Version · ','Version · ')+event.sourceVersion,'fm-update-time'));
       const published=event.sourcePublishedAt||event.publishedAt||event.sourceDate;if(published){const p=n('p',undefined,'fm-update-time');p.append(n('span',t('Published · ','Publié · ')),date(published,'morning-publication-'+index,published.length===10?'day':'instant'));card.append(p);}
@@ -73,6 +99,9 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
     }
     if(!brief.updates.length){const empty=n('div',undefined,'fm-update-empty');empty.append(n('h4',t('No dated update in this window.','Aucun changement daté dans cette période.')),n('p',t('The selected watch does not establish that nothing changed elsewhere. Your next useful experiment is still available.','La veille sélectionnée ne prouve pas que rien n’a changé ailleurs. Votre prochaine expérience utile reste accessible.')));entries.append(empty);}
     rail.append(entries);
+    const research=n('div',undefined,'fm-source-discovery');research.append(n('h4',t('What could these changes make possible?','Que pourraient permettre ces changements ?')),n('p',t('Choose the evidence worth connecting. Prepare distinct possibilities, their strongest alternatives and the means to invent.','Choisissez les preuves à relier. Préparez des pistes distinctes, leurs meilleures alternatives et les moyens à inventer.')));
+    const selection=n('p',undefined,'fm-update-note');selection.id='morning-source-selection';selection.setAttribute('role','status');research.append(selection,button(t('Discover from selected changes →','Découvrir à partir des changements choisis →'),'morning-discover-sources',discoverFromSources,'ft-button ft-primary'),button(t('Clear selection','Effacer la sélection'),'morning-clear-sources',()=>{discoverySources.clear();selectedObservations.clear();selectionNote='';for(const box of host.querySelectorAll('[data-discovery-source]'))box.checked=false;paintDiscoverySelection();},'ft-text-button'));
+    const selectionStatus=n('p','','fm-update-note');selectionStatus.id='morning-source-selection-note';selectionStatus.setAttribute('role','status');research.append(selectionStatus);rail.append(research);
     if(host.dataset.historyState==='baseline')rail.append(n('p',t('Browser baseline established. Later observations can show version and access changes.','Référence du navigateur établie. Les observations suivantes pourront montrer les changements de version et d’accès.'),'ft-local-note'));
     if(brief.coverage.baselineAt&&!brief.coverage.baselineCoversWindow)rail.append(n('p',t('Browser history begins inside this window; earlier local changes are unknown. Publication and public-watch intake retain their own dates.','L’historique du navigateur commence dans cette période; les changements locaux antérieurs sont inconnus. Publications et ajouts à la veille gardent leurs propres dates.'),'ft-local-note'));
     if(brief.coverage.discardedChanges)rail.append(n('p',t('Older change receipts outside retained history: ','Anciens changements hors de l’historique conservé : ')+brief.coverage.discardedChanges,'ft-local-note'));
@@ -109,7 +138,7 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
     for(const asset of assets){const card=n('article',undefined,'fm-means-card');card.dataset.assetId=asset.id;card.append(n('p',t('LINKED PORTFOLIO RECORD','ÉLÉMENT LIÉ DU PORTEFEUILLE'),'ft-kicker'),n('h4',asset.title),n('p',(maturity[asset.maturity]||asset.maturity)+' · '+(access[asset.access]||asset.access),'fm-asset-state'),n('p',asset.description),block(t('Reuse boundary','Limites de réemploi'),asset.reuseLimits),button(t('Open this recorded means →','Ouvrir ce moyen consigné →'),'morning-asset-'+asset.id,()=>portfolio.openAsset(asset.id),'ft-text-button'));grid.append(card);}
     if(!focus){for(const signal of terminalEdition.signals.filter(s=>s.toolHref).slice(0,2)){const url=safeInstrumentURL(local(signal.toolHref));if(!url)continue;const card=n('article',undefined,'fm-means-card');card.dataset.toolId=signal.id;card.append(n('p',t('PUBLIC WORKING INSTRUMENT','INSTRUMENT PUBLIC UTILISABLE'),'ft-kicker'),n('h4',local(signal.headline)),n('p',local(signal.retainedAsset)),n('p',local(signal.limits),'fm-reuse-limit'),link(t('Open the instrument →','Ouvrir l’instrument →'),url,'ft-button'));grid.append(card);}}
     else if(!assets.length){const empty=n('div',undefined,'fm-means-card');empty.id='morning-no-linked-means';empty.append(n('h4',t('No productive means linked yet.','Aucun moyen productif lié pour l’instant.')),n('p',t('Record a method, dataset, instrument or permitted access that could help this specific ambition, with its evidence and reuse limits.','Consignez une méthode, des données, un instrument ou un accès autorisé utile à cette ambition précise, avec ses preuves et ses limites de réemploi.')),button(t('Record means in my portfolio →','Consigner des moyens dans mon portefeuille →'),'morning-link-means',()=>portfolio.open(focus.id,'means'),'ft-text-button'));grid.append(empty);}
-    const next=n('div',undefined,'fm-inline-actions');next.append(button(t('Discover what comes next →','Découvrir la suite →'),'morning-next-discovery',()=>portfolio.discover(focus?{opportunityId:focus.id}:{scope:'portfolio'}),'ft-button ft-primary'));section.append(next);
+    const next=n('div',undefined,'fm-inline-actions');next.append(button(t('Discover what comes next →','Découvrir la suite →'),'morning-next-discovery',discoverFromSources,'ft-button ft-primary'));section.append(next);
     section.append(grid,n('p',t('A recorded method, file or right is a candidate for reuse. A fresh comparison must establish whether it improves the next attainable outcome.','Une méthode, un fichier ou un droit consigné peut être réutilisé. Une nouvelle comparaison doit établir s’il améliore le prochain résultat accessible.'),'ft-local-note'));
     const experiments=focus?state.experiments.filter(e=>e.opportunityId===focus.id):[];if(experiments.length){const results=experiments.flatMap(e=>e.results);section.append(n('p',experiments.length+' '+t('frozen comparison(s) · ','comparaison(s) figée(s) · ')+results.length+' '+t('recorded observation(s) for your focus.','observation(s) consignée(s) pour votre priorité.'),'fm-work-receipts'));}
     parent.append(section);
@@ -121,6 +150,18 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
     const disclosures=[...host.querySelectorAll('details[open]')].map(d=>d.id);
     const state=portfolio.read();if(!state)return;
     const snapshot=getSnapshot();brief=buildMorningBrief({now:Date.now(),feed:snapshot.feed,feedError:!!snapshot.feedError,memory:economy.readMemory(),terminalEdition,economyEdition,portfolio:state});
+    const currentSnapshot=snapshot.discoverySnapshot?.feedSha256||null;
+    if(discoverySources.size&&selectionSnapshot!==currentSnapshot){discoverySources.clear();selectedObservations.clear();selectionNote=t('The published source snapshot changed. Choose the current evidence before preparing your research.','L’instantané publié a changé. Choisissez les preuves actuelles avant de préparer la recherche.');}
+    selectionSnapshot=currentSnapshot;
+    const currentUpdates=new Map(brief.updates.map(update=>[update.id,update]));
+    for(const id of discoverySources){
+      const current=currentUpdates.get(id);
+      if(!current){discoverySources.delete(id);selectedObservations.delete(id);selectionNote=t('A previously selected event is outside the current window. Review the remaining selection.','Un événement sélectionné est hors de la période actuelle. Examinez la sélection restante.');}
+      else if(selectedObservations.get(id)!==JSON.stringify(current)){
+        discoverySources.delete(id);selectedObservations.delete(id);
+        selectionNote=t('A selected source observation changed as the history was updated. Review it and select it again; the other selections remain.','Une observation source sélectionnée a changé avec la mise à jour de l’historique. Examinez-la et sélectionnez-la de nouveau; les autres choix restent conservés.');
+      }
+    }
     host.dataset.feedState=feedState();host.dataset.historyState=historyState();host.dataset.state=host.dataset.feedState;
     const focus=state.opportunities.find(o=>o.id===state.focusOpportunityId)||null;
     const opening=brief.openings.find(o=>o.constructionId)||brief.openings[0];const row=catalogRow(opening)||economyEdition.constructions[0];
@@ -130,10 +171,11 @@ export function setupFrontierMorning({member,host,portfolio,economy,terminalEdit
     const top=n('div',undefined,'fm-top-grid');renderLead(top,state,focus,row);renderUpdates(top);host.append(top);
     renderOpenings(host,focus?null:row);renderFocus(host,state,focus);renderMeans(host,state,focus,row);
     const message=n('p',undefined,'fm-status');message.id='morning-status';message.setAttribute('role','status');host.append(message);
+    paintDiscoverySelection();
     for(const id of disclosures){const el=by(id);if(el)el.open=true;}if(focused)by(focused)?.focus({preventScroll:true});
   }
   window.addEventListener('frontier:portfolio-change',()=>refresh());
-  window.addEventListener('frontier:member-lock',()=>{brief=null;focusDraft=null;host.replaceChildren();host.hidden=true;});
+  window.addEventListener('frontier:member-lock',()=>{brief=null;focusDraft=null;selectionSnapshot=null;selectionNote='';discoverySources.clear();selectedObservations.clear();host.replaceChildren();host.hidden=true;});
   host.classList.add('fm-host');host.hidden=true;
   return {refresh,show(value){shown=value;host.hidden=!value;if(value)refresh();}};
 }

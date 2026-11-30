@@ -4,7 +4,7 @@ import {
   createPortfolio, parsePortfolio, exportPortfolio, upsertOpportunity, upsertAsset, addSignal, setPortfolioFocus,
   recordJudgment, recordChallenge, reopenQueue, portfolioSummary, buildInvestigationPrompt, buildChallengePrompt,
   createExperiment, recordExperimentResult, experimentCharterDigest, normalizeExperimentMissionReceipt, verifyExperimentReceiptBindings,
-  normalizeDiscoveryProposal, buildDiscoveryPrompt,
+  normalizeDiscoveryProposal, upsertDiscoveryProposal, buildDiscoveryPrompt,
 } from './opportunity-portfolio-core.mjs';
 import {seedPortfolio} from './opportunity-portfolio-seed.mjs';
 import {setupInstrumentWorkspace} from './frontier-instrument-workspace.mjs';
@@ -153,6 +153,7 @@ export function setupOpportunityPortfolio(member) {
     root.insertBefore(tabs,by('portfolio-panel-opportunities'));
     const briefPanel=n('section',undefined,'portfolio-notice');briefPanel.id='portfolio-brief-panel';briefPanel.hidden=true;
     briefPanel.append(n('h4',t('Your next investigation','Votre prochaine investigation')),n('p',t('Review this brief, then choose your intelligence in My Frontier. It includes the selected opportunity, retained means and earlier judgments.','Relisez cette consigne, puis choisissez votre intelligence dans My Frontier. Elle comprend la piste choisie, les moyens conservés et les jugements précédents.')));
+    const sourceSummary=n('section',undefined,'portfolio-discovery-sources');sourceSummary.id='portfolio-discovery-sources';sourceSummary.hidden=true;briefPanel.append(sourceSummary);
     const briefInput=field(briefPanel,'portfolio-brief',t('Investigation brief','Consigne d’investigation'),{area:true,max:24576});briefInput.readOnly=true;briefInput.rows=12;
     briefPanel.append(actions(button(t('Use My Frontier','Utiliser My Frontier'),'portfolio-use-frontier',()=>{window.dispatchEvent(new CustomEvent('frontier:portfolio-investigate',{detail:{prompt:brief}}));},'entry-button'),
       button(t('Copy brief','Copier la consigne'),'portfolio-copy-brief',async()=>{const token=epoch;try{await navigator.clipboard.writeText(brief);if(active()&&token===epoch)tell(t('Investigation brief copied.','Consigne copiée.'));}catch{if(active()&&token===epoch){briefInput.focus();briefInput.select();tell(t('Brief selected. Use your browser’s Copy command.','Consigne sélectionnée. Utilisez la commande Copier du navigateur.'));}}}),
@@ -165,12 +166,18 @@ export function setupOpportunityPortfolio(member) {
       n('p',t('Import replaces the open portfolio. Labels and judgments remain the author’s records; importing does not verify them.','L’importation remplace le portefeuille ouvert. Étiquettes et jugements restent les déclarations de leur auteur; l’importation ne les vérifie pas.')),
       actions(button(t('Use this portfolio','Utiliser ce portefeuille'),'portfolio-import-confirm',()=>{if(!pendingImport)return;const next=pendingImport;pendingImport=undefined;missionReturns.clear();clearDrafts();editing=editingAsset=undefined;selected=next.opportunities[0]?.id;brief='';change(next,t('Portfolio restored for your review.','Portefeuille restauré pour examen.'));el.hidden=true;}),button(t('Cancel','Annuler'),'portfolio-import-cancel',()=>{importSerial++;pendingImport=undefined;el.hidden=true;})));el.scrollIntoView({block:'nearest'});
   }
-  function showBrief(text){brief=text;const el=by('portfolio-brief-panel');by('portfolio-brief').value=text;el.hidden=false;el.scrollIntoView({block:'start'});by('portfolio-brief').focus({preventScroll:true});}
+  function showBrief(text){brief=text;const el=by('portfolio-brief-panel');by('portfolio-brief').value=text;const sources=by('portfolio-discovery-sources');sources.replaceChildren();sources.hidden=true;el.hidden=false;el.scrollIntoView({block:'start'});by('portfolio-brief').focus({preventScroll:true});}
   function investigate(id){showBrief(buildInvestigationPrompt(state,id,{lang}));}
-  function discover({opportunityId,scope='focus',sourceContext=[]}={}){
+  function discover({opportunityId,scope='focus',sourceContext=[],sourceCoverage}={}){
     if(!active())return;
     const context=opportunityId?setPortfolioFocus(state,opportunityId):state;
-    showBrief(buildDiscoveryPrompt(context,{lang,scope,sourceContext}));
+    showBrief(buildDiscoveryPrompt(context,{lang,scope,sourceContext,...(sourceCoverage===undefined?{}:{sourceCoverage})}));
+    const sources=by('portfolio-discovery-sources');
+    if(sourceContext.length||sourceCoverage){sources.hidden=false;sources.append(n('h5',sourceContext.length?t('The evidence you selected','Les preuves que vous avez choisies'):t('Discover from your current context','Découvrir à partir du contexte actuel')));
+      sources.append(n('p',scope==='portfolio'?t('Your open portfolio is included because you chose it explicitly.','Votre portefeuille ouvert est inclus à votre demande explicite.'):context.focusOpportunityId?t('Includes your chosen focus and its linked experience. Other private opportunities are omitted.','Inclut votre priorité choisie et son expérience liée. Les autres pistes privées sont omises.'):t('No daily focus selected. No private portfolio records are included.','Aucune priorité du jour sélectionnée. Aucun élément privé du portefeuille n’est inclus.')));
+      for(const source of sourceContext){const row=n('div',undefined,'portfolio-discovery-reference');row.append(link(source.title||source.url,source.url));if(source.version)row.append(n('span',t('Version · ','Version · ')+source.version));if(source.provenance?.record?.source_status==='unavailable')row.append(n('span',t('Latest source check unavailable · prior metadata retained','Dernière vérification indisponible · métadonnées antérieures conservées')));sources.append(row);}
+      sources.append(n('p',sourceContext.length?t('The full brief preserves selected versions, dates and source-status boundaries. Your chosen intelligence must inspect the primary evidence before claiming what became possible.','La consigne complète conserve les versions, dates et limites de statut sélectionnées. Votre intelligence doit examiner les preuves primaires avant d’affirmer ce qui devient possible.'):t('No source changes were selected. This brief does not claim a fresh frontier event.','Aucun changement source n’a été sélectionné. Cette consigne ne présume aucune nouvelle avancée.')));
+    }
     revealPortfolio('portfolio-brief');
   }
   function datum(title,value){const div=n('div');div.append(n('dt',title),n('dd',value||t('To investigate','À approfondir')));return div;}
@@ -304,7 +311,7 @@ export function setupOpportunityPortfolio(member) {
       card.append(n('span',t('FROZEN PLAN','PLAN FIXÉ')+' · '+exp.id+' · v'+exp.opportunityRevision,'portfolio-badge'),title);
       const charter=n('details');charter.append(n('summary',t('Inspect the original test plan','Examiner le plan d’origine')));
       for(const [title,key]of [[t('Question','Question'),'question'],[t('Protocol','Protocole'),'protocol'],[t('Acceptance','Acceptation'),'acceptance'],[t('Strongest complete alternative','Meilleure solution complète'),'strongestAlternative'],[t('Complete cost scope','Périmètre des coûts complets'),'costScope']]){const item=n('div',undefined,'fe-charter-field');item.append(n('strong',title),n('p',exp[key]));charter.append(item);}
-      for(const source of exp.sourceSnapshot||[])charter.append(link(source.url,source.url));card.append(charter);
+      for(const source of exp.sourceSnapshot||[]){const reference=n('div',undefined,'fe-source-reference');reference.append(link(source.title||source.url,source.url));if(source.version)reference.append(n('span',t('Version · ','Version · ')+source.version));if(source.publishedAt)reference.append(n('span',t('Published · ','Publié · ')+source.publishedAt));if(source.sha256)reference.append(n('code',source.sha256));charter.append(reference);}card.append(charter);
       const runBrief=[t('Execute this frozen FRONTIER Ω experiment within the permissions of my existing mission.','Exécutez cette expérience FRONTIER Ω figée dans les permissions de ma mission existante.'),t('Keep the acceptance criteria and strongest complete alternative unchanged. Report failures and unknown costs. Do not infer verification or a commercial result from a source report. Return the observation, evidence/artifact locations, complete costs, reuse limits and next discriminating move.','Conservez les critères d’acceptation et la meilleure solution complète. Consignez les échecs et coûts inconnus. Ne déduisez pas une vérification ou un résultat commercial d’une source. Retournez les observations, preuves et artefacts, coûts complets, limites de réutilisation et prochaine action discriminante.'),JSON.stringify({experimentId:exp.id,opportunity:exp.opportunitySnapshot.title,question:exp.question,protocol:exp.protocol,acceptance:exp.acceptance,strongestAlternative:exp.strongestAlternative,costScope:exp.costScope,sources:exp.sourceSnapshot},null,2)].join('\n\n');
       const downloadPlan=()=>saveText(JSON.stringify(exp,null,2),'FRONTIER-OMEGA-'+exp.id+'.json');
       if(new TextEncoder().encode(runBrief).length>24576){card.append(n('p',t('This complete plan exceeds My Frontier’s 24 KiB brief limit. Download it and provide the complete file to your chosen assistant. Keep the original acceptance criteria unchanged, then record the actual outcome here.','Ce plan complet dépasse la limite de 24 Kio de la consigne My Frontier. Téléchargez-le et fournissez le fichier complet à l’assistant de votre choix. Conservez les critères d’acceptation d’origine, puis consignez le résultat réel ici.'),'fe-plan-transfer'),actions(button(t('Download complete plan to run →','Télécharger le plan complet à exécuter →'),'',downloadPlan,'entry-button')));}
@@ -332,13 +339,13 @@ export function setupOpportunityPortfolio(member) {
     const draft=experimentDrafts.get(o.id),value=(key,fallback='')=>draft?.values['portfolio-experiment-'+key]??fallback;
     const create=n('details',undefined,'portfolio-editor');create.id='portfolio-experiment-editor';create.open=draft?.open??!history.childElementCount;create.append(n('summary',t('Prepare a decisive experiment','Préparer une expérience décisive')));const form=n('form');
     field(form,'portfolio-experiment-question',t('The question this test must resolve','La question que l’essai doit trancher'),{value:value('question',o.outcome),area:true,required:true,max:2400});
-    field(form,'portfolio-experiment-protocol',t('Inputs, procedure and observations','Entrées, procédure et observations'),{value:value('protocol',o.decisiveExperiment),area:true,required:true,max:4000});
-    field(form,'portfolio-experiment-acceptance',t('Acceptance and falsification criteria','Critères d’acceptation et de réfutation'),{value:value('acceptance'),area:true,required:true,max:4000});
-    field(form,'portfolio-experiment-alternative',t('Strongest complete alternative under the same permissions','Meilleure solution complète avec les mêmes permissions'),{value:value('alternative',o.strongestAlternative),area:true,required:true,max:2400});
+    field(form,'portfolio-experiment-protocol',t('Inputs, procedure and observations','Entrées, procédure et observations'),{value:value('protocol',o.decisiveExperiment),area:true,required:true,max:12000});
+    field(form,'portfolio-experiment-acceptance',t('Acceptance and falsification criteria','Critères d’acceptation et de réfutation'),{value:value('acceptance',o.discovery?.acceptance||''),area:true,required:true,max:6000});
+    field(form,'portfolio-experiment-alternative',t('Strongest complete alternative under the same permissions','Meilleure solution complète avec les mêmes permissions'),{value:value('alternative',o.strongestAlternative),area:true,required:true,max:4000});
     field(form,'portfolio-experiment-costs',t('Costs and effort the comparison must include','Coûts et effort à inclure dans la comparaison'),{value:value('costs',t('Construction, failed attempts, data and rights, execution, checking, human intervention, adaptation and maintenance. Record unknown costs explicitly.','Construction, essais échoués, données et droits, exécution, vérification, intervention humaine, adaptation et entretien. Consigner explicitement les coûts inconnus.')),area:true,required:true,max:2400});
     retainDraft(form,create,experimentDrafts,o.id,o.id,['question','protocol','acceptance','alternative','costs'].map(key=>'portfolio-experiment-'+key));
-    form.append(n('p',t('The opportunity’s current source URLs and revision are kept with this plan. Freezing a plan does not start execution.','Les URL sources et la version actuelle de la piste sont conservées avec ce plan. Fixer le plan ne lance pas l’exécution.'),'packet-meta'));
-    submit(form,t('Freeze test plan','Fixer le plan d’essai'),'portfolio-experiment-create',()=>{const next=createExperiment(state,o.id,{question:by('portfolio-experiment-question').value,protocol:by('portfolio-experiment-protocol').value,acceptance:by('portfolio-experiment-acceptance').value,strongestAlternative:by('portfolio-experiment-alternative').value,costScope:by('portfolio-experiment-costs').value,sources:o.sources,createdAt:new Date().toISOString()});experimentDrafts.delete(o.id);change(next,t('Test plan frozen. Use your intelligence to execute it, then retain the actual result.','Plan d’essai fixé. Utilisez votre intelligence pour l’exécuter, puis conservez le résultat réel.'));showTab('experiments');});create.append(form);panel.append(create);
+    form.append(n('p',t('Review the proposed acceptance before freezing. The opportunity’s current sources, supplied versions and hashes are retained with its revision; these references are not independent source verification. Freezing does not start execution.','Relisez l’acceptation proposée avant de fixer le plan. Les sources actuelles, versions et empreintes fournies sont conservées avec la révision; ces références ne sont pas une vérification indépendante des sources. Fixer le plan ne lance pas l’exécution.'),'packet-meta'));
+    submit(form,t('Freeze test plan','Fixer le plan d’essai'),'portfolio-experiment-create',()=>{const next=createExperiment(state,o.id,{question:by('portfolio-experiment-question').value,protocol:by('portfolio-experiment-protocol').value,acceptance:by('portfolio-experiment-acceptance').value,strongestAlternative:by('portfolio-experiment-alternative').value,costScope:by('portfolio-experiment-costs').value,createdAt:new Date().toISOString()});experimentDrafts.delete(o.id);change(next,t('Test plan frozen. Use your intelligence to execute it, then retain the actual result.','Plan d’essai fixé. Utilisez votre intelligence pour l’exécuter, puis conservez le résultat réel.'));showTab('experiments');});create.append(form);panel.append(create);
   }
   function render(){
     if(!initialized)buildShell();if(!state.opportunities.some(o=>o.id===selected))selected=state.opportunities[0]?.id;
@@ -368,6 +375,22 @@ export function setupOpportunityPortfolio(member) {
       openEditor({...draft,evidenceNote:draft.evidenceNote||t('Returned assistant hypothesis. Review the linked sources, assumptions and alternative.','Hypothèse retournée par un assistant. Examinez les sources liées, les hypothèses et la solution de rechange.')});
       revealPortfolio('portfolio-title');tell(t('Complete proposal staged with its sources and test. Review it, then retain it when ready.','Proposition complète préparée avec ses sources et son essai. Examinez-la puis conservez-la.'));
     }catch(error){tell(t('The returned proposal could not be retained: ','La proposition retournée n’a pas pu être conservée : ')+error.message);}
+  });
+  window.addEventListener('frontier:proposal-experiment',event=>{
+    if(!active())return;
+    try{
+      const proposal=event.detail,origin=proposal?.origin;
+      const draft=normalizeDiscoveryProposal(proposal,{origin});
+      const previous=draft.id&&state.opportunities.find(item=>item.id===draft.id);
+      const next=upsertDiscoveryProposal(state,proposal,{origin});
+      selected=previous?.id||draft.id||next.opportunities.at(-1)?.id;editing=undefined;
+      change(next);showTab('experiments');
+      const editor=by('portfolio-experiment-editor');if(editor)editor.open=true;
+      revealPortfolio('portfolio-experiment-question');
+      tell(previous
+        ? t('Opened the test for your retained proposal. Your edits, draft and earlier evidence are preserved. Review before freezing.','Essai de votre proposition conservée ouvert. Vos modifications, brouillon et preuves précédentes sont préservés. Examinez-le avant de le fixer.')
+        : t('Hypothesis kept in this session. Review its proposed test and acceptance, then freeze the plan when ready. No execution has started.','Hypothèse conservée dans cette session. Examinez l’essai et l’acceptation proposés, puis fixez le plan lorsque vous êtes prêt. Aucune exécution n’a commencé.'));
+    }catch(error){tell(t('The experiment could not be prepared: ','Impossible de préparer l’expérience : ')+error.message);}
   });
   window.addEventListener('frontier:instrument-retain',event=>{if(active())void instruments.stage(event.detail?.envelope);});
   window.addEventListener('frontier:experiment-outcome',async event=>{

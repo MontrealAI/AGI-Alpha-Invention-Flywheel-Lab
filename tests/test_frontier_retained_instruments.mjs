@@ -15,7 +15,8 @@ const source = join(root, 'docs/research/frontier-omega-alpha');
 const staged = await mkdtemp(join(tmpdir(), 'frontier-retained-test-'));
 after(() => rm(staged, {recursive: true, force: true}));
 for (const name of ['frontier-retained-instruments.mjs', 'frontier-artifact-exchange.mjs',
-  'frontier-mission-instruments.mjs', 'foundry-core.mjs', 'outcome-receipt.mjs', 'opportunity-portfolio-core.mjs']) {
+  'frontier-mission-instruments.mjs', 'foundry-core.mjs', 'outcome-receipt.mjs', 'opportunity-portfolio-core.mjs',
+  'frontier-source-discovery.mjs', 'frontier-terminal-core.mjs']) {
   await copyFile(join(source, name), join(staged, name));
 }
 const memberBuilder = await readFile(join(root, 'scripts/frontier_member_value.py'), 'utf8');

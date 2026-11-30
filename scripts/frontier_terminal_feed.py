@@ -21,6 +21,7 @@ ASSET = 'frontier-feed.json'
 MAX_BYTES = 500_000
 ASSETS = (
     'frontier-terminal.mjs', 'frontier-terminal-core.mjs',
+    'frontier-source-discovery.mjs',
     'frontier-terminal-editorial.mjs', 'frontier-terminal.css',
     'frontier-morning.mjs', 'frontier-morning-core.mjs', 'frontier-morning.css',
     'frontier-economy.mjs', 'frontier-economy-core.mjs',
@@ -30,6 +31,8 @@ ASSETS = (
     'frontier-retained-instruments.mjs', 'frontier-instrument-workspace.mjs', 'frontier-mission-instruments.mjs',
     'frontier-artifact-exchange.mjs', 'foundry-core.mjs', 'harness-engine.js',
     'outcome-receipt.mjs', 'economic-workspace.mjs',
+    'research-cases/flexible-compute-discovery.en.json',
+    'research-cases/flexible-compute-discovery.fr.json',
     'experience-visuals/terminal-observatory.webp',
 )
 REFRESH = {'scheduled_minutes': 60, 'browser_poll_seconds': 60, 'continuous': False}

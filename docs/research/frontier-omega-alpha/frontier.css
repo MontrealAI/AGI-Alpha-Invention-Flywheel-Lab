@@ -994,6 +994,8 @@ body:has(#member:not([hidden]):not([data-public-view])) #main > :not(#member) { 
 .economic-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-block:1rem;}
 .economic-card,.economic-return,.economic-model{background:#21142c;border:1px solid #80698c;border-radius:.65rem;padding:clamp(.8rem,2vw,1.35rem);min-width:0;}
 .economic-return,.economic-model{margin-block:1rem;}
+.economic-return{scroll-margin-block-start:var(--member-scroll-offset,8rem);}
+.economic-worked-case .entry-button:disabled{background:#c3ad89;color:#21142c;}
 .economic-card h3,.economic-card h5,.economic-studio h3,.economic-return h4{color:#ffe0a8;margin:.3rem 0 .7rem;}
 .economic-card a.entry-button{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;}
 .economic-copy,.economic-original{white-space:pre-wrap;overflow-wrap:anywhere;}
@@ -1246,3 +1248,25 @@ body:has(#member:not([hidden]):not([data-public-view])) #main > :not(#member) { 
 .fi-outputs dt{font-size:.8rem;color:#d4bfdc;}
 .fi-outputs dd{margin:.35rem 0 0;font:400 1.8rem/1.2 var(--serif);color:#ffe2b2;overflow-wrap:anywhere;}
 @media(max-width:650px){.fi-workspace{padding:1rem;}.fi-cases{padding:.7rem;}.fi-workspace .entry-button{width:100%;}.fi-outputs>div{flex:1;}}
+
+/* Read the proposed value before committing to its first experiment. */
+.economic-discovery-card{display:flex;flex-direction:column;align-self:start;gap:.3rem;background:linear-gradient(145deg,#281834,#1b1327);border-color:#8d7196;}
+.economic-discovery-card h5{font-family:var(--serif);font-size:1.5rem;line-height:1.25;overflow-wrap:anywhere;}
+.economic-discovery-fact{margin-block:.45rem;min-width:0;}
+.economic-discovery-card h6{font:600 .86rem/1.4 var(--sans);color:#ead2a4;margin:.2rem 0 .3rem;}
+.economic-discovery-fact p{margin:0;font-size:.95rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;}
+.economic-discovery-interest{border-left:2px solid #d4ad6f;padding-left:.8rem;}
+.economic-discovery-comparison{margin:.65rem 0;border-top:1px solid #5e466a;border-bottom:1px solid #5e466a;padding:.35rem 0;}
+.economic-discovery-comparison summary{min-height:44px;cursor:pointer;display:list-item;align-content:center;color:#f1d4a4;font-size:.92rem;}
+.economic-discovery-comparison summary:focus-visible{outline:2px solid #f4d497;outline-offset:4px;}
+.economic-discovery-comparison[open]{padding-bottom:.8rem;}
+.economic-discovery-participants>div{margin-top:.8rem;border-top:1px solid #4f3a5a;padding-top:.6rem;}
+.economic-discovery-sources>div,.fe-source-reference,.portfolio-discovery-reference{display:grid;gap:.25rem;padding:.6rem 0;min-width:0;overflow-wrap:anywhere;}
+.economic-discovery-sources code,.fe-source-reference code{font-size:.75rem;overflow-wrap:anywhere;white-space:normal;}
+.economic-discovery-sources span,.fe-source-reference span,.portfolio-discovery-reference span{font-size:.8rem;color:#d6c7df;}
+.economic-discovery-actions{margin-top:.55rem;align-items:stretch;}
+.economic-discovery-actions button{white-space:normal;text-align:left;min-height:44px;}
+.economic-discovery-action-note{font-size:.79rem!important;line-height:1.55!important;color:#cfc1d8;margin:.25rem 0!important;}
+.portfolio-discovery-sources{border:1px solid #82628e;border-radius:.5rem;padding:1rem;margin-block:1rem;background:#24172e;}
+.portfolio-discovery-sources h5{font-size:1.1rem;color:#f5d9aa;margin:0 0 .5rem;}
+@media(max-width:650px){.economic-discovery-actions{flex-direction:column;}.economic-discovery-card h5{font-size:1.35rem;}}
