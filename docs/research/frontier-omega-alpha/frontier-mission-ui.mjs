@@ -17,6 +17,7 @@ import {createAssistedBrief, maximumReturnedBytes, readAssistedReply, renderAssi
 import {inspectReturnedWork, readMissionArtifact, importMissionArtifacts, missionArtifactBytes, maximumArtifacts, maximumArtifactBytes} from './frontier-artifact-exchange.mjs';
 import {evaluateMissionFiles} from './frontier-native-work.mjs';
 import {evaluateMissionInstruments, instrumentBatch} from './frontier-mission-instruments.mjs';
+import {retainExecutedInstrument} from './frontier-retained-instruments.mjs';
 import {selectMissionContext, missionContextLines, missionIntelligencePackage, missionWorkPlan} from './frontier-mission-context.mjs';
 import {reviewBatterySources, sourceReviewSchema} from './dpp-source-review.mjs';
 
@@ -563,7 +564,7 @@ export function setupMissionConsole(member, shell) {
       show('mission-instrument-download', results.length > 0);
       show('mission-instrument-save', executed.some(result=>result.asset));
       text('mission-instrument-status', executed.length ? words.instrumentScope : words.instrumentWithheld);
-      node('mission-instrument-list').replaceChildren(...results.map(result => {
+      node('mission-instrument-list').replaceChildren(...results.map((result,index) => {
         const row = document.createElement('li');
         if (result.disposition === 'WITHHELD') {
           row.textContent = [result.batch.name, {
@@ -593,6 +594,20 @@ export function setupMissionConsole(member, shell) {
           resultsList.append(line);
         }
         row.append(resultsList);
+        if(result.asset){
+          const keep=document.createElement('button');keep.type='button';keep.className='entry-button';keep.id='mission-instrument-retain-'+index;
+          keep.textContent=i?'Conserver dans Portfolio Ω':'Retain in Portfolio Ω';
+          keep.addEventListener('click',async()=>{
+            if(!active()||!mission||instrumentKey!==key)return;
+            const token=serial,snapshot=structuredClone(mission);keep.disabled=true;
+            try{
+              const exported=await exportMission(snapshot);if(!active()||token!==serial||instrumentKey!==key)return;
+              const envelope=await retainExecutedInstrument({mission:exported.mission,batchSha256:result.batch.sha256});
+              if(!active()||token!==serial||instrumentKey!==key)return;
+              window.dispatchEvent(new CustomEvent('frontier:instrument-retain',{detail:{envelope}}));keep.disabled=false;
+            }catch(error){if(active()&&token===serial&&instrumentKey===key){keep.disabled=false;text('mission-instrument-status',(i?'Conservation impossible : ':'Could not retain the instrument: ')+error.message);}}
+          });row.append(keep);
+        }
         return row;
       }));
       if (executed.length) renderHeadline();
@@ -969,7 +984,7 @@ export function setupMissionConsole(member, shell) {
     text('mission-objective', report?.objective);
     renderAssistedWork(node('mission-work'), report?.work);
     const originalResearch=report?.artifacts?.find(file=>['assisted-original','assisted-text'].includes(file.kind));
-    renderReturn(node('mission-economic-return'), originalResearch?.content ?? '', {fr:language==='fr', onContinue: next=>{if(!active()||!mission)return;const field=node('mission-follow-up');if(next)field.value=next.slice(0,1800);field.focus();field.scrollIntoView({block:'nearest'});}});
+    renderReturn(node('mission-economic-return'), originalResearch?.content ?? (typeof report?.work==='string'?report.work:''), {fr:language==='fr', originReport:report, originContext:report?{missionId:mission.id,missionRevision:mission.revision,runId:report.runId,requestId:report.requestId}:undefined, onContinue: next=>{if(!active()||!mission)return;const field=node('mission-follow-up');if(next)field.value=next.slice(0,1800);field.focus();field.scrollIntoView({block:'nearest'});}});
     show('mission-work-panel', Boolean(report?.work));
     show('mission-continue-assisted', report?.provider === 'assisted' && state === 'review');
     const inspection = renderDeliverables(report);

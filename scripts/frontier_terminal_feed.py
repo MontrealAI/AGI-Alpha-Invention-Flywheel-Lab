@@ -27,6 +27,9 @@ ASSETS = (
     'frontier-economy-editorial.mjs', 'frontier-economy.css',
     'opportunity-portfolio-core.mjs', 'opportunity-portfolio.mjs',
     'frontier-mission.mjs', 'frontier-mission-ui.mjs',
+    'frontier-retained-instruments.mjs', 'frontier-instrument-workspace.mjs', 'frontier-mission-instruments.mjs',
+    'frontier-artifact-exchange.mjs', 'foundry-core.mjs', 'harness-engine.js',
+    'outcome-receipt.mjs', 'economic-workspace.mjs',
     'experience-visuals/terminal-observatory.webp',
 )
 REFRESH = {'scheduled_minutes': 60, 'browser_poll_seconds': 60, 'continuous': False}

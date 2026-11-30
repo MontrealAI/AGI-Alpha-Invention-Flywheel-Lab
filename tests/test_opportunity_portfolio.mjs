@@ -6,6 +6,7 @@ import {
   recordJudgment, recordChallenge, reopenQueue, linkedAssets, portfolioSummary,
   buildInvestigationPrompt, buildChallengePrompt, createExperiment, recordExperimentResult,
   experimentCharterDigest, normalizeExperimentMissionReceipt, verifyExperimentReceiptBindings,
+  normalizeDiscoveryProposal, upsertDiscoveryProposal, createDiscoveryOrigin, normalizeDiscoveryOrigin, buildDiscoveryPrompt,
 } from '../docs/research/frontier-omega-alpha/opportunity-portfolio-core.mjs';
 import {seedPortfolio} from '../docs/research/frontier-omega-alpha/opportunity-portfolio-seed.mjs';
 
@@ -39,6 +40,133 @@ const experimentCharter = {
   costScope:'Record construction, execution, checking, maintenance, and unknown bills separately.',
   sources:[{url:'https://example.org/method/v1',version:'v1.0.0',sha256:'a'.repeat(64)}],
 };
+
+const returnedProposal = {
+  title:'A replayable measurement constructor',outcome:'Recover an explicitly bounded useful measurement from available observations.',
+  beneficiary:'A laboratory deciding whether another observation is necessary.',
+  arrangement:'Pair retained measurements with a declared forward model and an independent reconstruction check.',
+  constraint:'The observations do not determine every possible parameter.',
+  missingMeans:'A calibrated interface between the observed samples and the reconstruction.',
+  productiveMeans:'Versioned input fixtures, a reconstruction instrument and independent acceptance checks.',
+  capturePath:'Retain the reusable method and seek a voluntary deployment agreement.',
+  frontierDependency:'A source update may change the feasible reconstruction scope.',
+  strongestAlternative:'Use the capable existing reconstruction package or acquire the missing observation.',
+  decisiveExperiment:'Freeze observations and compare both methods on held-out known truth.',
+  acceptance:'Report every supplied case, preserve failures, and meet the frozen error bounds.',
+  nextPossibility:'Test whether the same retained means support a different measurement requirement.',
+  exceptionalBecause:'A successful interface could make a formerly inaccessible measurement practical.',
+  assumptions:['The supplied calibration is applicable.'],
+  participants:[{role:'Laboratory',contribution:'Authorized observations',outsideOption:'Acquire another observation',reasonToJoin:'Test a less burdensome measurement path'}],
+  limits:'No new physical information or economic advantage has been established.',
+  capabilities:['science','verification'],
+  sources:[{url:'https://example.org/primary-method',title:'Primary method',version:'v2',sha256:'a'.repeat(64),publishedAt:'2026-11-29'}],
+};
+
+test('structured discoveries preserve full arrangements and source identities without importing claimed authority',async()=>{
+  const raw=JSON.stringify({opportunities:[returnedProposal]});
+  const origin=await createDiscoveryOrigin(raw,{candidateIndex:0});
+  const supplied={...returnedProposal,id:'capacity',status:'retain',evidenceKind:'independent-review',assetIds:['invented'],parentIds:['invented'],origin:{verified:true}};
+  const draft=normalizeDiscoveryProposal(supplied,{origin});
+  for(const key of ['title','outcome','constraint','productiveMeans','capturePath','frontierDependency','strongestAlternative','decisiveExperiment','nextPossibility'])assert.equal(draft[key],returnedProposal[key]);
+  for(const key of ['beneficiary','arrangement','missingMeans','acceptance','exceptionalBecause','assumptions','participants','limits'])assert.deepEqual(draft.discovery[key],returnedProposal[key]);
+  assert.deepEqual(draft.discovery.sourceReferences,returnedProposal.sources);assert.deepEqual(draft.sources,[returnedProposal.sources[0].url]);
+  assert.equal(draft.evidenceKind,'hypothesis');assert.equal(draft.status,'explore');assert.deepEqual(draft.assetIds,[]);assert.deepEqual(draft.parentIds,[]);
+  assert.deepEqual(draft.origin,origin);assert.notEqual(draft.id,'capacity');assert.ok(Object.isFrozen(draft.discovery.participants[0]));
+  let state=upsertDiscoveryProposal(createPortfolio({opportunities:[inference]}),supplied,{origin});
+  assert.equal(state.opportunities.length,2);assert.deepEqual(state.opportunities[0],createPortfolio({opportunities:[inference]}).opportunities[0]);
+  const id=state.opportunities[1].id;
+  state=upsertOpportunity(state,{id,title:'Member-refined title',evidenceNote:'Keep this local correction.'});
+  state=recordJudgment(state,{opportunityId:id,decision:'investigate',reason:'The next comparison is worthwhile.'});
+  const before=exportPortfolio(state);
+  assert.equal(exportPortfolio(upsertDiscoveryProposal(state,supplied,{origin})),before,'same return cannot overwrite member edits or append a duplicate');
+  assert.deepEqual(parsePortfolio(before),state);
+  assert.deepEqual(normalizeDiscoveryProposal(draft,{origin}).discovery,draft.discovery,'normalization does not grow duplicate source references');
+  const unbound=normalizeDiscoveryProposal({title:'A proposal',hypothesis:'A possible outcome.',productiveAsset:'A proposed means.',origin});
+  assert.equal(unbound.origin,undefined);assert.equal(unbound.id,undefined);assert.equal(unbound.outcome,'A possible outcome.');
+  assert.throws(()=>normalizeDiscoveryProposal({...returnedProposal,sources:[{url:'javascript:alert(1)'}]}),/URL/);
+  assert.throws(()=>normalizeDiscoveryProposal({...returnedProposal,participants:[{role:'Lab',authorized:true}]}),/UNKNOWN_FIELD/);
+  assert.throws(()=>normalizeDiscoveryProposal({...returnedProposal,acceptance:{verified:true}}),/TEXT/);
+  assert.throws(()=>normalizeDiscoveryProposal({...returnedProposal,capabilities:['guaranteed-profit']}),/CHOICE/);
+});
+
+test('discovery provenance hashes exact returned UTF-8 and snapshots mutable mission context before awaiting',async()=>{
+  const missionId='01234567-89ab-4def-abcd-0123456789ab';
+  const context={candidateIndex:2,missionId,missionRevision:3,runId:missionId+':7',requestId:'b'.repeat(64),reportSha256:'c'.repeat(64)};
+  const raw='A returned possibility.\nUne possibilité. 🧠';
+  let resume;const gate=new Promise(resolve=>{resume=resolve;});
+  const pending=createDiscoveryOrigin(raw,context,{subtle:{digest:async(...args)=>{await gate;return crypto.subtle.digest(...args);}}});
+  context.missionRevision=99;context.runId=missionId+':8';resume();
+  const origin=await pending;
+  assert.equal(origin.missionRevision,3);assert.equal(origin.runId,missionId+':7');assert.equal(origin.returnBytes,new TextEncoder().encode(raw).length);
+  const expected=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))).toString('hex');
+  assert.equal(origin.returnSha256,expected);assert.notEqual((await createDiscoveryOrigin(raw+'\n')).returnSha256,expected);
+  assert.equal((await createDiscoveryOrigin(raw)).missionId,null);
+  for(const changed of [{candidateIndex:16},{candidateIndex:NaN},{candidateIndex:-0},{missionRevision:1},{missionId,missionRevision:1,runId:'other:1'},{reportSha256:'x'},{verified:true}])await assert.rejects(createDiscoveryOrigin(raw,changed));
+  assert.throws(()=>normalizeDiscoveryOrigin({...origin,returnBytes:0}),/BYTES/);
+  await assert.rejects(createDiscoveryOrigin('🧠'.repeat(9000)),/BYTES/);
+});
+
+test('investigation and discovery use adverse results and costs while excluding unrelated private records',()=>{
+  const secret='UNRELATED_PRIVATE_CONTEXT';
+  let state=createPortfolio({opportunities:[inference,{...engineering,title:secret,outcome:secret}]});
+  state=createExperiment(state,'capacity',experimentCharter);
+  state=recordExperimentResult(state,'experiment-1',{outcome:'challenged',observation:'The direct public method won on the frozen workload.',costNote:'Construction required 4 hours; checking required 2 hours.',evidenceUrls:['https://example.org/failed-comparison']});
+  const before=exportPortfolio(state);
+  for(const lang of ['en','fr']){
+    const investigation=buildInvestigationPrompt(state,'capacity',{lang});
+    assert.match(investigation,/direct public method won/);assert.match(investigation,/Construction required 4 hours/);assert.doesNotMatch(investigation,new RegExp(secret));
+    const empty=buildDiscoveryPrompt(state,{lang});assert.doesNotMatch(empty,/direct public method won|UNRELATED_PRIVATE_CONTEXT|Capacity rights/);
+    const focused=buildDiscoveryPrompt(setPortfolioFocus(state,'capacity'),{lang,sourceContext:[{url:'https://example.org/current',title:'Current source',summary:'A declared current capability.',publishedAt:'2026-11-30'}]});
+    assert.match(focused,/direct public method won/);assert.match(focused,/Construction required 4 hours/);assert.doesNotMatch(focused,new RegExp(secret));
+    const data=JSON.parse(focused.slice(focused.indexOf('\n\n{')+2));
+    assert.equal(data.experience.adverseFindings[0].outcome,'challenged');assert.equal(data.sourceContext[0].publishedAt,'2026-11-30');
+    assert.match(buildDiscoveryPrompt(state,{lang,scope:'portfolio'}),new RegExp(secret));
+    assert.ok(new TextEncoder().encode(focused).length<=MAX_PROMPT_BYTES);
+  }
+  assert.equal(exportPortfolio(state),before);
+  assert.throws(()=>buildDiscoveryPrompt(state,{scope:'all-private-context'}),/CHOICE/);
+  assert.throws(()=>buildDiscoveryPrompt(state,{sourceContext:[{url:'file:///private'}]}),/URL/);
+});
+
+test('a scoped successor inherits only its linked ancestor observations with their original acceptance',()=>{
+  let state=createPortfolio({opportunities:[inference,{...engineering,outcome:'UNRELATED_PARENT_EXPERIMENT'}]});
+  state=createExperiment(state,'capacity',experimentCharter);
+  state=recordExperimentResult(state,'experiment-1',{outcome:'challenged',observation:'Parent checks failed on case three.',costNote:'Measured two local runs; external cost unknown.'});
+  state=createExperiment(state,'engineering',{...experimentCharter,question:'UNRELATED_PARENT_EXPERIMENT'});
+  state=recordExperimentResult(state,'experiment-2',{outcome:'supported',observation:'UNRELATED_PARENT_EXPERIMENT',costNote:'Unrelated recorded costs.'});
+  state=upsertOpportunity(state,{id:'successor',title:'A materially different requirement',outcome:'Meet a new measurement acceptance.',parentIds:['capacity']});
+  state=setPortfolioFocus(state,'successor');
+  for(const make of [()=>buildInvestigationPrompt(state,'successor'),()=>buildDiscoveryPrompt(state)]){
+    const prompt=make(),data=JSON.parse(prompt.slice(prompt.indexOf('\n\n{')+2));
+    assert.match(prompt,/Parent checks failed on case three/);assert.doesNotMatch(prompt,/UNRELATED_PARENT_EXPERIMENT/);
+    assert.deepEqual(data.inheritedExperience.opportunities.map(item=>item.id),['capacity']);
+    assert.equal(data.inheritedExperience.experience.experiments[0].acceptance,experimentCharter.acceptance);
+    assert.match(data.inheritedExperience.scope,/fresh successor qualification/);
+    assert.equal(data.experience.experimentCount,0);
+  }
+});
+
+test('large discovery handoffs disclose abbreviation and preserve source and return identities',async()=>{
+  const long='界🧠'.repeat(600),source='https://example.org/method/'+ 'a'.repeat(1800);
+  const origin=await createDiscoveryOrigin('An exact returned proposal.');
+  const draft=normalizeDiscoveryProposal({...returnedProposal,
+    ...Object.fromEntries(['outcome','constraint','productiveMeans','capturePath','frontierDependency','strongestAlternative','decisiveExperiment','nextPossibility','beneficiary','arrangement','missingMeans','exceptionalBecause','limits'].map(key=>[key,long])),
+    acceptance:long+long,sources:[{url:source,title:'A large source reference',version:'v1',sha256:'d'.repeat(64),publishedAt:'2026-11-30'}],
+  },{origin});
+  let state=upsertOpportunity(createPortfolio(),draft);
+  state=setPortfolioFocus(state,draft.id);
+  const before=exportPortfolio(state);
+  for(const lang of ['en','fr']){
+    const prompt=buildDiscoveryPrompt(state,{lang});
+    assert.ok(new TextEncoder().encode(prompt).length<=MAX_PROMPT_BYTES);
+    const data=JSON.parse(prompt.slice(prompt.indexOf('\n\n{')+2));
+    assert.ok(data.handoffNote);assert.equal(data.opportunities[0].sources[0],source);
+    assert.equal(data.opportunities[0].discovery.sourceReferences[0].url,source);
+    assert.equal(data.opportunities[0].discovery.sourceReferences[0].sha256,'d'.repeat(64));
+    assert.equal(data.opportunities[0].origin.returnSha256,origin.returnSha256);
+  }
+  assert.equal(exportPortfolio(state),before);
+});
 
 test('daily focus is absent from fresh examples and old files until explicitly selected', () => {
   for(const language of ['en','fr']){

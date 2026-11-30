@@ -649,6 +649,8 @@ class ResearchSiteTests(unittest.TestCase):
              'frontier-omega-alpha/frontier-mission-context.mjs', 'frontier-omega-alpha/frontier-artifact-exchange.mjs',
              'frontier-omega-alpha/frontier-native-work.mjs',
              'frontier-omega-alpha/frontier-mission-instruments.mjs',
+             'frontier-omega-alpha/frontier-retained-instruments.mjs',
+             'frontier-omega-alpha/frontier-instrument-workspace.mjs',
              'frontier-omega-alpha/dpp-source-review.mjs', 'frontier-omega-alpha/frontier-battery-source-example.json',
              'frontier-omega-alpha/companion-start.html', 'frontier-omega-alpha/frontier-companion-link.mjs',
              'frontier-omega-alpha/frontier-assisted-work.mjs',
