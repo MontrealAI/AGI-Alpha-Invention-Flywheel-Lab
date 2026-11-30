@@ -80,6 +80,26 @@ for(const mode of ['legacy','auto'])test('MCP HTTP round trip: '+mode,{timeout:3
   assert.equal(rejected.status,403);
  }finally{await client.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 });
+test('HTTP enforces the same body limit for declared and streamed requests',async()=>{
+ const server=createFrontierHttpServer();
+ server.listen(0,'127.0.0.1');await once(server,'listening');
+ const url=new URL('http://127.0.0.1:'+server.address().port+'/mcp');
+ const body=Buffer.alloc(64*1024+1,0x20);
+ const options={method:'POST',headers:{'content-type':'application/json'},signal:AbortSignal.timeout(5000)};
+ try{
+  const declared=await fetch(url,{...options,body});
+  assert.equal(declared.status,413);
+  const streamed=await fetch(url,{...options,duplex:'half',body:new ReadableStream({
+   start(controller){
+    controller.enqueue(body.subarray(0,32*1024));
+    controller.enqueue(body.subarray(32*1024));
+    controller.close();
+   }
+  })});
+  assert.equal(streamed.status,413);
+  await streamed.body?.cancel();
+ }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+});
 test('stdio round trip',{timeout:30000},async()=>{
  const client=new Client({name:'frontier-local-test',version:'0.1.0'});
  const script=process.env.FRONTIER_PACKAGED_SERVER||fileURLToPath(new URL('../server.mjs',import.meta.url));
@@ -103,6 +123,9 @@ test('repository marketplace has one explicit installable plugin path and a loop
  assert.equal(entry.policy.authentication,'ON_INSTALL');
  const plugin=await read('plugins/frontier-omega/plugin.json');
  assert.equal(plugin.name,entry.name);
+ assert.equal(plugin.extensions['com.openai'].requires_local_executor,true);
+ const bundled=await read('products/frontier-mcp/plugin/plugin.json');
+ assert.equal(bundled.extensions['com.openai'].requires_local_executor,true);
  const mcp=await read('plugins/frontier-omega/mcp.json');
  assert.deepEqual(mcp.mcpServers['frontier-omega'],{type:'streamable-http',url:'http://127.0.0.1:38501/mcp'});
  for(const skill of ['connect-frontier','frontier-discovery']){

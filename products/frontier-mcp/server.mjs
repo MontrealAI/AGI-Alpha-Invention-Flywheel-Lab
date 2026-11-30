@@ -14,6 +14,7 @@ const ident=z.string().min(1).max(160);
 const int=z.number().int().min(0).max(10000);
 const reference=z.object({id:z.string(),title:z.string(),url:z.string()});
 const annotations={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
+const maxHttpRequestBodySize=64*1024;
 const guard=fn=>async args=>{
  try{const value=await fn(args);return {content:[{type:'text',text:JSON.stringify(value)}],structuredContent:value};}
  catch{return {isError:true,content:[{type:'text',text:'Request not completed. Check the tool schema, catalogue identity or bounded input constraints. No result was fabricated.'}]};}
@@ -34,13 +35,14 @@ export function createFrontierServer({delta=getFrontierDelta}={}){
 }
 // Local-only HTTP. Production HTTPS and authorization must be deliberately deployed separately.
 export function createFrontierHttpServer(factory=createFrontierServer){
- const handler=createMcpHandler(()=>factory());
- const handle=toNodeHandler(handler),host=localhostHostValidation(),origin=localhostOriginValidation();
+ const limits={maxRequestBodySize:maxHttpRequestBodySize};
+ const handler=createMcpHandler(()=>factory(),limits);
+ const handle=toNodeHandler(handler,limits),host=localhostHostValidation(),origin=localhostOriginValidation();
  const server=createHttpServer((req,res)=>{
   if(!host(req,res)||!origin(req,res))return;
   if(req.url!=='/mcp'){res.writeHead(404);res.end();return;}
   const declared=req.headers['content-length'];
-  if(declared!==undefined&&(!/^\d+$/.test(declared)||Number(declared)>65536)){res.writeHead(413);res.end();return;}
+  if(declared!==undefined&&(!/^\d+$/.test(declared)||Number(declared)>maxHttpRequestBodySize)){res.writeHead(413);res.end();return;}
   // Bound concurrent connections and request time; SDK handles MCP framing.
   void Promise.resolve(handle(req,res)).catch(()=>{if(!res.headersSent)res.writeHead(500);res.end();});
  });

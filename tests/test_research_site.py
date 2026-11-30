@@ -276,7 +276,7 @@ class ResearchSiteTests(unittest.TestCase):
         collection = (self.source / 'out-series.html').read_text()
         homepage = (self.source / 'index.html').read_text()
         self.assertEqual(len(site.PAPERS), 29)
-        self.assertEqual(len(site.PAGES), 50)
+        self.assertEqual(len(site.PAGES), 52)
         self.assertTrue({'alpha-genesis-live.html', 'alpha-genesis-live-studio.html'}.issubset(site.PAGES))
         self.assertIn('out-series.html', homepage)
         for slug in slugs:
@@ -603,7 +603,8 @@ class ResearchSiteTests(unittest.TestCase):
                 self.assertIn('prefers-reduced-motion', styles)
                 self.assertIn('@media(max-width:', styles.replace('@media (', '@media('))
                 continue
-            french = name in ('continuity-omega-fr.html', 'continuity-omega-media-fr.html', 'frontier-omega-alpha/fr.html')
+            french = name in ('continuity-omega-fr.html', 'continuity-omega-media-fr.html',
+                              'frontier-omega-alpha/fr.html', 'frontier-omega-alpha/connect-intelligence-fr.html')
             self.assertIn('Aller au contenu' if french else 'Skip to content', text)
             styles = text
             if name == 'studio.html':
@@ -613,6 +614,12 @@ class ResearchSiteTests(unittest.TestCase):
                 styles = (self.source / 'ignition/studio.css').read_text()
             elif name == site.ECONOMIC_PAGE:
                 styles = (self.source / 'frontier-omega-alpha/economic-tools/asset-factory.css').read_text()
+            elif name in ('frontier-omega-alpha/connect-intelligence.html',
+                           'frontier-omega-alpha/connect-intelligence-fr.html'):
+                self.assertIn('href="connect-intelligence.css"', text)
+                self.assertIn('class="skip" href="#main"', text)
+                self.assertIn('<main id="main" tabindex="-1">', text)
+                styles = (self.source / 'frontier-omega-alpha/connect-intelligence.css').read_text()
             elif name.startswith('frontier-omega-alpha/'):
                 styles = (self.source / 'frontier-omega-alpha/frontier.css').read_text()
             self.assertIn('prefers-reduced-motion', styles)
@@ -644,6 +651,9 @@ class ResearchSiteTests(unittest.TestCase):
         self.assertEqual(
             {name for name in site.FILES if name.startswith('frontier-omega-alpha/')},
             {'frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html',
+             'frontier-omega-alpha/connect-intelligence.html',
+             'frontier-omega-alpha/connect-intelligence-fr.html',
+             'frontier-omega-alpha/connect-intelligence.css',
              'frontier-omega-alpha/frontier.css', 'frontier-omega-alpha/carina.webp',
              'frontier-omega-alpha/frontier-terminal.mjs',
              'frontier-omega-alpha/frontier-terminal-core.mjs',

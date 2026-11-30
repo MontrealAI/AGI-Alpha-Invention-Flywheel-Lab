@@ -23,15 +23,15 @@ The last command is a stdio MCP server: configure a compatible client to launch 
 
 ## Independent GitHub marketplace
 
-The repository catalogue is `.agents/plugins/marketplace.json`. Its first entry is FRONTIER Ω at `plugins/frontier-omega/`. The repository plugin uses the loopback HTTP gateway, which must be started separately from this checkout (default port 38501). On a compatible desktop client with the Codex CLI installed, add the candidate marketplace using:
+The repository catalogue is `.agents/plugins/marketplace.json`. Its first entry is FRONTIER Ω at `plugins/frontier-omega/`. The repository plugin requires local execution and uses the loopback HTTP gateway. Run `npm run start:http` from the same integration checkout before using it. Register the integration candidate in a compatible local Codex client:
 
 ```sh
-codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab --ref frontier/mcp-gateway-20261130
+codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab --ref frontier/integrated-product-20261130
 ```
 
-Restart ChatGPT desktop, select Work or Codex, open Plugins Directory, select **MONTREAL.AI — Independent Plugin Marketplace**, and install FRONTIER Ω. Test that it retrieves a reviewed economic opportunity. The branch is a development candidate, not a stable release; use the default-branch command only after the marketplace is merged and qualified. Installation consent and client compatibility still apply. Do not use a localhost address for ChatGPT web.
+Restart ChatGPT desktop, open the Plugins Directory in Work or Codex, choose **MONTREAL.AI — Independent Plugin Marketplace**, and install FRONTIER Ω. In Codex CLI, run `codex plugin add frontier-omega@montreal-ai-frontier`. Start a new session and ask FRONTIER Ω for a reviewed opportunity and its strongest alternative. Use `codex plugin marketplace add MontrealAI/AGI-Alpha-Invention-Flywheel-Lab` after the marketplace is qualified and merged. For a source-matched replay, substitute the exact tested commit SHA for the candidate branch in `--ref` and use the same SHA in the gateway checkout.
 
-**FR :** Depuis un clone approuvé, démarrez d'abord la passerelle avec `npm run start:http`. Ajoutez ensuite le marché GitHub à l'aide de la commande ci-dessus. Redémarrez ChatGPT bureau, choisissez Work ou Codex, puis le marché MONTREAL.AI et le plugin FRONTIER Ω. La branche est une version candidate; l'installation réelle reste à qualifier.
+**FR.** Depuis une copie de la branche d’intégration, démarrez la passerelle avec `npm run start:http`, puis ajoutez le marché GitHub avec la commande ci-dessus. Redémarrez ChatGPT sur ordinateur et installez FRONTIER Ω depuis le marché MONTREAL.AI dans Work ou Codex. Dans Codex CLI, exécutez `codex plugin add frontier-omega@montreal-ai-frontier`. Ouvrez une nouvelle session et demandez une possibilité étudiée et sa meilleure solution de rechange. Après qualification et fusion, vous pourrez ajouter le marché depuis la branche principale. Pour reproduire un essai, utilisez le même identifiant de commit testé pour le marché et la passerelle.
 
 ## Independent desktop package
 

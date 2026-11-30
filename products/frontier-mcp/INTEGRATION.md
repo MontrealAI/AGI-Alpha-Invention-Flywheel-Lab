@@ -33,8 +33,18 @@ This candidate integrates three disjoint implementation tracks into the current 
 
 The currently available local discovery operation is member-initiated, not an unattended watch-to-invention loop. A public metadata observation is not a verified capability advance. A released local tool is not an accepted beneficiary outcome. Model hypotheses and authored fixtures do not prove new economic power.
 
+## Protected member connection
+
+The independent marketplace offers seven public research tools. The member page's wallet check controls browser access. The local companion authorizes access to its private workspace through owner-controlled pairing, scoped sessions and model permission. A paired local workspace does not supply a verified wallet identity to MCP.
+
+Before adding a protected MCP tool, configure an authorization service and a trusted Ethereum mainnet RPC. Authenticate the wallet behind the MCP OAuth authorization flow using [Sign-In with Ethereum](https://eips.ethereum.org/EIPS/eip-4361). Bind the signature to the service origin, nonce, wallet, chain, eligibility route and expiration. Consume the nonce once and check current eligibility server-side against the AGI CLUB ENS ownership and expiry rules or the fixed $AGIALPHA contract and threshold. Bind each grant to the MCP resource, allowed operations and a workspace the member has explicitly authorized. Check those bindings at execution and retain the companion's separate permission for local work.
+
+Qualify that path with an eligible and an ineligible wallet, concurrent nonce redemption, expiry, a changed chain record, wrong audience or workspace, and unavailable eligibility data. Test ChatGPT and Codex on their supported transports separately. [ChatGPT's documented plan permissions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) give Pro users read/fetch access to custom servers and reserve full web MCP support for eligible Business and Enterprise/Edu workspaces.
+
 No new inference API, spend, credentials, hosting, wallet scope or private portfolio synchronization is authorized by this integration. Preserve original independent evidence and normal merge and publication safeguards. The member's ChatGPT Pro subscription remains optional for interactive judgment; do not automate its consumer interface as an inference API.
 
 ## Français
 
 La destination est une machine qui découvre les possibilités productives de demain et invente les moyens de les saisir. Cette intégration réunit l’expérience membre bilingue, la découverte locale autorisée, les instruments du HARNESS et un marché indépendant de plugins. Les tests d’intégration, l’installation réelle et un cycle économique productif vérifié restent distincts. Aucune autonomie continue, rentabilité, permission nouvelle ni publication en production n’est déduite de la présence du code.
+
+Le marché indépendant donne accès à sept outils de recherche publique. Pour les futures opérations MCP réservées aux membres, le serveur devra vérifier la signature du portefeuille et l’admissibilité sur Ethereum, puis lier chaque autorisation à la ressource MCP, aux opérations permises et à l’espace de travail approuvé. Le jumelage du compagnon demeure une autorisation distincte pour le travail local.
