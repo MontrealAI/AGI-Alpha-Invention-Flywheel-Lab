@@ -138,6 +138,7 @@ ASSETS += (
     'frontier-omega-alpha/frontier-assisted-work.mjs',
     'frontier-omega-alpha/frontier-browser-model.mjs',
     'frontier-omega-alpha/frontier-execution.mjs',
+    'frontier-omega-alpha/omega-assets-panel.mjs',
     'frontier-omega-alpha/frontier-companion-link.mjs',
     'frontier-omega-alpha/foundry-core.mjs',
     'frontier-omega-alpha/foundry-ui.mjs',

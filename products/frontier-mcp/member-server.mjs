@@ -11,6 +11,7 @@ import * as z from 'zod/v4';
 import {eligible} from '../../docs/research/frontier-omega-alpha/wallet-check.js';
 import {findOpportunities, getFrontierDelta, listProductiveInstruments} from './core.mjs';
 import {createNativeWorkbench} from './native-workbench.mjs';
+import {createOmegaWorkbench} from './omega-workbench.mjs';
 
 const scope = 'frontier:member:read';
 const metadataPath = '/.well-known/oauth-protected-resource/mcp';
@@ -55,7 +56,7 @@ export function ethereumRPC(endpoint) {
   }};
 }
 
-function memberBriefServer(delta, nextUnsigned, access) {
+function memberBriefServer(delta, nextUnsigned, omega, access) {
   const server = new McpServer({name:'frontier-omega-member', version:'0.1.0'});
   server.registerTool('get_member_brief', {
     title:'Get the FRONTIER Ω member brief',
@@ -86,10 +87,31 @@ function memberBriefServer(delta, nextUnsigned, access) {
       }
     });
   }
+  if (omega) {
+    const annotations = {readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false};
+    async function scoped(call) {
+      const subject = access.getStore();
+      if (subject) {
+        try {
+          const result = await call(subject);
+          return {content:[{type:'text',text:result.document}],structuredContent:result};
+        } catch { /* Bound responses deliberately disclose no enrolled paths or account mappings. */ }
+      }
+      return {isError:true,content:[{type:'text',text:'This Ω Asset request is unavailable for the authenticated member.'}]};
+    }
+    server.registerTool('get_member_omega_assets', {
+      title:'Discover authorized productive assets', description:'Resolve capabilities, rights and evidence at the certified head.', annotations,
+      inputSchema:z.strictObject({capability:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/)}),
+    }, ({capability}) => scoped(subject=>omega.discover(subject,capability)));
+    server.registerTool('prepare_member_omega_operation', {
+      title:'Request Ω Asset operating consent', description:'Return one unsigned request for explicit review in SOVEREIGN Wallet.', annotations,
+      inputSchema:z.strictObject({contract:z.string().regex(/^[1-9][0-9]{0,18}$/)}),
+    }, ({contract}) => scoped(subject=>omega.operate(subject,contract)));
+  }
   return server;
 }
 
-export function createMemberResource({resource, issuer, keys, rpc, delta = getFrontierDelta, nextUnsigned}) {
+export function createMemberResource({resource, issuer, keys, rpc, delta = getFrontierDelta, nextUnsigned, omega}) {
   const audience = httpsURL(resource);
   httpsURL(issuer);
   if (audience.pathname !== '/mcp' || typeof keys !== 'function' || typeof rpc?.request !== 'function') {
@@ -98,7 +120,7 @@ export function createMemberResource({resource, issuer, keys, rpc, delta = getFr
   const url = `${audience.origin}${metadataPath}`;
   const limits = {maxRequestBodySize};
   const access = new AsyncLocalStorage();
-  const mcp = createMcpHandler(() => memberBriefServer(delta, nextUnsigned, access), limits);
+  const mcp = createMcpHandler(() => memberBriefServer(delta, nextUnsigned, omega, access), limits);
   const handle = toNodeHandler(mcp, limits);
 
   function reject(res, status, tokenError) {
@@ -170,7 +192,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const nextUnsigned = config.FRONTIER_NATIVE_WORKBENCH ? createNativeWorkbench(
     JSON.parse(await readFile(config.FRONTIER_NATIVE_WORKBENCH, 'utf8'))
   ) : undefined;
-  const resource = createMemberResource({resource:config.FRONTIER_MEMBER_RESOURCE, issuer, nextUnsigned,
+  const omega = config.FRONTIER_OMEGA_WORKBENCH ? createOmegaWorkbench(
+    JSON.parse(await readFile(config.FRONTIER_OMEGA_WORKBENCH, 'utf8'))
+  ) : undefined;
+  const resource = createMemberResource({resource:config.FRONTIER_MEMBER_RESOURCE, issuer, nextUnsigned, omega,
     keys:createRemoteJWKSet(jwks, {timeoutDuration:5000}), rpc:ethereumRPC(config.FRONTIER_MEMBER_ETHEREUM_RPC)});
   const [cert, key] = await Promise.all([readFile(config.FRONTIER_MEMBER_TLS_CERT), readFile(config.FRONTIER_MEMBER_TLS_KEY)]);
   const server = createServer({cert, key, minVersion:'TLSv1.2', requestTimeout:20_000, headersTimeout:10_000}, (req, res) => {

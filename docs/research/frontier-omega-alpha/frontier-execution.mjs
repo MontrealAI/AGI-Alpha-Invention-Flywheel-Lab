@@ -1,4 +1,5 @@
 import {connectCompanion} from './frontier-companion-link.mjs';
+import {setupOmegaAssets} from './omega-assets-panel.mjs';
 import {missionPacket} from './frontier-mission.mjs';
 import {portfolioBriefKind} from './frontier-goals.mjs';
 import {renderReturn,inspectReturn} from './economic-workspace.mjs';
@@ -290,6 +291,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
   const words = copy[language];
   const available = () => !member.hidden;
   let session, sessionExpiry, commandScope, view, pending, busyEpoch, serial = 0, timer;
+  let omegaScope;
   let queuedAmbition, ready = false, setupBusy = false;
   let selectedRoute, localSelection, nativeSetup, previousRun, viewMissionKey;
   let pairingRequest;
@@ -370,6 +372,13 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
     return data;
   }
 
+  const refreshOmega = setupOmegaAssets(member, language, {
+    available:()=>Boolean(session && omegaScope === session && sessionExpiry > Date.now()),
+    deadline:()=>sessionExpiry,
+    discover:capability=>request('omega-discover',{capability}),
+    operate:contract=>request('omega-operate',{contract}),
+  });
+
   function errorMessage(error) {
     if (['MISSION_LEASE_EXPIRED','MISSION_SESSION'].includes(error.message)) return words.expired;
     if (error.message === 'MISSION_FRESH_SCOPE') return words.freshScope;
@@ -386,6 +395,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
   }
 
   function updateControls() {
+    refreshOmega();
     node('execution-code-form').hidden = !desktop || Boolean(session);
     node('execution-manual-code').hidden = !desktop || Boolean(session);
     node('execution-connect-companion').hidden = !desktop || Boolean(session);
@@ -1000,6 +1010,8 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
       session = result.session;
       sessionExpiry = Date.parse(result.expires_at);
       commandScope = result.command_scope;
+      omegaScope = result.omega_assets === true ? session : undefined;
+      refreshOmega();
       node('intelligence-select-form').hidden = true;
       const end = Number.isFinite(sessionExpiry)
         ? new Intl.DateTimeFormat(language, {dateStyle:'short', timeStyle:'short'}).format(sessionExpiry) : '';
