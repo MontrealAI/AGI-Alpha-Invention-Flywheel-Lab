@@ -54,3 +54,15 @@ No new inference API, spend, credentials, hosting, wallet scope or private portf
 La destination est une machine qui découvre les possibilités productives de demain et invente les moyens de les saisir. Cette intégration réunit l’expérience membre bilingue, la découverte locale autorisée, les instruments du HARNESS et un marché indépendant de plugins. Les tests d’intégration, l’installation réelle et un cycle économique productif vérifié restent distincts. Aucune autonomie continue, rentabilité, permission nouvelle ni publication en production n’est déduite de la présence du code.
 
 Le marché indépendant donne accès à sept outils de recherche publique. Le service MCP membre vérifie le jeton de l’émetteur OAuth et l’admissibilité sur Ethereum avant de donner accès à la synthèse en lecture seule. Son déploiement exige un émetteur autorisé qui vérifie la signature du portefeuille, un certificat TLS et un accès Ethereum indépendant. Le jumelage du compagnon demeure une autorisation distincte pour le travail local. La découverte locale conserve chaque piste admissible et permet de reprendre une exécution interrompue.
+
+## SOVEREIGN Job handoff
+
+A separately deployed member resource can provide `get_native_job_handoff` when an operator explicitly provisions `FRONTIER_NATIVE_WORKBENCH`. The existing protected-resource checks finish before the tool receives a subject. The approved configuration binds each exact member subject and Job to one native principal. Membership carries no native signing or spending authority.
+
+The operator-owned configuration identifies absolute paths for `executable` (installed `sovereign-economy`), `store`, `genesis`, `seals` and `head`. Set `chain` to the independently approved dual commitment. Supply `bindings` with a `subject` in the existing `eip155:1:0x…` form, an exact `job`, a native `actor`, and an optional absolute `docket` directory previously verified for that commission. The publisher of the approved head file updates its `chain`, decimal-string `height` and `tip` after certified synchronization. Protect the configuration and mapping as private operator data.
+
+The companion returns a versioned document as exact text. Preserve it as text through the MCP client to avoid rounding integer quantities. When a proposal is available, the paired client can pass its unsigned handoff to the sovereign wallet for review. The resource has no signature API. The wallet performs local authorization and verifies the resulting certificate. Keep authorization tokens and native keys in their respective boundaries.
+
+### Transmission d’un mandat SOVEREIGN
+
+La ressource membre vérifie d’abord l’admissibilité existante. Le lien est limité au membre, au mandat et au compte autorisés par l’opérateur. Le document demeure non signé et conserve les quantités exactes. Le compagnon transmet la proposition au portefeuille, où le titulaire vérifie les paramètres et autorise la signature. Le parcours réel exige une session membre autorisée et un compagnon jumelé.

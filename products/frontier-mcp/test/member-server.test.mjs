@@ -8,7 +8,7 @@ import {Client} from '@modelcontextprotocol/client';
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/client';
 import {createMemberResource} from '../member-server.mjs';
 
-test('member resource checks signature, audience, scope and current server-side eligibility', async () => {
+async function exerciseMemberResource(enableHandoff = false) {
   const issuer = 'https://issuer.example.test';
   let resource;
   const wallet = '0x' + 'ab'.repeat(20);
@@ -46,7 +46,14 @@ test('member resource checks signature, audience, scope and current server-side 
   await once(web,'listening');
   const origin = `http://127.0.0.1:${web.address().port}`;
   resource = new URL('/mcp', origin.replace('http:', 'https:')).href;
-  member = createMemberResource({resource,issuer,keys,rpc,delta:async ({lang}) => {
+  let handoffs = 0;
+  const nextUnsigned = enableHandoff ? async (subject, job) => {
+    assert.equal(subject, `eip155:1:${wallet}`);
+    if (job !== "enrolled") throw Error("job has no binding");
+    handoffs++;
+    return '{"amount":9007199254740993}';
+  } : undefined;
+  member = createMemberResource({resource,issuer,keys,rpc,nextUnsigned,delta:async ({lang}) => {
     deltaCalls++;
     return {lang, records:[]};
   }});
@@ -76,10 +83,18 @@ test('member resource checks signature, audience, scope and current server-side 
     });
     client = new Client({name:'member-test',version:'1.0.0'});
     await client.connect(transport);
-    assert.deepEqual((await client.listTools()).tools.map(tool=>tool.name),['get_member_brief']);
+    const expected = enableHandoff ? ['get_member_brief','get_native_job_handoff'] : ['get_member_brief'];
+    assert.deepEqual((await client.listTools()).tools.map(tool=>tool.name),expected);
     const result = await client.callTool({name:'get_member_brief',arguments:{lang:'fr'}});
     assert.equal(result.structuredContent.changes.lang,'fr');
     assert.equal(deltaCalls,1);
+    if (enableHandoff) {
+      const allowed = await client.callTool({name:'get_native_job_handoff',arguments:{job:'enrolled'}});
+      assert.equal(allowed.structuredContent.document,'{"amount":9007199254740993}');
+      const denied = await client.callTool({name:'get_native_job_handoff',arguments:{job:'elsewhere'}});
+      assert.equal(denied.isError,true);
+      assert.equal(handoffs,1);
+    }
 
     amount = 999_999n;
     assert.equal((await request('/mcp',token)).status,403);
@@ -92,4 +107,7 @@ test('member resource checks signature, audience, scope and current server-side 
     await new Promise(resolveClose=>web.close(resolveClose));
     await member.close();
   }
-});
+}
+
+test('member resource checks signature, audience, scope and current server-side eligibility', () => exerciseMemberResource());
+test('the protected transport binds the Job operation to the authenticated member', () => exerciseMemberResource(true));

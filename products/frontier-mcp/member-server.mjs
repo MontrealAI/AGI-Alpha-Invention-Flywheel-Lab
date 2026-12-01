@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+import {AsyncLocalStorage} from 'node:async_hooks';
 import {createServer} from 'node:https';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -9,6 +10,7 @@ import {toNodeHandler} from '@modelcontextprotocol/node';
 import * as z from 'zod/v4';
 import {eligible} from '../../docs/research/frontier-omega-alpha/wallet-check.js';
 import {findOpportunities, getFrontierDelta, listProductiveInstruments} from './core.mjs';
+import {createNativeWorkbench} from './native-workbench.mjs';
 
 const scope = 'frontier:member:read';
 const metadataPath = '/.well-known/oauth-protected-resource/mcp';
@@ -53,7 +55,7 @@ export function ethereumRPC(endpoint) {
   }};
 }
 
-function memberBriefServer(delta) {
+function memberBriefServer(delta, nextUnsigned, access) {
   const server = new McpServer({name:'frontier-omega-member', version:'0.1.0'});
   server.registerTool('get_member_brief', {
     title:'Get the FRONTIER Ω member brief',
@@ -65,10 +67,29 @@ function memberBriefServer(delta) {
       instruments:listProductiveInstruments(lang)};
     return {content:[{type:'text', text:JSON.stringify(brief)}], structuredContent:brief};
   });
+  if (nextUnsigned) {
+    server.registerTool('get_native_job_handoff', {
+      title:'Prepare an enrolled SOVEREIGN Job handoff',
+      description:'Read a certified Job or prepare an unsigned wallet proposal for this enrolled member. Signing remains with the wallet.',
+      annotations:{readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false},
+      inputSchema:z.strictObject({job:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/)}),
+    }, async ({job}) => {
+      const subject = access.getStore();
+      if (!subject) return {isError:true,content:[{type:'text',text:'An authenticated member is required.'}]};
+      try {
+        const document = await nextUnsigned(subject, job);
+        return {content:[{type:'text',text:document}],structuredContent:{
+          schema:'frontier.native-job-handoff.v1',document,
+        }};
+      } catch {
+        return {isError:true,content:[{type:'text',text:'This Job handoff is unavailable for the authenticated member.'}]};
+      }
+    });
+  }
   return server;
 }
 
-export function createMemberResource({resource, issuer, keys, rpc, delta = getFrontierDelta}) {
+export function createMemberResource({resource, issuer, keys, rpc, delta = getFrontierDelta, nextUnsigned}) {
   const audience = httpsURL(resource);
   httpsURL(issuer);
   if (audience.pathname !== '/mcp' || typeof keys !== 'function' || typeof rpc?.request !== 'function') {
@@ -76,7 +97,8 @@ export function createMemberResource({resource, issuer, keys, rpc, delta = getFr
   }
   const url = `${audience.origin}${metadataPath}`;
   const limits = {maxRequestBodySize};
-  const mcp = createMcpHandler(() => memberBriefServer(delta), limits);
+  const access = new AsyncLocalStorage();
+  const mcp = createMcpHandler(() => memberBriefServer(delta, nextUnsigned, access), limits);
   const handle = toNodeHandler(mcp, limits);
 
   function reject(res, status, tokenError) {
@@ -136,7 +158,7 @@ export function createMemberResource({resource, issuer, keys, rpc, delta = getFr
       res.writeHead(503).end();
       return;
     }
-    await handle(req, res);
+    await access.run(claims.sub, () => handle(req, res));
   }};
 }
 
@@ -145,7 +167,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const issuer = config.FRONTIER_MEMBER_ISSUER;
   const jwks = httpsURL(config.FRONTIER_MEMBER_JWKS);
   if (jwks.origin !== httpsURL(issuer).origin) throw Error('Use a key set from the configured issuer origin');
-  const resource = createMemberResource({resource:config.FRONTIER_MEMBER_RESOURCE, issuer,
+  const nextUnsigned = config.FRONTIER_NATIVE_WORKBENCH ? createNativeWorkbench(
+    JSON.parse(await readFile(config.FRONTIER_NATIVE_WORKBENCH, 'utf8'))
+  ) : undefined;
+  const resource = createMemberResource({resource:config.FRONTIER_MEMBER_RESOURCE, issuer, nextUnsigned,
     keys:createRemoteJWKSet(jwks, {timeoutDuration:5000}), rpc:ethereumRPC(config.FRONTIER_MEMBER_ETHEREUM_RPC)});
   const [cert, key] = await Promise.all([readFile(config.FRONTIER_MEMBER_TLS_CERT), readFile(config.FRONTIER_MEMBER_TLS_KEY)]);
   const server = createServer({cert, key, minVersion:'TLSv1.2', requestTimeout:20_000, headersTimeout:10_000}, (req, res) => {
