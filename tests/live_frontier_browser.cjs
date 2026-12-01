@@ -1609,17 +1609,22 @@ async function futureEconomySourceVersion(browser) {
   try {
     await page.addInitScript(fakeWallet);
     const {release,feed}=await terminalRelease(page);
-    const matched=feed.records.find(row=>/^https:\/\/arxiv\.org\/abs\/2611\.34584(?:v\d+)?$/u.test(row.url||''));
-    const unrelated=feed.records.find(row=>/^https:\/\/arxiv\.org\/abs\/2611\.34462(?:v\d+)?$/u.test(row.url||''));
-    assert.ok(matched&&unrelated,'The source fixture requires the selected PARK and unrelated reproducibility paper identities');
     const fixtureLabel='BROWSER TEST FIXTURE — NOT A LIVE SOURCE CHANGE: flexible compute, software and reproducibility';
     const baselineAt=new Date(Date.now()-2*60*1000).toISOString(),changedAt=new Date(Date.now()-60*1000).toISOString();
-    const baseline=structuredClone(feed);baseline.checked_at=baselineAt;
-    for(const row of baseline.records){
-      row.source_checked_at=baselineAt;
-      if(row.source_fetched_at)row.source_fetched_at=baselineAt;
-      if(row.intake_observed_at)row.intake_observed_at=baselineAt;
-    }
+    const publicationAt=new Date(Date.parse(baselineAt)-3*24*60*60*1000).toISOString();
+    const families=['2611.34584','2611.34462'];
+    const baselineRecords=families.map(family=>{
+      const version=family+'v900000',url='https://arxiv.org/abs/'+version;
+      const bytes=Buffer.from(JSON.stringify({fixture:fixtureLabel,url,sourceVersion:version}));
+      return {id:'arxiv:'+version,identity:'arxiv:'+family,source:'arxiv',source_version:version,
+        stream:'declared-browser-fixture',url,title:fixtureLabel,source_published_at:publicationAt,
+        source_published_precision:'second',source_checked_at:baselineAt,source_fetched_at:baselineAt,
+        intake_observed_at:baselineAt,intake_commit:release.source_commit,error:null,
+        source_status:'available',metadata_status:'current',primary_sha256:createHash('sha256').update(bytes).digest('hex')};
+    });
+    const [matched,unrelated]=baselineRecords;
+    const baseline={...structuredClone(feed),checked_at:baselineAt,status:'complete',records:baselineRecords,
+      counts:{selected:2,available:2,unavailable:0,invalid:0}};
     if(baseline.inbox?.observed_at)baseline.inbox.observed_at=baselineAt;
     const changed=structuredClone(baseline);changed.checked_at=changedAt;
     for(const row of changed.records)row.source_checked_at=changedAt;
@@ -1633,7 +1638,7 @@ async function futureEconomySourceVersion(browser) {
       changed.records.push({...prior,id:'arxiv:'+version,source_version:version,url,title:fixtureLabel,
         source_checked_at:changedAt,source_fetched_at:changedAt,source_status:'available',metadata_status:'current',primary_sha256:primarySha256});
     }
-    if(changed.counts)changed.counts.selected=changed.records.length;
+    changed.counts.selected=changed.counts.available=changed.records.length;
     const bound=value=>{const raw=Buffer.from(JSON.stringify(value));return {raw,release:{...release,terminal_feed_sha256:createHash('sha256').update(raw).digest('hex')}};};
     const before=bound(baseline),after=bound(changed);let current=before;
     await page.route('**/atlas-release.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(current.release)}));
@@ -1712,6 +1717,7 @@ async function futureEconomySourceVersion(browser) {
     assert.deepEqual(errors,[]);
     checks.push({kind:'future-economy-source-version-fixture',viewport:1440,sourceCommit:release.source_commit,
       fixture:'Declared isolated synthetic metadata versions; not live publications or discoveries',fixtureLabel,
+      stagedSourceFamiliesPresent:families.filter(family=>feed.records.some(row=>row.identity==='arxiv:'+family)),
       baselineFeedSha256:before.release.terminal_feed_sha256,changedFeedSha256:after.release.terminal_feed_sha256,primaryFixtures,
       realFixtureBytesHashBound:true,firstSnapshotIsBaseline:true,versionChanges:2,exactFamilyMatches:2,
       morningIntakeAndPublicationSeparated:true,morningExactVersionEvents:true,morningExplicitPersonalReassessment:true,
