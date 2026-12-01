@@ -76,8 +76,91 @@ runner.package(sys.argv[2], sys.argv[1])
     self.assertEqual(archive.read_bytes(), b"competing destination")
     self.assertIn("FileExistsError", p.stderr)
     self.assertFalse(list(archive.parent.glob(".connected-package-*")))
+# 305 prospective acceptance: one registered 49-day exposed engineering
+# reproduction (immutable input blob below), both worlds, exactly four events
+# before resume, one completed resume, one public package and independent audit.
+# No retries, changes to input, financial verifier, account authority or 302 tests.
+# 304 completed at f8b147e4 with four tests, job 141617273779; do not relabel it.
+def resumed_package(self):
+    import hashlib, json, zipfile
+    from pathlib import Path
+    source = Path.cwd()
+    config = source / "campaign/overnight-022/OPERATOR_INPUT.json"
+    raw = config.read_bytes()
+    self.assertEqual(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                     "96e36e2f27c0366b086b44e176843aef63688cd2")
+    private = self.root / "registered305"
+    archive = self.root / "registered305-public.zip"
+    public = self.root / "registered305-extracted"
+    def command(cwd, *args):
+        receipt = self.invoke(cwd, *args)
+        self.assertEqual(receipt.returncode, 0, "305 CLI command failed: " + args[0])
+        return json.loads(receipt.stdout)
+    def worlds(directory):
+        return {p.parent.name: json.loads(p.read_text())
+                for p in (directory / "worlds").glob("*/RESULT.json")}
+    def native(row):
+        return row["owned_account"]["ledger"]["actions"], row["summary"]
+    registration = command(source, "register", "--config", str(config), "--output", str(private))
+    self.assertFalse(registration["accounts_created"])
+    self.assertEqual(len(registration["tasks"]), 2)
+    self.assertFalse(list(private.rglob("*.sqlite*")))
+    frozen = private / "source"
+    paused = command(frozen, "operate", "--output", str(private), "--max-events", "4")
+    self.assertFalse(paused["complete"])
+    self.assertFalse((private / "COMPLETE.json").exists())
+    partial = worlds(private)
+    self.assertEqual(len(partial), 2)
+    for row in partial.values():
+        self.assertFalse(row["complete"])
+        self.assertEqual(row["processed_events"], 4)
+        self.assertTrue(native(row)[0])
+    command(frozen, "resume", "--output", str(private))
+    final = worlds(private)
+    self.assertEqual(set(final), set(partial))
+    for name, row in final.items():
+        self.assertTrue(row["complete"])
+        self.assertGreater(row["processed_events"], 4)
+        actions, _ = native(partial[name])
+        self.assertEqual(native(row)[0][:len(actions)], actions)
+        self.assertEqual(row["source"], partial[name]["source"])
+        self.assertEqual(row["config"], partial[name]["config"])
+    command(frozen, "resume", "--output", str(private))
+    self.assertEqual({n: native(v) for n, v in worlds(private).items()},
+                     {n: native(v) for n, v in final.items()})
+    audit = command(frozen, "audit", "--output", str(private))
+    self.assertTrue(audit["accepted"])
+    comparison = command(frozen, "comparison", "--output", str(private))
+    self.assertFalse(comparison["funding_authority"])
+    self.assertEqual(len(comparison["pairs"]), 1)
+    packed = command(frozen, "package", "--output", str(private), "--archive", str(archive))
+    h = hashlib.sha256()
+    with archive.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    self.assertEqual(packed["sha256"], h.hexdigest())
+    self.assertEqual(packed["bytes"], archive.stat().st_size)
+    with zipfile.ZipFile(archive) as z:
+        self.assertIsNone(z.testzip())
+        self.assertFalse(any(n.endswith(".adaptive-simulation-key") or ".sqlite" in n for n in z.namelist()))
+        z.extractall(public)
+    independent = command(public / "source", "audit", "--output", str(public))
+    self.assertEqual(independent, audit)
+    self.assertEqual(worlds(public), worlds(private))
+    independent_comparison = command(public / "source", "comparison", "--output", str(public))
+    self.assertEqual(independent_comparison, comparison)
+    print(json.dumps({"stage":"registered305", "worlds":len(final),
+                      "source_sha256":registration["source_sha256"],
+                      "frozen_sha256":registration["frozen_sha256"],
+                      "archive_sha256":packed["sha256"],
+                      "archive_bytes":packed["bytes"],
+                      "partial_events":4,
+                      "final_events":[final[n]["processed_events"] for n in sorted(final)],
+                      "public_audit_accepted":True,
+                      "actual_billing":None}), flush=True)
 AuditSnapshot302.test_existing_destination_preserved = existing_destination
 AuditSnapshot302.test_atomic_publication_collision = staged_link_race
+AuditSnapshot302.test_registered_resume_then_independent_public_audit = resumed_package
 unittest.main(module="test_connected_audit_snapshot302", verbosity=2)
 '''
 
