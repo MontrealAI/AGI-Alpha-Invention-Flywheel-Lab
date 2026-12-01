@@ -679,6 +679,7 @@ class ResearchSiteTests(unittest.TestCase):
              'frontier-omega-alpha/frontier-goals.mjs', 'frontier-omega-alpha/foundry-core.mjs',
              'frontier-omega-alpha/frontier-mission.mjs', 'frontier-omega-alpha/frontier-mission-router.mjs',
              'frontier-omega-alpha/frontier-mission-ui.mjs', 'frontier-omega-alpha/frontier-execution.mjs',
+             'frontier-omega-alpha/omega-assets-panel.mjs',
              'frontier-omega-alpha/frontier-mission-context.mjs', 'frontier-omega-alpha/frontier-artifact-exchange.mjs',
              'frontier-omega-alpha/frontier-native-work.mjs',
              'frontier-omega-alpha/frontier-mission-instruments.mjs',
