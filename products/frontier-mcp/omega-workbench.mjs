@@ -10,6 +10,7 @@ const subjectPattern = /^eip155:1:0x[0-9a-f]{40}$/;
 const name = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
 const address = /^[1-9][0-9]{0,18}$/;
 const cursor = /^(?:0|[1-9][0-9]{0,18})$/;
+const commitment = /^[a-f0-9]{96}:[a-f0-9]{96}$/;
 const limit = 64 * 1024;
 
 async function textFile(path) {
@@ -37,7 +38,7 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
     enrolled.set(lane.subject, {account:lane.account, catalogue:lane.catalogue, contracts:new Set(lane.contracts)});
   }
 
-  async function invoke(subject, request, contract, capability) {
+  async function invoke(subject, request, contract, capability, page) {
     const lane = enrolled.get(subject);
     if (!lane) throw Error('No protected Ω Asset binding');
     const graph = request === 'discover';
@@ -48,6 +49,8 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
       : graph || metered ? typeof capability === 'string' && name.test(capability)
       : lane.contracts.has(contract);
     if (!permitted) throw Error('Outside the member asset scope');
+    if (page !== undefined && (!page || !commitment.test(page.root) || !commitment.test(page.catalogue)
+        || typeof page.service_after !== 'string' || page.service_after && !name.test(page.service_after))) throw Error('Invalid portfolio cursor');
     let input;
     if (graph || portfolio || proof) {
       // Preserve every exact integer in the enrolled catalogue as JSON text.
@@ -55,7 +58,8 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
       if (!(catalogue.startsWith('[') && catalogue.endsWith(']'))) throw Error('Expected an enrolled catalogue');
       const selector = graph ? `"goal":${JSON.stringify(capability)}`
         : proof ? `"contract":${contract}` : `"after":${contract},"contracts":[${[...lane.contracts].join(',')}]`;
-      input = `{"catalogue":${catalogue},${selector},"account":${JSON.stringify(lane.account)}}`;
+      const anchor = page ? `,"expected_root":${JSON.stringify(page.root)},"expected_catalogue":${JSON.stringify(page.catalogue)},"service_after":${JSON.stringify(page.service_after)}` : '';
+      input = `{"catalogue":${catalogue},${selector},"account":${JSON.stringify(lane.account)}${anchor}}`;
     } else if (metered) {
       input = `{"job":${JSON.stringify(capability)},"action":"operate","actor":${JSON.stringify(lane.account)},"capability":1,"contracts":[${[...lane.contracts].join(',')}]}`;
     } else {
@@ -79,6 +83,6 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
   }
 
   return {discover:(subject,goal)=>invoke(subject,'discover',null,goal), operate:(subject,contract)=>invoke(subject,'operate',contract),
-    meter:(subject,job)=>invoke(subject,'meter',null,job), portfolio:(subject,after)=>invoke(subject,'portfolio',after),
+    meter:(subject,job)=>invoke(subject,'meter',null,job), portfolio:(subject,after,page)=>invoke(subject,'portfolio',after,undefined,page),
     proof:(subject,contract)=>invoke(subject,'proof',contract)};
 }

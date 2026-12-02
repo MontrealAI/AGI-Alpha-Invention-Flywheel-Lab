@@ -37,3 +37,21 @@ The protected MCP resource supplies `get_member_omega_portfolio` and `get_member
 ### Portefeuille productif certifié
 
 Jumelez le compagnon 1.8.0 et sélectionnez **Portefeuille Ω → Mon univers productif**. Ouvrez le portefeuille certifié pour consulter les actifs, les droits, les mandats, les dépendances et les montants d'essai de la page. Exportez la preuve d'état exacte et conservez séparément sa racine d'état de confiance. Pour acquérir une licence, relisez l'offre puis ouvrez **Envoyer → Applications Compute → Propositions du compagnon** dans le portefeuille SOVEREIGN. Le jumelage ne délègue aucune signature. La ressource membre continue de vérifier l'admissibilité avant chaque requête.
+
+## Service periods and enrolled missions in companion 1.9.0
+
+Portfolio cursor requests are bound to the certified root and enrolled catalogue. Asset and service pages have separate controls. A changed head requires opening a fresh portfolio. The enterprise view can stage a currently permitted submission, acceptance, cancellation, refund or settlement in the wallet. Explicit signing remains separate. Reviewer verdicts and disputes requiring evidence still use the wallet's dedicated workflow.
+
+An operator may add an `agent` entry to the private companion configuration. It contains absolute `executable` and `store` paths and the exact `missions` commitments. Optional absolute `workbench` and `suppliers` paths enroll capability discovery and signed supplier orders. The paired member can inspect and explicitly advance enrolled missions scoped to their native account. The local CLI refuses an order for another owner or supplier. Outputs stop at the next unsigned wallet proposal when a signature is required.
+
+## Protected deployment
+
+Use the systemd template and configuration example in `deploy/`, or the same exact entry point in an independently administered service. Configure an OAuth issuer, same-origin key discovery, the public HTTPS audience, approved membership RPC, local TLS files and a private operator scope. The listener binds to loopback. A public TLS edge must preserve the configured Host and pass the MCP path and the OAuth resource metadata path. Keep public authentication and local wallet custody separately administered.
+
+Run `node products/frontier-mcp/member-server.mjs --check-config` with approved operator variables. This loads the private configuration and checks TLS material with the listener held. After owner-approved deployment, run `node products/frontier-mcp/commission-member.mjs RESOURCE ISSUER EXPECTED_ACCOUNT EXPECTED_STATE_ROOT` with the eligible member's short-lived token in `FRONTIER_COMMISSION_TOKEN`. The read-only result should match the enrolled account, exact audience and a state root supplied separately. Repeat after access withdrawal. A real member must approve pairing with the actual installed companion.
+
+## Exploitation
+
+Les pages d’actifs et de mandats sont liées à une racine certifiée et au catalogue inscrit. Rouvrez le portefeuille après un changement de racine. La section d’entreprise peut préparer les propositions permises de dépôt, d’acceptation, d’annulation, de remboursement et de règlement. Le portefeuille exige une autorisation distincte pour la signature.
+
+L’opérateur inscrit les identifiants de mission, le journal privé et les fournisseurs permis. Le membre jumelé peut consulter ou poursuivre une mission déjà autorisée. La mise en service de l’accès protégé exige l’émetteur, les clés, le certificat, le service de vérification de l’admissibilité et un membre réel consentant. L’option `--check-config` vérifie la configuration sans ouvrir le service.

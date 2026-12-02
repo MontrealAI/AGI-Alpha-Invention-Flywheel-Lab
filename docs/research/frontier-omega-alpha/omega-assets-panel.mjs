@@ -219,6 +219,9 @@ export function setupOmegaAssets(member, language, transport) {
     const phases = {open:t('Open','Ouvert'),submitted:t('Submitted','Soumis'),approved:t('Approved','Approuvé'),
       rejected:t('Rejected','Rejeté'),disputed:t('Disputed','Contesté'),accepted:t('Accepted','Accepté'),
       settled:t('Settled','Réglé'),refunded:t('Refunded','Remboursé')};
+    const management = {submit:t('Review evidence submission','Relire le dépôt de preuve'),
+      accept:t('Review acceptance','Relire l’acceptation'),settle:t('Review settlement','Relire le règlement'),
+      cancel:t('Review cancellation','Relire l’annulation'),refund:t('Review refund','Relire le remboursement')};
     for (const job of value.services) {
       const item = make('li');
       item.append(make('strong',job.id),make('p',`${t('Contract','Contrat')} ${job.contract} · ${phases[job.phase] ?? job.phase}`),
@@ -226,6 +229,11 @@ export function setupOmegaAssets(member, language, transport) {
       if (job.operation_ready && transport.meterAvailable()) {
         item.append(action(t('Review metered operation in wallet','Examiner l’opération facturée dans le portefeuille'),
           ()=>transport.meter(job.id)));
+      }
+      if (transport.enterpriseAvailable?.()) {
+        for (const operation of job.actions ?? []) if (management[operation]) {
+          item.append(action(management[operation],()=>transport.manage(job.id,operation,value.root)));
+        }
       }
       enterprises.append(item);
     }
@@ -236,15 +244,63 @@ export function setupOmegaAssets(member, language, transport) {
     }
     if (!value.assets.length) assets.append(make('li',t('No enrolled assets on this page.','Aucun actif inscrit sur cette page.')));
     if (!value.services.length) enterprises.append(make('li',t('No certified service periods on this page.','Aucune période de service certifiée sur cette page.')));
-    if (value.next_after !== null) portfolio.append(action(t('Next page','Page suivante'),()=>openPortfolio(value.next_after)));
-    if (value.page_after !== '0') portfolio.append(action(t('First page','Première page'),()=>openPortfolio('0')));
+    const anchored = (after,serviceAfter)=>openPortfolio(after,serviceAfter,value);
+    if (value.next_service && transport.enterpriseAvailable?.()) {
+      portfolio.append(action(t('Next service periods','Périodes de service suivantes'),()=>anchored(value.page_after,value.next_service)));
+    }
+    if (value.service_after && transport.enterpriseAvailable?.()) {
+      portfolio.append(action(t('First service periods','Premières périodes de service'),()=>anchored(value.page_after,'')));
+    }
+    if (value.next_after !== null) portfolio.append(action(t('Next asset page','Page d’actifs suivante'),()=>anchored(value.next_after,'')));
+    if (value.page_after !== '0') portfolio.append(action(t('First asset page','Première page d’actifs'),()=>openPortfolio('0')));
+    if ((transport.missions?.() ?? []).length) renderMissions();
     portfolio.hidden = false;
     status.textContent = t('Certified portfolio loaded.','Portefeuille certifié chargé.');
   }
-  async function openPortfolio(after) {
+  function renderMissions() {
+    const rows = group(t('My authorized missions','Mes missions autorisées'));
+    const states = {waiting:t('Waiting','En attente'),pending:t('Awaiting wallet decision','En attente du portefeuille'),
+      'external-ready':t('Ready for the enrolled supplier','Prêt pour le fournisseur inscrit'),
+      'awaiting-certified-outcome':t('Awaiting certified outcome','En attente du résultat certifié'),
+      complete:t('Complete','Terminé'),reverted:t('Reverted','Annulé par le registre'),
+      'waiting-for-prerequisite':t('Awaiting prerequisite','En attente d’un prérequis')};
+    for (const mission of transport.missions()) {
+      if (!/^[a-f0-9]{96}:[a-f0-9]{96}$/.test(mission)) continue;
+      const row = make('li'), summary = make('ul'), observed = make('p');
+      observed.setAttribute('aria-live','polite');
+      const advance = action(t('Advance authorized mission','Poursuivre la mission autorisée'),async()=>{
+        const epoch = generation;
+        const result = await transport.mission(mission,true);
+        if (active() && epoch === generation) {
+          observed.textContent = states[result.status] ?? result.status;
+          if (result.status === 'complete') advance.hidden = true;
+        }
+        return result;
+      });
+      advance.hidden = true;
+      row.append(make('strong',mission),observed,summary,
+        action(t('Read mission progress','Consulter la progression'),async()=>{
+          const epoch = generation;
+          const current = await transport.mission(mission,false);
+          if (!active() || epoch !== generation) return;
+          summary.replaceChildren(...current.steps.map(step=>make('li',`${step.id} · ${states[step.status] ?? step.status}`)));
+          observed.textContent = current.revoked ? t('Revoked','Révoqué') : '';
+          advance.hidden = current.revoked || current.steps.every(step=>step.status === 'complete');
+        }),advance);
+      rows.append(row);
+    }
+  }
+  async function openPortfolio(after,serviceAfter='',anchor=null) {
     const epoch = ++generation;
-    const value = await transport.portfolio(after);
-    if (active() && epoch === generation) renderPortfolio(value);
+    try {
+      const value = anchor && transport.enterpriseAvailable?.()
+        ? await transport.portfolioPage(after,serviceAfter,anchor.root,anchor.catalogue_commitment)
+        : await transport.portfolio(after);
+      if (active() && epoch === generation) renderPortfolio(value);
+    } catch {
+      if (active() && epoch === generation) status.textContent=t('Portfolio unavailable or changed. Reopen the certified portfolio.',
+        'Portefeuille indisponible ou modifié. Rouvrez le portefeuille certifié.');
+    }
   }
   portfolioButton.addEventListener('click',async()=>{
     if (!active() || waiting) return;

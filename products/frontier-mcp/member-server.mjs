@@ -109,8 +109,13 @@ function memberBriefServer(delta, nextUnsigned, omega, access) {
     }, ({contract}) => scoped(subject=>omega.operate(subject,contract)));
     if (typeof omega.portfolio === 'function') server.registerTool('get_member_omega_portfolio', {
       title:'Read certified productive portfolio', description:'Read one enrolled page of assets, rights and native service records.', annotations,
-      inputSchema:z.strictObject({after:z.string().regex(/^(0|[1-9][0-9]{0,18})$/).default('0')}),
-    }, ({after}) => scoped(subject=>omega.portfolio(subject,after)));
+      inputSchema:z.strictObject({after:z.string().regex(/^(0|[1-9][0-9]{0,18})$/).default('0'),
+        page:z.strictObject({
+          service_after:z.string().regex(/^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})?$/),
+          root:z.string().regex(/^[a-f0-9]{96}:[a-f0-9]{96}$/),
+          catalogue:z.string().regex(/^[a-f0-9]{96}:[a-f0-9]{96}$/),
+        }).optional()}),
+    }, ({after,page}) => scoped(subject=>omega.portfolio(subject,after,page)));
     if (typeof omega.proof === 'function') server.registerTool('get_member_omega_proof', {
       title:'Export portable Ω Asset proof', description:'Export exact proof bytes for one enrolled contract.', annotations,
       inputSchema:z.strictObject({contract:z.string().regex(/^[1-9][0-9]{0,18}$/)}),
@@ -197,6 +202,8 @@ export function createMemberResource({resource, issuer, keys, rpc, delta = getFr
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const check = process.argv.length === 3 && process.argv[2] === '--check-config';
+  if (!check && process.argv.length > 2) throw Error('Use --check-config or start without arguments');
   const config = process.env;
   const issuer = config.FRONTIER_MEMBER_ISSUER;
   const jwks = httpsURL(config.FRONTIER_MEMBER_JWKS);
@@ -218,8 +225,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   });
   const port = Number(config.FRONTIER_MEMBER_PORT ?? 38502);
   if (!Number.isInteger(port) || port < 1024 || port > 65535) throw Error('Invalid member MCP listener port');
-  server.maxConnections = 32;
-  server.listen(port, '127.0.0.1', () => console.error('Member MCP HTTPS listener is ready on loopback.'));
-  server.on('close', () => void resource.close());
-  for (const signal of ['SIGINT','SIGTERM']) process.once(signal, () => {server.close(); server.closeAllConnections();});
+  if (check) {
+    await resource.close();
+    console.log(JSON.stringify({configuration:'valid', listener:'held', network_test:'required'}));
+  } else {
+    server.maxConnections = 32;
+    server.listen(port, '127.0.0.1', () => console.error('Member MCP HTTPS listener is ready on loopback.'));
+    server.on('close', () => void resource.close());
+    for (const signal of ['SIGINT','SIGTERM']) process.once(signal, () => {server.close(); server.closeAllConnections();});
+  }
 }

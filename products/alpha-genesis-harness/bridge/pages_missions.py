@@ -18,7 +18,8 @@ from .workflows import RUN, digest, encoded
 PREFIX = "/api/frontier-missions/"
 PAGES_ORIGIN = "https://montrealai.github.io"
 INTELLIGENCE = frozenset({"intelligence-status", "intelligence-discover", "intelligence-connect", "intelligence-reconnect"})
-OMEGA = frozenset({"omega-discover", "omega-operate", "omega-meter-operate", "omega-portfolio", "omega-proof", "omega-acquire"})
+OMEGA = frozenset({"omega-discover", "omega-operate", "omega-meter-operate", "omega-portfolio", "omega-proof", "omega-acquire",
+                   "omega-portfolio-page", "omega-manage", "omega-mission-status", "omega-mission-advance"})
 PREPARE = "prepare-intelligence"
 SETUP_STATUS = "mission-intelligence-status"
 OPERATIONS = INTELLIGENCE | OMEGA | {"pair", "submit", "get", "list", "pause", "resume", "cancel", "export", "disconnect", "release",
@@ -459,6 +460,8 @@ class PagesMissions:
                         "expires_at": self.expires.isoformat(), "scope": self._scope(),
                         **({"omega_assets": True, "omega_usage": True} if self.omega is not None else {}),
                         **({"omega_portfolio": True} if getattr(self.omega, "portfolio", False) else {}),
+                        **({"omega_enterprise": True} if getattr(self.omega, "enterprise", False) else {}),
+                        **({"omega_missions": self.omega.agent["missions"]} if getattr(self.omega, "agent", None) else {}),
                         "intelligence": self.intelligence.status() if self.intelligence is not None else None}
             self._verify(session, self._session, "MISSION_SESSION")
             if operation == "release":

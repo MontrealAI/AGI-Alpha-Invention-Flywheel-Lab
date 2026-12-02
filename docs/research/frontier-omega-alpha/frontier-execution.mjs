@@ -294,6 +294,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
   let omegaScope;
   let omegaUsageScope;
   let omegaPortfolioScope;
+  let omegaEnterpriseScope, omegaMissions = [];
   let queuedAmbition, ready = false, setupBusy = false;
   let selectedRoute, localSelection, nativeSetup, previousRun, viewMissionKey;
   let pairingRequest;
@@ -383,6 +384,11 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
     meter:job=>request('omega-meter-operate',{job}),
     portfolioAvailable:()=>Boolean(session && omegaPortfolioScope === session),
     portfolio:after=>request('omega-portfolio',{after}),
+    enterpriseAvailable:()=>Boolean(session && omegaEnterpriseScope === session),
+    portfolioPage:(after,service_after,root,catalogue)=>request('omega-portfolio-page',{after,service_after,root,catalogue}),
+    manage:(job,action,root)=>request('omega-manage',{job,action,root}),
+    missions:()=>session && omegaEnterpriseScope === session ? omegaMissions : [],
+    mission:(mission,advance)=>request(advance?'omega-mission-advance':'omega-mission-status',{mission}),
     proof:contract=>request('omega-proof',{contract}),
     acquire:(contract,quote)=>request('omega-acquire',{contract,quote}),
   });
@@ -1021,6 +1027,8 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
       omegaScope = result.omega_assets === true ? session : undefined;
       omegaUsageScope = result.omega_usage === true ? session : undefined;
       omegaPortfolioScope = result.omega_portfolio === true ? session : undefined;
+      omegaEnterpriseScope = result.omega_enterprise === true ? session : undefined;
+      omegaMissions = Array.isArray(result.omega_missions) ? result.omega_missions : [];
       refreshOmega();
       node('intelligence-select-form').hidden = true;
       const end = Number.isFinite(sessionExpiry)
