@@ -349,7 +349,7 @@ async function memberIntentJourney(browser, language, width) {
     await untouched();
     await cleared();
     await token.click();
-    await landed('frontier-terminal', 'terminal-title');
+    await landed('economic-workspace', 'economic-title');
     await page.locator('#lock').click();
     await lab.click();
     assert.match(await status.innerText(), language === 'fr' ? /découverte économique/i : /Economic Discovery Lab Ω/u);
@@ -357,7 +357,7 @@ async function memberIntentJourney(browser, language, width) {
     await cleared();
     assert.equal(await page.locator(':focus').getAttribute('id'), 'title');
     await token.click();
-    await landed('frontier-terminal', 'terminal-title');
+    await landed('economic-workspace', 'economic-title');
     await page.locator('#lock').click();
     await frontier.click();
     assert.match(await status.innerText(), /My Frontier|Ma frontière/i);
@@ -372,7 +372,7 @@ async function memberIntentJourney(browser, language, width) {
     await page.locator('#member-nav').click();
     await cleared();
     await token.click();
-    await landed('frontier-terminal', 'terminal-title');
+    await landed('economic-workspace', 'economic-title');
     await page.locator('#lock').click();
     await lab.click();
     await untouched();
@@ -391,7 +391,7 @@ async function memberIntentJourney(browser, language, width) {
     checks.push({kind:'member-destination-intent',language,viewport:width,provider:'isolated declared test wallet',
       destinations:['my-frontier','economic-workspace','economic-discovery-lab'],
       requiresVerifiedEntry:true,canceledRetry:true,deniedRetry:true,explicitClear:true,
-      genericAccessReset:true,navigationReset:true,lockReset:true,verifiedPublicReturn:true,defaultTerminal:true});
+      genericAccessReset:true,navigationReset:true,lockReset:true,verifiedPublicReturn:true,defaultProductiveUniverse:true});
   } finally {
     await page.close();
   }
@@ -595,6 +595,7 @@ async function terminalJourney(browser, language, width) {
     assert.equal(await page.locator('#terminal-count-saved').textContent(),'0');
     assert.equal((await page.locator('#frontier-preview').textContent()).includes(note),false);
     assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),terminalStorage),saved,'explicitly saved records survive a lock');
+    await page.locator('#frontier-preview .entry-button').click();
     await page.locator('[data-connect="token"]').click();await focused('terminal-title');
     assert.equal(await page.locator('#terminal-count-saved').innerText(),'1');
     await setTab('saved');await select('spectrum-recovery');assert.equal(await page.locator('#terminal-note').inputValue(),note+'/');
@@ -633,6 +634,7 @@ async function terminalJourney(browser, language, width) {
     await page.locator('#lock').click();await member.waitFor({state:'hidden'});
     await page.evaluate(async()=>{window.terminalResolveFile('invalid JSON');await Promise.resolve();await Promise.resolve();File.prototype.text=window.terminalOriginalFileText;delete window.terminalOriginalFileText;delete window.terminalResolveFile;});
     assert.equal(await page.locator('#terminal-action-status').textContent(),'','a rejected read from a locked session cannot write into the cleared UI');
+    await page.locator('#frontier-preview .entry-button').click();
     await page.locator('[data-connect="token"]').click();await focused('terminal-title');
     assert.equal(await page.locator('#terminal-count-saved').innerText(),'0');
 
@@ -689,6 +691,8 @@ async function terminalSourceRecovery(browser) {
     await page.route('**/frontier-feed.json',route=>route.fulfill({status:200,contentType:'application/json',body:mode==='stale'?oldBytes:mode==='empty'?emptyBytes:mode==='tampered'?Buffer.from('{}'):originalBytes}));
     await page.goto(base,{waitUntil:'networkidle'});
     await page.locator('[data-connect="token"]').click();
+    await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'frontier-terminal');
     await page.waitForFunction(()=>document.getElementById('member')?.hidden===false&&document.getElementById('terminal-refresh')?.disabled===false);
     assert.match(await page.locator('#terminal-feed-status').innerText(),/snapshot unavailable/i);
     assert.equal(await page.locator('#terminal-tab-today').getAttribute('aria-selected'),'true');
@@ -1041,6 +1045,8 @@ async function morningJourney(browser,language,width) {
       await focusedBelowMemberBar(page,'#morning-primary-action');
     };
     await page.locator('[data-connect="token"]').click();
+    await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'frontier-terminal');
     await page.waitForFunction(({key,hash})=>document.getElementById('member')?.hidden===false
       &&document.getElementById('terminal-refresh')?.disabled===false
       &&JSON.parse(localStorage.getItem(key)||'null')?.snapshot?.feedSha256===hash,
@@ -1209,6 +1215,7 @@ async function morningJourney(browser,language,width) {
     assert.equal(await today.textContent(),'');assert.equal(await page.locator('#opportunity-portfolio').textContent(),'');
     assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),portfolioStorage),saved);
     await page.locator('[data-connect="token"]').click();await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'frontier-terminal');
     await page.waitForFunction(()=>!!document.getElementById('morning-primary-action'));
     assert.equal(await page.locator('#terminal-tab-today').getAttribute('aria-selected'),'true');
     assert.equal((await today.textContent()).includes(privateMarker),false,'locking clears the open personal brief even when an explicit device copy exists');
@@ -1413,6 +1420,8 @@ async function futureEconomyUI(browser,language,width) {
     const constructions=editions.economy.constructions,selected=constructions.find(row=>row.id==='economy-transferable-software');
     assert.equal(constructions.length,4);assert.ok(selected);
     await page.locator('[data-connect="token"]').click();
+    await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'frontier-terminal');
     await page.waitForFunction(()=>document.getElementById('member')?.hidden===false&&document.activeElement?.id==='terminal-title');
     assert.equal(await page.locator('#terminal-tab-today').getAttribute('aria-selected'),'true');
     await page.locator('#terminal-tab-economies').click();
@@ -1644,6 +1653,8 @@ async function futureEconomySourceVersion(browser) {
     await page.route('**/atlas-release.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(current.release)}));
     await page.route('**/frontier-feed.json',route=>route.fulfill({status:200,contentType:'application/json',body:current.raw}));
     await page.goto(base,{waitUntil:'networkidle'});await page.locator('[data-connect="token"]').click();
+    await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'frontier-terminal');
     await page.waitForFunction(({key,hash})=>JSON.parse(localStorage.getItem(key)||'null')?.snapshot?.feedSha256===hash,
       {key:economyStorage,hash:before.release.terminal_feed_sha256});
     const initial=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),economyStorage);assert.deepEqual(initial.changes,[]);
@@ -3358,6 +3369,7 @@ async function nativeDiscoveryRecovery(browser, language) {
     await page.goto(base + (language === 'fr' ? 'fr.html' : ''));
     await page.locator('[data-connect="token"]').click();
     await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'frontier-terminal');
     await page.locator('#morning-discover-local').click();
     const code = page.locator('#execution-manual-code');
     if (!await code.evaluate(node => node.open)) await code.locator(':scope > summary').click();
@@ -4388,6 +4400,7 @@ async function intelligenceConnectionJourney(browser,language,width){
     assert.equal(entrance.status(),200);
     await page.locator('[data-connect="token"]').click();
     await page.locator('#member').waitFor({state:'visible'});
+    await destination(page,'frontier-terminal');
     await page.locator('#morning-discover-local').waitFor({state:'visible'});
     await page.locator('#morning-discover-local').click();
     await page.waitForFunction(()=>document.getElementById('mission-ambition-full')?.textContent.includes('FRONTIER_NATIVE_DISCOVERY_ARTIFACT_V1'));
