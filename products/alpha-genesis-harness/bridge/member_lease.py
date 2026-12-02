@@ -53,9 +53,12 @@ class MemberLease:
             raise ValueError("invalid access token")
         return value
 
-    def check(self):
+    def check(self, token=None):
         try:
-            request = Request(self.endpoint, headers={"Authorization": "Bearer " + self._token(),
+            token = self._token() if token is None else token
+            if type(token) is not str or not TOKEN.fullmatch(token):
+                raise ValueError("invalid access token")
+            request = Request(self.endpoint, headers={"Authorization": "Bearer " + token,
                                                      "Accept": "application/json"})
             with self.opener(request, timeout=5) as response:
                 if response.status != 200 or response.headers.get_content_type() != "application/json":
@@ -71,5 +74,6 @@ class MemberLease:
                     or type(chain) is not str or not CHAIN.fullmatch(chain)
                     or type(lease["expires"]) is not int or not time() < lease["expires"] <= time() + 900):
                 raise ValueError("protected member session differs from the paired account")
+            return lease
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise BridgeError("OMEGA_MEMBER_ACCESS", "Refresh the protected FRONTIER member session.", 403) from error

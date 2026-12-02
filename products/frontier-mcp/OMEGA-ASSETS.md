@@ -73,3 +73,23 @@ Acceptance requires an actual authorized member, the deployed issuer and resourc
 Reliez la ressource protégée et le compagnon installé au même compte et à la même chaîne certifiée. Obtenez le jeton de courte durée auprès de l’émetteur autorisé et conservez-le dans un fichier privé. Le compagnon vérifie l’admissibilité lors du jumelage et avant chaque action. Vérifiez le refus après retrait de l’accès.
 
 Dans **Mon univers productif**, demandez un brouillon et ouvrez **Mandat d’agent → Consulter les brouillons du compagnon** dans le portefeuille. Relisez les étapes, les parties et les plafonds exacts avant d’autoriser le mandat. Actualisez les missions signées dans FRONTIER pour reprendre le travail. Le portefeuille demande une autorisation explicite pour les opérations financières.
+
+## A Civilization of Possibility
+
+**My Productive Universe** opens first for routine verified Member First arrivals. Existing authorized deep links still open the selected destination. Opportunities use the Terminal and local portfolio. Missions and agent permissions use the companion journal and the same explicit wallet review. Enterprises use certified Jobs and service periods. Capital means actual funded escrow or evidenced capacity in the relevant scope. Markets show exact permitted licence offers. Capture Ω connects evidence to review and settlement. Ω Successors uses the existing capability graph and retained results.
+
+Capability discovery authenticates only the enrolled contract catalogue. Operating proposals bind the state root shown during discovery or portfolio review. Reviewer and arbiter decisions and participant disputes use the actual certified roles. The wallet still requires an explicit signature.
+
+### Connect an approved member to the companion
+
+Register the installed companion as a public OAuth client with the approved issuer. Specify the exact loopback callback `http://127.0.0.1:<registered-port>/frontier-oauth`, an authorization endpoint and a token endpoint under that issuer, and S256 PKCE support. Use the exact protected resource URL, CAIP-10 account and independently obtained native pins.
+
+Give the companion a protected owner-only config file with `member`, `account`, `pins` and the `oauth` object. The OAuth keys are `issuer`, `authorization_endpoint`, `token_endpoint`, `client_id` and integer `redirect_port`. In the extracted companion runtime, run `python -m bridge.member_enroll --config /absolute/private/member-oauth.json`. Complete the issuer’s authorization in the browser. The companion verifies the returned member, native account and chain with the protected resource before installing its short-lived bearer privately. Reauthorize when the lease expires. The command prints the expiry and verification status. [Native OAuth](https://www.rfc-editor.org/rfc/rfc8252) · [PKCE](https://www.rfc-editor.org/rfc/rfc7636) · [OAuth security practices](https://www.rfc-editor.org/rfc/rfc9700)
+
+In independent commissioning, repeat with the actually deployed issuer and resource. Check consent, wrong issuer or audience, expiry, withdrawal, denied out-of-scope action and wallet review. A controlled fixture exercises the software boundary.
+
+### Mise en service de l’espace membre
+
+**Mon univers productif** s’ouvre après l’accès vérifié. Choisissez une possibilité, démarrez une mission ou jumelez votre intelligence. Le portefeuille vérifie le compte, les droits et la racine d’état lors de chaque proposition. Les rôles autorisés peuvent examiner ou contester une période de service. La signature relève du portefeuille.
+
+L’administrateur inscrit un client OAuth public auprès de l’émetteur approuvé. Exécutez `python -m bridge.member_enroll --config /chemin/prive/member-oauth.json` et confirmez l’accès dans le navigateur. Le compagnon vérifie le compte et la chaîne avant de déposer le jeton de courte durée dans le dossier privé. Renouvelez l’autorisation après expiration.

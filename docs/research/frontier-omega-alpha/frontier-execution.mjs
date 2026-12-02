@@ -294,7 +294,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
   let omegaScope;
   let omegaUsageScope;
   let omegaPortfolioScope;
-  let omegaEnterpriseScope, omegaPlanningScope, omegaMissions = [];
+  let omegaEnterpriseScope, omegaPlanningScope, omegaActionScope, omegaMissions = [];
   let queuedAmbition, ready = false, setupBusy = false;
   let selectedRoute, localSelection, nativeSetup, previousRun, viewMissionKey;
   let pairingRequest;
@@ -379,14 +379,15 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
     available:()=>Boolean(session && omegaScope === session && sessionExpiry > Date.now()),
     deadline:()=>sessionExpiry,
     discover:capability=>request('omega-discover',{capability}),
-    operate:contract=>request('omega-operate',{contract}),
+    operate:(contract,root)=>request('omega-operate',omegaActionScope === session ? {contract,root} : {contract}),
     meterAvailable:()=>Boolean(session && omegaUsageScope === session),
-    meter:job=>request('omega-meter-operate',{job}),
+    meter:(job,root)=>request('omega-meter-operate',omegaActionScope === session ? {job,root} : {job}),
     portfolioAvailable:()=>Boolean(session && omegaPortfolioScope === session),
     portfolio:after=>request('omega-portfolio',{after}),
     enterpriseAvailable:()=>Boolean(session && omegaEnterpriseScope === session),
     portfolioPage:(after,service_after,root,catalogue)=>request('omega-portfolio-page',{after,service_after,root,catalogue}),
-    manage:(job,action,root)=>request('omega-manage',{job,action,root}),
+    manage:(job,action,root,decision)=>request('omega-manage',{job,action,root,...(decision ? {decision} : {})}),
+    managementDecisions:()=>Boolean(session && omegaActionScope === session),
     missions:()=>session && omegaEnterpriseScope === session ? omegaMissions : [],
     planningAvailable:()=>Boolean(session && omegaPlanningScope === session),
     draft:objective=>request('omega-mission-draft',{objective}),
@@ -1032,6 +1033,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
       omegaPortfolioScope = result.omega_portfolio === true ? session : undefined;
       omegaEnterpriseScope = result.omega_enterprise === true ? session : undefined;
       omegaPlanningScope = result.omega_planning === true ? session : undefined;
+      omegaActionScope = result.omega_scoped_actions === true ? session : undefined;
       omegaMissions = Array.isArray(result.omega_missions) ? result.omega_missions : [];
       refreshOmega();
       node('intelligence-select-form').hidden = true;

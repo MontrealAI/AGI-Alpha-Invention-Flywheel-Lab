@@ -16,6 +16,7 @@ test('omega operator paths, member subjects and exact native integers remain sco
       assert.equal(args[1],'--history');
       const raw=await readFile(args[args.indexOf('--input')+1],'utf8');
       assert.match(raw,/"contract":9007199254740993(?:[,}])/);
+      if (args[0] === 'discover') assert.match(raw,/"contracts":\[9007199254740993\]/);
       assert.match(raw,/"(?:account|actor)":"member"/);
       calls++;
       return {stdout:'{"exact":9007199254740993}\n'};
@@ -23,6 +24,7 @@ test('omega operator paths, member subjects and exact native integers remain sco
   });
   await assert.rejects(workbench.discover('eip155:1:0x'+'cd'.repeat(20),'replay'));
   await assert.rejects(workbench.operate(member,'9007199254740992'));
+  await assert.rejects(workbench.portfolio(member,'9007199254740993'),/exact cursor/);
   const looked = await workbench.discover(member,'replay');
   assert.equal(looked.schema,'frontier.omega-member-graph.v1');
   assert.equal(looked.document,'{"exact":9007199254740993}');

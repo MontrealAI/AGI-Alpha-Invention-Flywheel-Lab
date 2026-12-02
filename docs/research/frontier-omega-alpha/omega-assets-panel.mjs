@@ -13,7 +13,7 @@ export function setupOmegaAssets(member, language, transport) {
   const panel = make('section',null,'goal-result economic-studio');
   panel.id = 'my-productive-universe';
   panel.setAttribute('aria-labelledby','productive-universe-title');
-  const title = make('h3',t('My Productive Universe','Mon univers productif'));
+  const title = make('h3',t('Certified Ω Assets','Actifs Ω certifiés'));
   title.id = 'productive-universe-title';
   const note = make('p',t('Connect your scoped local HARNESS session to see what your Ω Assets can do together.',
     'Jumelez votre session HARNESS locale pour découvrir ce que vos actifs Ω peuvent accomplir ensemble.'));
@@ -36,7 +36,10 @@ export function setupOmegaAssets(member, language, transport) {
   const portfolioButton = make('button',t('Open my certified portfolio','Ouvrir mon portefeuille certifié'),'entry-button');
   portfolioButton.type = 'button';
   const portfolio = make('section'); portfolio.hidden = true;
-  panel.append(title,note,portfolioButton,form,status,portfolio,list,ownedSection,serviceSection); workspace.prepend(panel);
+  panel.append(title,note,portfolioButton,form,status,portfolio,list,ownedSection,serviceSection);
+  const introduction = workspace.querySelector('.portfolio-intro');
+  if (introduction) introduction.after(panel);
+  else workspace.prepend(panel);
   let generation = 0, waiting = false, leaseTimer;
   const active = () => !member.hidden && transport.available();
   function clear() {
@@ -70,7 +73,7 @@ export function setupOmegaAssets(member, language, transport) {
           if (!active() || operate.disabled) return;
           const epoch=generation; operate.disabled=true;
           try {
-            await transport.operate(record.contract);
+            await transport.operate(record.contract,graph.root);
             if(active() && epoch===generation) status.textContent=t('Unsigned operation delivered to Companion proposals. Review it in your wallet.',
               'Opération non signée déposée dans les propositions du compagnon. Relisez-la dans votre portefeuille.');
           } catch {
@@ -109,7 +112,9 @@ export function setupOmegaAssets(member, language, transport) {
     for (const job of graph.service_jobs ?? []) {
       const item=make('li');
       item.append(make('strong',job.id),make('p',`${t('Certified operations','Opérations certifiées')} · ${job.used}`),
-        make('p',`${t('Escrow, paid, refunded (test units)','Sous séquestre, payé, remboursé (unités d’essai)')} · ${job.escrow} / ${job.paid} / ${job.refunded}`));
+        make('p',`${graph.financial
+          ? t('Escrow, paid, refunded (native base units)','Sous séquestre, payé, remboursé (unités natives de base)')
+          : t('Escrow, paid, refunded (test units)','Sous séquestre, payé, remboursé (unités d’essai)')} · ${job.escrow} / ${job.paid} / ${job.refunded}`));
       if (job.wallet_action === true && transport.meterAvailable()) {
         const button=make('button',t('Review metered operation in wallet','Examiner l’opération facturée dans le portefeuille'),'entry-button');
         button.type='button';
@@ -117,7 +122,7 @@ export function setupOmegaAssets(member, language, transport) {
           if(!active() || button.disabled)return;
           const epoch=generation;button.disabled=true;
           try {
-            await transport.meter(job.id);
+            await transport.meter(job.id,graph.root);
             if(active()&&epoch===generation)status.textContent=t('Unsigned metered operation delivered to Companion proposals.',
               'Opération facturée non signée déposée dans les propositions du compagnon.');
           }catch{
@@ -167,6 +172,42 @@ export function setupOmegaAssets(member, language, transport) {
     const items = make('ul',null,'economic-return');
     section.append(items); portfolio.append(section);
     return items;
+  }
+  function serviceDecision(job, operation, root) {
+    const form = make('form',null,'service-decision');
+    const label = make('label',operation === 'review' ? t('Verdict commitment','Engagement du verdict')
+      : t('Challenge commitment','Engagement de la contestation'));
+    const field = make('input');
+    field.required = true; field.maxLength = 193; field.pattern = '[a-f0-9]{96}:[a-f0-9]{96}';
+    field.autocomplete = 'off'; field.spellcheck = false;
+    label.append(field); form.append(label);
+    const choice = make('select');
+    if (operation === 'review') {
+      const verdict = make('label',t('Decision','Décision'));
+      choice.append(new Option(t('Reject','Rejeter'),'rejected'),new Option(t('Approve','Approuver'),'approved'));
+      verdict.append(choice); form.append(verdict);
+    }
+    const button = make('button',t('Review in SOVEREIGN Wallet','Examiner dans le portefeuille SOVEREIGN'),'entry-button');
+    button.type = 'submit'; form.append(button);
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if (!active() || button.disabled) return;
+      const epoch = generation;
+      button.disabled = true;
+      try {
+        const decision = operation === 'review' ? {verdict:field.value,approve:choice.value === 'approved'} : {challenge:field.value};
+        const result = await transport.manage(job.id,operation,root,decision);
+        if (active() && epoch === generation && result?.inbox) status.textContent = t(
+          'Unsigned decision ready for wallet review.','Décision non signée prête à être relue dans le portefeuille.');
+      } catch {
+        if (active() && epoch === generation) status.textContent = t(
+          'The certified state or your role refused this decision.','L’état certifié ou votre rôle a refusé cette décision.');
+      } finally { button.disabled = false; }
+    });
+    const detail = make('details');
+    detail.append(make('summary',operation === 'review' ? t('Review submitted evidence','Vérifier la preuve soumise')
+      : t('Dispute this service period','Contester cette période de service')),form);
+    return detail;
   }
   function renderPortfolio(value) {
     if (value.schema !== 'sovereign.omega-portfolio.v1' || !Array.isArray(value.assets)
@@ -232,11 +273,14 @@ export function setupOmegaAssets(member, language, transport) {
         make('p',`${t('Certified operations','Opérations certifiées')} · ${job.used}`));
       if (job.operation_ready && transport.meterAvailable()) {
         item.append(action(t('Review metered operation in wallet','Examiner l’opération facturée dans le portefeuille'),
-          ()=>transport.meter(job.id)));
+          ()=>transport.meter(job.id,value.root)));
       }
       if (transport.enterpriseAvailable?.()) {
-        for (const operation of job.actions ?? []) if (management[operation]) {
-          item.append(action(management[operation],()=>transport.manage(job.id,operation,value.root)));
+        for (const operation of job.actions ?? []) {
+          if (management[operation]) item.append(action(management[operation],()=>transport.manage(job.id,operation,value.root)));
+          else if (transport.managementDecisions?.() && (operation === 'review' || operation === 'dispute')) {
+            item.append(serviceDecision(job,operation,value.root));
+          }
         }
       }
       enterprises.append(item);

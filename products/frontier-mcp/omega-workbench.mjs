@@ -49,6 +49,7 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
       : graph || metered ? typeof capability === 'string' && name.test(capability)
       : lane.contracts.has(contract);
     if (!permitted) throw Error('Outside the member asset scope');
+    if (portfolio && contract !== '0' && page === undefined) throw Error('A continued portfolio needs an exact cursor');
     if (page !== undefined && (!page || !commitment.test(page.root) || !commitment.test(page.catalogue)
         || typeof page.service_after !== 'string' || page.service_after && !name.test(page.service_after))) throw Error('Invalid portfolio cursor');
     let input;
@@ -56,7 +57,8 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
       // Preserve every exact integer in the enrolled catalogue as JSON text.
       const catalogue = (await read(lane.catalogue)).trim();
       if (!(catalogue.startsWith('[') && catalogue.endsWith(']'))) throw Error('Expected an enrolled catalogue');
-      const selector = graph ? `"goal":${JSON.stringify(capability)}`
+      const scope = `"contracts":[${[...lane.contracts].join(',')}]`;
+      const selector = graph ? `"goal":${JSON.stringify(capability)},${scope}`
         : proof ? `"contract":${contract}` : `"after":${contract},"contracts":[${[...lane.contracts].join(',')}]`;
       const anchor = page ? `,"expected_root":${JSON.stringify(page.root)},"expected_catalogue":${JSON.stringify(page.catalogue)},"service_after":${JSON.stringify(page.service_after)}` : '';
       input = `{"catalogue":${catalogue},${selector},"account":${JSON.stringify(lane.account)}${anchor}}`;

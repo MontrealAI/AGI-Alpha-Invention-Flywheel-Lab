@@ -301,7 +301,7 @@ async function memberIntentJourney(browser, language, width) {
     const portfolio = page.locator('#start-here [data-member-intent="economic-workspace"]');
     const frontier = page.locator('#start-here [data-member-intent="my-frontier"]');
     const lab = page.locator('#discovery-lab-link');
-    const portfolioLabel = language === 'fr' ? /Portefeuille Ω/u : /Portfolio Ω/u;
+    const portfolioLabel = language === 'fr' ? /Mon univers productif/u : /My Productive Universe/u;
     const untouched = async () => {
       assert.equal(await member.isVisible(), false);
       assert.equal(await page.locator('[data-member-view]:visible').count(), 0);
@@ -2480,7 +2480,7 @@ async function memberWorkbench(page, language) {
   assert.equal(await page.locator('.mf-verified').isVisible(), true);
   assert.match(await page.locator('.mf-disclosure').innerText(), /public/);
   assert.deepEqual(await page.locator('.mv-nav a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))),
-    ['#frontier-terminal', '#my-frontier', '#my-intelligence', '#mv-tools', '#economic-workspace', '#mv-results']);
+    ['#economic-workspace', '#frontier-terminal', '#my-frontier', '#my-intelligence', '#mv-tools', '#mv-results']);
   await destination(page, 'mv-earlier');
   assert.equal(await page.locator(':focus').getAttribute('id'), 'mv-earlier-title');
   const featured = page.locator('#mf-edition');
@@ -2609,7 +2609,7 @@ async function ownerConnectionJourney(page, language, width) {
     assert.equal(await page.locator('#my-intelligence').isVisible(), false);
     assert.equal(await page.locator('#intelligence-open-native').getAttribute('href'), null);
     assert.equal(await page.locator('#intelligence-check-native').isVisible(), false);
-    assert.equal(await page.locator('#intelligence-companion-download').getAttribute('href'), 'frontier-harness-executor-1.10.0.zip');
+    assert.equal(await page.locator('#intelligence-companion-download').getAttribute('href'), 'frontier-harness-executor-1.11.0.zip');
     assert.equal(await page.locator('#mission-ambition').textContent(), ambition);
     assert.equal(await prompt.isVisible(), false);
   }
@@ -4127,7 +4127,7 @@ async function walletPaths(browser, language, width) {
     const started = performance.now();
     await token.click();
     await member.waitFor({ state: 'visible' });
-    assert.equal(await page.locator(':focus').getAttribute('id'), 'terminal-title');
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'economic-title');
     assert.equal(await page.locator('#access').isVisible(), false);
     assert.equal(await page.locator('#member-preview').isVisible(), false);
     assert.equal(await page.locator('#member-nav').getAttribute('href'), '#member');
@@ -4136,7 +4136,10 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('#possibility-shifts').isVisible(), false);
     assert.equal(await page.locator('#mf-edition').isVisible(), false);
     assert.equal(await page.locator('[data-member-view]:visible').count(), 1);
-    assert.equal(await page.locator('.mf-destinations [aria-current="page"]').getAttribute('href'), '#frontier-terminal');
+    assert.equal(await page.locator('.mf-destinations [aria-current="page"]').getAttribute('href'), '#economic-workspace');
+    assert.match(await page.locator('#economic-title').innerText(), language === 'fr' ? /devient possible/u : /becomes possible/u);
+    assert.deepEqual(await page.locator('.productive-routes a').evaluateAll(nodes => nodes.map(node=>node.hash)),
+      ['#frontier-terminal','#my-frontier','#my-intelligence']);
     assert.equal(await page.locator('#mf-quick-run').isVisible(), false);
     assert.deepEqual(await page.locator('#goal-form + .mv-links a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))),
       ['#mv-earlier', '#economic-workspace', '#economic-discovery-lab', '#opportunity-capture']);
@@ -4206,7 +4209,7 @@ async function walletPaths(browser, language, width) {
     assert.equal(await page.locator('#possibility-shifts').isVisible(), true);
     assert.equal(await member.isVisible(), false);
     await page.locator('#member-nav').click();
-    assert.equal(await page.locator('#frontier-terminal').isVisible(), true);
+    assert.equal(await page.locator('#economic-workspace').isVisible(), true);
     assert.equal(await page.locator('#goal-result').getAttribute('data-record'), admitted.id);
 
     await page.evaluate(() => {

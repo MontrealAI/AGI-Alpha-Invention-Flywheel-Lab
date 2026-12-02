@@ -17,12 +17,13 @@ QUOTE = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}\Z")
 CURSOR = re.compile(r"0|[1-9][0-9]{0,18}\Z")
 CONTRACT = re.compile(r"[1-9][0-9]{0,18}\Z")
 LIMIT = 64 * 1024
-MANAGEMENT = {"submit", "accept", "settle", "cancel", "refund"}
+MANAGEMENT = {"submit", "review", "dispute", "accept", "settle", "cancel", "refund"}
 
 
 class OmegaAssets:
     portfolio = True
     enterprise = True
+    scoped_actions = True
 
     def __init__(self, config):
         fields = {"executable", "history", "pins", "catalogue", "artifacts", "inbox", "account", "contracts"}
@@ -77,7 +78,7 @@ class OmegaAssets:
             raise BridgeError("OMEGA_SCOPE", "This productive action is outside the local consent.", 403)
         if operation == "omega-portfolio":
             after = body.get("after")
-            if set(body) == {"after"} and type(after) is str and CURSOR.fullmatch(after):
+            if set(body) == {"after"} and after == "0":
                 return "portfolio", {"account": actor, "after": int(after), "catalogue": self._catalogue(),
                                      "contracts": sorted(map(int, contracts))}
         if operation == "omega-portfolio-page":
@@ -89,9 +90,20 @@ class OmegaAssets:
                                      "expected_root": body["root"], "expected_catalogue": body["catalogue"],
                                      "catalogue": self._catalogue(), "contracts": sorted(map(int, contracts))}
         if operation == "omega-manage":
-            if (set(body) == {"job", "action", "root"} and all(type(value) is str for value in body.values())
+            fields = {"job", "action", "root"}
+            if (fields <= set(body) <= fields | {"decision"} and all(type(body[key]) is str for key in fields)
                     and NAME.fullmatch(body["job"]) and body["action"] in MANAGEMENT and QUOTE.fullmatch(body["root"])):
-                return "prepare-management", {**body, "account": actor, "contracts": sorted(map(int, contracts))}
+                action, decision = body["action"], body.get("decision")
+                valid = "decision" not in body
+                if action == "review":
+                    valid = (type(decision) is dict and set(decision) == {"verdict", "approve"}
+                             and type(decision["verdict"]) is str and QUOTE.fullmatch(decision["verdict"])
+                             and type(decision["approve"]) is bool)
+                elif action == "dispute":
+                    valid = (type(decision) is dict and set(decision) == {"challenge"}
+                             and type(decision["challenge"]) is str and QUOTE.fullmatch(decision["challenge"]))
+                if valid:
+                    return "prepare-management", {**body, "account": actor, "contracts": sorted(map(int, contracts))}
         if operation in ("omega-proof", "omega-acquire"):
             contract, quote = body.get("contract"), body.get("quote")
             expected = {"contract", "quote"} if operation == "omega-acquire" else {"contract"}
@@ -103,15 +115,20 @@ class OmegaAssets:
                 return "portfolio-proof", data
         if (operation == "omega-discover" and set(body) == {"capability"}
                 and type(body["capability"]) is str and NAME.fullmatch(body["capability"])):
-            return "discover", {"catalogue": self._catalogue(), "goal": body["capability"], "account": actor}
-        if (operation == "omega-meter-operate" and set(body) == {"job"}
+            return "discover", {"catalogue": self._catalogue(), "goal": body["capability"], "account": actor,
+                                "contracts": sorted(map(int, contracts))}
+        root = body.get("root")
+        anchor = {} if "root" not in body else {"root": root}
+        if anchor and (type(root) is not str or not QUOTE.fullmatch(root)):
+            raise BridgeError("OMEGA_SCOPE", "This action requires an exact certified root.", 403)
+        if (operation == "omega-meter-operate" and set(body) == {"job", *anchor}
                 and type(body["job"]) is str and NAME.fullmatch(body["job"])):
             return "prepare-usage", {"actor": actor, "action": "operate", "job": body["job"], "capability": 1,
-                                     "contracts": sorted(map(int, contracts))}
-        if (operation == "omega-operate" and set(body) == {"contract"}
+                                     "contracts": sorted(map(int, contracts)), **anchor}
+        if (operation == "omega-operate" and set(body) == {"contract", *anchor}
                 and type(body["contract"]) is str and body["contract"] in contracts):
             return "prepare", {"actor": actor, "action": "operate", "contract": int(body["contract"]),
-                               "parameters": {"capability": 1}}
+                               "parameters": {"capability": 1}, **anchor}
         raise BridgeError("OMEGA_SCOPE", "This productive action is outside the local consent.", 403)
 
     def call(self, operation, body, *, remaining):

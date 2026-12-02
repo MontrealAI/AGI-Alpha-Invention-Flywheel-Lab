@@ -465,6 +465,7 @@ class PagesMissions:
                         **({"omega_portfolio": True} if getattr(self.omega, "portfolio", False) else {}),
                         **({"omega_enterprise": True} if getattr(self.omega, "enterprise", False) else {}),
                         **({"omega_planning": True} if getattr(self.omega, "planning", False) else {}),
+                        **({"omega_scoped_actions": True} if getattr(self.omega, "scoped_actions", False) else {}),
                         **({"omega_missions": self.omega.agent["missions"]} if getattr(self.omega, "agent", None) else {}),
                         "intelligence": self.intelligence.status() if self.intelligence is not None else None}
             self._verify(session, self._session, "MISSION_SESSION")
