@@ -1,4 +1,5 @@
 import {connectCompanion} from './frontier-companion-link.mjs';
+import {setupOmegaAssets} from './omega-assets-panel.mjs';
 import {missionPacket} from './frontier-mission.mjs';
 import {portfolioBriefKind} from './frontier-goals.mjs';
 import {renderReturn,inspectReturn} from './economic-workspace.mjs';
@@ -290,6 +291,10 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
   const words = copy[language];
   const available = () => !member.hidden;
   let session, sessionExpiry, commandScope, view, pending, busyEpoch, serial = 0, timer;
+  let omegaScope;
+  let omegaUsageScope;
+  let omegaPortfolioScope;
+  let omegaEnterpriseScope, omegaPlanningScope, omegaActionScope, omegaMissions = [];
   let queuedAmbition, ready = false, setupBusy = false;
   let selectedRoute, localSelection, nativeSetup, previousRun, viewMissionKey;
   let pairingRequest;
@@ -370,6 +375,28 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
     return data;
   }
 
+  const refreshOmega = setupOmegaAssets(member, language, {
+    available:()=>Boolean(session && omegaScope === session && sessionExpiry > Date.now()),
+    deadline:()=>sessionExpiry,
+    discover:capability=>request('omega-discover',{capability}),
+    operate:(contract,root)=>request('omega-operate',omegaActionScope === session ? {contract,root} : {contract}),
+    meterAvailable:()=>Boolean(session && omegaUsageScope === session),
+    meter:(job,root)=>request('omega-meter-operate',omegaActionScope === session ? {job,root} : {job}),
+    portfolioAvailable:()=>Boolean(session && omegaPortfolioScope === session),
+    portfolio:after=>request('omega-portfolio',{after}),
+    enterpriseAvailable:()=>Boolean(session && omegaEnterpriseScope === session),
+    portfolioPage:(after,service_after,root,catalogue)=>request('omega-portfolio-page',{after,service_after,root,catalogue}),
+    manage:(job,action,root,decision)=>request('omega-manage',{job,action,root,...(decision ? {decision} : {})}),
+    managementDecisions:()=>Boolean(session && omegaActionScope === session),
+    missions:()=>session && omegaEnterpriseScope === session ? omegaMissions : [],
+    planningAvailable:()=>Boolean(session && omegaPlanningScope === session),
+    draft:objective=>request('omega-mission-draft',{objective}),
+    listMissions:()=>request('omega-mission-list',{}),
+    mission:(mission,advance)=>request(advance?'omega-mission-advance':'omega-mission-status',{mission}),
+    proof:contract=>request('omega-proof',{contract}),
+    acquire:(contract,quote)=>request('omega-acquire',{contract,quote}),
+  });
+
   function errorMessage(error) {
     if (['MISSION_LEASE_EXPIRED','MISSION_SESSION'].includes(error.message)) return words.expired;
     if (error.message === 'MISSION_FRESH_SCOPE') return words.freshScope;
@@ -386,6 +413,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
   }
 
   function updateControls() {
+    refreshOmega();
     node('execution-code-form').hidden = !desktop || Boolean(session);
     node('execution-manual-code').hidden = !desktop || Boolean(session);
     node('execution-connect-companion').hidden = !desktop || Boolean(session);
@@ -1000,6 +1028,14 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
       session = result.session;
       sessionExpiry = Date.parse(result.expires_at);
       commandScope = result.command_scope;
+      omegaScope = result.omega_assets === true ? session : undefined;
+      omegaUsageScope = result.omega_usage === true ? session : undefined;
+      omegaPortfolioScope = result.omega_portfolio === true ? session : undefined;
+      omegaEnterpriseScope = result.omega_enterprise === true ? session : undefined;
+      omegaPlanningScope = result.omega_planning === true ? session : undefined;
+      omegaActionScope = result.omega_scoped_actions === true ? session : undefined;
+      omegaMissions = Array.isArray(result.omega_missions) ? result.omega_missions : [];
+      refreshOmega();
       node('intelligence-select-form').hidden = true;
       const end = Number.isFinite(sessionExpiry)
         ? new Intl.DateTimeFormat(language, {dateStyle:'short', timeStyle:'short'}).format(sessionExpiry) : '';

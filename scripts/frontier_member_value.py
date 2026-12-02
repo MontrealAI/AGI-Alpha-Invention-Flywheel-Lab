@@ -73,14 +73,38 @@ ORIGINAL_INTELLIGENCE_EXECUTOR_SHA256 = '443f0288f5057f7b6f87ce875b8f009736a738c
 WORKSPACE_EXECUTOR_ZIP = 'frontier-harness-executor-1.4.0.zip'
 WORKSPACE_EXECUTOR_BASELINE = '769afbd910ef952d15038422fd674e15f4cefc38'
 WORKSPACE_EXECUTOR_SHA256 = 'e629873ce9e048b41b69756f18250b767c1f643a27853e37a2ee4fcffd59c195'
-EXECUTOR_VERSION = '1.5.0'
+WORKSHOP_EXECUTOR_ZIP = 'frontier-harness-executor-1.5.0.zip'
+WORKSHOP_EXECUTOR_BASELINE = 'b82fba472ba58ac0a5618550fa33a5bf7e93920c'
+WORKSHOP_EXECUTOR_SHA256 = '2102675754b0e90a2406905b68f82a4aef6b957c3490a7cce769b15495556e50'
+OMEGA_EXECUTOR_ZIP = 'frontier-harness-executor-1.6.0.zip'
+OMEGA_EXECUTOR_BASELINE = 'f0dc6a82e72cd74423757110faa9889eb4b6ffb4'
+OMEGA_EXECUTOR_SHA256 = '5764a82ad42709c893326e1111dcea966a99d9690b0f7ee9230d31027902f6f5'
+METERED_EXECUTOR_ZIP = 'frontier-harness-executor-1.7.0.zip'
+METERED_EXECUTOR_BASELINE = '1c1f0cdf5650bcb1a6af91ccbdd97e669d5a9dfd'
+METERED_EXECUTOR_SHA256 = 'e9a1f35727151665449c10b2e736fab769f36f06fa169e8442b9ccbe8f52fd46'
+PORTFOLIO_EXECUTOR_ZIP = 'frontier-harness-executor-1.8.0.zip'
+PORTFOLIO_EXECUTOR_BASELINE = '48626c3e23ec7cefb78cbdca4a732030457d02fa'
+PORTFOLIO_EXECUTOR_SHA256 = 'ed7ae0d5596d31e47acac6e23aab73692ca2e3a58638bbacf53c06108b450104'
+ENTERPRISE_EXECUTOR_ZIP = 'frontier-harness-executor-1.9.0.zip'
+ENTERPRISE_EXECUTOR_BASELINE = '18c01ddeff21c463f3e8a83280fe178d7a7f94ae'
+ENTERPRISE_EXECUTOR_SHA256 = 'ec97b4babeb94c4ab427b53f1e02555a617efd1888450899bd8f35c9e5154f55'
+PROTECTED_EXECUTOR_ZIP = 'frontier-harness-executor-1.10.0.zip'
+PROTECTED_EXECUTOR_BASELINE = '5d3d4e56a25e0543390af80ead55f424c2fa0d95'
+PROTECTED_EXECUTOR_SHA256 = '122b96bc8649ad3b703297a75e00075d0249631fbb31fea0c492b45d484eaa03'
+EXECUTOR_VERSION = '1.11.0'
 EXECUTOR_ZIP = f'frontier-harness-executor-{EXECUTOR_VERSION}.zip'
 HISTORICAL_EXECUTORS = {LEGACY_EXECUTOR_ZIP: LEGACY_EXECUTOR_SHA256,
                         PREVIOUS_EXECUTOR_ZIP: PREVIOUS_EXECUTOR_SHA256,
                         OUTCOME_EXECUTOR_ZIP: OUTCOME_EXECUTOR_SHA256,
                         INTELLIGENCE_EXECUTOR_ZIP: INTELLIGENCE_EXECUTOR_SHA256,
                         ORIGINAL_INTELLIGENCE_EXECUTOR_ZIP: ORIGINAL_INTELLIGENCE_EXECUTOR_SHA256,
-                        WORKSPACE_EXECUTOR_ZIP: WORKSPACE_EXECUTOR_SHA256}
+                        WORKSPACE_EXECUTOR_ZIP: WORKSPACE_EXECUTOR_SHA256,
+                        WORKSHOP_EXECUTOR_ZIP: WORKSHOP_EXECUTOR_SHA256,
+                        OMEGA_EXECUTOR_ZIP: OMEGA_EXECUTOR_SHA256,
+                        METERED_EXECUTOR_ZIP: METERED_EXECUTOR_SHA256,
+                        PORTFOLIO_EXECUTOR_ZIP: PORTFOLIO_EXECUTOR_SHA256,
+                        ENTERPRISE_EXECUTOR_ZIP: ENTERPRISE_EXECUTOR_SHA256,
+                        PROTECTED_EXECUTOR_ZIP: PROTECTED_EXECUTOR_SHA256}
 EXECUTION_PUBLICATION = MAIN / 'publication/mission-executor'
 EVIDENCE_PUBLICATION = MAIN / 'publication/evidence-bound'
 OUTCOME_PUBLICATION = MAIN / 'publication/outcome-driven'
@@ -563,12 +587,63 @@ def build_mission_executor(destination, revision):
                        version='1.4.0')
     if released['sha256'] != WORKSPACE_EXECUTOR_SHA256:
         raise ValueError(f'The published archive {WORKSPACE_EXECUTOR_ZIP} changed')
+    workshop = {name: pinned(WORKSHOP_EXECUTOR_BASELINE, path) for name, path in bundle_sources.items()}
+    released = package(destination / WORKSHOP_EXECUTOR_ZIP, workshop, 'frontier-harness-executor',
+                       WORKSHOP_EXECUTOR_BASELINE,
+                       'Private HARNESS missions with companion approval, local intelligence, mission-scoped provider authorization '
+                       'and requalified Workshop instrument reuse.', version='1.5.0')
+    if released['sha256'] != WORKSHOP_EXECUTOR_SHA256:
+        raise ValueError(f'The published archive {WORKSHOP_EXECUTOR_ZIP} changed')
+    omega_bridge = 'runtime/bridge/omega_assets.py'
+    bundle_sources[omega_bridge] = executor_source_path(omega_bridge)
+    previous_omega = {name: pinned(OMEGA_EXECUTOR_BASELINE, path) for name, path in bundle_sources.items()}
+    released = package(destination / OMEGA_EXECUTOR_ZIP, previous_omega, 'frontier-harness-executor',
+                       OMEGA_EXECUTOR_BASELINE,
+                       'Private HARNESS missions with companion approval, local intelligence, mission-scoped provider authorization '
+                       'and scoped Ω Asset discovery and unsigned wallet delivery.', version='1.6.0')
+    if released['sha256'] != OMEGA_EXECUTOR_SHA256:
+        raise ValueError(f'The published archive {OMEGA_EXECUTOR_ZIP} changed')
+    metered = {name: pinned(METERED_EXECUTOR_BASELINE, path) for name, path in bundle_sources.items()}
+    released = package(destination / METERED_EXECUTOR_ZIP, metered, 'frontier-harness-executor',
+                       METERED_EXECUTOR_BASELINE,
+                       'Private HARNESS missions with companion approval, local intelligence, mission-scoped provider authorization '
+                       'and scoped Ω Asset discovery, funded service operations and unsigned wallet delivery.', version='1.7.0')
+    if released['sha256'] != METERED_EXECUTOR_SHA256:
+        raise ValueError(f'The published archive {METERED_EXECUTOR_ZIP} changed')
+    portfolio = {name: pinned(PORTFOLIO_EXECUTOR_BASELINE, path) for name, path in bundle_sources.items()}
+    released = package(destination / PORTFOLIO_EXECUTOR_ZIP, portfolio, 'frontier-harness-executor',
+                       PORTFOLIO_EXECUTOR_BASELINE,
+                       'Private HARNESS missions with companion approval, local intelligence, mission-scoped provider authorization '
+                       'and certified Ω Asset portfolios, portable proofs and scoped unsigned wallet procurement.', version='1.8.0')
+    if released['sha256'] != PORTFOLIO_EXECUTOR_SHA256:
+        raise ValueError(f'The published archive {PORTFOLIO_EXECUTOR_ZIP} changed')
+    enterprise = {name: pinned(ENTERPRISE_EXECUTOR_BASELINE, path) for name, path in bundle_sources.items()}
+    released = package(destination / ENTERPRISE_EXECUTOR_ZIP, enterprise, 'frontier-harness-executor',
+                       ENTERPRISE_EXECUTOR_BASELINE,
+                       'Private HARNESS missions with companion approval, local intelligence, mission-scoped provider authorization '
+                       'and paginated certified Ω Asset portfolios, reviewed service management and enrolled agent missions.',
+                       version='1.9.0')
+    if released['sha256'] != ENTERPRISE_EXECUTOR_SHA256:
+        raise ValueError(f'The published archive {ENTERPRISE_EXECUTOR_ZIP} changed')
+    for name in ('member_lease', 'omega_planner'):
+        path = f'runtime/bridge/{name}.py'
+        bundle_sources[path] = executor_source_path(path)
+    protected = {name: pinned(PROTECTED_EXECUTOR_BASELINE, path) for name, path in bundle_sources.items()}
+    released = package(destination / PROTECTED_EXECUTOR_ZIP, protected, 'frontier-harness-executor',
+                       PROTECTED_EXECUTOR_BASELINE,
+                       'Private HARNESS missions with companion approval, local intelligence, mission-scoped provider authorization '
+                       'and protected Ω Asset missions with local planning, wallet approval and certified recovery.',
+                       version='1.10.0')
+    if released['sha256'] != PROTECTED_EXECUTOR_SHA256:
+        raise ValueError(f'The published archive {PROTECTED_EXECUTOR_ZIP} changed')
+    enrollment = 'runtime/bridge/member_enroll.py'
+    bundle_sources[enrollment] = executor_source_path(enrollment)
     files = {name: (MAIN / source).read_bytes() for name, source in bundle_sources.items()}
     # An Atlas or research update with the same companion files retains the archive's source and bytes.
     payload_revision = executor_payload_revision(revision, bundle_sources.values())
     return package(destination / EXECUTOR_ZIP, files, 'frontier-harness-executor', payload_revision,
                    'Private HARNESS missions with companion approval, local intelligence, mission-scoped provider authorization '
-                   'and requalified Workshop instrument reuse.',
+                   'and protected Ω Asset missions with native OAuth enrollment and verified service decisions.',
                    version=EXECUTOR_VERSION)
 
 

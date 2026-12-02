@@ -138,6 +138,7 @@ ASSETS += (
     'frontier-omega-alpha/frontier-assisted-work.mjs',
     'frontier-omega-alpha/frontier-browser-model.mjs',
     'frontier-omega-alpha/frontier-execution.mjs',
+    'frontier-omega-alpha/omega-assets-panel.mjs',
     'frontier-omega-alpha/frontier-companion-link.mjs',
     'frontier-omega-alpha/foundry-core.mjs',
     'frontier-omega-alpha/foundry-ui.mjs',
@@ -229,6 +230,12 @@ ATLAS_OUTPUTS = frozenset({
     'frontier-omega-alpha/frontier-harness-executor-1.3.0-cef4d1c.zip',
     'frontier-omega-alpha/frontier-harness-executor-1.4.0.zip',
     'frontier-omega-alpha/frontier-harness-executor-1.5.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.6.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.7.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.8.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.9.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.10.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.11.0.zip',
     'frontier-omega-alpha/opportunity-capture.json',
 })
 STATES = ('discovered', 'qualified', 'testing', 'verified', 'falsified', 'abstain', 'retained', 'deployed', 'value-verified')

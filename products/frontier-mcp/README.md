@@ -14,7 +14,7 @@ Requires Node.js 22+ and npm. From the repository checkout:
 
 ```sh
 cd products/frontier-mcp
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npm test
 npm start
 ```

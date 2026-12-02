@@ -8,7 +8,7 @@ import {Client} from '@modelcontextprotocol/client';
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/client';
 import {createMemberResource} from '../member-server.mjs';
 
-async function exerciseMemberResource(enableHandoff = false) {
+async function exerciseMemberResource(enableHandoff = false, enableOmega = false) {
   const issuer = 'https://issuer.example.test';
   let resource;
   const wallet = '0x' + 'ab'.repeat(20);
@@ -53,7 +53,35 @@ async function exerciseMemberResource(enableHandoff = false) {
     handoffs++;
     return '{"amount":9007199254740993}';
   } : undefined;
-  member = createMemberResource({resource,issuer,keys,rpc,nextUnsigned,delta:async ({lang}) => {
+  const omega = enableOmega ? {
+    purchase:async (subject, contract, quote)=>{
+      assert.equal(subject,`eip155:1:${wallet}`);
+      assert.equal(contract,'9007199254740993');
+      assert.equal(quote,'1'.repeat(96)+':'+'2'.repeat(96));
+      return {schema:'frontier.native-job-handoff.v1',document:'{"authority":"unsigned-only"}'};
+    },
+    manage:async (subject, job, action, root, decision)=>{
+      assert.equal(subject,`eip155:1:${wallet}`);
+      assert.equal(job,'enrolled-service');
+      assert.equal(action,'review');
+      assert.equal(root,'1'.repeat(96)+':'+'2'.repeat(96));
+      assert.deepEqual(decision,{verdict:root,approve:false});
+      return {schema:'frontier.native-job-handoff.v1',document:'{"authority":"unsigned-only"}'};
+    },
+    binding:async subject => subject === `eip155:1:${wallet}`
+      ? {account:'native-member',chain:'1'.repeat(96)+':'+'2'.repeat(96)} : undefined,
+    discover:async (subject, capability)=>{
+      assert.equal(subject,`eip155:1:${wallet}`);
+      assert.equal(capability,'audit-history');
+      return {schema:'frontier.omega-member-graph.v1', document:'{"height":18}'};
+    },
+    operate:async (subject, contract)=>{
+      assert.equal(subject,`eip155:1:${wallet}`);
+      if(contract!=='7') throw Error('unenrolled');
+      return {schema:'frontier.native-job-handoff.v1',document:'{"authority":"unsigned-only"}'};
+    },
+  } : undefined;
+  member = createMemberResource({resource,issuer,keys,rpc,nextUnsigned,omega,delta:async ({lang}) => {
     deltaCalls++;
     return {lang, records:[]};
   }});
@@ -84,6 +112,7 @@ async function exerciseMemberResource(enableHandoff = false) {
     client = new Client({name:'member-test',version:'1.0.0'});
     await client.connect(transport);
     const expected = enableHandoff ? ['get_member_brief','get_native_job_handoff'] : ['get_member_brief'];
+    if (enableOmega) expected.push('get_member_omega_assets','prepare_member_omega_operation','prepare_member_omega_licence','prepare_member_service_action');
     assert.deepEqual((await client.listTools()).tools.map(tool=>tool.name),expected);
     const result = await client.callTool({name:'get_member_brief',arguments:{lang:'fr'}});
     assert.equal(result.structuredContent.changes.lang,'fr');
@@ -95,9 +124,30 @@ async function exerciseMemberResource(enableHandoff = false) {
       assert.equal(denied.isError,true);
       assert.equal(handoffs,1);
     }
+    if (enableOmega) {
+      assert.equal((await request('/member-session')).status,401);
+      assert.equal((await request('/member-session',await signed({aud:'https://wrong.example.test/mcp'}))).status,401);
+      const session = await request('/member-session',token);
+      assert.equal(session.status,200);
+      assert.deepEqual(await session.json(),{schema:'frontier.member-session.v1',resource,
+        subject:`eip155:1:${wallet}`,account:'native-member',chain:'1'.repeat(96)+':'+'2'.repeat(96),expires:now+180});
+      const found = await client.callTool({name:'get_member_omega_assets',arguments:{capability:'audit-history'}});
+      assert.equal(found.structuredContent.document,'{"height":18}');
+      const operation = await client.callTool({name:'prepare_member_omega_operation',arguments:{contract:'7'}});
+      assert.equal(operation.structuredContent.schema,'frontier.native-job-handoff.v1');
+      const root='1'.repeat(96)+':'+'2'.repeat(96);
+      const bought=await client.callTool({name:'prepare_member_omega_licence',arguments:{contract:'9007199254740993',quote:root}});
+      assert.equal(bought.structuredContent.document,'{"authority":"unsigned-only"}');
+      const service=await client.callTool({name:'prepare_member_service_action',arguments:{
+        job:'enrolled-service',action:'review',root,decision:{verdict:root,approve:false}}});
+      assert.equal(service.structuredContent.document,'{"authority":"unsigned-only"}');
+      const declined = await client.callTool({name:'prepare_member_omega_operation',arguments:{contract:'8'}});
+      assert.equal(declined.isError,true);
+    }
 
     amount = 999_999n;
     assert.equal((await request('/mcp',token)).status,403);
+    if (enableOmega) assert.equal((await request('/member-session',token)).status,403);
     healthy = false;
     assert.equal((await request('/mcp',token)).status,503);
     assert.equal(deltaCalls,1);
@@ -111,3 +161,4 @@ async function exerciseMemberResource(enableHandoff = false) {
 
 test('member resource checks signature, audience, scope and current server-side eligibility', () => exerciseMemberResource());
 test('the protected transport binds the Job operation to the authenticated member', () => exerciseMemberResource(true));
+test('protected asset tools are scoped to the enrolled member and preserve unsigned authority', () => exerciseMemberResource(false,true));
