@@ -2,12 +2,14 @@
 """Private paired Ω Asset queries and unsigned wallet delivery."""
 
 import json
+from base64 import b64encode
 from pathlib import Path
 import re
 from subprocess import DEVNULL, TimeoutExpired, run
 from tempfile import TemporaryDirectory, TemporaryFile
 
 from .adapters import BridgeError
+from .member_lease import MemberLease
 
 
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}\Z")
@@ -24,7 +26,7 @@ class OmegaAssets:
 
     def __init__(self, config):
         fields = {"executable", "history", "pins", "catalogue", "artifacts", "inbox", "account", "contracts"}
-        if (type(config) is not dict or set(config) not in (fields, fields | {"agent"})
+        if (type(config) is not dict or not fields <= set(config) <= fields | {"agent", "member"}
                 or not NAME.fullmatch(str(config.get("account", "")))):
             raise ValueError("supply an explicit local Ω Asset authority configuration")
         for field in fields - {"account", "contracts"}:
@@ -34,17 +36,32 @@ class OmegaAssets:
                 or any(type(item) is not str or not CONTRACT.fullmatch(item) for item in config["contracts"])):
             raise ValueError("enroll the exact allowed native contracts")
         self.config = {**config, "contracts": frozenset(config["contracts"])}
+        self.member = MemberLease(config["member"], config["account"], config["pins"]) if "member" in config else None
 
         self.agent = config.get("agent")
         if self.agent is not None:
             required = {"executable", "store", "missions"}
             if (type(self.agent) is not dict or not required <= set(self.agent)
-                    or set(self.agent) - required - {"workbench", "suppliers"}
+                    or set(self.agent) - required - {"workbench", "suppliers", "planning-catalogue", "planner"}
                     or type(self.agent["missions"]) is not list or len(self.agent["missions"]) > 32
                     or any(type(item) is not str or not QUOTE.fullmatch(item) for item in self.agent["missions"])
                     or any(type(value) is not str or not Path(value).is_absolute()
                            for key, value in self.agent.items() if key != "missions")):
                 raise ValueError("invalid operator-enrolled private mission journal")
+            if "planner" in self.agent and "planning-catalogue" not in self.agent:
+                raise ValueError("planner needs enrolled action choices")
+        self.planning = self.agent is not None and "planning-catalogue" in self.agent
+
+    def check_member(self):
+        if self.member is not None:
+            self.member.check()
+        else:
+            genesis = Path(self.config["history"]) / "genesis.json"
+            if genesis.is_file():
+                with genesis.open("rb") as stream:
+                    network = json.load(stream)
+                if "financial_authority" in network:
+                    raise BridgeError("OMEGA_MEMBER_ACCESS", "Financial work needs an enrolled protected session.", 403)
 
     def _catalogue(self):
         with Path(self.config["catalogue"]).open("rb") as stream:
@@ -98,13 +115,29 @@ class OmegaAssets:
         raise BridgeError("OMEGA_SCOPE", "This productive action is outside the local consent.", 403)
 
     def call(self, operation, body, *, remaining):
+        self.check_member()
         config = self.config
+        if operation == "omega-mission-draft":
+            objective = body.get("objective") if type(body) is dict and set(body) == {"objective"} else None
+            if not self.planning or type(objective) is not str or not 1 <= len(objective.encode("utf-8")) <= 2048:
+                raise BridgeError("OMEGA_SCOPE", "This draft is outside the local consent.", 403)
+            encoding = b64encode(objective.encode("utf-8")).decode("ascii")
+            return self._execute(self.agent["executable"], "draft", {"objective_base64": encoding}, remaining, agent=True)
+        if operation == "omega-mission-list":
+            if not self.planning or body != {}:
+                raise BridgeError("OMEGA_SCOPE", "This listing is outside the local consent.", 403)
+            result = self._execute(self.agent["executable"], "missions", {}, remaining, agent=True)
+            return {"missions": list(dict.fromkeys(self.agent["missions"] + result["missions"]))}
         if operation in ("omega-mission-status", "omega-mission-advance"):
             mission = body.get("mission") if type(body) is dict and set(body) == {"mission"} else None
-            if self.agent is None or mission not in self.agent["missions"]:
+            if self.agent is None or type(mission) is not str or not QUOTE.fullmatch(mission):
+                raise BridgeError("OMEGA_SCOPE", "This mission is outside the local consent.", 403)
+            planned = mission not in self.agent["missions"]
+            if planned and not self.planning:
                 raise BridgeError("OMEGA_SCOPE", "This mission is outside the local consent.", 403)
             action = "advance" if operation == "omega-mission-advance" else "status"
-            result = self._execute(self.agent["executable"], action, {"mission": mission}, remaining, agent=True)
+            result = self._execute(self.agent["executable"], action, {"mission": mission}, remaining,
+                                   agent=True, planned=planned)
             if action == "status":
                 return result
             return {key: result[key] for key in ("status", "step", "inbox") if key in result}
@@ -122,7 +155,7 @@ class OmegaAssets:
         value["height"] = str(value["height"])
         return value
 
-    def _execute(self, executable, action, data, remaining, *, agent=False):
+    def _execute(self, executable, action, data, remaining, *, agent=False, planned=False):
         config = self.config
         with TemporaryDirectory(prefix="frontier-omega-") as scratch, TemporaryFile() as output:
             request = Path(scratch) / "request.json"
@@ -131,6 +164,12 @@ class OmegaAssets:
                        "--pins", config["pins"], "--input", str(request)]
             if agent:
                 command.extend(["--owner", config["account"], "--store", self.agent["store"]])
+                if planned:
+                    command.append("--planned")
+                if action == "draft":
+                    for option in ("planning-catalogue", "planner"):
+                        if option in self.agent:
+                            command.extend(["--" + option, self.agent[option]])
                 if action == "advance":
                     command.extend(["--inbox", config["inbox"]])
                     for option in ("workbench", "suppliers"):

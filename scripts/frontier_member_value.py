@@ -85,7 +85,10 @@ METERED_EXECUTOR_SHA256 = 'e9a1f35727151665449c10b2e736fab769f36f06fa169e8442b9c
 PORTFOLIO_EXECUTOR_ZIP = 'frontier-harness-executor-1.8.0.zip'
 PORTFOLIO_EXECUTOR_BASELINE = '48626c3e23ec7cefb78cbdca4a732030457d02fa'
 PORTFOLIO_EXECUTOR_SHA256 = 'ed7ae0d5596d31e47acac6e23aab73692ca2e3a58638bbacf53c06108b450104'
-EXECUTOR_VERSION = '1.9.0'
+ENTERPRISE_EXECUTOR_ZIP = 'frontier-harness-executor-1.9.0.zip'
+ENTERPRISE_EXECUTOR_BASELINE = '18c01ddeff21c463f3e8a83280fe178d7a7f94ae'
+ENTERPRISE_EXECUTOR_SHA256 = 'ec97b4babeb94c4ab427b53f1e02555a617efd1888450899bd8f35c9e5154f55'
+EXECUTOR_VERSION = '1.10.0'
 EXECUTOR_ZIP = f'frontier-harness-executor-{EXECUTOR_VERSION}.zip'
 HISTORICAL_EXECUTORS = {LEGACY_EXECUTOR_ZIP: LEGACY_EXECUTOR_SHA256,
                         PREVIOUS_EXECUTOR_ZIP: PREVIOUS_EXECUTOR_SHA256,
@@ -96,7 +99,8 @@ HISTORICAL_EXECUTORS = {LEGACY_EXECUTOR_ZIP: LEGACY_EXECUTOR_SHA256,
                         WORKSHOP_EXECUTOR_ZIP: WORKSHOP_EXECUTOR_SHA256,
                         OMEGA_EXECUTOR_ZIP: OMEGA_EXECUTOR_SHA256,
                         METERED_EXECUTOR_ZIP: METERED_EXECUTOR_SHA256,
-                        PORTFOLIO_EXECUTOR_ZIP: PORTFOLIO_EXECUTOR_SHA256}
+                        PORTFOLIO_EXECUTOR_ZIP: PORTFOLIO_EXECUTOR_SHA256,
+                        ENTERPRISE_EXECUTOR_ZIP: ENTERPRISE_EXECUTOR_SHA256}
 EXECUTION_PUBLICATION = MAIN / 'publication/mission-executor'
 EVIDENCE_PUBLICATION = MAIN / 'publication/evidence-bound'
 OUTCOME_PUBLICATION = MAIN / 'publication/outcome-driven'
@@ -609,12 +613,23 @@ def build_mission_executor(destination, revision):
                        'and certified Ω Asset portfolios, portable proofs and scoped unsigned wallet procurement.', version='1.8.0')
     if released['sha256'] != PORTFOLIO_EXECUTOR_SHA256:
         raise ValueError(f'The published archive {PORTFOLIO_EXECUTOR_ZIP} changed')
+    enterprise = {name: pinned(ENTERPRISE_EXECUTOR_BASELINE, path) for name, path in bundle_sources.items()}
+    released = package(destination / ENTERPRISE_EXECUTOR_ZIP, enterprise, 'frontier-harness-executor',
+                       ENTERPRISE_EXECUTOR_BASELINE,
+                       'Private HARNESS missions with companion approval, local intelligence, mission-scoped provider authorization '
+                       'and paginated certified Ω Asset portfolios, reviewed service management and enrolled agent missions.',
+                       version='1.9.0')
+    if released['sha256'] != ENTERPRISE_EXECUTOR_SHA256:
+        raise ValueError(f'The published archive {ENTERPRISE_EXECUTOR_ZIP} changed')
+    for name in ('member_lease', 'omega_planner'):
+        path = f'runtime/bridge/{name}.py'
+        bundle_sources[path] = executor_source_path(path)
     files = {name: (MAIN / source).read_bytes() for name, source in bundle_sources.items()}
     # An Atlas or research update with the same companion files retains the archive's source and bytes.
     payload_revision = executor_payload_revision(revision, bundle_sources.values())
     return package(destination / EXECUTOR_ZIP, files, 'frontier-harness-executor', payload_revision,
                    'Private HARNESS missions with companion approval, local intelligence, mission-scoped provider authorization '
-                   'and paginated certified Ω Asset portfolios, reviewed service management and enrolled agent missions.',
+                   'and protected Ω Asset missions with local planning, wallet approval and certified recovery.',
                    version=EXECUTOR_VERSION)
 
 

@@ -157,7 +157,8 @@ export function createMemberResource({resource, issuer, keys, rpc, delta = getFr
         authorization_servers:[issuer], bearer_methods_supported:['header'], scopes_supported:[scope]}));
       return;
     }
-    if (req.url !== '/mcp') {
+    const session = req.method === 'GET' && req.url === '/member-session' && typeof omega?.binding === 'function';
+    if (req.url !== '/mcp' && !session) {
       res.writeHead(404).end();
       return;
     }
@@ -197,6 +198,17 @@ export function createMemberResource({resource, issuer, keys, rpc, delta = getFr
       res.writeHead(503).end();
       return;
     }
+    if (session) {
+      const binding = await omega.binding(claims.sub);
+      if (!binding) {
+        res.writeHead(403).end();
+        return;
+      }
+      res.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify({
+        schema:'frontier.member-session.v1', resource:audience.href, subject:claims.sub, ...binding, expires:claims.exp,
+      }));
+      return;
+    }
     await access.run(claims.sub, () => handle(req, res));
   }};
 }
@@ -205,6 +217,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const check = process.argv.length === 3 && process.argv[2] === '--check-config';
   if (!check && process.argv.length > 2) throw Error('Use --check-config or start without arguments');
   const config = process.env;
+  if (config.FRONTIER_MEMBER_REQUIRE_OMEGA === '1'
+      && !(config.FRONTIER_NATIVE_WORKBENCH && config.FRONTIER_OMEGA_WORKBENCH)) {
+    throw Error('Production configuration requires both enrolled native workbenches');
+  }
   const issuer = config.FRONTIER_MEMBER_ISSUER;
   const jwks = httpsURL(config.FRONTIER_MEMBER_JWKS);
   if (jwks.origin !== httpsURL(issuer).origin) throw Error('Use a key set from the configured issuer origin');

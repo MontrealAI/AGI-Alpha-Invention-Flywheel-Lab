@@ -19,7 +19,8 @@ PREFIX = "/api/frontier-missions/"
 PAGES_ORIGIN = "https://montrealai.github.io"
 INTELLIGENCE = frozenset({"intelligence-status", "intelligence-discover", "intelligence-connect", "intelligence-reconnect"})
 OMEGA = frozenset({"omega-discover", "omega-operate", "omega-meter-operate", "omega-portfolio", "omega-proof", "omega-acquire",
-                   "omega-portfolio-page", "omega-manage", "omega-mission-status", "omega-mission-advance"})
+                   "omega-portfolio-page", "omega-manage", "omega-mission-status", "omega-mission-advance",
+                   "omega-mission-list", "omega-mission-draft"})
 PREPARE = "prepare-intelligence"
 SETUP_STATUS = "mission-intelligence-status"
 OPERATIONS = INTELLIGENCE | OMEGA | {"pair", "submit", "get", "list", "pause", "resume", "cancel", "export", "disconnect", "release",
@@ -450,6 +451,8 @@ class PagesMissions:
             check(self.clock() < self.expires, "MISSION_LEASE_EXPIRED", 403)
             if operation == "pair":
                 self._check_pairing(body)
+                if getattr(self.omega, "member", None) is not None:
+                    self.omega.check_member()
                 token = secrets.token_urlsafe(32)
                 self._session = hashlib.sha256(token.encode()).digest()
                 self._command_scope = secrets.token_hex(12)
@@ -461,6 +464,7 @@ class PagesMissions:
                         **({"omega_assets": True, "omega_usage": True} if self.omega is not None else {}),
                         **({"omega_portfolio": True} if getattr(self.omega, "portfolio", False) else {}),
                         **({"omega_enterprise": True} if getattr(self.omega, "enterprise", False) else {}),
+                        **({"omega_planning": True} if getattr(self.omega, "planning", False) else {}),
                         **({"omega_missions": self.omega.agent["missions"]} if getattr(self.omega, "agent", None) else {}),
                         "intelligence": self.intelligence.status() if self.intelligence is not None else None}
             self._verify(session, self._session, "MISSION_SESSION")

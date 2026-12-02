@@ -181,6 +181,8 @@ export function setupOmegaAssets(member, language, transport) {
     const enterprises = group(t('My Enterprises and Missions','Mes entreprises et missions'));
     const returns = group(t('My Economic Returns','Mes résultats économiques'));
     const next = group(t('My Next Frontier','Ma prochaine frontière'));
+    const financial = Object.hasOwn(value,'page_base_units');
+    const amounts = financial ? value.page_base_units : value.page_test_units;
     for (const asset of value.assets) {
       const item = make('li');
       const qualified = asset.qualification === 'exact-settled-job' ? t('Certified qualification Job','Mandat de qualification certifié')
@@ -203,7 +205,9 @@ export function setupOmegaAssets(member, language, transport) {
           distribute:t('Distribute','Distribuer')};
         grant.append(make('p',`${asset.licence.rights.map(right=>terms[right]).join(', ')} · ${t('expires at height','expire à la hauteur')} ${asset.licence.expires}`));
       }
-      if (asset.quote) grant.append(make('p',`${asset.quote.amount} ${t('test units · offer ends at height','unités d’essai · offre jusqu’à la hauteur')} ${asset.quote.deadline}`),
+      if (asset.quote) grant.append(make('p',`${asset.quote.amount} ${financial
+        ? t('native base units · offer ends at height','unités natives de base · offre jusqu’à la hauteur')
+        : t('test units · offer ends at height','unités d’essai · offre jusqu’à la hauteur')} ${asset.quote.deadline}`),
         action(t('Review this licence in wallet','Examiner cette licence dans le portefeuille'),
           ()=>transport.acquire(asset.contract,asset.quote.commitment)));
       rights.append(grant);
@@ -240,7 +244,9 @@ export function setupOmegaAssets(member, language, transport) {
     const labels = {earned:t('Received','Reçu'),paid:t('Paid','Versé'),refunded:t('Refunded','Remboursé'),
       escrowed:t('Held in escrow','Sous séquestre')};
     for (const [name,label] of Object.entries(labels)) {
-      returns.append(make('li',`${label} · ${value.page_test_units[name]} ${t('test units on this page','unités d’essai sur cette page')}`));
+      returns.append(make('li',`${label} · ${amounts[name]} ${financial
+        ? t('native base units on this page','unités natives de base sur cette page')
+        : t('test units on this page','unités d’essai sur cette page')}`));
     }
     if (!value.assets.length) assets.append(make('li',t('No enrolled assets on this page.','Aucun actif inscrit sur cette page.')));
     if (!value.services.length) enterprises.append(make('li',t('No certified service periods on this page.','Aucune période de service certifiée sur cette page.')));
@@ -253,18 +259,55 @@ export function setupOmegaAssets(member, language, transport) {
     }
     if (value.next_after !== null) portfolio.append(action(t('Next asset page','Page d’actifs suivante'),()=>anchored(value.next_after,'')));
     if (value.page_after !== '0') portfolio.append(action(t('First asset page','Première page d’actifs'),()=>openPortfolio('0')));
-    if ((transport.missions?.() ?? []).length) renderMissions();
+    if (transport.planningAvailable?.() || (transport.missions?.() ?? []).length) renderMissions();
     portfolio.hidden = false;
     status.textContent = t('Certified portfolio loaded.','Portefeuille certifié chargé.');
   }
   function renderMissions() {
     const rows = group(t('My authorized missions','Mes missions autorisées'));
+    const missions = make('li');
+    const missionList = make('ul');
+    missions.append(missionList);
+    rows.append(missions);
+    if (transport.planningAvailable?.()) {
+      const planning = make('li');
+      const form = make('form',null,'goal-form');
+      const field = make('textarea');
+      const label = make('label',t('What should this mission achieve?','Que doit accomplir cette mission?'));
+      field.id = 'omega-enterprise-objective'; label.htmlFor = field.id; field.required = true; field.maxLength = 500;
+      const button = make('button',t('Draft a plan for wallet review','Préparer un plan à relire dans le portefeuille'),'entry-button');
+      const message = make('p');
+      message.setAttribute('role','status'); button.type = 'submit';
+      form.append(label,field,button,message);
+      planning.append(form,action(t('Refresh signed missions','Actualiser les missions signées'),async()=>{
+        const epoch = generation, result = await transport.listMissions();
+        if (active() && epoch === generation) showMissions(result.missions);
+      }));
+      rows.prepend(planning);
+      form.addEventListener('submit',async event=>{
+        event.preventDefault();
+        if (!active() || button.disabled) return;
+        const epoch = generation; button.disabled = true;
+        try {
+          await transport.draft(field.value);
+          if (active() && epoch === generation) message.textContent = t(
+            'Draft sent to Agent mandate → Check companion drafts in SOVEREIGN Wallet.',
+            'Brouillon déposé dans Mandat d’agent → Consulter les brouillons du compagnon du portefeuille SOVEREIGN.');
+        } catch {
+          if (active() && epoch === generation) message.textContent = t('The planner could not produce an enrolled plan.',
+            'Le planificateur n’a pas pu produire de plan compatible avec les actions inscrites.');
+        } finally { button.disabled = false; }
+      });
+    }
     const states = {waiting:t('Waiting','En attente'),pending:t('Awaiting wallet decision','En attente du portefeuille'),
       'external-ready':t('Ready for the enrolled supplier','Prêt pour le fournisseur inscrit'),
       'awaiting-certified-outcome':t('Awaiting certified outcome','En attente du résultat certifié'),
       complete:t('Complete','Terminé'),reverted:t('Reverted','Annulé par le registre'),
       'waiting-for-prerequisite':t('Awaiting prerequisite','En attente d’un prérequis')};
-    for (const mission of transport.missions()) {
+    function showMissions(values) {
+      if (!Array.isArray(values)) throw Error('Invalid mission list');
+      missionList.replaceChildren();
+      for (const mission of values) {
       if (!/^[a-f0-9]{96}:[a-f0-9]{96}$/.test(mission)) continue;
       const row = make('li'), summary = make('ul'), observed = make('p');
       observed.setAttribute('aria-live','polite');
@@ -287,8 +330,10 @@ export function setupOmegaAssets(member, language, transport) {
           observed.textContent = current.revoked ? t('Revoked','Révoqué') : '';
           advance.hidden = current.revoked || current.steps.every(step=>step.status === 'complete');
         }),advance);
-      rows.append(row);
+        missionList.append(row);
+      }
     }
+    showMissions(transport.missions?.() ?? []);
   }
   async function openPortfolio(after,serviceAfter='',anchor=null) {
     const epoch = ++generation;

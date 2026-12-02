@@ -54,6 +54,8 @@ async function exerciseMemberResource(enableHandoff = false, enableOmega = false
     return '{"amount":9007199254740993}';
   } : undefined;
   const omega = enableOmega ? {
+    binding:async subject => subject === `eip155:1:${wallet}`
+      ? {account:'native-member',chain:'1'.repeat(96)+':'+'2'.repeat(96)} : undefined,
     discover:async (subject, capability)=>{
       assert.equal(subject,`eip155:1:${wallet}`);
       assert.equal(capability,'audit-history');
@@ -109,6 +111,12 @@ async function exerciseMemberResource(enableHandoff = false, enableOmega = false
       assert.equal(handoffs,1);
     }
     if (enableOmega) {
+      assert.equal((await request('/member-session')).status,401);
+      assert.equal((await request('/member-session',await signed({aud:'https://wrong.example.test/mcp'}))).status,401);
+      const session = await request('/member-session',token);
+      assert.equal(session.status,200);
+      assert.deepEqual(await session.json(),{schema:'frontier.member-session.v1',resource,
+        subject:`eip155:1:${wallet}`,account:'native-member',chain:'1'.repeat(96)+':'+'2'.repeat(96),expires:now+180});
       const found = await client.callTool({name:'get_member_omega_assets',arguments:{capability:'audit-history'}});
       assert.equal(found.structuredContent.document,'{"height":18}');
       const operation = await client.callTool({name:'prepare_member_omega_operation',arguments:{contract:'7'}});
@@ -119,6 +127,7 @@ async function exerciseMemberResource(enableHandoff = false, enableOmega = false
 
     amount = 999_999n;
     assert.equal((await request('/mcp',token)).status,403);
+    if (enableOmega) assert.equal((await request('/member-session',token)).status,403);
     healthy = false;
     assert.equal((await request('/mcp',token)).status,503);
     assert.equal(deltaCalls,1);

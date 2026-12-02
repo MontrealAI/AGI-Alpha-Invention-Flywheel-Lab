@@ -82,7 +82,15 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
     } finally { await rm(scratch, {force:true, recursive:true}); }
   }
 
-  return {discover:(subject,goal)=>invoke(subject,'discover',null,goal), operate:(subject,contract)=>invoke(subject,'operate',contract),
+  async function binding(subject) {
+    const lane = enrolled.get(subject);
+    if (!lane) return undefined;
+    const chain = JSON.parse(await read(paths.pins)).chain_id;
+    if (typeof chain !== 'string' || !commitment.test(chain)) throw Error('Native chain pin is invalid');
+    return {account:lane.account, chain};
+  }
+  return {binding,
+    discover:(subject,goal)=>invoke(subject,'discover',null,goal), operate:(subject,contract)=>invoke(subject,'operate',contract),
     meter:(subject,job)=>invoke(subject,'meter',null,job), portfolio:(subject,after,page)=>invoke(subject,'portfolio',after,undefined,page),
     proof:(subject,contract)=>invoke(subject,'proof',contract)};
 }
