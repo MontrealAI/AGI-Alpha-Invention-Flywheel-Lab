@@ -25,3 +25,15 @@ The 1.7.0 companion adds metered service records to the existing scoped asset se
 ## Services facturés à l'usage
 
 Le compagnon 1.7.0 affiche les mandats, les opérations, le séquestre, les paiements et les remboursements certifiés. Le membre peut transmettre une opération non signée au portefeuille pour un mandat admissible. Le compte, l’historique et les contrats relèvent de la configuration approuvée. La signature reste dans le portefeuille et exige sa propre décision.
+
+## Certified portfolio, explorer and procurement
+
+Pair companion 1.8.0 with the exact SOVEREIGN package that provides `portfolio`, `portfolio-proof` and `prepare-purchase`. The existing operator configuration still names the enrolled account, contract list and independently pinned local history. In **Portfolio Ω → My Productive Universe**, open the certified portfolio. A page shows registered ownership, licensed rights, qualification, successor requirements, service periods and exact gross test-unit balances. The asset proof export uses exact text. Retain its trusted state root separately.
+
+An active licence offer shows the price and deadline. The confirmation button sends the quote's exact commitment to the companion. The verifier refuses substitution and delivers the unsigned request to the existing private wallet inbox. Use **Send → Compute applications → Companion proposals** for explicit signature consent. A qualified graph result cannot automatically execute an enrolled implementation.
+
+The protected MCP resource supplies `get_member_omega_portfolio` and `get_member_omega_proof` using the same account, contract binding and OAuth membership recheck. Start the existing private resource with the approved HTTPS issuer, issuer-origin signing keys, independently verified eligibility access and `FRONTIER_OMEGA_WORKBENCH` binding. Provision the paired local companion and wallet separately. Rehearse current eligibility, session expiration, wrong audience, cross-member scope and wallet review before deploying protected access.
+
+### Portefeuille productif certifié
+
+Jumelez le compagnon 1.8.0 et sélectionnez **Portefeuille Ω → Mon univers productif**. Ouvrez le portefeuille certifié pour consulter les actifs, les droits, les mandats, les dépendances et les montants d'essai de la page. Exportez la preuve d'état exacte et conservez séparément sa racine d'état de confiance. Pour acquérir une licence, relisez l'offre puis ouvrez **Envoyer → Applications Compute → Propositions du compagnon** dans le portefeuille SOVEREIGN. Le jumelage ne délègue aucune signature. La ressource membre continue de vérifier l'admissibilité avant chaque requête.

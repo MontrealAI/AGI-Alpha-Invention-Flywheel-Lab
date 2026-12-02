@@ -9,6 +9,7 @@ const runNative = promisify(execFile);
 const subjectPattern = /^eip155:1:0x[0-9a-f]{40}$/;
 const name = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
 const address = /^[1-9][0-9]{0,18}$/;
+const cursor = /^(?:0|[1-9][0-9]{0,18})$/;
 const limit = 64 * 1024;
 
 async function textFile(path) {
@@ -41,13 +42,20 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
     if (!lane) throw Error('No protected Ω Asset binding');
     const graph = request === 'discover';
     const metered = request === 'meter';
-    if (graph || metered ? typeof capability !== 'string' || !name.test(capability) : !lane.contracts.has(contract)) throw Error('Outside the member asset scope');
+    const portfolio = request === 'portfolio';
+    const proof = request === 'proof';
+    const permitted = portfolio ? typeof contract === 'string' && cursor.test(contract)
+      : graph || metered ? typeof capability === 'string' && name.test(capability)
+      : lane.contracts.has(contract);
+    if (!permitted) throw Error('Outside the member asset scope');
     let input;
-    if (graph) {
+    if (graph || portfolio || proof) {
       // Preserve every exact integer in the enrolled catalogue as JSON text.
       const catalogue = (await read(lane.catalogue)).trim();
       if (!(catalogue.startsWith('[') && catalogue.endsWith(']'))) throw Error('Expected an enrolled catalogue');
-      input = `{"catalogue":${catalogue},"goal":${JSON.stringify(capability)},"account":${JSON.stringify(lane.account)}}`;
+      const selector = graph ? `"goal":${JSON.stringify(capability)}`
+        : proof ? `"contract":${contract}` : `"after":${contract},"contracts":[${[...lane.contracts].join(',')}]`;
+      input = `{"catalogue":${catalogue},${selector},"account":${JSON.stringify(lane.account)}}`;
     } else if (metered) {
       input = `{"job":${JSON.stringify(capability)},"action":"operate","actor":${JSON.stringify(lane.account)},"capability":1,"contracts":[${[...lane.contracts].join(',')}]}`;
     } else {
@@ -57,16 +65,20 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
     try {
       const path = join(scratch, 'request.json');
       await writeFile(path, input, {flag:'wx', mode:0o600});
-      const args = [graph?'discover':metered?'prepare-usage':'prepare','--history',paths.history,'--pins',paths.pins,'--input',path];
-      if (graph) args.push('--artifacts',paths.artifacts);
+      const actions = {discover:'discover', meter:'prepare-usage', operate:'prepare', portfolio:'portfolio', proof:'portfolio-proof'};
+      const args = [actions[request],'--history',paths.history,'--pins',paths.pins,'--input',path];
+      if (graph || portfolio) args.push('--artifacts',paths.artifacts);
       const response = await run(paths.executable, args, {cwd:scratch, timeout:30000, maxBuffer:limit,
         env:{PATH:process.env.PATH ?? '', LANG:'C'}, encoding:'utf8'});
       const document = response.stdout.trimEnd();
       if (!/^\{[\x20-\x7e]*\}$/.test(document) || Buffer.byteLength(document) > limit) throw Error('Invalid native response');
-      return {schema:graph?'frontier.omega-member-graph.v1':'frontier.native-job-handoff.v1',document};
+      const schema = graph ? 'frontier.omega-member-graph.v1' : portfolio ? 'frontier.omega-member-portfolio.v1'
+        : proof ? 'frontier.omega-member-proof.v1' : 'frontier.native-job-handoff.v1';
+      return {schema, document};
     } finally { await rm(scratch, {force:true, recursive:true}); }
   }
 
   return {discover:(subject,goal)=>invoke(subject,'discover',null,goal), operate:(subject,contract)=>invoke(subject,'operate',contract),
-    meter:(subject,job)=>invoke(subject,'meter',null,job)};
+    meter:(subject,job)=>invoke(subject,'meter',null,job), portfolio:(subject,after)=>invoke(subject,'portfolio',after),
+    proof:(subject,contract)=>invoke(subject,'proof',contract)};
 }

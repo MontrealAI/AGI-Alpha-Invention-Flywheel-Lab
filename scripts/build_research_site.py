@@ -232,6 +232,7 @@ ATLAS_OUTPUTS = frozenset({
     'frontier-omega-alpha/frontier-harness-executor-1.5.0.zip',
     'frontier-omega-alpha/frontier-harness-executor-1.6.0.zip',
     'frontier-omega-alpha/frontier-harness-executor-1.7.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.8.0.zip',
     'frontier-omega-alpha/opportunity-capture.json',
 })
 STATES = ('discovered', 'qualified', 'testing', 'verified', 'falsified', 'abstain', 'retained', 'deployed', 'value-verified')

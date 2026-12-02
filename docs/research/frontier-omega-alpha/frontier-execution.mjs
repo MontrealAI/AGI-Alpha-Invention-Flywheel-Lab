@@ -293,6 +293,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
   let session, sessionExpiry, commandScope, view, pending, busyEpoch, serial = 0, timer;
   let omegaScope;
   let omegaUsageScope;
+  let omegaPortfolioScope;
   let queuedAmbition, ready = false, setupBusy = false;
   let selectedRoute, localSelection, nativeSetup, previousRun, viewMissionKey;
   let pairingRequest;
@@ -380,6 +381,10 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
     operate:contract=>request('omega-operate',{contract}),
     meterAvailable:()=>Boolean(session && omegaUsageScope === session),
     meter:job=>request('omega-meter-operate',{job}),
+    portfolioAvailable:()=>Boolean(session && omegaPortfolioScope === session),
+    portfolio:after=>request('omega-portfolio',{after}),
+    proof:contract=>request('omega-proof',{contract}),
+    acquire:(contract,quote)=>request('omega-acquire',{contract,quote}),
   });
 
   function errorMessage(error) {
@@ -1015,6 +1020,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
       commandScope = result.command_scope;
       omegaScope = result.omega_assets === true ? session : undefined;
       omegaUsageScope = result.omega_usage === true ? session : undefined;
+      omegaPortfolioScope = result.omega_portfolio === true ? session : undefined;
       refreshOmega();
       node('intelligence-select-form').hidden = true;
       const end = Number.isFinite(sessionExpiry)

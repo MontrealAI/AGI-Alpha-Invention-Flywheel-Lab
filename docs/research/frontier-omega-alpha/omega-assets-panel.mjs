@@ -33,20 +33,24 @@ export function setupOmegaAssets(member, language, transport) {
   const services = make('ul',null,'economic-return');
   serviceSection.append(make('h4',t('My service periods','Mes périodes de service')),services);
   ownedSection.hidden = serviceSection.hidden = true;
-  panel.append(title,note,form,status,list,ownedSection,serviceSection); workspace.prepend(panel);
+  const portfolioButton = make('button',t('Open my certified portfolio','Ouvrir mon portefeuille certifié'),'entry-button');
+  portfolioButton.type = 'button';
+  const portfolio = make('section'); portfolio.hidden = true;
+  panel.append(title,note,portfolioButton,form,status,portfolio,list,ownedSection,serviceSection); workspace.prepend(panel);
   let generation = 0, waiting = false, leaseTimer;
   const active = () => !member.hidden && transport.available();
   function clear() {
     generation++; waiting = false; status.textContent = '';
-    for (const current of [list,owned,services]) current.replaceChildren();
-    ownedSection.hidden = serviceSection.hidden = true;
+    for (const current of [list,owned,services,portfolio]) current.replaceChildren();
+    portfolio.hidden = ownedSection.hidden = serviceSection.hidden = true;
   }
   function refresh() {
     clearTimeout(leaseTimer);
     form.hidden = !active(); note.hidden = active();
+    portfolioButton.hidden = !active() || !transport.portfolioAvailable?.();
     if (!active()) clear();
     else leaseTimer=setTimeout(refresh, Math.max(0,transport.deadline()-Date.now()));
-    find.disabled = waiting;
+    find.disabled = portfolioButton.disabled = waiting;
   }
   window.addEventListener('frontier:member-lock',()=>{clear();refresh();});
   window.addEventListener('frontier:member-view',refresh);
@@ -130,6 +134,126 @@ export function setupOmegaAssets(member, language, transport) {
     status.textContent=graph.unobserved_goal?t('No enrolled asset provides this capability.','Aucun actif inscrit ne fournit cette capacité.'):
       `${t('Verified height','Hauteur vérifiée')} ${graph.height} · ${graph.candidate_assets.length} ${t('usable assets','actifs utilisables')}`;
   }
+  function action(label, run) {
+    const button = make('button',label,'entry-button');
+    button.type = 'button';
+    button.addEventListener('click',async()=>{
+      if (!active() || button.disabled) return;
+      const epoch = generation;
+      button.disabled = true;
+      try {
+        const result = await run();
+        if (active() && epoch === generation) {
+          if (result?.document) {
+            const url = URL.createObjectURL(new Blob([result.document],{type:'application/json'}));
+            const download = make('a');
+            download.href = url; download.download = 'omega-asset-state-proof.json';
+            download.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+            status.textContent = t('Portable proof exported. Verify it against an independently obtained state root.',
+              'Preuve portable exportée. Vérifiez-la à partir d’une racine d’état obtenue de façon indépendante.');
+          } else if (result?.inbox) status.textContent = t('Unsigned proposal delivered to SOVEREIGN Wallet.',
+            'Proposition non signée transmise au portefeuille SOVEREIGN.');
+        }
+      } catch {
+        if (active() && epoch === generation) status.textContent = t('The current certified state or pairing scope refused this request.',
+          'L’état certifié actuel ou la portée du jumelage a refusé cette demande.');
+      } finally { button.disabled = false; }
+    });
+    return button;
+  }
+  function group(label) {
+    const section = make('section',null,'economic-studio');
+    section.append(make('h4',label));
+    const items = make('ul',null,'economic-return');
+    section.append(items); portfolio.append(section);
+    return items;
+  }
+  function renderPortfolio(value) {
+    if (value.schema !== 'sovereign.omega-portfolio.v1' || !Array.isArray(value.assets)
+      || !Array.isArray(value.services) || !/^(0|[1-9][0-9]{0,18})$/.test(value.height)) throw Error('Invalid portfolio');
+    portfolio.replaceChildren();
+    const intelligence = make('a',t('My Intelligence','Mon intelligence')); intelligence.href = '#my-intelligence';
+    const help = make('p',t('Wallet actions appear under Send → Compute applications → Companion proposals.',
+      'Les opérations sont sous Envoyer → Applications Compute → Propositions du compagnon.'));
+    portfolio.append(make('p',`${t('Verified native height','Hauteur native vérifiée')} ${value.height} · ${value.account}`),intelligence,help);
+    const assets = group(t('My Ω Assets','Mes actifs Ω'));
+    const rights = group(t('My Rights and Licences','Mes droits et licences'));
+    const enterprises = group(t('My Enterprises and Missions','Mes entreprises et missions'));
+    const returns = group(t('My Economic Returns','Mes résultats économiques'));
+    const next = group(t('My Next Frontier','Ma prochaine frontière'));
+    for (const asset of value.assets) {
+      const item = make('li');
+      const qualified = asset.qualification === 'exact-settled-job' ? t('Certified qualification Job','Mandat de qualification certifié')
+        : asset.qualification === 'invalidated' ? t('Qualification invalidated','Qualification invalidée')
+        : t('Qualification unestablished','Qualification non établie');
+      const detail = make('details');
+      detail.append(make('summary',t('Certified identifiers','Identifiants certifiés')),make('p',asset.identity),
+        make('p',asset.implementation));
+      if (asset.qualification_job) detail.append(make('p',`${t('Qualification Job','Mandat de qualification')} · ${asset.qualification_job}`));
+      if (asset.predecessor) detail.append(make('p',`${t('Predecessor','Prédécesseur')} · ${asset.predecessor}`));
+      item.append(make('strong',`${asset.type} · ${asset.version}`),make('p',qualified),detail,
+        action(t('Export portable state proof','Exporter la preuve d’état portable'),()=>transport.proof(asset.contract)));
+      assets.append(item);
+      const grant = make('li');
+      grant.append(make('strong',`${t('Contract','Contrat')} ${asset.contract}`),make('p',asset.owner
+        ? t('You own the registered record.','Vous détenez le registre inscrit.')
+        : t('This record is owned by another account.','Ce registre appartient à un autre compte.')));
+      if (asset.licence) {
+        const terms = {operate:t('Operate','Exploiter'),modify:t('Modify','Modifier'),reproduce:t('Reproduce','Reproduire'),
+          distribute:t('Distribute','Distribuer')};
+        grant.append(make('p',`${asset.licence.rights.map(right=>terms[right]).join(', ')} · ${t('expires at height','expire à la hauteur')} ${asset.licence.expires}`));
+      }
+      if (asset.quote) grant.append(make('p',`${asset.quote.amount} ${t('test units · offer ends at height','unités d’essai · offre jusqu’à la hauteur')} ${asset.quote.deadline}`),
+        action(t('Review this licence in wallet','Examiner cette licence dans le portefeuille'),
+          ()=>transport.acquire(asset.contract,asset.quote.commitment)));
+      rights.append(grant);
+      const possibility = make('li');
+      possibility.append(make('strong',asset.type),make('p',asset.capabilities.join(', ')));
+      const requirements = asset.requirements.join(', ');
+      if (requirements) possibility.append(make('p',`${t('Requires','Exige')} · ${requirements}`));
+      possibility.append(make('p',asset.resolved === null
+        ? t('Current rights, evidence or dependencies block this capability.','Les droits, preuves ou dépendances bloquent cette capacité.')
+        : `${t('Available with verified dependencies','Disponible avec dépendances vérifiées')} · ${asset.resolved.length}`));
+      next.append(possibility);
+    }
+    const phases = {open:t('Open','Ouvert'),submitted:t('Submitted','Soumis'),approved:t('Approved','Approuvé'),
+      rejected:t('Rejected','Rejeté'),disputed:t('Disputed','Contesté'),accepted:t('Accepted','Accepté'),
+      settled:t('Settled','Réglé'),refunded:t('Refunded','Remboursé')};
+    for (const job of value.services) {
+      const item = make('li');
+      item.append(make('strong',job.id),make('p',`${t('Contract','Contrat')} ${job.contract} · ${phases[job.phase] ?? job.phase}`),
+        make('p',`${t('Certified operations','Opérations certifiées')} · ${job.used}`));
+      if (job.operation_ready && transport.meterAvailable()) {
+        item.append(action(t('Review metered operation in wallet','Examiner l’opération facturée dans le portefeuille'),
+          ()=>transport.meter(job.id)));
+      }
+      enterprises.append(item);
+    }
+    const labels = {earned:t('Received','Reçu'),paid:t('Paid','Versé'),refunded:t('Refunded','Remboursé'),
+      escrowed:t('Held in escrow','Sous séquestre')};
+    for (const [name,label] of Object.entries(labels)) {
+      returns.append(make('li',`${label} · ${value.page_test_units[name]} ${t('test units on this page','unités d’essai sur cette page')}`));
+    }
+    if (!value.assets.length) assets.append(make('li',t('No enrolled assets on this page.','Aucun actif inscrit sur cette page.')));
+    if (!value.services.length) enterprises.append(make('li',t('No certified service periods on this page.','Aucune période de service certifiée sur cette page.')));
+    if (value.next_after !== null) portfolio.append(action(t('Next page','Page suivante'),()=>openPortfolio(value.next_after)));
+    if (value.page_after !== '0') portfolio.append(action(t('First page','Première page'),()=>openPortfolio('0')));
+    portfolio.hidden = false;
+    status.textContent = t('Certified portfolio loaded.','Portefeuille certifié chargé.');
+  }
+  async function openPortfolio(after) {
+    const epoch = ++generation;
+    const value = await transport.portfolio(after);
+    if (active() && epoch === generation) renderPortfolio(value);
+  }
+  portfolioButton.addEventListener('click',async()=>{
+    if (!active() || waiting) return;
+    waiting = true; refresh();
+    try { await openPortfolio('0'); }
+    catch { if (active()) status.textContent = t('The paired verifier could not load your portfolio.',
+      'Le vérificateur jumelé n’a pas pu charger votre portefeuille.'); }
+    finally { waiting = false; refresh(); }
+  });
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     if (!active() || waiting) return;
