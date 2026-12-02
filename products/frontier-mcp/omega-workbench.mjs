@@ -40,13 +40,16 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
     const lane = enrolled.get(subject);
     if (!lane) throw Error('No protected Ω Asset binding');
     const graph = request === 'discover';
-    if (graph ? !name.test(capability) : !lane.contracts.has(contract)) throw Error('Outside the member asset scope');
+    const metered = request === 'meter';
+    if (graph || metered ? typeof capability !== 'string' || !name.test(capability) : !lane.contracts.has(contract)) throw Error('Outside the member asset scope');
     let input;
     if (graph) {
       // Preserve every exact integer in the enrolled catalogue as JSON text.
       const catalogue = (await read(lane.catalogue)).trim();
       if (!(catalogue.startsWith('[') && catalogue.endsWith(']'))) throw Error('Expected an enrolled catalogue');
       input = `{"catalogue":${catalogue},"goal":${JSON.stringify(capability)},"account":${JSON.stringify(lane.account)}}`;
+    } else if (metered) {
+      input = `{"job":${JSON.stringify(capability)},"action":"operate","actor":${JSON.stringify(lane.account)},"capability":1,"contracts":[${[...lane.contracts].join(',')}]}`;
     } else {
       input = `{"contract":${contract},"action":"operate","actor":${JSON.stringify(lane.account)},"parameters":{"capability":1}}`;
     }
@@ -54,7 +57,7 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
     try {
       const path = join(scratch, 'request.json');
       await writeFile(path, input, {flag:'wx', mode:0o600});
-      const args = [graph?'discover':'prepare','--history',paths.history,'--pins',paths.pins,'--input',path];
+      const args = [graph?'discover':metered?'prepare-usage':'prepare','--history',paths.history,'--pins',paths.pins,'--input',path];
       if (graph) args.push('--artifacts',paths.artifacts);
       const response = await run(paths.executable, args, {cwd:scratch, timeout:30000, maxBuffer:limit,
         env:{PATH:process.env.PATH ?? '', LANG:'C'}, encoding:'utf8'});
@@ -64,5 +67,6 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
     } finally { await rm(scratch, {force:true, recursive:true}); }
   }
 
-  return {discover:(subject,goal)=>invoke(subject,'discover',null,goal), operate:(subject,contract)=>invoke(subject,'operate',contract)};
+  return {discover:(subject,goal)=>invoke(subject,'discover',null,goal), operate:(subject,contract)=>invoke(subject,'operate',contract),
+    meter:(subject,job)=>invoke(subject,'meter',null,job)};
 }

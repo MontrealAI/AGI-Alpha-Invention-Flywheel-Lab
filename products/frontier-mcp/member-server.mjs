@@ -107,6 +107,10 @@ function memberBriefServer(delta, nextUnsigned, omega, access) {
       title:'Request Ω Asset operating consent', description:'Return one unsigned request for explicit review in SOVEREIGN Wallet.', annotations,
       inputSchema:z.strictObject({contract:z.string().regex(/^[1-9][0-9]{0,18}$/)}),
     }, ({contract}) => scoped(subject=>omega.operate(subject,contract)));
+    if (typeof omega.meter === 'function') server.registerTool('prepare_member_metered_operation', {
+      title:'Request metered operating consent', description:'Return an unsigned operation bound to one funded native Job.', annotations,
+      inputSchema:z.strictObject({job:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/)}),
+    }, ({job}) => scoped(subject=>omega.meter(subject,job)));
   }
   return server;
 }

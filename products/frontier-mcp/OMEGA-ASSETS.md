@@ -17,3 +17,11 @@ The issuer and authorized signed member session must be supplied by the deployer
 Dans **Portefeuille Ω**, ouvrez **Mon univers productif** après avoir jumelé le compagnon HARNESS. Saisissez le nom d’une capacité pour voir les actifs vérifiés et ce qui bloque les autres possibilités. Une proposition d’utilisation admissible est déposée dans la boîte locale choisie. Relisez-la et signez-la séparément dans le portefeuille SOVEREIGN.
 
 Pour le service membre protégé, inscrivez le sujet exact de l’utilisateur, son compte natif, son catalogue et les contrats autorisés. Le jeton OAuth doit correspondre à la ressource et à l’émetteur approuvés. Le portefeuille et le compagnon conservent des autorisations distinctes.
+
+## Metered service handoff
+
+The 1.7.0 companion adds metered service records to the existing scoped asset search. The member can inspect certified usage, escrow, payments and refunds and request one unsigned operation for an eligible Job. The operator selects account, archive and allowed contracts in the enrolled configuration. The native CLI rechecks the Job's worker, metered scope and contract. The wallet separately reviews and signs. The protected MCP tool `prepare_member_metered_operation` uses the same authenticated member and operator-enrolled contract scope.
+
+## Services facturés à l'usage
+
+Le compagnon 1.7.0 affiche les mandats, les opérations, le séquestre, les paiements et les remboursements certifiés. Le membre peut transmettre une opération non signée au portefeuille pour un mandat admissible. Le compte, l’historique et les contrats relèvent de la configuration approuvée. La signature reste dans le portefeuille et exige sa propre décision.

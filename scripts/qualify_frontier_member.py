@@ -491,6 +491,7 @@ from bridge.mission_contracts import describe
 from bridge.mission_tools import EVALUATOR_SHA256
 from bridge.native_intelligence import NativeIntelligenceService
 from bridge.omega_assets import OmegaAssets
+from bridge.pages_missions import OMEGA
 from bridge.paired_missions import PairedMissionService
 from bridge.server import HarnessServer
 from bridge.universal_missions import UniversalMissionService
@@ -504,7 +505,7 @@ print(json.dumps({'local': runtime.local_only, 'registered': len(describe()), 'v
                   'sql_evaluator': EVALUATOR_SHA256, 'bridge': HarnessServer.__name__, 'service': UniversalMissionService.__name__,
                   'native_setup': callable(NativeIntelligenceService.verify), 'paired_setup': callable(PairedMissionService),
                   'profiles': IntelligenceProfiles.__name__, 'evidence': callable(assess_claims),
-                  'omega_bridge': callable(OmegaAssets.call)}))
+                  'omega_bridge': callable(OmegaAssets.call) and 'omega-meter-operate' in OMEGA}))
 '''
     result, elapsed = call(runtime, sys.executable, '-I', '-S', '-c', script)
     require(result['local'] and result['registered'] >= 2 and result['value'] == 14 and result['evidence']

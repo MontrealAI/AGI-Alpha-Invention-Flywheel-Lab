@@ -31,3 +31,17 @@ test('omega operator paths, member subjects and exact native integers remain sco
   assert.equal(offered.document,looked.document);
   assert.equal(calls,2);
 });
+
+test('a metered request delivers only the enrolled native contract scope as exact integers',async()=>{
+  const calls=[];
+  const workbench=createOmegaWorkbench(fixed,{run:async (_program,args)=>{
+    const text=await readFile(args[args.indexOf('--input')+1],'utf8');
+    calls.push([args[0],text]);
+    return {stdout:'{"authority":"unsigned-only"}\n'};
+  }});
+  await assert.rejects(workbench.meter('eip155:1:0x'+'cd'.repeat(20),'job-1'));
+  await assert.rejects(workbench.meter(member,'../job-1'));
+  const result=await workbench.meter(member,'job-1');
+  assert.deepEqual(calls,[['prepare-usage','{"job":"job-1","action":"operate","actor":"member","capability":1,"contracts":[9007199254740993]}']]);
+  assert.equal(result.document,'{"authority":"unsigned-only"}');
+});

@@ -31,9 +31,10 @@ class OmegaAssets:
     def call(self, operation, body, *, remaining):
         config = self.config
         discovery = operation == "omega-discover"
-        selector = "capability" if discovery else "contract"
+        metered = operation == "omega-meter-operate"
+        selector = "capability" if discovery else "job" if metered else "contract"
         key = body.get(selector) if type(body) is dict and set(body) == {selector} else None
-        permitted = type(key) is str and (NAME.fullmatch(key) if discovery else key in config["contracts"])
+        permitted = type(key) is str and (NAME.fullmatch(key) if discovery or metered else key in config["contracts"])
         if not permitted:
             raise BridgeError("OMEGA_SCOPE", "This productive action is outside the local consent.", 403)
         actor = config["account"]
@@ -44,12 +45,15 @@ class OmegaAssets:
                 raise ValueError("the operator-enrolled catalogue exceeds the local bound")
             catalogue = json.loads(raw)
             data = {"catalogue": catalogue, "goal": key, "account": actor}
+        elif metered:
+            data = {"actor": actor, "action": "operate", "job": key, "capability": 1,
+                    "contracts": sorted(int(contract) for contract in config["contracts"])}
         else:
             data = {"actor": actor, "action": "operate", "contract": int(key), "parameters": {"capability": 1}}
         with TemporaryDirectory(prefix="frontier-omega-") as scratch, TemporaryFile() as output:
             request = Path(scratch) / "request.json"
             request.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
-            command = [config["executable"], "discover" if discovery else "prepare", "--history", config["history"],
+            command = [config["executable"], "discover" if discovery else "prepare-usage" if metered else "prepare", "--history", config["history"],
                        "--pins", config["pins"], "--input", str(request)]
             command += ["--artifacts", config["artifacts"]] if discovery else ["--inbox", config["inbox"]]
             try:
@@ -68,5 +72,7 @@ class OmegaAssets:
         for record in value["operating_dependencies"]:
             record["contract"] = str(record["contract"])
             record["wallet_action"] = record["contract"] in config["contracts"]
+        for job in value.get("service_jobs", ()):
+            job["wallet_action"] = job["operation_ready"] is True and job["contract"] in config["contracts"]
         value["height"] = str(value["height"])
         return value

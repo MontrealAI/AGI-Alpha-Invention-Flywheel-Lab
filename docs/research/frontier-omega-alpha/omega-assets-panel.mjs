@@ -26,10 +26,21 @@ export function setupOmegaAssets(member, language, transport) {
   find.type = 'submit'; form.append(label,field,find);
   const status = make('p',null,'entry-status'); status.setAttribute('role','status');
   const list = make('ul',null,'economic-return');
-  panel.append(title,note,form,status,list); workspace.prepend(panel);
+  const ownedSection = make('section');
+  const owned = make('ul',null,'economic-return');
+  ownedSection.append(make('h4',t('My Ω Assets and rights','Mes actifs Ω et mes droits')),owned);
+  const serviceSection = make('section');
+  const services = make('ul',null,'economic-return');
+  serviceSection.append(make('h4',t('My service periods','Mes périodes de service')),services);
+  ownedSection.hidden = serviceSection.hidden = true;
+  panel.append(title,note,form,status,list,ownedSection,serviceSection); workspace.prepend(panel);
   let generation = 0, waiting = false, leaseTimer;
   const active = () => !member.hidden && transport.available();
-  function clear() { generation++; waiting = false; list.replaceChildren(); status.textContent = ''; }
+  function clear() {
+    generation++; waiting = false; status.textContent = '';
+    for (const current of [list,owned,services]) current.replaceChildren();
+    ownedSection.hidden = serviceSection.hidden = true;
+  }
   function refresh() {
     clearTimeout(leaseTimer);
     form.hidden = !active(); note.hidden = active();
@@ -79,6 +90,43 @@ export function setupOmegaAssets(member, language, transport) {
       if(record.dependencies.length) item.append(make('p',`${t('Unavailable dependencies','Dépendances indisponibles')} · ${record.dependencies.length}`));
       list.append(item);
     }
+    owned.replaceChildren();
+    services.replaceChildren();
+    for (const record of graph.asset_records ?? []) {
+      const item=make('li');
+      item.append(make('strong',`${t('Contract','Contrat')} ${record.contract}`),make('p',record.identity));
+      if (record.owner) item.append(make('p',t('You own this record.','Ce registre vous appartient.')));
+      item.append(make('p',record.operating_right?t('Operating right verified.','Droit d’exploitation vérifié.'):
+        t('Current operating right unavailable.','Droit d’exploitation actuellement indisponible.')));
+      if (record.rights.length) item.append(make('p',record.rights.map(right=>({operate:t('Operate','Exploiter'),modify:t('Modify','Modifier'),
+        reproduce:t('Reproduce','Reproduire'),distribute:t('Distribute','Distribuer')})[right]).filter(Boolean).join(', ')));
+      owned.append(item);
+    }
+    for (const job of graph.service_jobs ?? []) {
+      const item=make('li');
+      item.append(make('strong',job.id),make('p',`${t('Certified operations','Opérations certifiées')} · ${job.used}`),
+        make('p',`${t('Escrow, paid, refunded (test units)','Sous séquestre, payé, remboursé (unités d’essai)')} · ${job.escrow} / ${job.paid} / ${job.refunded}`));
+      if (job.wallet_action === true && transport.meterAvailable()) {
+        const button=make('button',t('Review metered operation in wallet','Examiner l’opération facturée dans le portefeuille'),'entry-button');
+        button.type='button';
+        button.addEventListener('click',async()=>{
+          if(!active() || button.disabled)return;
+          const epoch=generation;button.disabled=true;
+          try {
+            await transport.meter(job.id);
+            if(active()&&epoch===generation)status.textContent=t('Unsigned metered operation delivered to Companion proposals.',
+              'Opération facturée non signée déposée dans les propositions du compagnon.');
+          }catch{
+            if(active()&&epoch===generation)status.textContent=t('The certified period or paired scope refused the request.',
+              'La période certifiée ou la portée du jumelage a refusé cette demande.');
+          }finally{button.disabled=false;}
+        });
+        item.append(button);
+      }
+      services.append(item);
+    }
+    ownedSection.hidden = !owned.childElementCount;
+    serviceSection.hidden = !services.childElementCount;
     status.textContent=graph.unobserved_goal?t('No enrolled asset provides this capability.','Aucun actif inscrit ne fournit cette capacité.'):
       `${t('Verified height','Hauteur vérifiée')} ${graph.height} · ${graph.candidate_assets.length} ${t('usable assets','actifs utilisables')}`;
   }

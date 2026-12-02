@@ -292,6 +292,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
   const available = () => !member.hidden;
   let session, sessionExpiry, commandScope, view, pending, busyEpoch, serial = 0, timer;
   let omegaScope;
+  let omegaUsageScope;
   let queuedAmbition, ready = false, setupBusy = false;
   let selectedRoute, localSelection, nativeSetup, previousRun, viewMissionKey;
   let pairingRequest;
@@ -377,6 +378,8 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
     deadline:()=>sessionExpiry,
     discover:capability=>request('omega-discover',{capability}),
     operate:contract=>request('omega-operate',{contract}),
+    meterAvailable:()=>Boolean(session && omegaUsageScope === session),
+    meter:job=>request('omega-meter-operate',{job}),
   });
 
   function errorMessage(error) {
@@ -1011,6 +1014,7 @@ export function setupExecution(member, language, {onOpen, currentAmbition, curre
       sessionExpiry = Date.parse(result.expires_at);
       commandScope = result.command_scope;
       omegaScope = result.omega_assets === true ? session : undefined;
+      omegaUsageScope = result.omega_usage === true ? session : undefined;
       refreshOmega();
       node('intelligence-select-form').hidden = true;
       const end = Number.isFinite(sessionExpiry)

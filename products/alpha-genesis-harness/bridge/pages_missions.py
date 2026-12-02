@@ -18,7 +18,7 @@ from .workflows import RUN, digest, encoded
 PREFIX = "/api/frontier-missions/"
 PAGES_ORIGIN = "https://montrealai.github.io"
 INTELLIGENCE = frozenset({"intelligence-status", "intelligence-discover", "intelligence-connect", "intelligence-reconnect"})
-OMEGA = frozenset({"omega-discover", "omega-operate"})
+OMEGA = frozenset({"omega-discover", "omega-operate", "omega-meter-operate"})
 PREPARE = "prepare-intelligence"
 SETUP_STATUS = "mission-intelligence-status"
 OPERATIONS = INTELLIGENCE | OMEGA | {"pair", "submit", "get", "list", "pause", "resume", "cancel", "export", "disconnect", "release",
@@ -457,7 +457,7 @@ class PagesMissions:
                 self._rotate_code()
                 return {"session": token, "command_scope": self._command_scope,
                         "expires_at": self.expires.isoformat(), "scope": self._scope(),
-                        **({"omega_assets": True} if self.omega is not None else {}),
+                        **({"omega_assets": True, "omega_usage": True} if self.omega is not None else {}),
                         "intelligence": self.intelligence.status() if self.intelligence is not None else None}
             self._verify(session, self._session, "MISSION_SESSION")
             if operation == "release":
