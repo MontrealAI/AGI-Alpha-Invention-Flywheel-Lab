@@ -93,3 +93,15 @@ In independent commissioning, repeat with the actually deployed issuer and resou
 **Mon univers productif** s’ouvre après l’accès vérifié. Choisissez une possibilité, démarrez une mission ou jumelez votre intelligence. Le portefeuille vérifie le compte, les droits et la racine d’état lors de chaque proposition. Les rôles autorisés peuvent examiner ou contester une période de service. La signature relève du portefeuille.
 
 L’administrateur inscrit un client OAuth public auprès de l’émetteur approuvé. Exécutez `python -m bridge.member_enroll --config /chemin/prive/member-oauth.json` et confirmez l’accès dans le navigateur. Le compagnon vérifie le compte et la chaîne avant de déposer le jeton de courte durée dans le dossier privé. Renouvelez l’autorisation après expiration.
+
+### Verify a member's certified asset during commissioning
+
+On the reviewing workstation, supply an independently installed SOVEREIGN verifier, the verified genesis and seals, and independently obtained chain, tip, height and state-root pins. Use the account-aware verifier shipped with this release. Append the following to the protected commissioning command above.
+
+```sh
+--verify-asset "$ENROLLED_CONTRACT" "$ABSOLUTE_ASSET_CLI" "$ABSOLUTE_HISTORY" "$ABSOLUTE_PINS"
+```
+
+The command retrieves the member’s actual portable proof, replays the native account binding, and compares the requested contract, implementation, rights commitment, ownership, licence and qualification with the server’s portfolio. It can select an enrolled contract beyond the first page. The bearer stays with the protected client. The local verifier receives public proof material. A connectivity-only check reports `certified_asset: null`. The read-only result establishes the selected asset at those exact pins. The remaining portfolio, external rights and independent member operation have separate acceptance criteria.
+
+Sur le poste de vérification, utilisez l’exécutable SOVEREIGN installé séparément, l’historique certifié et des empreintes obtenues auprès du témoin. Ajoutez les quatre arguments ci-dessus à la commande de mise en service avec le sujet et la chaîne attendus. Le vérificateur relit la preuve du contrat choisi et contrôle les droits du compte à la hauteur certifiée. Le jeton d’accès reste dans le client protégé. Une réponse sans preuve d’actif indique `certified_asset: null`.
