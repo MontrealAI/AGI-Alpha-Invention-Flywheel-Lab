@@ -54,6 +54,20 @@ async function exerciseMemberResource(enableHandoff = false, enableOmega = false
     return '{"amount":9007199254740993}';
   } : undefined;
   const omega = enableOmega ? {
+    purchase:async (subject, contract, quote)=>{
+      assert.equal(subject,`eip155:1:${wallet}`);
+      assert.equal(contract,'9007199254740993');
+      assert.equal(quote,'1'.repeat(96)+':'+'2'.repeat(96));
+      return {schema:'frontier.native-job-handoff.v1',document:'{"authority":"unsigned-only"}'};
+    },
+    manage:async (subject, job, action, root, decision)=>{
+      assert.equal(subject,`eip155:1:${wallet}`);
+      assert.equal(job,'enrolled-service');
+      assert.equal(action,'review');
+      assert.equal(root,'1'.repeat(96)+':'+'2'.repeat(96));
+      assert.deepEqual(decision,{verdict:root,approve:false});
+      return {schema:'frontier.native-job-handoff.v1',document:'{"authority":"unsigned-only"}'};
+    },
     binding:async subject => subject === `eip155:1:${wallet}`
       ? {account:'native-member',chain:'1'.repeat(96)+':'+'2'.repeat(96)} : undefined,
     discover:async (subject, capability)=>{
@@ -98,7 +112,7 @@ async function exerciseMemberResource(enableHandoff = false, enableOmega = false
     client = new Client({name:'member-test',version:'1.0.0'});
     await client.connect(transport);
     const expected = enableHandoff ? ['get_member_brief','get_native_job_handoff'] : ['get_member_brief'];
-    if (enableOmega) expected.push('get_member_omega_assets','prepare_member_omega_operation');
+    if (enableOmega) expected.push('get_member_omega_assets','prepare_member_omega_operation','prepare_member_omega_licence','prepare_member_service_action');
     assert.deepEqual((await client.listTools()).tools.map(tool=>tool.name),expected);
     const result = await client.callTool({name:'get_member_brief',arguments:{lang:'fr'}});
     assert.equal(result.structuredContent.changes.lang,'fr');
@@ -121,6 +135,12 @@ async function exerciseMemberResource(enableHandoff = false, enableOmega = false
       assert.equal(found.structuredContent.document,'{"height":18}');
       const operation = await client.callTool({name:'prepare_member_omega_operation',arguments:{contract:'7'}});
       assert.equal(operation.structuredContent.schema,'frontier.native-job-handoff.v1');
+      const root='1'.repeat(96)+':'+'2'.repeat(96);
+      const bought=await client.callTool({name:'prepare_member_omega_licence',arguments:{contract:'9007199254740993',quote:root}});
+      assert.equal(bought.structuredContent.document,'{"authority":"unsigned-only"}');
+      const service=await client.callTool({name:'prepare_member_service_action',arguments:{
+        job:'enrolled-service',action:'review',root,decision:{verdict:root,approve:false}}});
+      assert.equal(service.structuredContent.document,'{"authority":"unsigned-only"}');
       const declined = await client.callTool({name:'prepare_member_omega_operation',arguments:{contract:'8'}});
       assert.equal(declined.isError,true);
     }

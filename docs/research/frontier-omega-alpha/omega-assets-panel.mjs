@@ -246,11 +246,29 @@ export function setupOmegaAssets(member, language, transport) {
           distribute:t('Distribute','Distribuer')};
         grant.append(make('p',`${asset.licence.rights.map(right=>terms[right]).join(', ')} · ${t('expires at height','expire à la hauteur')} ${asset.licence.expires}`));
       }
-      if (asset.quote) grant.append(make('p',`${asset.quote.amount} ${financial
-        ? t('native base units · offer ends at height','unités natives de base · offre jusqu’à la hauteur')
-        : t('test units · offer ends at height','unités d’essai · offre jusqu’à la hauteur')} ${asset.quote.deadline}`),
-        action(t('Review this licence in wallet','Examiner cette licence dans le portefeuille'),
-          ()=>transport.acquire(asset.contract,asset.quote.commitment)));
+      if (asset.quote) {
+        const offer = asset.quote;
+        const application = Object.hasOwn(offer,'payment_contract') || Object.hasOwn(offer,'payment_lot');
+        const exact = value => typeof value === 'string' && /^(0|[1-9][0-9]{0,18})$/.test(value);
+        const valid = exact(offer.amount) && exact(offer.deadline) && typeof offer.commitment === 'string'
+          && /^[a-f0-9]{96}:[a-f0-9]{96}$/.test(offer.commitment)
+          && (!application || (exact(offer.payment_contract) && offer.payment_contract !== '0' && exact(offer.payment_lot)));
+        if (valid) {
+          const unit = application
+            ? t(`application units (contract ${offer.payment_contract}, lot ${offer.payment_lot})`,
+                `unités applicatives (contrat ${offer.payment_contract}, lot ${offer.payment_lot})`)
+            : financial ? t('native base units','unités natives de base') : t('native test units','unités natives d’essai');
+          grant.append(make('p',`${t('Licence price','Prix de la licence')} · ${offer.amount} ${unit}`),
+            make('p',`${t('Offer ends at height','Offre jusqu’à la hauteur')} ${offer.deadline}`),
+            make('p',t('The wallet shows the separate native network fee before signing.',
+              'Le portefeuille affiche les frais réseau en unités natives avant la signature.')),
+            action(t('Review this licence in wallet','Examiner cette licence dans le portefeuille'),
+              ()=>transport.acquire(asset.contract,offer.commitment)));
+        } else {
+          grant.append(make('p',t('The payment terms could not be verified. Refresh the certified portfolio.',
+            'Les modalités de paiement n’ont pu être vérifiées. Actualisez le portefeuille certifié.')));
+        }
+      }
       rights.append(grant);
       const possibility = make('li');
       possibility.append(make('strong',asset.type),make('p',asset.capabilities.join(', ')));

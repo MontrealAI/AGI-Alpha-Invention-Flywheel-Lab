@@ -105,3 +105,24 @@ On the reviewing workstation, supply an independently installed SOVEREIGN verifi
 The command retrieves the member’s actual portable proof, replays the native account binding, and compares the requested contract, implementation, rights commitment, ownership, licence and qualification with the server’s portfolio. It can select an enrolled contract beyond the first page. The bearer stays with the protected client. The local verifier receives public proof material. A connectivity-only check reports `certified_asset: null`. The read-only result establishes the selected asset at those exact pins. The remaining portfolio, external rights and independent member operation have separate acceptance criteria.
 
 Sur le poste de vérification, utilisez l’exécutable SOVEREIGN installé séparément, l’historique certifié et des empreintes obtenues auprès du témoin. Ajoutez les quatre arguments ci-dessus à la commande de mise en service avec le sujet et la chaîne attendus. Le vérificateur relit la preuve du contrat choisi et contrôle les droits du compte à la hauteur certifiée. Le jeton d’accès reste dans le client protégé. Une réponse sans preuve d’actif indique `certified_asset: null`.
+
+### Review licences and service payments with a connected model
+
+A paired local member or an authorized external client of the protected member MCP can read a certified portfolio. Read the contract, rights, amount, denomination, expiry and quote commitment. For an application-token price, the asset is identified by its native chain, contract and lot. The wallet shows the native network fee separately. No exchange rate is used.
+
+On the protected MCP, submit the contract ID as a decimal string and the reviewed quote commitment to `prepare_member_omega_licence`. For a funded service, use `prepare_member_service_action` with the Job ID, an action offered to this account, and the exact portfolio state root. Review requires the verdict commitment and an explicit boolean decision. A dispute requires a challenge commitment. Pass the root from discovery to `prepare_member_omega_operation` or `prepare_member_metered_operation` to reject a changed head. An unavailable quote or stale root requires a fresh portfolio and review. Preserve the returned `document` as exact JSON text for wallet review. Only the separately authorized wallet can sign.
+
+### Relire une licence ou un règlement avec une IA connectée
+
+Un membre jumelé ou un client externe autorisé peut consulter son portefeuille certifié. Vérifiez le contrat, les droits, le montant, l’actif de paiement et l’échéance. Un jeton applicatif est identifié par la chaîne native, le contrat et le lot. Les frais réseau sont affichés séparément dans le portefeuille, en unités natives.
+
+Transmettez le numéro de contrat sous forme de chaîne décimale et l’empreinte de l’offre à `prepare_member_omega_licence`. Pour une prestation financée, transmettez le mandat, l’action autorisée et la racine d’état du portefeuille à `prepare_member_service_action`. Un examen demande l’empreinte du verdict et une décision explicite. Une contestation demande l’empreinte du motif. Transmettez également la racine d’état pour préparer une utilisation simple ou facturée. Si l’offre ou la racine a changé, actualisez le portefeuille et relisez les conditions. Conservez le texte JSON exact de la proposition pour la signature distincte dans le portefeuille.
+
+For private qualification, replay the signed 24-block usage campaign and the nine-block fungible-lot commerce campaign. Use independently installed native software matching each archive. For the second command, the native version must support fungible-lot licence settlement.
+
+```sh
+node replay-certified-service.mjs usage "$USAGE_HISTORY" "$NATIVE_VERIFIER" "$USAGE_PINS"
+node replay-certified-service.mjs lot "$LOT_HISTORY" "$LOT_VERIFIER" "$LOT_PINS"
+```
+
+Each replay compares unsigned wallet handoffs to the corresponding certified transactions and checks terminal settlement proofs. The controlled member binding uses no member credentials. Independent protected member commissioning still requires the deployed issuer, eligible member, paired companion and wallet.

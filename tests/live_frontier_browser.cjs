@@ -4446,9 +4446,57 @@ async function intelligenceConnectionJourney(browser,language,width){
   }finally{await page.close();}
 }
 
+async function licenceDenominations(browser, language) {
+  const en=language==='en';
+  const exactQuote='1'.repeat(96)+':'+'2'.repeat(96);
+  for (const denomination of ['native','lot','incomplete']) {
+    const page=await browser.newPage({viewport:dimensions(390)});
+    try {
+      const fixture=new URL('__licence-portfolio-fixture.html',base).href;
+      await page.route(fixture,route=>route.fulfill({contentType:'text/html',
+        body:'<!doctype html><main><section id="economic-workspace"></section></main>'}));
+      await page.goto(fixture);
+      await page.evaluate(async ({language,denomination,exactQuote})=>{
+        const {setupOmegaAssets}=await import('./omega-assets-panel.mjs');
+        const quote={amount:'9007199254740993',commitment:exactQuote,deadline:'130'};
+        if (denomination!=='native') quote.payment_contract='23';
+        if (denomination==='lot') quote.payment_lot='9007199254740994';
+        const asset={contract:'7',type:'verifier',version:'1',identity:'fixture',implementation:'fixture',
+          capabilities:['verify'],requirements:[],resolved:[],quote};
+        const portfolio={schema:'sovereign.omega-portfolio.v1',assets:[asset],services:[],height:'42',
+          account:'fixture',page_test_units:{earned:'0',paid:'0',refunded:'0',escrowed:'0'},next_after:null,page_after:'0'};
+        window.licenceRequests=[];
+        setupOmegaAssets(document.querySelector('main'),language,{available:()=>true,portfolioAvailable:()=>true,
+          deadline:()=>Date.now()+60_000, portfolio:async()=>portfolio,acquire:async(...request)=>{
+            window.licenceRequests.push(request); return {inbox:'fixture'};
+          }});
+      },{language,denomination,exactQuote});
+      await page.getByRole('button',{name:en?'Open my certified portfolio':'Ouvrir mon portefeuille certifié'}).click();
+      const review=page.getByRole('button',{name:en?'Review this licence in wallet':'Examiner cette licence dans le portefeuille'});
+      if (denomination==='incomplete') {
+        await page.getByText(en?/payment terms could not be verified/:/modalités de paiement n’ont pu/).waitFor();
+        assert.equal(await review.count(),0);
+      } else {
+        const units=denomination==='native' ? (en?'native test units':'unités natives d’essai')
+          : (en?'application units (contract 23, lot 9007199254740994)':'unités applicatives (contrat 23, lot 9007199254740994)');
+        await page.getByText('9007199254740993 '+units,{exact:false}).waitFor();
+        await page.getByText(en?/separate native network fee/:/frais réseau en unités natives/).waitFor();
+        await review.click();
+        assert.deepEqual(await page.evaluate(()=>window.licenceRequests),[['7',exactQuote]]);
+      }
+      checks.push({kind:'licence-denomination',language,denomination,viewport:390,scope:'controlled portfolio and companion'});
+    } finally {await page.close();}
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.FRONTIER_CHROME ?? '/usr/bin/google-chrome' });
   try {
+    if (process.argv.includes('--licence-only')) {
+      for (const language of ['en','fr']) await licenceDenominations(browser,language);
+      process.stdout.write(JSON.stringify(checks,null,2)+'\n');
+      return;
+    }
     if (process.argv.includes('--source-discovery-only')) {
       for (const language of ['en','fr']) for (const width of [1440,390]) await sourceDiscoveryJourney(browser,language,width);
     } else if (process.argv.includes('--discovery-cycle-only')) {
@@ -4467,6 +4515,7 @@ async function intelligenceConnectionJourney(browser,language,width){
       await terminalSourceRecovery(browser);
       await futureEconomySourceVersion(browser);
     } else for (const language of ['en', 'fr']) {
+      await licenceDenominations(browser,language);
       for (const width of [1440,390]) {
         await publicAtlas(browser, language, width);
         await memberIntentJourney(browser, language, width);

@@ -99,14 +99,17 @@ function memberBriefServer(delta, nextUnsigned, omega, access) {
       }
       return {isError:true,content:[{type:'text',text:'This Ω Asset request is unavailable for the authenticated member.'}]};
     }
+    const stateCommitment = z.string().regex(/^[a-f0-9]{96}:[a-f0-9]{96}$/);
+    const contractId = z.string().regex(/^[1-9][0-9]{0,18}$/);
+    const jobId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/);
     server.registerTool('get_member_omega_assets', {
       title:'Discover authorized productive assets', description:'Resolve capabilities, rights and evidence at the certified head.', annotations,
       inputSchema:z.strictObject({capability:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/)}),
     }, ({capability}) => scoped(subject=>omega.discover(subject,capability)));
     server.registerTool('prepare_member_omega_operation', {
       title:'Request Ω Asset operating consent', description:'Return one unsigned request for explicit review in SOVEREIGN Wallet.', annotations,
-      inputSchema:z.strictObject({contract:z.string().regex(/^[1-9][0-9]{0,18}$/)}),
-    }, ({contract}) => scoped(subject=>omega.operate(subject,contract)));
+      inputSchema:z.strictObject({contract:contractId,root:stateCommitment.optional()}),
+    }, ({contract,root}) => scoped(subject=>omega.operate(subject,contract,root)));
     if (typeof omega.portfolio === 'function') server.registerTool('get_member_omega_portfolio', {
       title:'Read certified productive portfolio', description:'Read one enrolled page of assets, rights and native service records.', annotations,
       inputSchema:z.strictObject({after:z.string().regex(/^(0|[1-9][0-9]{0,18})$/).default('0'),
@@ -122,8 +125,19 @@ function memberBriefServer(delta, nextUnsigned, omega, access) {
     }, ({contract}) => scoped(subject=>omega.proof(subject,contract)));
     if (typeof omega.meter === 'function') server.registerTool('prepare_member_metered_operation', {
       title:'Request metered operating consent', description:'Return an unsigned operation bound to one funded native Job.', annotations,
-      inputSchema:z.strictObject({job:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/)}),
-    }, ({job}) => scoped(subject=>omega.meter(subject,job)));
+      inputSchema:z.strictObject({job:jobId,root:stateCommitment.optional()}),
+    }, ({job,root}) => scoped(subject=>omega.meter(subject,job,root)));
+    if (typeof omega.purchase === 'function') server.registerTool('prepare_member_omega_licence', {
+      title:'Prepare a quoted Ω Asset licence', description:'Use the exact offer commitment from the member portfolio to prepare an unsigned licence purchase for wallet review.', annotations,
+      inputSchema:z.strictObject({contract:contractId,quote:stateCommitment}),
+    }, ({contract,quote}) => scoped(subject=>omega.purchase(subject,contract,quote)));
+    if (typeof omega.manage === 'function') server.registerTool('prepare_member_service_action', {
+      title:'Prepare a funded service action', description:'Prepare an unsigned action offered by the certified service period. Review and dispute require evidence commitments. The wallet reviews amounts and signs.', annotations,
+      inputSchema:z.strictObject({job:jobId,root:stateCommitment,
+        action:z.enum(['submit','review','dispute','accept','settle','cancel','refund']),
+        decision:z.union([z.strictObject({verdict:stateCommitment,approve:z.boolean()}),
+          z.strictObject({challenge:stateCommitment})]).optional()}),
+    }, ({job,action,root,decision}) => scoped(subject=>omega.manage(subject,job,action,root,decision)));
   }
   return server;
 }

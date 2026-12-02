@@ -38,40 +38,61 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
     enrolled.set(lane.subject, {account:lane.account, catalogue:lane.catalogue, contracts:new Set(lane.contracts)});
   }
 
-  async function invoke(subject, request, contract, capability, page) {
+  async function invoke(subject, request, {contract, capability, page, quote, root, action, decision} = {}) {
     const lane = enrolled.get(subject);
     if (!lane) throw Error('No protected Ω Asset binding');
     const graph = request === 'discover';
     const metered = request === 'meter';
+    const manage = request === 'manage';
+    const purchase = request === 'purchase';
     const portfolio = request === 'portfolio';
     const proof = request === 'proof';
     const permitted = portfolio ? typeof contract === 'string' && cursor.test(contract)
-      : graph || metered ? typeof capability === 'string' && name.test(capability)
+      : graph || metered || manage ? typeof capability === 'string' && name.test(capability)
       : lane.contracts.has(contract);
     if (!permitted) throw Error('Outside the member asset scope');
     if (portfolio && contract !== '0' && page === undefined) throw Error('A continued portfolio needs an exact cursor');
     if (page !== undefined && (!page || !commitment.test(page.root) || !commitment.test(page.catalogue)
         || typeof page.service_after !== 'string' || page.service_after && !name.test(page.service_after))) throw Error('Invalid portfolio cursor');
+    if (purchase && (typeof quote !== 'string' || !commitment.test(quote))) throw Error('Invalid licence quote');
+    if ((root !== undefined || manage) && (typeof root !== 'string' || !commitment.test(root))) throw Error('Invalid certified root');
     let input;
-    if (graph || portfolio || proof) {
-      // Preserve every exact integer in the enrolled catalogue as JSON text.
+    const scope = `"contracts":[${[...lane.contracts].join(',')}]`;
+    const rootField = root === undefined ? '' : `,"root":${JSON.stringify(root)}`;
+    if (graph || portfolio || proof || purchase) {
+      // Native contract IDs may exceed the safe JavaScript integer range.
       const catalogue = (await read(lane.catalogue)).trim();
       if (!(catalogue.startsWith('[') && catalogue.endsWith(']'))) throw Error('Expected an enrolled catalogue');
-      const scope = `"contracts":[${[...lane.contracts].join(',')}]`;
-      const selector = graph ? `"goal":${JSON.stringify(capability)},${scope}`
-        : proof ? `"contract":${contract}` : `"after":${contract},"contracts":[${[...lane.contracts].join(',')}]`;
+      let selector = `"contract":${contract}`;
+      if (graph) selector = `"goal":${JSON.stringify(capability)},${scope}`;
+      if (portfolio) selector = `"after":${contract},${scope}`;
+      if (purchase) selector += `,"quote":${JSON.stringify(quote)}`;
       const anchor = page ? `,"expected_root":${JSON.stringify(page.root)},"expected_catalogue":${JSON.stringify(page.catalogue)},"service_after":${JSON.stringify(page.service_after)}` : '';
       input = `{"catalogue":${catalogue},${selector},"account":${JSON.stringify(lane.account)}${anchor}}`;
+    } else if (manage) {
+      const acts = ['submit','review','dispute','accept','settle','cancel','refund'];
+      if (!acts.includes(action)) throw Error('Invalid service action');
+      if (action === 'review' || action === 'dispute') {
+        const review = action === 'review';
+        const keys = review ? ['verdict','approve'] : ['challenge'];
+        const evidence = decision?.[keys[0]];
+        if (!decision || Object.keys(decision).length !== keys.length || !keys.every(key => Object.hasOwn(decision,key))
+            || typeof evidence !== 'string' || !commitment.test(evidence) || (review && typeof decision.approve !== 'boolean')) {
+          throw Error('Invalid service decision');
+        }
+      } else if (decision !== undefined) throw Error('Unexpected service decision');
+      const fields = JSON.stringify({account:lane.account, job:capability, action, decision, root});
+      input = `{${scope},${fields.slice(1)}`;
     } else if (metered) {
-      input = `{"job":${JSON.stringify(capability)},"action":"operate","actor":${JSON.stringify(lane.account)},"capability":1,"contracts":[${[...lane.contracts].join(',')}]}`;
+      input = `{"job":${JSON.stringify(capability)},"action":"operate","actor":${JSON.stringify(lane.account)},"capability":1,${scope}${rootField}}`;
     } else {
-      input = `{"contract":${contract},"action":"operate","actor":${JSON.stringify(lane.account)},"parameters":{"capability":1}}`;
+      input = `{"contract":${contract},"action":"operate","actor":${JSON.stringify(lane.account)},"parameters":{"capability":1}${rootField}}`;
     }
     const scratch = await mkdtemp(join(tmpdir(), 'frontier-omega-'));
     try {
       const path = join(scratch, 'request.json');
       await writeFile(path, input, {flag:'wx', mode:0o600});
-      const actions = {discover:'discover', meter:'prepare-usage', operate:'prepare', portfolio:'portfolio', proof:'portfolio-proof'};
+      const actions = {discover:'discover', meter:'prepare-usage', operate:'prepare', portfolio:'portfolio', proof:'portfolio-proof', purchase:'prepare-purchase', manage:'prepare-management'};
       const args = [actions[request],'--history',paths.history,'--pins',paths.pins,'--input',path];
       if (graph || portfolio) args.push('--artifacts',paths.artifacts);
       const response = await run(paths.executable, args, {cwd:scratch, timeout:30000, maxBuffer:limit,
@@ -91,8 +112,14 @@ export function createOmegaWorkbench(config, {run = runNative, read = textFile} 
     if (typeof chain !== 'string' || !commitment.test(chain)) throw Error('Native chain pin is invalid');
     return {account:lane.account, chain};
   }
-  return {binding,
-    discover:(subject,goal)=>invoke(subject,'discover',null,goal), operate:(subject,contract)=>invoke(subject,'operate',contract),
-    meter:(subject,job)=>invoke(subject,'meter',null,job), portfolio:(subject,after,page)=>invoke(subject,'portfolio',after,undefined,page),
-    proof:(subject,contract)=>invoke(subject,'proof',contract)};
+  return {
+    binding,
+    discover:(subject, capability)=>invoke(subject,'discover',{capability}),
+    operate:(subject, contract, root)=>invoke(subject,'operate',{contract,root}),
+    meter:(subject, job, root)=>invoke(subject,'meter',{capability:job,root}),
+    portfolio:(subject, after, page)=>invoke(subject,'portfolio',{contract:after,page}),
+    proof:(subject, contract)=>invoke(subject,'proof',{contract}),
+    purchase:(subject, contract, quote)=>invoke(subject,'purchase',{contract,quote}),
+    manage:(subject, job, action, root, decision)=>invoke(subject,'manage',{capability:job,action,root,decision}),
+  };
 }
