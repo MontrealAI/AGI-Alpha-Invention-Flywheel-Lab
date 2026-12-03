@@ -1,0 +1,27 @@
+name: Workshop receipt scope repair 307
+on:
+  pull_request:
+    paths:
+      - 'research/harness_workshop_receipt307/**'
+      - '.github/workflows/workshop-receipt307.yml'
+permissions:
+  contents: read
+jobs:
+  source-bound-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact source and execute ten fixed preflight tests
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          mkdir -p "$RUNNER_TEMP/receipt307"
+          /usr/bin/time -v -o "$RUNNER_TEMP/receipt307/resources.txt" python3 -B research/harness_workshop_receipt307/qualify.py --repo . --candidate "$RUNNER_TEMP/receipt307/qualify_hosted_local.candidate.py" > "$RUNNER_TEMP/receipt307/stdout.txt" 2> "$RUNNER_TEMP/receipt307/stderr.txt"
+      - name: Preserve exact result
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: workshop-receipt307-${{ github.event.pull_request.head.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/receipt307
