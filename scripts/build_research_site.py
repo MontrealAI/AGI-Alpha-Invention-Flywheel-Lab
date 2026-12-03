@@ -81,6 +81,12 @@ ECONOMIC_FILES = ('frontier-omega-alpha/economic-return-core.mjs',
     'frontier-omega-alpha/economic-tools/NOTICE.txt',
     'frontier-omega-alpha/economic-tools/SOURCE.json',)
 PAGES += ('frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html', COMPANION_GUIDE, ECONOMIC_PAGE)
+STELLAR_CASE = 'frontier-omega-alpha/research-cases/stellar-horizons/'
+PAGES += tuple(STELLAR_CASE + name for name in ('index.en.html', 'index.fr.html'))
+ASSETS += tuple(STELLAR_CASE + name for name in (
+    'atlas.css', 'portfolio.en.json', 'portfolio.fr.json', 'proof_delivery.py', 'proofs.sqlite.xz',
+    'transfer-protocol.json', 'transfer-result.json', 'source-measurement.json',
+))
 DECISION_EDITION_ASSETS = tuple(
     f'frontier-omega-alpha/decision-editions/{name}'
     for name in ('index.json', 'verify.py', '45278828750.tar.zst', '45287921702.tar.zst')

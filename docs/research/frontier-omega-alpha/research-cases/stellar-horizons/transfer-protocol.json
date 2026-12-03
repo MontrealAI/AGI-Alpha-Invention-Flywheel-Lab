@@ -1,0 +1,16 @@
+{
+  "schema": "frontier/stellar-horizons/transfer-protocol-v1",
+  "base_atlas_commit": "18a85649a60cfc3da7f4e9bdbb149e8d2d06ebf3",
+  "source_measurement_url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/e14ad05f386ddd345debae1613b08224e5eea714/docs/evidence/sponsor-bound-capacity-local.json",
+  "source_measurement_sha256": "7e6a82e8447df4d933549853c5f37fe0258b52f77a21cd0e4af581d4625cec81",
+  "archive_sha256": "788e476cd00bcd54abb158461f1d561941f8385f139a95c047d63e0e95b8ba9d",
+  "archive_bytes": 53280846,
+  "cohort": 257,
+  "prefix_lengths": [1, 16, 64, 257],
+  "peak_credit_percent": 20,
+  "selection": "Read every original SQLite row, lexicographically by ASCII Job ID. Transfer each named prefix. Wrap each original proof JSON in a one-line JSON array [Job ID, proof]. Use the same bytes and order in every selective arm.",
+  "arms": ["separate-gzip-6", "batch-gzip-6", "separate-xz-6", "batch-xz-6", "complete-sqlite-gzip-6", "complete-sqlite-xz-6"],
+  "acceptance": "A decoded packet must satisfy all requested identities, in the requested order, under the authenticated terminal root using the pinned native verifier. Wrong identity, stale root, missing and swapped records must be refused. Retain batching for further testing only if the best batch saves at least 20% over the smaller individually compressed stream at both 16 and 64 records. For a known prefix count compare against the smaller complete database also. Report mixed or adverse results.",
+  "decision_scope": "Known, valueless Job proofs at one fixed root and lossless payload bytes. Complete compressed SQLite separately buys unrestricted future lookups at that root. Record build, service, transfer and validation costs separately. No link, real money, commercial work, cryptographic shortcut, compression discovery, physical qualification, or institutional authority is exercised.",
+  "scope_fr": "Les quatre préfixes proviennent des mêmes 257 preuves sans valeur à une racine fixe. Chaque méthode remet les mêmes lignes au vérificateur natif. Une réduction de 20 % aux tailles 16 et 64 permet de retenir le regroupement pour un autre essai. Les octets transmis, la construction de l’index et les obligations de service sont des coûts distincts. Aucun lien physique, fonds ni accord institutionnel n’est engagé."
+}

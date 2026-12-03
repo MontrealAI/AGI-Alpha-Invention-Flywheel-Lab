@@ -1,0 +1,25 @@
+:root { color-scheme: light dark; --paper: #faf8f0; --ink: #201735; --muted: #564969; --link: #503180; --line: #c9c1d3; }
+@media (prefers-color-scheme: dark) { :root { --paper: #100c17; --ink: #f7f2fa; --muted: #cdbfd7; --link: #efd097; --line: #51465f; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.58 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+main, nav, footer { max-width: 60rem; margin-inline: auto; padding-inline: clamp(1rem,4vw,3rem); }
+nav { display:flex; gap:1.25rem; justify-content:space-between; padding-block:1rem; border-block-end:1px solid var(--line); }
+a, summary { color: var(--link); text-underline-offset: .18em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.skip { position:absolute; left:-100vw; } .skip:focus { position:static; }
+h1,h2,h3 { font-family: Georgia,serif; font-weight: 500; line-height:1.15; margin-block-end:.55em; }
+h1 { font-size:clamp(2.55rem,7vw,5rem); max-width:16ch; } h2 { font-size:clamp(1.6rem,4vw,2.4rem); } h3 { font-size:1.35rem; }
+p,li,dd { max-width:78ch; } .kicker, dt { color:var(--muted); font-weight:650; }
+.actions { display:flex; gap:.4rem 1.25rem; flex-wrap:wrap; }
+.scroll { overflow-x:auto; } table { border-collapse:collapse; min-width:34rem; } th,td { text-align:right; border-block-end:1px solid var(--line); padding:.4rem .65rem; font-variant-numeric:tabular-nums; } th:first-child { text-align:left; }
+article, footer { border-block-start:1px solid var(--line); padding-block:1.1rem; } article p { margin:.5em 0; } summary { cursor:pointer; width:fit-content; } dt { margin-top:.65em; } dd { margin:0; } footer { margin-block-start:2rem; } code { overflow-wrap:anywhere; }
+@media print { nav,.skip,.actions { display:none; } body { color:#111; background:#fff; font-size:10pt; } h2,h3 { break-after:avoid; } }
+.dependencies td, .dependencies th { text-align:left; } pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (max-width: 38rem) {
+  nav { flex-wrap: wrap; align-items: baseline; }
+  h1 { max-width: 100%; }
+  table { font-size: .92rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
