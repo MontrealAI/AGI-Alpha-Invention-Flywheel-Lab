@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Frontier Capture · HARNESS</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="frontier-capture.css">
+  <script src="frontier-capture.js" defer></script>
+</head>
+<body class="capture-page">
+<main id="capture-workbench" aria-labelledby="capture-title">
+  <header class="capture-hero">
+    <nav><a href="./" data-copy="back">Back to HARNESS</a><button id="capture-language" type="button" class="button secondary">Français</button></nav>
+    <p class="capture-product">FRONTIER MINING Ω</p>
+    <h1 id="capture-title" data-copy="title">What frontier will you capture today?</h1>
+    <p data-copy="intro">Prepare a private evidence packet from a verified Construction Workshop result and a native agreement.</p>
+  </header>
+  <div class="capture-layout">
+    <section class="panel" aria-labelledby="capture-work-title">
+      <h2 id="capture-work-title" data-copy="work">Review the work</h2>
+      <form id="capture-inspect">
+        <label for="capture-run" data-copy="run">Workshop run ID</label>
+        <input id="capture-run" required autocomplete="off" spellcheck="false" pattern="wf_[a-f0-9]{24}" maxlength="27">
+        <button type="submit" class="button secondary" data-copy="load">Load evidence</button>
+      </form>
+      <div id="capture-result" hidden>
+        <h3 id="capture-objective"></h3>
+        <dl id="capture-observations"></dl>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="capture-agreement-title">
+      <h2 id="capture-agreement-title" data-copy="agreement">Bind the native agreement</h2>
+      <form id="capture-prepare">
+        <div class="capture-file">
+          <input id="capture-agreement" class="capture-file-input" type="file" accept=".json,application/json" required>
+          <label for="capture-agreement" class="button secondary" data-copy="file">Choose original agreement JSON</label>
+          <span id="capture-filename"></span>
+        </div>
+        <label for="capture-artifact" data-copy="artifact">Artifact covered by the checks</label>
+        <select id="capture-artifact" required disabled></select>
+        <details>
+          <summary data-copy="support">Supporting materials</summary>
+          <p data-copy="hashes">Add SHA-256 digests of records kept in private storage. Successor claims require a comparative result.</p>
+          <label for="capture-comparison" data-copy="comparison">Comparative result</label>
+          <input id="capture-comparison" autocomplete="off" spellcheck="false" pattern="[a-f0-9]{64}" maxlength="64">
+          <label for="capture-costs" data-copy="costs">Cost record</label>
+          <input id="capture-costs" autocomplete="off" spellcheck="false" pattern="[a-f0-9]{64}" maxlength="64">
+          <label for="capture-attribution" data-copy="attribution">Attribution record</label>
+          <input id="capture-attribution" autocomplete="off" spellcheck="false" pattern="[a-f0-9]{64}" maxlength="64">
+          <label for="capture-availability" data-copy="availability">Disclosure agreement</label>
+          <input id="capture-availability" autocomplete="off" spellcheck="false" pattern="[a-f0-9]{64}" maxlength="64">
+        </details>
+        <button id="capture-prepare-button" type="submit" class="button primary" disabled data-copy="prepare">Prepare private packet</button>
+      </form>
+    </section>
+  </div>
+  <p id="capture-status" role="status" aria-live="polite"></p>
+  <section id="capture-packet" class="panel" aria-labelledby="capture-packet-title" hidden>
+    <h2 id="capture-packet-title" tabindex="-1" data-copy="packet">Review the handoff</h2>
+    <dl id="capture-packet-summary"></dl>
+    <details>
+      <summary data-copy="technical">Technical identifiers</summary>
+      <dl id="capture-technical"></dl>
+    </details>
+    <p data-copy="privacy">The packet contains a private disclosure salt. Use the native wallet and an independently retained checkpoint to verify funding, authorization and settlement. Commercial acceptance requires separate evidence.</p>
+    <button id="capture-download" type="button" class="button primary" data-copy="download">Download private packet</button>
+  </section>
+</main>
+</body>
+</html>

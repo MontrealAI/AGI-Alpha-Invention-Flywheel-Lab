@@ -1,0 +1,63 @@
+name: Frontier Capture workbench qualification
+
+on:
+  pull_request:
+    paths:
+      - 'products/alpha-genesis-harness/**'
+      - 'flywheel/retention.py'
+      - '.github/workflows/frontier-capture-workbench.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'products/alpha-genesis-harness/**'
+      - 'flywheel/retention.py'
+      - '.github/workflows/frontier-capture-workbench.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  workbench:
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Qualify local HARNESS, Graph and Flywheel
+        working-directory: products/alpha-genesis-harness
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          python -B -m unittest discover -s tests -p 'test_frontier_capture.py' -v
+          python -B -m unittest discover -s tests -p 'test_workshop.py' -v
+      - name: Build and independently verify the source-bound archive
+        env:
+          PACKAGE: products/alpha-genesis-harness/scripts/package_release.py
+        run: |
+          python -B "$PACKAGE" build --output "$RUNNER_TEMP/frontier-capture-package" --source-revision "$SOURCE_SHA" > "$RUNNER_TEMP/frontier-capture-build.json"
+          archive=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["archive"])' "$RUNNER_TEMP/frontier-capture-build.json")
+          digest=$(sha256sum "$archive" | cut -d ' ' -f1)
+          python -B "$PACKAGE" verify "$archive" --expected-sha256 "$digest" --expected-source-revision "$SOURCE_SHA" --compare-source-revision "$SOURCE_SHA"
+          python -m zipfile -e "$archive" "$RUNNER_TEMP/frontier-capture-extracted"
+      - name: Exercise and download both localized handoffs from extracted release bytes
+        run: |
+          python -m pip install 'playwright==1.62.0'
+          browser=$(command -v google-chrome || command -v chromium)
+          cd "$RUNNER_TEMP/frontier-capture-extracted/ALPHA_GENESIS_HARNESS_0.3.0"
+          python -B -m unittest discover -s tests -p 'test_frontier_capture.py' -v
+          python -B scripts/qualify_frontier_capture_browser.py --browser "$browser" --output "$RUNNER_TEMP/frontier-capture-browser" --source-revision "$SOURCE_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frontier-capture-browser-${{ env.SOURCE_SHA }}
+          path: ${{ runner.temp }}/frontier-capture-browser/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frontier-capture-package-${{ env.SOURCE_SHA }}
+          path: ${{ runner.temp }}/frontier-capture-package/
+          if-no-files-found: error

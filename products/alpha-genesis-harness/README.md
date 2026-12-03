@@ -43,6 +43,7 @@ The synthetic example demonstrates software behavior. It does not establish a ne
 - [Ω GENESIS NEXT: improve and challenge the HARNESS](docs/OMEGA-GENESIS-NEXT.md)
 - [Model-driven Upgrade Foundry](docs/UPGRADE-FOUNDRY.md)
 - [Authorized frontier monitoring and replay](docs/FRONTIER-MONITOR.md)
+- [Frontier Mining Ω private handoff](docs/FRONTIER-CAPTURE.md)
 - [Proof-to-Market: test a conditional economic arrangement](docs/PROOF-TO-MARKET.md)
 - [Advanced operators, verification and inheritance](docs/OPERATOR.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md) and [FAQ](docs/FAQ.md)
@@ -97,6 +98,8 @@ Source repository: https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-La
 Storefront: https://www.quebecartificialintelligence.com/shop
 
 ## Français
+
+[Atelier Frontier Capture et dossier privé](docs/FRONTIER-CAPTURE.md#français)
 
 Décompressez le fichier ZIP au complet, puis ouvrez **START-HERE.html**. Le parcours principal fonctionne dans un navigateur, sans terminal ni clé API. Choisissez le français dans l'application, ouvrez la démonstration synthétique, examinez les hypothèses, exécutez l'instrument et exportez votre projet.
 
