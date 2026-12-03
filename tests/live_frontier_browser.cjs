@@ -1608,32 +1608,33 @@ async function futureEconomySourceVersion(browser) {
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   try {
     await page.addInitScript(fakeWallet);
-    const {release,feed}=await terminalRelease(page);
-    const matched=feed.records.find(row=>/^https:\/\/arxiv\.org\/abs\/2611\.34584(?:v\d+)?$/u.test(row.url||''));
-    const unrelated=feed.records.find(row=>/^https:\/\/arxiv\.org\/abs\/2611\.34462(?:v\d+)?$/u.test(row.url||''));
-    assert.ok(matched&&unrelated,'The source fixture requires the selected PARK and unrelated reproducibility paper identities');
+    const {release}=await terminalRelease(page);
     const fixtureLabel='BROWSER TEST FIXTURE — NOT A LIVE SOURCE CHANGE: flexible compute, software and reproducibility';
     const baselineAt=new Date(Date.now()-2*60*1000).toISOString(),changedAt=new Date(Date.now()-60*1000).toISOString();
-    const baseline=structuredClone(feed);baseline.checked_at=baselineAt;
-    for(const row of baseline.records){
-      row.source_checked_at=baselineAt;
-      if(row.source_fetched_at)row.source_fetched_at=baselineAt;
-      if(row.intake_observed_at)row.intake_observed_at=baselineAt;
-    }
-    if(baseline.inbox?.observed_at)baseline.inbox.observed_at=baselineAt;
-    const changed=structuredClone(baseline);changed.checked_at=changedAt;
-    for(const row of changed.records)row.source_checked_at=changedAt;
-    const primaryFixtures=[];
-    for(const prior of [matched,unrelated]){
-      const family=prior.url.match(/(2611\.\d+)/u)[1],version=family+'v900001',url='https://arxiv.org/abs/'+version;
+    // The candidate's source assets are verified above. Both comparison rows
+    // are authored fixtures, so daily watch selection cannot remove either arm.
+    const sourceFixture=(family,revision,checkedAt)=>{
+      const version=`${family}v${revision}`,url='https://arxiv.org/abs/'+version;
       const fixtureBytes=Buffer.from(JSON.stringify({fixture:fixtureLabel,url,sourceVersion:version,
-        content:'Authored source metadata mutation for browser qualification. No paper version or research finding is asserted.'}));
+        content:'Authored source metadata for browser qualification. No paper version or research finding is asserted.'}));
       const primarySha256=createHash('sha256').update(fixtureBytes).digest('hex');
-      primaryFixtures.push({sourceUrl:url,sha256:primarySha256,bytes:fixtureBytes.length});
-      changed.records.push({...prior,id:'arxiv:'+version,source_version:version,url,title:fixtureLabel,
-        source_checked_at:changedAt,source_fetched_at:changedAt,source_status:'available',metadata_status:'current',primary_sha256:primarySha256});
-    }
-    if(changed.counts)changed.counts.selected=changed.records.length;
+      return {record:{id:'arxiv:'+version,identity:'arxiv:'+family,source:'arxiv',source_version:version,url,title:fixtureLabel,
+        source_published_at:'2026-11-25',source_published_precision:'day',intake_observed_at:baselineAt,
+        source_checked_at:checkedAt,source_fetched_at:checkedAt,source_status:'available',metadata_status:'current',
+        primary_sha256:primarySha256,stream:'possible-now',decision:'watch'},
+      primary:{sourceUrl:url,sha256:primarySha256,bytes:fixtureBytes.length}};
+    };
+    const families=['2611.34584','2611.34462'];
+    const initialRecords=families.map(family=>sourceFixture(family,1,baselineAt).record);
+    const [matched]=initialRecords;
+    const laterFixtures=families.map(family=>sourceFixture(family,900001,changedAt));
+    const primaryFixtures=laterFixtures.map(fixture=>fixture.primary);
+    const fixtureFeed=(checked_at,records)=>({schema:'frontier-omega-alpha/terminal-feed-v1',
+      source_commit:release.source_commit,workflow_run:release.workflow_run,status:'complete',checked_at,records,
+      counts:{available:records.length,held:0,invalid:0,selected:records.length,unavailable:0}});
+    const baseline=fixtureFeed(baselineAt,initialRecords);
+    const changed=fixtureFeed(changedAt,[...initialRecords.map(row=>({...row,source_checked_at:changedAt})),
+      ...laterFixtures.map(fixture=>fixture.record)]);
     const bound=value=>{const raw=Buffer.from(JSON.stringify(value));return {raw,release:{...release,terminal_feed_sha256:createHash('sha256').update(raw).digest('hex')}};};
     const before=bound(baseline),after=bound(changed);let current=before;
     await page.route('**/atlas-release.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(current.release)}));
