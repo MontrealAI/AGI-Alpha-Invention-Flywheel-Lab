@@ -1,0 +1,29 @@
+.capture-page { background: #f5f3f7; color: #292337; }
+#capture-workbench { max-width: 1080px; margin: 0 auto; padding: clamp(12px, 3vw, 36px); }
+.capture-hero { border-radius: 18px; background: radial-gradient(ellipse at 90% 0%, #50386f, transparent 62%), #181529; color: #fff9f5; padding: clamp(21px, 5vw, 56px); }
+.capture-hero nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 34px; }
+.capture-hero nav a { color: #f8dca7; }
+.capture-hero nav .button { color: #fff6e5; border-color: #bfaed1; }
+.capture-hero nav .button:hover { background: #563e68; color: #fff; }
+.capture-hero h1 { max-width: 18ch; font: 400 clamp(36px, 6vw, 66px)/1.05 Georgia, serif; }
+.capture-hero p:last-child { max-width: 54ch; color: #eee8f6; margin-bottom: 0; }
+.capture-product { font-weight: 700; letter-spacing: .13em; color: #f8dca7; }
+.capture-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.capture-page form, .capture-page dl { display: grid; gap: 8px; }
+.capture-page form button { justify-self: start; margin-top: 8px; }
+.capture-page input, .capture-page select { width: 100%; min-width: 0; }
+.capture-file { display: flex; align-items: start; flex-wrap: wrap; gap: 8px 12px; position: relative; }
+.capture-page .capture-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; padding: 0; }
+.capture-file label { cursor: pointer; margin: 0; text-align: center; }
+.capture-file-input:focus-visible + label { outline: 3px solid #5d8ccc; outline-offset: 3px; }
+#capture-filename { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.capture-page #capture-packet details { margin-bottom: 12px; }
+.capture-page #capture-technical dd { font-family: ui-monospace, monospace; font-size: .86em; }
+.capture-page form details { margin-top: 8px; }
+.capture-page form details label { display: block; margin: 8px 0 4px; }
+.capture-page dt { font-weight: 650; }
+.capture-page dd { margin: 0 0 8px; overflow-wrap: anywhere; }
+#capture-result { margin-top: 18px; }
+#capture-status { min-height: 1.55em; margin: 12px 0; }
+.capture-page [hidden] { display: none !important; }
+@media (max-width: 690px) { .capture-layout { grid-template-columns: 1fr; } }

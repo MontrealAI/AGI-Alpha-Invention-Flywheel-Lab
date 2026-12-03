@@ -33,7 +33,9 @@ PRODUCT = Path(__file__).resolve().parent.parent
 APP = PRODUCT / "app"
 STATIC_FILES = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js",
                 "/engine.js": "engine.js", "/styles.css": "styles.css", "/workshop.js": "workshop.js",
-                "/native-intelligence.js": "native-intelligence.js", "/frontier-pairing.js": "frontier-pairing.js"}
+                "/native-intelligence.js": "native-intelligence.js", "/frontier-pairing.js": "frontier-pairing.js",
+                "/frontier-capture.html": "frontier-capture.html", "/frontier-capture.css": "frontier-capture.css",
+                "/frontier-capture.js": "frontier-capture.js"}
 INTELLIGENCE_API = "/api/frontier-intelligence/"
 PAIR_GUIDE = "/frontier-pair/"
 PAIR_NAVIGATION = {"/frontier-connect?lang=en": "en", "/frontier-connect?lang=fr": "fr"}
@@ -407,6 +409,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.boundary(authenticated=True)
                 return self.json(200, self.connection_status(self.path.split("/")[2]))
             static_path = "/" if setup_navigation else self.path
+            if static_path.startswith("/frontier-capture.html?"):
+                static_path = "/frontier-capture.html"
             if static_path not in STATIC_FILES:
                 raise BridgeError("NOT_FOUND", "Resource not found.", 404)
             path = self.server.app_path / STATIC_FILES[static_path]
@@ -456,6 +460,10 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path.startswith("/api/workshop/"):
                 from bridge.workshop import operate
                 result = operate(self.server.workflows, self.path.rsplit("/", 1)[1], data)
+            elif self.path in {"/api/frontier-capture/inspect", "/api/frontier-capture/prepare"}:
+                from bridge import frontier_capture
+                operation = frontier_capture.inspect if self.path.endswith("/inspect") else frontier_capture.prepare
+                result = operation(self.server.workflows, data)
             elif self.path == "/api/capabilities":
                 result = self.server.workflows.capabilities()
             elif self.path.startswith("/api/genesis-next/"):
