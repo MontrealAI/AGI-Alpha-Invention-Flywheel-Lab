@@ -19,9 +19,12 @@ permissions:
 jobs:
   workbench:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
+      - name: Record platform job execution start
+        run: echo "AGI_JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ env.SOURCE_SHA }}
@@ -53,11 +56,11 @@ jobs:
           python -B scripts/qualify_frontier_capture_browser.py --browser "$browser" --output "$RUNNER_TEMP/frontier-capture-browser" --source-revision "$SOURCE_SHA"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: frontier-capture-browser-${{ env.SOURCE_SHA }}
+          name: frontier-capture-browser-${{ env.SOURCE_SHA }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/frontier-capture-browser/
           if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: frontier-capture-package-${{ env.SOURCE_SHA }}
+          name: frontier-capture-package-${{ env.SOURCE_SHA }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/frontier-capture-package/
           if-no-files-found: error
