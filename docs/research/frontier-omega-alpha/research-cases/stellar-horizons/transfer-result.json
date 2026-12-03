@@ -1,0 +1,52 @@
+{
+  "archive_sha256": "788e476cd00bcd54abb158461f1d561941f8385f139a95c047d63e0e95b8ba9d",
+  "batch_retained_for_next_test": true,
+  "complete_database_bytes": 13832192,
+  "complete_index_transfer_bytes": {
+    "gzip-6": 6892646,
+    "xz-6": 81668
+  },
+  "lossless_comparisons": 18,
+  "native_frame_count": 257,
+  "native_frame_sha256": "f9b68c2dbcd7827e929d0adcc76b18571359ac4684ebfdd486e5b2eb2c854d8d",
+  "negative_controls": {
+    "missing-item": true,
+    "swapped-order": true,
+    "wrong-native-job": true,
+    "wrong-root": true
+  },
+  "protocol_sha256": "c524eefe584844527f9ddc05350082de0e52b0a635cc9ea40cc2cfc3fa775f70",
+  "recovered_database_native_proof_checks": 257,
+  "schema": "frontier/stellar-horizons/proof-transfer-result-v1",
+  "selective_native_proof_checks": 1352,
+  "selective_transfer_bytes": {
+    "1": {
+      "batch-gzip-6": 26891,
+      "batch-xz-6": 25000,
+      "separate-gzip-6": 26891,
+      "separate-xz-6": 25000
+    },
+    "16": {
+      "batch-gzip-6": 427269,
+      "batch-xz-6": 25332,
+      "separate-gzip-6": 430267,
+      "separate-xz-6": 400016
+    },
+    "257": {
+      "batch-gzip-6": 6863938,
+      "batch-xz-6": 75816,
+      "separate-gzip-6": 6918951,
+      "separate-xz-6": 6429680
+    },
+    "64": {
+      "batch-gzip-6": 1709213,
+      "batch-xz-6": 35276,
+      "separate-gzip-6": 1721538,
+      "separate-xz-6": 1600096
+    }
+  },
+  "verifier_identity": {
+    "mode": "wheel",
+    "sha256": "8d97a015b4833a2ebac4618e2b9b00dcd759800f9a69090f2ded3b8ca68c7491"
+  }
+}

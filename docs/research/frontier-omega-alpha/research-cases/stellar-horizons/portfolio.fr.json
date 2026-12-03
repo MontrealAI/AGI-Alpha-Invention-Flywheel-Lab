@@ -1,0 +1,378 @@
+{
+  "schema": "frontier/opportunity-portfolio-v1",
+  "opportunities": [
+    {
+      "id": "GENESIS",
+      "title": "Remettre des preuves de mission dans un budget d’octets fixe",
+      "outcome": "Un destinataire hors ligne vérifie les missions demandées à partir d’une racine terminale conservée séparément. L’expéditeur peut choisir entre un lot ciblé et un index interrogeable complet.",
+      "constraint": "Les preuves à une même racine répètent des chemins authentifiés. Le destinataire doit encore posséder la racine exacte, les identifiants et le vérificateur compatible. Une nouvelle tête exige de nouvelles preuves.",
+      "productiveMeans": "Lire les 257 lignes de l’index d’origine. Encadrer chaque identifiant et sa preuve native, compresser sans perte, puis faire contrôler chaque ligne décodée par le vérificateur d’origine. Garder l’index pour les demandes imprévues.",
+      "capturePath": "Conserver la comparaison publique et sa méthode. Un service payant demanderait un client volontaire, les droits sur les données, un engagement de service et un soutien chiffré. Aucun fonds réel engagé.",
+      "frontierDependency": "",
+      "strongestAlternative": "Admettre la génération native directe, SQLite à chaud avec vérification identique, XZ ou gzip par ligne ou par lot, et la base SQLite complète compressée.",
+      "decisiveExperiment": "Exploiter l’archive sans valeur dont l’empreinte est connue. Publier les quatre tailles de demande, les refus, la construction de l’index, les octets complets et les paramètres des codecs. Traiter chaque racine séparément.",
+      "nextPossibility": "Répéter une remise de garde avec un destinataire administré séparément. Si les demandes futures sont inconnues, comparer la base SQLite entière avant de fixer l’envoi.",
+      "capabilities": [
+        "verification",
+        "engineering"
+      ],
+      "assetIds": [
+        "proof-corpus"
+      ],
+      "sources": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/e14ad05f386ddd345debae1613b08224e5eea714/docs/evidence/sponsor-bound-capacity-local.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/e14ad05f386ddd345debae1613b08224e5eea714/docs/SPONSOR-BOUND-JOB-CAPACITY.md"
+      ],
+      "status": "retain",
+      "evidenceKind": "local-experiment",
+      "evidenceNote": "Mesures : 25 332 octets en lot contre 400 016 séparément pour 16 preuves ; 35 276 contre 1 600 096 pour 64. Égalité à 25 000 pour une seule. Les 257 tiennent dans 75 816 octets contre 81 668 pour la base SQLite compressée et interrogeable. Le 95e centile publié à chaud favorise SQLite, 1,888 contre 7,519 ms. Avec 1,777 s de construction, la première passe complète prend 2,123 s contre 1,521 s en génération directe.",
+      "parentIds": [],
+      "revision": 1,
+      "discovery": {
+        "schema": "frontier/discovery-details-v1",
+        "beneficiary": "Un archiviste et un analyste hors ligne qui conservent séparément les repères de confiance.",
+        "arrangement": "",
+        "missingMeans": "",
+        "acceptance": "Exiger la restitution exacte, la vérification native et le refus de toute ligne manquante, permutation, racine périmée ou identité substituée. Retenir le regroupement si le lot réduit les octets de 20 % aux tailles 16 et 64 face au meilleur encodage individuel.",
+        "exceptionalBecause": "",
+        "limits": "Un hôte local, une administration commune, une seule racine finale et une charge publique sans valeur. Stockage, calcul, latence, énergie et construction de l’index ont des budgets distincts. Les frais du protocole réseau sont exclus du volume transmis.",
+        "reported": "",
+        "reopenWhen": "",
+        "assumptions": [],
+        "participants": [],
+        "sourceReferences": []
+      }
+    },
+    {
+      "id": "PLANETARY",
+      "title": "Transmettre une archive évolutive entre sites terrestres",
+      "outcome": "Un second exploitant détecte un envoi périmé ou désordonné pendant une remise régionale interrompue et retrouve le point de contrôle voulu sans dépendre de l’administrateur d’origine.",
+      "constraint": "Il manque des repères conservés indépendamment, un jeu de données autorisé et un véritable second domaine de contrôle. Les pertes, les nouvelles racines et les reprises peuvent effacer le gain à racine fixe.",
+      "productiveMeans": "L’expéditeur prépare les preuves choisies ou l’index compressé entier. Le destinataire reçoit la racine par une autre voie, vérifie les identités et consigne tout transfert incomplet avant la reprise.",
+      "capturePath": "Le dépositaire peut accepter une remise limitée ou conserver sa réplication habituelle. Aucun achat, paiement ni contact externe n’a eu lieu.",
+      "frontierDependency": "",
+      "strongestAlternative": "Comparer un manifeste signé avec HTTPS reprenable et la base compressée ordinaire avec racine indépendante et contrôle natif. Accorder les mêmes liens, droits et règles de reprise aux deux parcours.",
+      "decisiveExperiment": "Construire une simulation locale avec deux têtes publiques successives. Rejouer des pertes modélisées de 0 %, 1 % et 5 % avec la même trace. Budget d’essai proposé de deux heures d’ingénierie, sans dépense.",
+      "nextPossibility": "Seule une remise reproduite peut fournir un reçu de service à un acheteur de calcul ou une entrée à un essai par fenêtres de contact.",
+      "capabilities": [
+        "verification",
+        "coordination"
+      ],
+      "assetIds": [
+        "proof-corpus"
+      ],
+      "sources": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/e14ad05f386ddd345debae1613b08224e5eea714/docs/evidence/sponsor-bound-capacity-local.json"
+      ],
+      "status": "investigate",
+      "evidenceKind": "hypothesis",
+      "evidenceNote": "L’essai GENESIS fournit les données de transport à racine fixe. L’exploitation sur deux sites, l’avantage après mise à jour et l’acceptation restent à mesurer.",
+      "parentIds": [
+        "GENESIS"
+      ],
+      "revision": 1,
+      "discovery": {
+        "schema": "frontier/discovery-details-v1",
+        "beneficiary": "Un dépositaire régional qui reçoit une modification après interruption.",
+        "arrangement": "",
+        "missingMeans": "",
+        "acceptance": "Chaque reprise doit rattacher les demandes à la racine prévue et refuser une ancienne racine. Consigner octets utiles et retransmis, calcul et durée. Solliciter un autre exploitant seulement avec son accord après cet essai.",
+        "exceptionalBecause": "",
+        "limits": "Un montage local ne démontre ni indépendance administrative, ni service mondial, ni consentement, ni disponibilité réseau, ni droits de résidence des données.",
+        "reported": "",
+        "reopenWhen": "",
+        "assumptions": [],
+        "participants": [],
+        "sourceReferences": []
+      }
+    },
+    {
+      "id": "CIVILIZATIONAL",
+      "title": "Commander volontairement du calcul vérifiable",
+      "outcome": "Un acheteur de recherche réserve une consultation d’archive, vérifie les octets remis, paie une fois ou conteste, puis récupère la réservation inutilisée.",
+      "constraint": "Une preuve rattache une ligne à une racine. Elle ne certifie ni livraison par le fournisseur, ni droits, utilité, coût de référence ou indépendance du vérificateur.",
+      "productiveMeans": "Fixer le bénéficiaire, la licence, l’empreinte attendue, la racine déjà détenue, l’échéance, la réserve exacte et la récusation du vérificateur. Rattacher le reçu PLANETARY à la commande d’origine avant décision.",
+      "capturePath": "Financer uniquement par achat volontaire ou subvention documentée séparément. Aucun capital engagé, aucun droit sur le travail d’autrui et aucun revenu externe constaté.",
+      "frontierDependency": "",
+      "strongestAlternative": "Comparer recherche locale directe ou base gérée, achat forfaitaire avec acceptation indépendante et abstention. Compter préparation, examen, corrections, interruptions et obligations résiduelles dans chaque parcours.",
+      "decisiveExperiment": "Expérimenter hors ligne sur 12 paires de demandes sans valeur, dont 3 livrables retenus, et une décision rejouée. Budget proposé de quatre heures, sans fonds. Tout achat réel exige une autorité distincte et le consentement du fournisseur.",
+      "nextPossibility": "Seuls une prestation acceptée et des conditions librement convenues peuvent alimenter le règlement d’un différend à distance.",
+      "capabilities": [
+        "coordination",
+        "verification"
+      ],
+      "assetIds": [],
+      "sources": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/e14ad05f386ddd345debae1613b08224e5eea714/docs/SPONSOR-BOUND-JOB-CAPACITY.md",
+        "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/blob/18a85649a60cfc3da7f4e9bdbb149e8d2d06ebf3/products/alpha-genesis-harness/docs/FRONTIER-CAPTURE.md"
+      ],
+      "status": "investigate",
+      "evidenceKind": "hypothesis",
+      "evidenceNote": "Comparaison de services à exécuter. Le montage précédent a résolu les 257 obligations à une même tête ; sa base à chaud reste une solution directe compétitive.",
+      "parentIds": [
+        "GENESIS",
+        "PLANETARY"
+      ],
+      "revision": 1,
+      "discovery": {
+        "schema": "frontier/discovery-details-v1",
+        "beneficiary": "Un groupe de recherche qui envisage un calcul reproductible et un fournisseur libre de refuser.",
+        "arrangement": "",
+        "missingMeans": "",
+        "acceptance": "Chaque livraison doit correspondre à l’empreinte fixée. Aucun paiement en double ni débit pour une livraison retenue. Réconcilier les réserves et publier dénominateurs, interventions humaines et obligations non résolues.",
+        "exceptionalBecause": "",
+        "limits": "Le précurseur a versé quatre unités sans valeur pour deux consultations sur un montage commun. Il ne démontre ni client réel, ni arbitre indépendant, contrat, rendement ou production physique.",
+        "reported": "",
+        "reopenWhen": "",
+        "assumptions": [],
+        "participants": [],
+        "sourceReferences": []
+      }
+    },
+    {
+      "id": "ORBITAL",
+      "title": "Réconcilier une archive pendant des fenêtres de contact discontinues",
+      "outcome": "Un destinataire termine une lecture vérifiable lors d’un contact ultérieur sans créditer le transfert incomplet du contact précédent.",
+      "constraint": "Les fenêtres réelles, les droits radio, le stockage, l’énergie et l’autorité d’exploitation restent inconnus. La comparaison actuelle ne mesure aucun lien physique.",
+      "productiveMeans": "Joindre les identifiants et changements de racine terrestres à un calendrier synthétique ou autorisé. Conserver la dernière ligne vérifiée, rattacher chaque reprise à sa demande et compter en-têtes et doublons.",
+      "capturePath": "Un exploitant éventuel peut réutiliser la méthode publique ou refuser. Ce cas n’attribue ni fréquence, ni capacité embarquée, ni accès à un engin, ni droit commercial.",
+      "frontierDependency": "",
+      "strongestAlternative": "Comparer la transmission différée éprouvée et la réplication reprenable avec la même fenêtre, le même tampon, le même modèle d’énergie et les mêmes règles de refus.",
+      "decisiveExperiment": "Préparer localement trois fenêtres dont un contact manqué et un doublon. Limite proposée de deux heures d’ingénierie sans achat. Pour du matériel réel, le responsable de mission doit fournir trace autorisée, budget et accord.",
+      "nextPossibility": "Une remise interrompue effectivement testée pourrait alimenter une procédure de décision sur des délais modélisés plus longs.",
+      "capabilities": [
+        "engineering",
+        "verification"
+      ],
+      "assetIds": [],
+      "sources": [],
+      "status": "park",
+      "evidenceKind": "hypothesis",
+      "evidenceNote": "En attente d’une trace autorisée et du résultat PLANETARY. Aucune activité radio ni spatiale effectuée.",
+      "parentIds": [
+        "PLANETARY"
+      ],
+      "revision": 1,
+      "discovery": {
+        "schema": "frontier/discovery-details-v1",
+        "beneficiary": "Un dépositaire de données de mission qui évalue la capacité d’un contact à livrer un résultat vérifiable complet.",
+        "arrangement": "",
+        "missingMeans": "",
+        "acceptance": "Récupérer chaque cible acceptée ou consigner un état en attente signé à la dernière fenêtre. Refuser toute lecture partielle. Comparer octets réellement transmis, échéances manquées et stockage maximal.",
+        "exceptionalBecause": "",
+        "limits": "Une trace de mission autorisée et un destinataire véritablement distinct sont nécessaires pour examiner le matériel. Radiation, thermique, puissance, télémétrie et recette en vol restent à qualifier.",
+        "reported": "",
+        "reopenWhen": "",
+        "assumptions": [],
+        "participants": [],
+        "sourceReferences": []
+      }
+    },
+    {
+      "id": "INTERPLANETARY",
+      "title": "Traiter les accusés tardifs sans double dénouement",
+      "outcome": "Deux archives isolées conservent une obligation cohérente en attente malgré les accusés tardifs ou dupliqués, jusqu’à la décision d’une autorité désignée.",
+      "constraint": "Une longue partition empêche de connaître rapidement l’état distant. Finalité, incertitude sur l’heure et autorité d’arbitrage doivent être comprises des deux parties.",
+      "productiveMeans": "Réunir la procédure de litige testée et la trace de contacts. Conserver des preuves durables de demande, acceptation, remboursement et décision selon une autorité consentie.",
+      "capturePath": "Aucune délégation consentie. Un essai ultérieur exigerait les droits sur les dossiers, un arbitre convenu, des capacités réservées et l’accord écrit des deux parties.",
+      "frontierDependency": "",
+      "strongestAlternative": "Comparer autonomie locale avec réconciliation signée périodique, séquestre humain classique soumis aux mêmes délais et vétos, et simple report sans séquestre.",
+      "decisiveExperiment": "Préparer une simulation discrète permutant livraison, doublon, expiration et accusé tardif sur deux calendriers. Budget proposé de quatre heures d’ingénierie, zéro fonds. Aucune obligation réelle créée.",
+      "nextPossibility": "Seuls des échecs circonscrits et documentés peuvent éclairer la comptabilité durable d’un site de calcul ou d’énergie isolé.",
+      "capabilities": [
+        "coordination",
+        "engineering"
+      ],
+      "assetIds": [],
+      "sources": [],
+      "status": "park",
+      "evidenceKind": "hypothesis",
+      "evidenceNote": "En attente des reçus des deux prédécesseurs. Aucun site multiplanétaire ni séquestre réel en exploitation.",
+      "parentIds": [
+        "CIVILIZATIONAL",
+        "ORBITAL"
+      ],
+      "revision": 1,
+      "discovery": {
+        "schema": "frontier/discovery-details-v1",
+        "beneficiary": "Deux exploitants d’archives consentants et un arbitre libre de refuser.",
+        "arrangement": "",
+        "missingMeans": "",
+        "acceptance": "Pour chaque calendrier, au plus un dénouement et aucun décaissement du seul fait du silence. Recenser les cas en attente, le maximum immobilisé et l’autorité de reprise requise.",
+        "exceptionalBecause": "",
+        "limits": "Liens physiques, mesures interplanétaires, institution participante et mandat de reprise manquent. Aucune hypothèse de synchronisme global ni d’échéance garantie.",
+        "reported": "",
+        "reopenWhen": "",
+        "assumptions": [],
+        "participants": [],
+        "sourceReferences": []
+      }
+    },
+    {
+      "id": "STELLAR",
+      "title": "Séparer les observations d’énergie du pouvoir de commande",
+      "outcome": "Un analyste réconcilie des observations bornées d’un site isolé en distinguant lecture d’instrument, travail utile livré et autorisation du propriétaire.",
+      "constraint": "Aucun site, instrument étalonné, budget thermique ni droit d’allocation disponible. Prouver qu’un nombre a été publié n’atteste pas l’instrument et n’attribue aucun droit énergétique.",
+      "productiveMeans": "Commencer par des traces autorisées avec unités, incertitude, lacunes et historique d’étalonnage. Conserver la décision différée et la demande de service. Isoler le signalement d’anomalies de toute commande physique.",
+      "capturePath": "Le propriétaire conserve les pouvoirs de commande. Le modèle n’attribue aucun droit sur l’énergie, le foncier, les installations, les recettes ou les données de tiers.",
+      "frontierDependency": "",
+      "strongestAlternative": "Comparer les archives de compteurs ordinaires, l’examen d’ingénierie avec propagation des incertitudes et un journal privé signé. Tous reçoivent les mêmes observations et peuvent laisser un intervalle irrésolu.",
+      "decisiveExperiment": "Attendre qu’un propriétaire et un expert qualifié fournissent trace bornée, tolérances et méthode comptable autorisées. Enregistrer alors deux heures d’étude sans dépense. Tout essai matériel exige ses propres autorisations et moyens.",
+      "nextPossibility": "Une frontière sémantique vérifiée pourrait être conservée lors du retrait d’une interface ou du changement d’autorité.",
+      "capabilities": [
+        "science",
+        "verification"
+      ],
+      "assetIds": [],
+      "sources": [],
+      "status": "park",
+      "evidenceKind": "hypothesis",
+      "evidenceNote": "En réserve. Aucune énergie récoltée, installation industrielle commandée ou capacité matérielle qualifiée ici.",
+      "parentIds": [
+        "CIVILIZATIONAL",
+        "INTERPLANETARY"
+      ],
+      "revision": 1,
+      "discovery": {
+        "schema": "frontier/discovery-details-v1",
+        "beneficiary": "Un propriétaire d’infrastructure et un métrologue indépendant qui évaluent la portée précise d’une lecture.",
+        "arrangement": "",
+        "missingMeans": "",
+        "acceptance": "Retrouver unités et limites d’étalonnage, signaler unité substituée ou période sans mesure et indiquer le travail inattribuable. Exiger un avis métrologique indépendant avant toute réutilisation physique.",
+        "exceptionalBecause": "",
+        "limits": "Aucune puissance stellaire, construction, faisabilité thermodynamique ou disponibilité de site démontrée. Une extrapolation demanderait conception, mesures physiques indépendantes et consentement.",
+        "reported": "",
+        "reopenWhen": "",
+        "assumptions": [],
+        "participants": [],
+        "sourceReferences": []
+      }
+    },
+    {
+      "id": "BEYOND",
+      "title": "Retirer une interface inconnue sans hériter de ses pouvoirs",
+      "outcome": "Un futur dépositaire interprète un dossier ancien connu, préserve à l’octet près une extension inconnue et diffère son activation jusqu’à l’accord des autorités compétentes sur son sens et sa reprise.",
+      "constraint": "Une capacité nouvelle peut modifier les règles. La continuité d’empreinte authentifie les octets ; elle ne transmet ni le consentement, ni la signification, ni les pouvoirs d’une autorité sortante.",
+      "productiveMeans": "Conserver le cas GENESIS à réponse connue et les limites d’étalonnage et d’autorité de STELLAR. Versionner l’enveloppe, consigner chaque décision de garde et préserver une reprise en lecture seule.",
+      "capturePath": "Acquisition, financement et nouveaux droits d’exploitation exigent des décisions volontaires distinctes. La garde de l’archive n’en confère aucun.",
+      "frontierDependency": "",
+      "strongestAlternative": "Comparer formats d’archive versionnés, émulation d’un ancien lecteur, double contrôle habituel et retrait sans migration. Accorder à tous les mêmes moyens de stockage et droits d’examen.",
+      "decisiveExperiment": "Attendre un format successeur documenté et un dépositaire autorisé. Enregistrer deux heures d’essai hors ligne avec un ancien dossier valide, une extension inconnue et une autorité révoquée. Budget monétaire proposé nul.",
+      "nextPossibility": "Rouvrir uniquement pour une interface concrète, des dépositaires consentants et une reprise reproduite indépendamment. Aucune étape physique ultérieure n’est prédite.",
+      "capabilities": [
+        "engineering",
+        "verification"
+      ],
+      "assetIds": [],
+      "sources": [],
+      "status": "park",
+      "evidenceKind": "hypothesis",
+      "evidenceNote": "En réserve jusqu’à ce qu’un véritable successeur pose une question de compatibilité précise. Cette fiche explore les limites d’une proposition, sans résultat matériel futur.",
+      "parentIds": [
+        "GENESIS",
+        "STELLAR"
+      ],
+      "revision": 1,
+      "discovery": {
+        "schema": "frontier/discovery-details-v1",
+        "beneficiary": "Un futur dépositaire d’archives chargé des preuves historiques et des autorisations révocables.",
+        "arrangement": "",
+        "missingMeans": "",
+        "acceptance": "Le dossier connu reste vérifiable, les octets inconnus restent récupérables et une autorité révoquée ou inconnue ne peut activer de changement. Publier les succès, refus et ambiguïtés de migration.",
+        "exceptionalBecause": "",
+        "limits": "Aucun fournisseur futur, capacité physique, acteur, demande ou calendrier supposé. La validité cryptographique à long terme dépend d’un renouvellement gouverné séparément.",
+        "reported": "",
+        "reopenWhen": "",
+        "assumptions": [],
+        "participants": [],
+        "sourceReferences": []
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "proof-corpus",
+      "title": "Corpus public de 257 missions",
+      "kind": "data",
+      "description": "Relevé publié et archive publique identifiée par SHA-256.",
+      "reuseLimits": "Racine terminale fixe, missions sans valeur, administration commune. Revalider à chaque nouvelle racine.",
+      "opportunityIds": [
+        "GENESIS",
+        "PLANETARY"
+      ],
+      "sourceUrl": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/e14ad05f386ddd345debae1613b08224e5eea714/docs/SPONSOR-BOUND-JOB-CAPACITY.md",
+      "maturity": "tested",
+      "access": "public-reusable",
+      "evidenceNote": "",
+      "revision": 1
+    }
+  ],
+  "signals": [],
+  "judgments": [],
+  "challenges": [],
+  "experiments": [
+    {
+      "id": "experiment-1",
+      "opportunityId": "PLANETARY",
+      "opportunityRevision": 1,
+      "opportunitySnapshot": {
+        "id": "PLANETARY",
+        "title": "Transmettre une archive évolutive entre sites terrestres",
+        "outcome": "Un second exploitant détecte un envoi périmé ou désordonné pendant une remise régionale interrompue et retrouve le point de contrôle voulu sans dépendre de l’administrateur d’origine.",
+        "constraint": "Il manque des repères conservés indépendamment, un jeu de données autorisé et un véritable second domaine de contrôle. Les pertes, les nouvelles racines et les reprises peuvent effacer le gain à racine fixe.",
+        "productiveMeans": "L’expéditeur prépare les preuves choisies ou l’index compressé entier. Le destinataire reçoit la racine par une autre voie, vérifie les identités et consigne tout transfert incomplet avant la reprise.",
+        "capturePath": "Le dépositaire peut accepter une remise limitée ou conserver sa réplication habituelle. Aucun achat, paiement ni contact externe n’a eu lieu.",
+        "frontierDependency": "",
+        "strongestAlternative": "Comparer un manifeste signé avec HTTPS reprenable et la base compressée ordinaire avec racine indépendante et contrôle natif. Accorder les mêmes liens, droits et règles de reprise aux deux parcours.",
+        "decisiveExperiment": "Construire une simulation locale avec deux têtes publiques successives. Rejouer des pertes modélisées de 0 %, 1 % et 5 % avec la même trace. Budget d’essai proposé de deux heures d’ingénierie, sans dépense.",
+        "nextPossibility": "Seule une remise reproduite peut fournir un reçu de service à un acheteur de calcul ou une entrée à un essai par fenêtres de contact.",
+        "capabilities": [
+          "verification",
+          "coordination"
+        ],
+        "assetIds": [
+          "proof-corpus"
+        ],
+        "sources": [
+          "https://github.com/MontrealAI/CRYPTOGENESIS/blob/e14ad05f386ddd345debae1613b08224e5eea714/docs/evidence/sponsor-bound-capacity-local.json"
+        ],
+        "status": "investigate",
+        "evidenceKind": "hypothesis",
+        "evidenceNote": "L’essai GENESIS fournit les données de transport à racine fixe. L’exploitation sur deux sites, l’avantage après mise à jour et l’acceptation restent à mesurer.",
+        "parentIds": [
+          "GENESIS"
+        ],
+        "revision": 1,
+        "discovery": {
+          "schema": "frontier/discovery-details-v1",
+          "beneficiary": "Un dépositaire régional qui reçoit une modification après interruption.",
+          "arrangement": "",
+          "missingMeans": "",
+          "acceptance": "Chaque reprise doit rattacher les demandes à la racine prévue et refuser une ancienne racine. Consigner octets utiles et retransmis, calcul et durée. Solliciter un autre exploitant seulement avec son accord après cet essai.",
+          "exceptionalBecause": "",
+          "limits": "Un montage local ne démontre ni indépendance administrative, ni service mondial, ni consentement, ni disponibilité réseau, ni droits de résidence des données.",
+          "reported": "",
+          "reopenWhen": "",
+          "assumptions": [],
+          "participants": [],
+          "sourceReferences": []
+        }
+      },
+      "question": "Un second exploitant détecte un envoi périmé ou désordonné pendant une remise régionale interrompue et retrouve le point de contrôle voulu sans dépendre de l’administrateur d’origine.",
+      "protocol": "Construire une simulation locale avec deux têtes publiques successives. Rejouer des pertes modélisées de 0 %, 1 % et 5 % avec la même trace. Budget d’essai proposé de deux heures d’ingénierie, sans dépense.",
+      "acceptance": "Chaque reprise doit rattacher les demandes à la racine prévue et refuser une ancienne racine. Consigner octets utiles et retransmis, calcul et durée. Solliciter un autre exploitant seulement avec son accord après cet essai.",
+      "strongestAlternative": "Comparer un manifeste signé avec HTTPS reprenable et la base compressée ordinaire avec racine indépendante et contrôle natif. Accorder les mêmes liens, droits et règles de reprise aux deux parcours.",
+      "costScope": "Deux heures d’ingénierie proposées, sans achat. Compter le temps humain, reprises, préparation, surcoût réseau, vérification, retour arrière et demandes irrésolues. Les coûts d’hébergement restent inconnus.",
+      "sourceSnapshot": [
+        {
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/e14ad05f386ddd345debae1613b08224e5eea714/docs/evidence/sponsor-bound-capacity-local.json",
+          "version": "e14ad05f386ddd345debae1613b08224e5eea714",
+          "sha256": "7e6a82e8447df4d933549853c5f37fe0258b52f77a21cd0e4af581d4625cec81"
+        }
+      ],
+      "createdAt": null,
+      "results": []
+    }
+  ],
+  "focusOpportunityId": "GENESIS"
+}
