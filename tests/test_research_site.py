@@ -253,7 +253,7 @@ class ResearchSiteTests(unittest.TestCase):
         collection = (self.source / 'out-series.html').read_text()
         homepage = (self.source / 'index.html').read_text()
         self.assertEqual(len(site.PAPERS), 29)
-        self.assertEqual(len(site.PAGES), 50)
+        self.assertEqual(len(site.PAGES), 52)
         self.assertTrue({'alpha-genesis-live.html', 'alpha-genesis-live-studio.html'}.issubset(site.PAGES))
         self.assertIn('out-series.html', homepage)
         for slug in slugs:
@@ -580,7 +580,8 @@ class ResearchSiteTests(unittest.TestCase):
                 self.assertIn('prefers-reduced-motion', styles)
                 self.assertIn('@media(max-width:', styles.replace('@media (', '@media('))
                 continue
-            french = name in ('continuity-omega-fr.html', 'continuity-omega-media-fr.html', 'frontier-omega-alpha/fr.html')
+            french = name in ('continuity-omega-fr.html', 'continuity-omega-media-fr.html', 'frontier-omega-alpha/fr.html',
+                              site.STELLAR_CASE + 'index.fr.html')
             self.assertIn('Aller au contenu' if french else 'Skip to content', text)
             styles = text
             if name == 'studio.html':
@@ -590,6 +591,9 @@ class ResearchSiteTests(unittest.TestCase):
                 styles = (self.source / 'ignition/studio.css').read_text()
             elif name == site.ECONOMIC_PAGE:
                 styles = (self.source / 'frontier-omega-alpha/economic-tools/asset-factory.css').read_text()
+            elif name.startswith(site.STELLAR_CASE):
+                self.assertIn('href="atlas.css"', text)
+                styles = (self.source / site.STELLAR_CASE / 'atlas.css').read_text()
             elif name.startswith('frontier-omega-alpha/'):
                 styles = (self.source / 'frontier-omega-alpha/frontier.css').read_text()
             self.assertIn('prefers-reduced-motion', styles)
@@ -657,6 +661,10 @@ class ResearchSiteTests(unittest.TestCase):
              'frontier-omega-alpha/frontier-assisted-work.mjs',
              'frontier-omega-alpha/frontier-browser-model.mjs',
              'frontier-omega-alpha/foundry-ui.mjs', 'frontier-omega-alpha/foundry-study.mjs',
+             *(f'frontier-omega-alpha/research-cases/stellar-horizons/{file}' for file in (
+                 'index.en.html', 'index.fr.html', 'atlas.css', 'portfolio.en.json',
+                 'portfolio.fr.json', 'proof_delivery.py', 'proofs.sqlite.xz',
+                 'transfer-protocol.json', 'transfer-result.json', 'source-measurement.json')),
              *site.DECISION_EDITION_ASSETS, *site.ECONOMIC_FILES,
              *('frontier-omega-alpha/experience-visuals/' + name for name in (
                  'frontier-observatory-1672.webp', 'frontier-observatory-960.webp',

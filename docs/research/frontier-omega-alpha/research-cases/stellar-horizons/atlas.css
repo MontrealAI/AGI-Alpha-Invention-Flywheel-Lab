@@ -15,3 +15,11 @@ p,li,dd { max-width:78ch; } .kicker, dt { color:var(--muted); font-weight:650; }
 article, footer { border-block-start:1px solid var(--line); padding-block:1.1rem; } article p { margin:.5em 0; } summary { cursor:pointer; width:fit-content; } dt { margin-top:.65em; } dd { margin:0; } footer { margin-block-start:2rem; } code { overflow-wrap:anywhere; }
 @media print { nav,.skip,.actions { display:none; } body { color:#111; background:#fff; font-size:10pt; } h2,h3 { break-after:avoid; } }
 .dependencies td, .dependencies th { text-align:left; } pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (max-width: 38rem) {
+  nav { flex-wrap: wrap; align-items: baseline; }
+  h1 { max-width: 100%; }
+  table { font-size: .92rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
