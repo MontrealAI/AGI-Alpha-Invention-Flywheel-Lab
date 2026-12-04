@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import build_research_site as site
 import frontier_member_value as member
 import frontier_member_first as editions
+from qualify_frontier_member import qualify, release_executor_sha
 
 REVISION = 'a' * 40
 OBSERVED = '2026-11-23T20:20:00Z'
@@ -35,6 +36,31 @@ def sample_ledger():
 
 
 class MemberValueTests(unittest.TestCase):
+    def test_release_executor_inventory_requires_current_and_exact_historical_hashes(self):
+        archives = {**member.HISTORICAL_EXECUTORS, member.EXECUTOR_ZIP: 'a' * 64}
+        manifest = {'universal_mission_sha256': archives}
+        self.assertEqual(set(member.EXECUTOR_ARCHIVES), set(archives))
+        self.assertTrue(set(member.EXECUTOR_ARCHIVES).issubset(member.MISSION_ASSETS))
+        self.assertEqual(release_executor_sha(manifest), 'a' * 64)
+        for name in member.HISTORICAL_EXECUTORS:
+            with self.subTest(name=name):
+                wrong = {**archives, name: 'b' * 64}
+                with self.assertRaisesRegex(ValueError, 'changes historical executor'):
+                    release_executor_sha({'universal_mission_sha256': wrong})
+
+    def test_current_release_qualification_refuses_to_skip_executor(self):
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch)
+            release = path / 'atlas-release.json'
+            for inventory in (None, {}, dict(member.HISTORICAL_EXECUTORS), {member.EXECUTOR_ZIP: 'not a hash'}):
+                with self.subTest(inventory=inventory):
+                    if inventory is None:
+                        release.unlink(missing_ok=True)
+                    else:
+                        release.write_text(json.dumps({'universal_mission_sha256': inventory}))
+                    with self.assertRaisesRegex(ValueError, 'Required executor is missing or invalid'):
+                        qualify(path, require_release_executor=True)
+
     def test_compiles_qualified_falsified_insufficient_and_incumbent_cases(self):
         rows = {r['id']: member.context_for(r) for r in member.decision_briefs(sample_ledger())}
         self.assertEqual(rows['shift-autonomous-endpoint']['verdict'], 'ABSTAIN')

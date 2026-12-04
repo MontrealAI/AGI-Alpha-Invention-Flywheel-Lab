@@ -105,6 +105,7 @@ HISTORICAL_EXECUTORS = {LEGACY_EXECUTOR_ZIP: LEGACY_EXECUTOR_SHA256,
                         PORTFOLIO_EXECUTOR_ZIP: PORTFOLIO_EXECUTOR_SHA256,
                         ENTERPRISE_EXECUTOR_ZIP: ENTERPRISE_EXECUTOR_SHA256,
                         PROTECTED_EXECUTOR_ZIP: PROTECTED_EXECUTOR_SHA256}
+EXECUTOR_ARCHIVES = (*HISTORICAL_EXECUTORS, EXECUTOR_ZIP)
 EXECUTION_PUBLICATION = MAIN / 'publication/mission-executor'
 EVIDENCE_PUBLICATION = MAIN / 'publication/evidence-bound'
 OUTCOME_PUBLICATION = MAIN / 'publication/outcome-driven'
@@ -122,7 +123,7 @@ MISSION_ASSETS = ('frontier-mission.mjs', 'frontier-mission-router.mjs', 'fronti
                   'frontier-battery-source-example.json',
                   'frontier-execution.mjs', 'frontier-browser-model.mjs', 'frontier-companion-link.mjs', 'companion-start.html',
                   GAME_THEORY_ZIP, OBSERVATION_ZIP,
-                  *HISTORICAL_EXECUTORS, EXECUTOR_ZIP)
+                  *EXECUTOR_ARCHIVES)
 ACTIVATION_ARCHIVE_SHA256 = {
     ACTIVATION_ZIP: ACTIVATION_SHA256,
     AMPLIFICATION_ZIP: AMPLIFICATION_SHA256, SUBSTRATE_ZIP: SUBSTRATE_SHA256,

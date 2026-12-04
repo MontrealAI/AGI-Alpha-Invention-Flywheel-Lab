@@ -334,7 +334,7 @@ jobs:
             PYTHONPATH="$PWD/products/alpha-genesis-harness" python3 -m unittest discover -s products/alpha-genesis-harness/tests -p "$suite" -v
           done
           python3 -m pip install --target "$RUNNER_TEMP/frontier-wasm" --require-hashes -r products/frontier-member-tools/adaptive/requirements-linux.txt
-          PYTHONPATH="$RUNNER_TEMP/frontier-wasm" python3 scripts/qualify_frontier_member.py "$RUNNER_TEMP/research-site/frontier-omega-alpha"
+          PYTHONPATH="$RUNNER_TEMP/frontier-wasm" python3 scripts/qualify_frontier_member.py "$RUNNER_TEMP/research-site/frontier-omega-alpha" --require-release-executor
           python3 docs/research/frontier-omega-alpha/decision-editions/verify.py all --directory \
             "$RUNNER_TEMP/research-site/frontier-omega-alpha/decision-editions"
       - name: Qualify both member entrances on the candidate artifact
@@ -518,19 +518,18 @@ jobs:
           packages="$RUNNER_TEMP/frontier-distributed"
           mkdir -p "$packages"
           origin="https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/frontier-omega-alpha"
+          executor_inventory="$(PYTHONPATH=scripts python3 -B -c 'import frontier_member_value as member; print(*member.EXECUTOR_ARCHIVES, sep="\n")')"
+          mapfile -t executor_archives <<< "$executor_inventory"
           for artifact in atlas-release.json member-value.json endpoint-evidence-screen-1.0.0.zip noaa-archive-point-1.0.0.zip \
               frontier-foundry-1.0.0.zip frontier-foundry-1.1.0.zip frontier-inventor-1.0.0.zip frontier-learning-1.0.0.zip \
               frontier-activation-1.0.0.zip frontier-activation-1.1.0.zip frontier-activation-1.2.0.zip frontier-activation-1.3.0.zip \
               frontier-activation-1.4.0.zip cascade-results.json cascade-fresh-domain.json \
               frontier-activation-1.5.0.zip factory-results.json frontier-game-theory-1.0.0.zip \
-              frontier-game-observation-1.0.0.zip frontier-harness-executor-1.0.0.zip \
-              frontier-harness-executor-1.1.0.zip frontier-harness-executor-1.2.0.zip \
-              frontier-harness-executor-1.3.0.zip frontier-harness-executor-1.3.0-cef4d1c.zip \
-              frontier-harness-executor-1.4.0.zip frontier-harness-executor-1.5.0.zip; do
+              frontier-game-observation-1.0.0.zip "${executor_archives[@]}"; do
             curl --fail --silent --show-error --retry 2 --max-time 20 --max-filesize 20000000 "$origin/$artifact" --output "$packages/$artifact"
           done
           python3 -m pip install --target "$RUNNER_TEMP/frontier-wasm" --require-hashes -r products/frontier-member-tools/adaptive/requirements-linux.txt
-          PYTHONPATH="$RUNNER_TEMP/frontier-wasm" python3 scripts/qualify_frontier_member.py "$packages" | tee "$RUNNER_TEMP/frontier-distributed.json"
+          PYTHONPATH="$RUNNER_TEMP/frontier-wasm" python3 scripts/qualify_frontier_member.py "$packages" --require-release-executor | tee "$RUNNER_TEMP/frontier-distributed.json"
           cat "$RUNNER_TEMP/frontier-distributed.json" >> "$GITHUB_STEP_SUMMARY"
           editions="$packages/decision-editions"
           mkdir "$editions"
