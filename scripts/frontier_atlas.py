@@ -33,6 +33,7 @@ SHA = re.compile('[0-9a-f]{40}')
 COMMIT_URL = f'https://github.com/{watch.REPOSITORY}/commit/'
 RUNS_URL = f'https://github.com/{watch.REPOSITORY}/actions/workflows/research-pages.yml'
 BRANCH = 'refs/remotes/origin/frontier-watch-public'
+PUBLICATION_POLL_DELAYS = (0, 5, 10, 20, 30, 45, 60, 60, 60)
 
 
 def canonical_json(value):
@@ -478,12 +479,37 @@ def prepare(output, revision, event, run, request=source_with_retry):
     return release, not same_deployment(release, previous)
 
 
-def verify_live(expected, revision, run, request=source_with_retry):
-    release = json.loads(request(watch.SITE + RELEASE, 16_000))
+def require_release_identity(release, expected, revision, run):
     if release['ledger_sha256'] != expected or (revision and release['source_commit'] != revision):
         raise ValueError('Published source or ledger does not match the qualified projection')
     if run and release['workflow_run'] != run:
         raise ValueError('Published workflow run does not match')
+
+
+def await_live_publication(expected, revision, run, request=source_with_retry, sleep=time.sleep):
+    last_observation = 'no live release manifest'
+    for delay in PUBLICATION_POLL_DELAYS:
+        if delay:
+            sleep(delay)
+        try:
+            release = json.loads(request(watch.SITE + RELEASE, 16_000))
+        except OSError as error:
+            last_observation = type(error).__name__
+        else:
+            observed_run = release.get('workflow_run') if isinstance(release, dict) else None
+            if not isinstance(observed_run, str) or not observed_run.isdecimal():
+                raise ValueError('Published release manifest has no valid workflow run')
+            if observed_run == run:
+                require_release_identity(release, expected, revision, run)
+                return
+            last_observation = f'workflow run {observed_run}'
+        print(f'Waiting for Pages deployment {run}; observed {last_observation}', file=sys.stderr)
+    raise TimeoutError(f'Pages deployment {run} did not become visible; last observed {last_observation}')
+
+
+def verify_live(expected, revision, run, request=source_with_retry):
+    release = json.loads(request(watch.SITE + RELEASE, 16_000))
+    require_release_identity(release, expected, revision, run)
     raw = request(watch.SITE + LEDGER, LEDGER_LIMIT)
     if digest(raw) != expected:
         raise ValueError('Live ledger bytes do not match')
@@ -638,6 +664,8 @@ def main():
     live.add_argument('ledger_sha256')
     live.add_argument('--source-commit', default='')
     live.add_argument('--workflow-run', default='')
+    live.add_argument('--await-publication', action='store_true',
+                      help='Wait for the exact just-deployed workflow identity before verifying all delivered bytes.')
     args = parser.parse_args()
     if args.command == 'stage':
         if not SHA.fullmatch(args.source_commit) or not args.workflow_run.isdecimal():
@@ -646,6 +674,10 @@ def main():
         print(f'changed={str(changed).lower()}')
         print(f'ledger={release["ledger_sha256"]}')
     else:
+        if args.await_publication:
+            if not SHA.fullmatch(args.source_commit) or not args.workflow_run.isdecimal():
+                parser.error('Waiting for publication requires an exact deployment source and run')
+            await_live_publication(args.ledger_sha256, args.source_commit, args.workflow_run)
         for attempt in range(6):
             try:
                 print(json.dumps(verify_live(args.ledger_sha256, args.source_commit, args.workflow_run), sort_keys=True))

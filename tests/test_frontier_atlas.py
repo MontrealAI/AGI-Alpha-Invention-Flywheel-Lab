@@ -40,6 +40,35 @@ def scout_observation(body=SCOUT_BODY, *, observed=SCOUT_OBSERVATION, scout='sco
 
 
 class AtlasPublicationTests(TestCase):
+    def test_pages_wait_refuses_previous_run_then_reaches_exact_manifest(self):
+        expected = {'workflow_run': '100', 'source_commit': A, 'ledger_sha256': 'b' * 64}
+        previous = {'workflow_run': '99', 'source_commit': C, 'ledger_sha256': 'd' * 64}
+        request = Mock(side_effect=[atlas.canonical_json(previous), atlas.canonical_json(expected)])
+        sleep = Mock()
+        atlas.await_live_publication(expected['ledger_sha256'], A, '100', request, sleep)
+        self.assertEqual(request.call_count, 2)
+        sleep.assert_called_once_with(atlas.PUBLICATION_POLL_DELAYS[1])
+
+    def test_pages_wait_exhausts_attempts_if_only_old_bytes_are_served(self):
+        previous = {'workflow_run': '99', 'source_commit': A, 'ledger_sha256': 'b' * 64}
+        request = Mock(return_value=atlas.canonical_json(previous))
+        sleep = Mock()
+        with self.assertRaisesRegex(TimeoutError, 'deployment 100 did not become visible'):
+            atlas.await_live_publication(previous['ledger_sha256'], A, '100', request, sleep)
+        self.assertEqual(request.call_count, len(atlas.PUBLICATION_POLL_DELAYS))
+        self.assertEqual(sum(call.args[0] for call in sleep.call_args_list), sum(atlas.PUBLICATION_POLL_DELAYS))
+
+    def test_pages_wait_refuses_wrong_source_or_digest_at_expected_run(self):
+        expected = {'workflow_run': '100', 'source_commit': A, 'ledger_sha256': 'b' * 64}
+        for incorrect in ({'source_commit': C}, {'ledger_sha256': '0' * 64}):
+            with self.subTest(incorrect=incorrect):
+                request = Mock(return_value=atlas.canonical_json({**expected, **incorrect}))
+                sleep = Mock()
+                with self.assertRaisesRegex(ValueError, 'does not match the qualified projection'):
+                    atlas.await_live_publication(expected['ledger_sha256'], A, '100', request, sleep)
+                self.assertEqual(request.call_count, 1)
+                sleep.assert_not_called()
+
     def test_pinned_git_history_retains_every_selection_not_just_last_inbox(self):
         with TemporaryDirectory() as work:
             repo = Path(work)
