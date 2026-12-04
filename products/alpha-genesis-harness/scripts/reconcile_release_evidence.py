@@ -267,9 +267,30 @@ def validate_live_provenance(record, files, content):
 
 def validate_workshop_provenance(record, files, content):
     commands = [item for item in record['commands'] if Path(item['entrypoint']).name == 'qualify_workshop.py']
-    if (record.get('workshop_scopes') != dict.fromkeys(WORKSHOP_SCOPES, True)
-            or len(commands) != len(WORKSHOP_SCOPES)
-            or any(item['returncode'] != 0 or item['timed_out'] is not False for item in commands)):
+    scope_verdicts = record.get('workshop_scopes')
+    if 'quote_workshop_replay' in record or any('workshop_scope' in item for item in commands):
+        expected_scopes = WORKSHOP_SCOPES.keys() | {'quote'}
+        if (not isinstance(scope_verdicts, dict) or scope_verdicts.keys() != expected_scopes
+                or any(type(value) is not bool for value in scope_verdicts.values())
+                or len(commands) != len(expected_scopes)
+                or any(not isinstance(item.get('workshop_scope'), str) for item in commands)
+                or {item['workshop_scope'] for item in commands} != expected_scopes
+                or any(type(item.get('returncode')) is not int or type(item.get('timed_out')) is not bool for item in commands)):
+            raise ValueError('Workshop command scopes differ from the exact receipt inventory')
+        by_scope = {item['workshop_scope']: item for item in commands}
+        quote_command = by_scope['quote']
+        if (record.get('quote_workshop_replay') != ('PASS' if scope_verdicts['quote'] else 'FAIL')
+                or (scope_verdicts['quote'] and (quote_command['returncode'] != 0 or quote_command['timed_out']))):
+            raise ValueError('Optional Workshop quote replay contradicts its command verdict')
+        required = [by_scope[scope] for scope in WORKSHOP_SCOPES]
+        mandatory_passed = all(scope_verdicts[scope] for scope in WORKSHOP_SCOPES)
+    else:
+        # The original two-scope format had no per-command scope attribution.
+        required = commands
+        mandatory_passed = scope_verdicts == dict.fromkeys(WORKSHOP_SCOPES, True)
+    if (not mandatory_passed or len(required) != len(WORKSHOP_SCOPES)
+            or any(type(item.get('returncode')) is not int or item['returncode'] != 0
+                   or item.get('timed_out') is not False for item in required)):
         raise ValueError('Workshop PASS requires both successful live qualification commands')
     downloads = record['downloads']
     instruments = {}
@@ -686,6 +707,8 @@ def reconcile(args):
                         'qualifications':qualifications, 'model_evidence_sha256':model_digest,
                         'release_qualification':live.get('release_qualification','NOT RECORDED'),
                         'scope':'Actual final-source hosted local model outcomes; individual failed and untested qualifications remain visible.'}
+        if 'quote_workshop_replay' in live:
+            live_summary['reported_quote_workshop_replay'] = live['quote_workshop_replay']
         def live_status(keys):
             if not trusted:
                 return 'NOT TESTED'

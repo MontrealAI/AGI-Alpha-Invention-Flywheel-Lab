@@ -1,0 +1,48 @@
+{
+  "attempt": 1,
+  "case_count": 57,
+  "case_sha256": "873907e530699acfbf14950ab32e595222ace1cde46d8841f1df5aef81331896",
+  "conflict_scope": "Candidate residual rejection, not a proof that every pose violates tolerance.",
+  "construction_order": "Cases and verifier were frozen before importing or inspecting placement.py; all cases are authored and disclosed, not independent customer acceptance or a hidden official benchmark.",
+  "coverage": {
+    "base_metre_and_millimetre": 2,
+    "contradictory_or_reflected": 3,
+    "invalid_inputs": 17,
+    "near_degenerate": 2,
+    "redundancy_and_invariance": 6,
+    "seeded_world_and_local_frame_changes": 24,
+    "underconstrained": 3
+  },
+  "cpu_seconds": 0.17881124299999995,
+  "economic_qualification": "NOT_ESTABLISHED",
+  "expected_status_counts": {
+    "conflict": 3,
+    "invalid": 17,
+    "solved": 33,
+    "underconstrained": 4
+  },
+  "failed": 0,
+  "failure_cases": [],
+  "independent_worst_case_metrics": {
+    "expected_rotation_max_abs_error": 7.771561172376096e-16,
+    "expected_translation_max_abs_error_m": 8.987255384340642e-14,
+    "max_angular_residual_rad": 5.525032997054198e-16,
+    "max_linear_residual_m": 3.316791286067655e-15,
+    "orthogonality_error": 8.881784197001252e-16
+  },
+  "invalid_inputs_rejected_with_ValueError": 17,
+  "passed": 57,
+  "protocol_sha256": "bc3e96d942375ff8e9e077da6b3676d95e41dce54a9ebda67a894892e73aa8e0",
+  "raw_case_retention": "The deterministic generator reproduces the frozen fixture byte hash. Full first-run diagnostics are retained outside the public source tree.",
+  "raw_result_sha256": "3c14d4d10e34bca42165c156ed45495e7c5cd814558e7122d81c786e11470897",
+  "reproduce": [
+    "python3 verify_placement.py --freeze /absolute/fresh/cases.json",
+    "python3 verify_placement.py --cases /absolute/fresh/cases.json --output /absolute/fresh/result.json"
+  ],
+  "schema": "frontier-ifc-plane-verification/v1",
+  "scope": "Authored disclosed software cases from the frozen public plane-mate scope; not customer acceptance.",
+  "solver_sha256": "1bd704501a72a51b837ca3dd30552303c7a705c8d58367e960d02f28dc77a8b1",
+  "timing_scope": "Test-loop wall and process CPU only; excludes startup/import, research, construction, review and unpriced economic resources.",
+  "verifier_sha256": "ce06ffa618e61f4fa49fdd1cb917383eb2f9a0c7a627fdcde188c4c617e2e86f",
+  "wall_seconds": 0.019145444999594474
+}

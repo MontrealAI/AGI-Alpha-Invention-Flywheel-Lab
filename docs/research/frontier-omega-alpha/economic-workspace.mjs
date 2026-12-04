@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-import {review, analyze, mountCapacity} from './economic-return-core.mjs';
+import {review, analyze, mountCapacity, mountReleasePassport} from './economic-return-core.mjs';
 import {setupOpportunityPortfolio} from './opportunity-portfolio.mjs';
 import {createDiscoveryOrigin, normalizeDiscoveryProposal, normalizeDiscoveryOrigin} from './opportunity-portfolio-core.mjs';
 import {canonical, fingerprint} from './outcome-receipt.mjs';
@@ -11,6 +11,23 @@ function returnedObject(raw){
   const candidates=[];
   for(const match of raw.matchAll(/(?:^|\n)[ \t]*```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```/gi)){
     try{const value=JSON.parse(match[1]);if(plain(value))candidates.push(value);}catch{/* Invalid code fences stay in the original response. */}
+  }
+  // Ordinary assistant replies sometimes append one unfenced JSON object after
+  // prose. Only accept a complete top-level object with explicit opportunities;
+  // never guess from nested fragments or choose between multiple envelopes.
+  if(!candidates.length){
+    for(const match of raw.matchAll(/(?:^|\n)[ \t]*(\{)/gu)){
+      const start=match.index+match[0].lastIndexOf('{');let depth=0,quoted=false,escaped=false,end=-1;
+      for(let pos=start;pos<raw.length;pos++){
+        const ch=raw[pos];
+        if(quoted){if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch==='"')quoted=false;continue;}
+        if(ch==='"'){quoted=true;continue;}
+        if(ch==='{')depth++;
+        if(ch==='}'&&--depth===0){end=pos+1;break;}
+      }
+      if(end<0)continue;
+      try{const value=JSON.parse(raw.slice(start,end));if(plain(value)&&Array.isArray(value.opportunities))candidates.push(value);}catch{/* Incomplete objects stay as original text. */}
+    }
   }
   const proposals=candidates.filter(value=>Array.isArray(value.opportunities));
   if(proposals.length>1)return {ambiguous:true};
@@ -29,10 +46,20 @@ export function inspectReturn(raw){
   if(typeof raw!=='string'||!raw.trim()||new TextEncoder().encode(raw).length>32768)return null;
   let body=raw,parsed=returnedObject(raw),explicit=[],structured=false;
   const candidateIndices=[];
-  const issues=[];
+  const issues=[],unretained=[];
   let obj=parsed.value;
-  if(obj){body=limited(obj.work,32768)||limited(obj.summary,32768)||raw;
-    if(!Array.isArray(obj.opportunities)&&body!==raw){const nested=returnedObject(body);if(nested.value?.opportunities||nested.ambiguous){parsed=nested;obj=nested.value;}}
+  if(obj){
+    // A structured response is data, not presentation text. Never surface its
+    // serialized JSON as a member-facing overview, even without a summary.
+    const prose=limited(obj.work,32768)||limited(obj.summary,32768);
+    body=Object.hasOwn(obj,'opportunities') ? (limited(obj.summary,32768)||'') : (prose||raw);
+    if(!Array.isArray(obj.opportunities)&&body!==raw){
+      const nested=returnedObject(prose);
+      if(nested.value?.opportunities||nested.ambiguous){
+        parsed=nested;obj=nested.value;
+        body=limited(obj?.summary,32768)||'';
+      }
+    }
   }
   if(parsed.ambiguous){structured=true;issues.push({index:null,reason:'AMBIGUOUS_STRUCTURED_RETURNS'});}
   if(obj&&Object.hasOwn(obj,'opportunities')){
@@ -41,7 +68,7 @@ export function inspectReturn(raw){
     else{
       if(obj.opportunities.length>16)issues.push({index:16,reason:'CANDIDATE_LIMIT'});
       for(const [index,value] of obj.opportunities.slice(0,16).entries()){
-        try{explicit.push(reviewedProposal(value));candidateIndices.push(index);}catch(error){issues.push({index,reason:error.message.split(':')[0]});}
+        try{explicit.push(reviewedProposal(value));candidateIndices.push(index);}catch(error){const [reason,...fieldParts]=String(error.message).split(':');const field=fieldParts.join(':').trim();issues.push({index,reason,...(field?{field}:{})});if(value&&typeof value==='object'&&!Array.isArray(value))unretained.push({index,title:limited(value.title,160),outcome:limited(value.outcome||value.hypothesis||value.possibility,1600),reason,field});}
       }
     }
   }
@@ -49,6 +76,7 @@ export function inspectReturn(raw){
   if(structured){result.opportunities=explicit;result.candidateIndices=candidateIndices;if(explicit.length)result.title=explicit[0].title;}
   if(obj){const next=limited(obj.nextAction||obj.next,1800);if(next)result.next=next;}
   if(issues.length)result.issues=issues;
+  if(unretained.length)result.unretained=unretained;
   return result;
 }
 /** Bind an explicitly selected proposal to the actual returned text and optional supplying report. */
@@ -106,7 +134,7 @@ export function renderReturn(target,raw,{fr=false,onContinue,originContext={},or
   const doc=target.ownerDocument,t=(en,f)=>fr?f:en,n=(tag,text,cls)=>node(doc,tag,text,cls),workspace=workspaceEpoch(doc);
   target.dataset.actionable=String(Boolean(result.opportunities.length||result.capacity||result.next));
   if(example)target.dataset.researchExample='true';
-  target.append(n('p',example?t('WORKED RESEARCH CASE · LOCAL REVIEW','CAS DE RECHERCHE · EXAMEN LOCAL'):t('RETURNED DISCOVERY · LOCAL REVIEW','DÉCOUVERTE RETOURNÉE · EXAMEN LOCAL'),'packet-meta'),n('h4',result.title||t('Your returned research','Votre recherche retournée')),n('p',result.lead,'economic-copy'));
+  target.append(n('p',example?t('WORKED RESEARCH CASE · LOCAL REVIEW','CAS DE RECHERCHE · EXAMEN LOCAL'):t('RETURNED DISCOVERY · LOCAL REVIEW','DÉCOUVERTE RETOURNÉE · EXAMEN LOCAL'),'packet-meta'),n('h4',result.title||t('Your returned research','Votre recherche retournée')),n('p',result.lead||t('Review the proposed opportunities and compare their evidence before retaining them.','Examinez les possibilités proposées et comparez leurs preuves avant de les conserver.'),'economic-copy'));
   const cards=n('div',undefined,'economic-cards');
   for(const [index,o] of result.opportunities.entries()){
     const card=n('article',undefined,'economic-card economic-discovery-card');card.dataset.discoveryCandidate=String(result.candidateIndices?.[index]??index);
@@ -153,8 +181,25 @@ export function renderReturn(target,raw,{fr=false,onContinue,originContext={},or
     card.append(controls,n('p',t('Keeps this hypothesis in your open portfolio and prepares an editable test. You review and freeze the plan before execution.','Conserve cette hypothèse dans le portefeuille ouvert et prépare un essai modifiable. Vous examinez et fixez le plan avant l’exécution.'),'economic-discovery-action-note'),status);cards.append(card);
   }
   if(result.opportunities.length)target.append(cards);
-  else target.append(n('p',t('No explicit opportunity cards detected. The original is retained; continue your research or supply a structured response.','Aucune fiche de piste explicite détectée. L’original est conservé; poursuivez votre recherche ou fournissez une réponse structurée.'),'packet-meta'));
-  if(result.issues?.length)target.append(n('p',t('Some structured proposals need correction before retention. Their complete text remains in the original response.','Certaines pistes structurées doivent être corrigées avant leur conservation. Leur texte complet reste dans la réponse originale.'),'packet-meta'));
+  else if(!result.unretained?.length)target.append(n('p',t('No explicit opportunity cards detected. The original is retained.','Aucune fiche de piste explicite détectée. L’original est conservé.'),'packet-meta'));
+  if(result.unretained?.length){
+    const previews=n('section',undefined,'economic-cards');previews.append(n('h5',t('Recovered candidate previews · not retained','Aperçus des pistes récupérées · non conservées')));
+    for(const candidate of result.unretained){
+      const card=n('article',undefined,'economic-card');card.append(n('h5',candidate.title||t('Candidate ','Piste ')+(candidate.index+1)),n('p',candidate.outcome||t('Open the original for the complete proposal.','Ouvrez l’original pour la proposition complète.')),n('p',candidate.reason+(candidate.field?' · '+candidate.field:''),'packet-meta'));previews.append(card);
+    }
+    target.append(previews);
+  }
+  if(result.issues?.length){
+    const repair=n('div',undefined,'economic-card');repair.append(n('h5',t('Repair the response without losing the research','Corriger la réponse sans perdre la recherche')),n('p',t('The original is preserved. Invalid proposals cannot be retained as if they passed the import contract. The fields below are the exact validation findings.','L’original est conservé. Les pistes invalides ne peuvent être conservées comme si elles avaient satisfait au contrat d’importation. Voici les constats de validation.')));
+    const list=n('ul');for(const issue of result.issues)list.append(n('li',(issue.index===null?'':(issue.index+1)+'. ')+issue.reason+(issue.field?' · '+issue.field:'')));repair.append(list);
+    const instruction=t('Reformat the original discovery response as one valid JSON object with summary, opportunities and nextAction. Preserve all substantive findings and adverse evidence. Correct these import findings: ','Reformater la réponse originale en un seul objet JSON valide contenant summary, opportunities et nextAction. Préserver les constats et preuves défavorables. Corriger ces erreurs : ')+result.issues.map(i=>(i.index===null?'':(i.index+1)+': ')+i.reason+(i.field?' '+i.field:'')).join('; ')+'. '+t('Use only capabilities inference, reasoning, agents, engineering, science, verification, coordination. Unknown source metadata must be omitted or empty strings; omit unknown URLs. Do not invent or upgrade evidence.','Utiliser uniquement les capacités inference, reasoning, agents, engineering, science, verification, coordination. Omettre les métadonnées sources inconnues ou utiliser des chaînes vides; omettre les URL inconnues. Ne rien inventer ni renforcer les preuves.');
+    const copy=n('button',t('Copy repair brief with original','Copier la consigne de correction et l’original'),'entry-button');copy.type='button';
+    const feedback=n('p','','packet-meta');feedback.setAttribute('role','status');
+    const fallback=n('textarea');fallback.readOnly=true;fallback.hidden=true;fallback.rows=5;fallback.setAttribute('aria-label',t('Repair brief for manual copying','Consigne de correction à copier'));
+    copy.addEventListener('click',async()=>{if(doc.getElementById('member')?.hidden)return;const value=instruction+'\n\n'+raw;try{await navigator.clipboard.writeText(value);feedback.textContent=t('Copied. Review before sharing with your chosen intelligence.','Copié. Relisez avant de transmettre à votre intelligence.');}catch{fallback.value=value;fallback.hidden=false;fallback.focus();fallback.select();feedback.textContent=t('Use your browser’s Copy command.','Utilisez la commande Copier du navigateur.');}});
+    repair.append(copy,feedback,fallback);target.append(repair);
+  }
+  if(/(?:RELEASE PASSPORT Ω|\bAnyS1\b)/iu.test(raw)){const passport=n('div');target.append(passport);mountReleasePassport(passport,fr?'fr':'en');}
   if(result.capacity){const model=n('div',undefined,'economic-model');target.append(model);mountCapacity(model,result.capacity,fr?'fr':'en');}
   if(result.next)target.append(n('h5',t('Next concrete investigation','Prochaine investigation concrète')),n('p',result.next,'economic-copy'));
   const actions=n('div',undefined,'mv-actions'),download=n('button',t('Download research capsule','Télécharger la capsule'),'quiet');

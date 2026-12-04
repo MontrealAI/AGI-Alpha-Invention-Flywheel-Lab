@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: Apache-2.0
+'use strict';
+// Fixed-start capital-capacity inverse scheduling. Original operation deadlines are preserved.
+function parse(inst,sched){
+  const lines=inst.trim().split(/\r?\n/);const [J,M]=lines[0].trim().split(/\s+/).map(Number);
+  const a=lines.slice(1).join(" ").trim().split(/\s+/).map(Number);let p=0;const ops=[];
+  for(let j=0;j<J;j++){const n=a[p++];for(let o=0;o<n;o++){const k=a[p++],choices=[];for(let h=0;h<k;h++){choices.push([a[p++]-1,a[p++]]);}ops.push({j,o,choices});}}
+  if(p!==a.length||ops.some(o=>o.choices.some(([m,d])=>!Number.isInteger(m)||m<0||m>=M||!Number.isInteger(d)||d<=0)))throw Error("instance malformed");
+  const rows=sched.split(/\r?\n/).filter(x=>/^\d+\s/.test(x.trim())).map(x=>x.trim().split(/\s+/).map(Number));
+  const map=new Map(rows.map(r=>[r[0]+":"+r[1],r]));
+  if(rows.length!==ops.length||map.size!==rows.length)throw Error("schedule shape");
+  for(const o of ops){const r=map.get(o.j+":"+o.o);if(!r)throw Error("missing row");o.original=r[2];o.start=r[3];o.end=r[4];}
+  return {J,M,ops,claimed:Number(sched.match(/^makespan\s+(\d+)/m)?.[1])};
+}
+function verify(x,rows,active=null){
+  const map=new Map(),busy=Array.from({length:x.M},()=>[]);
+  if(rows.length!==x.ops.length)throw Error("wrong count");
+  for(const r of rows){if(r.length!==5||!r.every(Number.isSafeInteger))throw Error("invalid row");const [j,o,m,s,e]=r,k=j+":"+o;if(map.has(k)||m<0||m>=x.M||s<0||e<=s||(active&&!active.includes(m)))throw Error("invalid assignment");map.set(k,r);busy[m].push(r);}
+  let finish=0;for(const o of x.ops){const r=map.get(o.j+":"+o.o);if(!r||!o.choices.some(([m,d])=>m===r[2]&&d===r[4]-r[3]))throw Error("eligibility/duration");if(r[3]!==o.start||r[4]>o.end)throw Error("original commitment changed");if(o.o&&map.get(o.j+":"+(o.o-1))[4]>r[3])throw Error("precedence");finish=Math.max(finish,r[4]);}
+  for(const list of busy){list.sort((a,b)=>a[3]-b[3]);for(let i=1;i<list.length;i++)if(list[i][3]<list[i-1][4])throw Error("overlap");}
+  if(finish>x.claimed)throw Error("makespan exceeds claim");
+  return {operations:rows.length,makespan:finish,used:busy.filter(a=>a.length).length,used_ids:busy.flatMap((a,i)=>a.length?[i]:[])};
+}
+function solve(x){
+  const original=x.ops.map(o=>[o.j,o.o,o.original,o.start,o.end]);
+  const orig=verify(x,original);if(orig.makespan!==x.claimed)throw Error("published claim mismatch");
+  // Fixed starts, all alternatives with durations no longer than original. Shorter is allowed.
+  const allowed=x.ops.map(o=>o.choices.filter(([m,d])=>d<=o.end-o.start).sort((a,b)=>a[1]-b[1]||a[0]-b[0]));
+  function fit(i,m,d,occ){let s=x.ops[i].start;return occ[m].every(r=>s+d<=r[0]||s>=r[1]);}
+  function insert(i,m,d,occ){let s=x.ops[i].start;occ[m].push([s,s+d,i]);}
+  function rows(assign){return assign.map(([m,d],i)=>[x.ops[i].j,x.ops[i].o,m,x.ops[i].start,x.ops[i].start+d]);}
+  function greedy(current,keep){
+    const occ=Array.from({length:x.M},()=>[]),out=Array(x.ops.length).fill(null),todo=[];
+    current.forEach((r,i)=>{if(keep.includes(r[2])){out[i]=[r[2],r[4]-r[3]];insert(i,...out[i],occ);}else todo.push(i);});
+    todo.sort((a,b)=>allowed[a].filter(c=>keep.includes(c[0])).length-allowed[b].filter(c=>keep.includes(c[0])).length||x.ops[a].start-x.ops[b].start||a-b);
+    for(const i of todo){const c=allowed[i].find(([m,d])=>keep.includes(m)&&fit(i,m,d,occ));if(!c)return null;out[i]=c;insert(i,...c,occ);}
+    return rows(out);
+  }
+  function search(current,keep,cap=1500){
+    const occ=Array.from({length:x.M},()=>[]),out=Array(x.ops.length).fill(null);let nodes=0,limited=false;
+    const opts=allowed.map((cs,i)=>cs.filter(c=>keep.includes(c[0])).sort((a,b)=>Number(b[0]===current[i][2])-Number(a[0]===current[i][2])||a[1]-b[1]||a[0]-b[0]));
+    function dfs(left){
+      if(!left)return true;if(++nodes>cap){limited=true;return false;}
+      let best=-1,bs=null;
+      for(let i=0;i<out.length;i++)if(!out[i]){const cs=opts[i].filter(([m,d])=>fit(i,m,d,occ));if(!cs.length)return false;if(bs===null||cs.length<bs.length){best=i;bs=cs;if(cs.length===1)break;}}
+      for(const c of bs){out[best]=c;insert(best,...c,occ);if(dfs(left-1))return true;occ[c[0]].pop();out[best]=null;if(limited)return false;}return false;
+    }
+    const ok=dfs(out.length);return {rows:ok?rows(out):null,nodes,limited};
+  }
+  function reduce(mode){
+    let current=original,active=orig.used_ids.slice(),attempts=0,nodes=0,limits=0;const removed=[];
+    while(true){
+      let changed=false;
+      const ranked=active.map(m=>[m,current.filter(r=>r[2]===m).length]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+      for(const [m] of ranked){const keep=active.filter(k=>k!==m);attempts++;
+        let next=greedy(current,keep);
+        if(!next&&mode==="search"){const r=search(current,keep);next=r.rows;nodes+=r.nodes;limits+=Number(r.limited);}
+        if(next){verify(x,next,keep);current=next;active=verify(x,next).used_ids;removed.push(m);changed=true;break;}
+      }
+      if(!changed)break;
+    }
+    return {summary:verify(x,current,active),rows:current,active,removed,attempts,nodes,limits};
+  }
+  const control=reduce("greedy"),candidate=reduce("search");
+  // Successor: using the retained capacity-lean schedule, test which single active machine
+  // could be temporarily withdrawn with all original start/finish commitments preserved.
+  const options=[];let successorNodes=0,successorLimits=0;
+  for(const m of candidate.active){const keep=orig.used_ids.filter(k=>k!==m);let r=greedy(candidate.rows,keep);if(!r){const s=search(candidate.rows,keep);r=s.rows;successorNodes+=s.nodes;successorLimits+=Number(s.limited);}if(r){verify(x,r,keep);options.push({unavailable:m,used:verify(x,r).used,rows:r});}}
+  return {original:orig,control,candidate,successor:{single_machine_outage_options:options,nodes:successorNodes,limits:successorLimits,scope:"Reserve machines limited to original active set; one outage at a time."}};
+}
+if(require.main===module){const fs=require('node:fs');const [inst,sched]=process.argv.slice(2);if(!inst||!sched)throw Error('Usage: node capacity.cjs instance.fjs schedule.sched');console.log(JSON.stringify(solve(parse(fs.readFileSync(inst,'utf8'),fs.readFileSync(sched,'utf8'))),null,2));}
+module.exports={parse,verify,solve};

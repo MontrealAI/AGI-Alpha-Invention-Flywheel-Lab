@@ -200,11 +200,11 @@ class _Candidate:
         return digest({"endpoint": provider.base, "transport": provider.kind, "limit_field": provider.limit_field,
                        "model": self.model, "reported_digest": self.reported_digest, "policy": self.policy()})
 
-    def route(self, observed_format):
+    def route(self, observed_format, *, streaming=False):
         source = self.catalog.provider
         raw = self.policy()
         raw.update(json_schema=observed_format == "json_schema", json_mode=observed_format == "json",
-                   streaming=False, tool_calling=False)
+                   streaming=streaming, tool_calling=False)
         ident = "frontier-local-" + digest([self.binding(), observed_format])
         return _LocalProvider(ident, {"kind": source.kind, "label": source.label, "base_url": source.base,
                                      "output_limit_field": source.limit_field, "models": {self.model_id: raw}},
@@ -240,7 +240,8 @@ class IntelligenceProfiles:
                  and isinstance(row["label"], str) and 0 < len(row["label"]) <= 100,
                  "INTELLIGENCE_SETTINGS", "The saved local preference is invalid.")
         verification = row["verification"]
-        _require(isinstance(verification, dict) and set(verification) == {"at", "format", "elapsed_ms", "input_tokens", "output_tokens"}
+        _require(isinstance(verification, dict) and set(verification) - {"streaming"} == {"at", "format", "elapsed_ms", "input_tokens", "output_tokens"}
+                 and type(verification.get("streaming", False)) is bool
                  and verification["format"] in READINESS_KINDS
                  and isinstance(verification["at"], str) and len(verification["at"]) <= 50
                  and all(v is None or (type(v) is int and v >= 0) for v in (verification["input_tokens"], verification["output_tokens"]))
@@ -358,13 +359,15 @@ class IntelligenceProfiles:
         return {"candidates": results, "diagnostics": diagnostics, "host": _host_info(self.root)}
 
     def _probe(self, route, model, output_format, admit):
-        limit = min(route.models[model].max_output_tokens, 128)
+        model_policy = route.models[model]
+        limit = min(model_policy.max_output_tokens, 128)
         marker = secrets.token_hex(6) if output_format == "json_schema" else None
         schema = None
         if marker:
             schema = dict(PROBE_SCHEMA, properties=dict(PROBE_SCHEMA["properties"], check={"type": "string", "const": marker}),
                           required=["answer", "check"])
-        url, body = route.request(model, PROBE_PROMPT, limit, json_mode=output_format == "json", json_schema=schema)
+        url, body = route.request(model, PROBE_PROMPT, limit, json_mode=output_format == "json", json_schema=schema,
+                                  stream=model_policy.streaming)
         if route.kind == "ollama":
             body["options"]["temperature"] = 0
         else:
@@ -378,7 +381,15 @@ class IntelligenceProfiles:
             # Authority callbacks can acquire the pairing lock. Keep them outside runtime locks.
             admit()
             began = monotonic()
-            reply = self.base.sender(url, route.headers(), body, timeout=min(self.base.timeout, 45))
+            timeout = min(self.base.timeout, 45)
+            if model_policy.streaming:
+                cancel = threading.Event()
+                def progress(_fragment):
+                    admit()
+                reply = self.base.streamer(url, route.headers(), body, kind=route.kind, timeout=timeout,
+                                           cancel=cancel, on_text=progress)
+            else:
+                reply = self.base.sender(url, route.headers(), body, timeout=timeout)
             elapsed = round((monotonic() - began) * 1000)
             text, usage, tools = route.parse_result(reply)
             try:
@@ -388,7 +399,7 @@ class IntelligenceProfiles:
                 raise BridgeError("INTELLIGENCE_PROBE_FORMAT", "The runtime did not demonstrate the requested output format.", 502) from None
             _require(type(parsed["answer"]) is int and parsed["answer"] == 42 and not tools, "INTELLIGENCE_PROBE_RESULT",
                      "The runtime did not complete the readiness check.", 502)
-            return {"at": datetime.now(timezone.utc).isoformat(), "format": output_format,
+            return {"at": datetime.now(timezone.utc).isoformat(), "format": output_format, "streaming": model_policy.streaming,
                     "elapsed_ms": elapsed, "input_tokens": usage["input_tokens"], "output_tokens": usage["output_tokens"]}
         finally:
             with self.base._lock:
@@ -398,9 +409,20 @@ class IntelligenceProfiles:
         observed_formats = ((saved_format or _format(candidate.policy()),)
                             if saved_format or candidate.catalog.configured else READINESS_KINDS)
         for output_format in observed_formats:
-            route = candidate.route(output_format)
+            automatic = not candidate.catalog.configured
+            route = candidate.route(output_format, streaming=automatic or candidate.policy()["streaming"])
             try:
-                return route, self._probe(route, candidate.model_id, output_format, admit)
+                try:
+                    return route, self._probe(route, candidate.model_id, output_format, admit)
+                except BridgeError as error:
+                    # Auto-discovery can try the same tiny readiness check in
+                    # buffered mode when the runtime rejects streaming. Once a
+                    # mission starts, the selected transport is fixed.
+                    unsupported = error.code == "PROVIDER_HTTP" and str(error).startswith(("Provider HTTP 400.", "Provider HTTP 422."))
+                    if not automatic or not (error.code == "PROVIDER_STREAM" or unsupported):
+                        raise
+                    route = candidate.route(output_format)
+                    return route, self._probe(route, candidate.model_id, output_format, admit)
             except BridgeError as error:
                 unsupported = error.code == "PROVIDER_HTTP" and str(error).startswith(("Provider HTTP 400.", "Provider HTTP 422."))
                 if output_format == observed_formats[-1] or not (unsupported or error.code == "INTELLIGENCE_PROBE_FORMAT"):

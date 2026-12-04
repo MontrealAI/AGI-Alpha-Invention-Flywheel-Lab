@@ -1,0 +1,25 @@
+[Unit]
+Description=FRONTIER OAuth member resource
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=frontier-member
+Group=frontier-member
+WorkingDirectory=/opt/frontier-member/source
+EnvironmentFile=/etc/frontier-member/member.env
+ExecStartPre=/usr/bin/node products/frontier-mcp/member-server.mjs --check-config
+ExecStart=/usr/bin/node products/frontier-mcp/member-server.mjs
+UMask=0077
+StateDirectory=frontier-member
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

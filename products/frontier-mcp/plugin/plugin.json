@@ -1,0 +1,41 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "frontier-omega",
+  "version": "0.1.0",
+  "description": "Explore emerging productive possibilities with reviewed frontier evidence and bounded research tools. / Explorez les possibilités productives émergentes.",
+  "author": {
+    "name": "MONTREAL.AI × QUÉBEC.AI",
+    "url": "https://montreal.ai"
+  },
+  "homepage": "https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/frontier-omega-alpha/",
+  "repository": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab",
+  "license": "Apache-2.0",
+  "keywords": [
+    "research",
+    "innovation",
+    "frontier",
+    "opportunities"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "FRONTIER Ω",
+        "shortDescription": "Discover productive possibilities.",
+        "longDescription": "Explore dated frontier evidence, compare reviewed economic possibilities and run bounded research calculations. Public research only; no private assets or financial actions.",
+        "developerName": "MONTREAL.AI × QUÉBEC.AI",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/frontier-omega-alpha/",
+        "defaultPrompt": [
+          "What became possible at the frontier?",
+          "Find a productive opportunity and its decisive test.",
+          "Quelles nouvelles possibilités productives méritent mon attention ?"
+        ],
+        "brandColor": "#241137"
+      },
+      "requires_local_executor": true
+    }
+  }
+}

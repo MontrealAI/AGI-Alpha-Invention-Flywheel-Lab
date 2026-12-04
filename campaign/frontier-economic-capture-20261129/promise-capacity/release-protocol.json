@@ -1,0 +1,8 @@
+{
+  "schema": "frontier/promise-capacity-reservation-protocol-v1",
+  "parentProtocolSha256": "6c4cba541057cea877ff28e9c55fcc99f3d90d72c22a6a2eda2bb7f05eee5465",
+  "status": "registered before implementation and execution of either arm",
+  "observation": "Static inspection of the pinned Asset Factory scheduler showed it ranks by due day but starts later-due assembly as early as possible. Thus later delivery commitments can consume near-term capacity before any rush offer is evaluated. No schedules have been computed.",
+  "changedInput": "Keep recipe, resources, obligations, probe orders, and acceptance identical. Before publishing an internal capacity calendar, compute each due-day group with Asset Factory in a one-day window, and translate each complete group's verified work into its due day. A group that cannot complete within its due day rejects this parent arrangement.",
+  "acceptance": "Apply the independent parent and successor acceptance in protocol.json to this additional arm. Compare first due-day protected idle minutes and makespan, plus on-time commitments. Report that potentially delaying completion reduces buffer and compare ordinary full replanning under the same delivery and resource limits."
+}

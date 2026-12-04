@@ -1,0 +1,42 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "frontier-omega",
+  "version": "0.1.0",
+  "description": "FRONTIER Ω public research and bounded instruments. Requires the locally running gateway for repository installations.",
+  "author": {
+    "name": "MONTREAL.AI × QUÉBEC.AI",
+    "url": "https://montreal.ai"
+  },
+  "homepage": "https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/frontier-omega-alpha/",
+  "repository": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab",
+  "license": "Apache-2.0",
+  "keywords": [
+    "research",
+    "innovation",
+    "frontier",
+    "opportunities"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "FRONTIER Ω",
+        "shortDescription": "Discover productive possibilities.",
+        "longDescription": "Discover reviewed economic possibilities, inspect dated frontier evidence and run bounded research calculations. Repository installation connects to the explicitly started local gateway. Public data only.",
+        "developerName": "MONTREAL.AI × QUÉBEC.AI",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/frontier-omega-alpha/",
+        "defaultPrompt": [
+          "What became possible at the frontier?",
+          "Find a productive opportunity and its decisive test.",
+          "Quelles nouvelles possibilités productives méritent mon attention ?"
+        ],
+        "brandColor": "#241137"
+      },
+      "onboardingSkill": "./skills/connect-frontier/SKILL.md",
+      "requires_local_executor": true
+    }
+  }
+}

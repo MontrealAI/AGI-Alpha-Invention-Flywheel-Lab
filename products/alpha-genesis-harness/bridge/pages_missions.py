@@ -18,9 +18,12 @@ from .workflows import RUN, digest, encoded
 PREFIX = "/api/frontier-missions/"
 PAGES_ORIGIN = "https://montrealai.github.io"
 INTELLIGENCE = frozenset({"intelligence-status", "intelligence-discover", "intelligence-connect", "intelligence-reconnect"})
+OMEGA = frozenset({"omega-discover", "omega-operate", "omega-meter-operate", "omega-portfolio", "omega-proof", "omega-acquire",
+                   "omega-portfolio-page", "omega-manage", "omega-mission-status", "omega-mission-advance",
+                   "omega-mission-list", "omega-mission-draft"})
 PREPARE = "prepare-intelligence"
 SETUP_STATUS = "mission-intelligence-status"
-OPERATIONS = INTELLIGENCE | {"pair", "submit", "get", "list", "pause", "resume", "cancel", "export", "disconnect", "release",
+OPERATIONS = INTELLIGENCE | OMEGA | {"pair", "submit", "get", "list", "pause", "resume", "cancel", "export", "disconnect", "release",
                              PREPARE, SETUP_STATUS}
 COMMANDS = frozenset({"submit", "pause", "resume", "cancel", "disconnect", PREPARE})
 COMMAND_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\Z")
@@ -51,7 +54,7 @@ class PagesMissions:
     """One opt-in browser session for one private, owner-selected workspace."""
 
     def __init__(self, service, *, role=None, origin=PAGES_ORIGIN, lease_minutes=60, turns=8,
-                 actions=24, output_tokens=1024, announce, clock=None, intelligence=None, evidence_input=None, remote=False):
+                 actions=24, output_tokens=1024, announce, clock=None, intelligence=None, evidence_input=None, remote=False, omega=None):
         check(valid_origin(origin), "MISSION_ORIGIN")
         check(type(lease_minutes) is int and 1 <= lease_minutes <= 1440, "MISSION_LEASE")
         check(type(turns) is int and 1 <= turns <= 100, "MISSION_TURNS")
@@ -78,6 +81,7 @@ class PagesMissions:
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.expires = self.clock() + timedelta(minutes=lease_minutes)
         self.announce = announce
+        self.omega = omega
         self._lock = threading.RLock()
         self._session = None
         self._command_scope = None
@@ -296,6 +300,7 @@ class PagesMissions:
                 "verification": {"passed": verification.get("passed", False), "scope": verification.get("scope")},
                 "evidence": state.get("evidence"), "outcome": state.get("outcome"),
                 "actions": state.get("actions", 0), "model_calls": state.get("model_calls", 0), "proposal": proposal,
+                **({"discovery_progress": state["discovery_progress"]} if "discovery_progress" in state else {}),
                 "events": events, "artifacts": artifacts}
 
     def _mission_spec(self, ambition, language):
@@ -435,10 +440,19 @@ class PagesMissions:
     def dispatch(self, operation, body, *, session=None, command=None):
         if operation in INTELLIGENCE:
             return self._intelligence_action(operation, body, session)
+        if operation in OMEGA:
+            with self._lock:
+                check(self.clock() < self.expires, "MISSION_LEASE_EXPIRED", 403)
+                self._verify(session, self._session, "MISSION_SESSION")
+                check(self.omega is not None, "OMEGA_UNAVAILABLE", 404)
+                # Hold the authorization while the exact unsigned wallet delivery is performed.
+                return self.omega.call(operation, body, remaining=lambda: (self.expires - self.clock()).total_seconds())
         with self._lock:
             check(self.clock() < self.expires, "MISSION_LEASE_EXPIRED", 403)
             if operation == "pair":
                 self._check_pairing(body)
+                if getattr(self.omega, "member", None) is not None:
+                    self.omega.check_member()
                 token = secrets.token_urlsafe(32)
                 self._session = hashlib.sha256(token.encode()).digest()
                 self._command_scope = secrets.token_hex(12)
@@ -447,6 +461,12 @@ class PagesMissions:
                 self._rotate_code()
                 return {"session": token, "command_scope": self._command_scope,
                         "expires_at": self.expires.isoformat(), "scope": self._scope(),
+                        **({"omega_assets": True, "omega_usage": True} if self.omega is not None else {}),
+                        **({"omega_portfolio": True} if getattr(self.omega, "portfolio", False) else {}),
+                        **({"omega_enterprise": True} if getattr(self.omega, "enterprise", False) else {}),
+                        **({"omega_planning": True} if getattr(self.omega, "planning", False) else {}),
+                        **({"omega_scoped_actions": True} if getattr(self.omega, "scoped_actions", False) else {}),
+                        **({"omega_missions": self.omega.agent["missions"]} if getattr(self.omega, "agent", None) else {}),
                         "intelligence": self.intelligence.status() if self.intelligence is not None else None}
             self._verify(session, self._session, "MISSION_SESSION")
             if operation == "release":
