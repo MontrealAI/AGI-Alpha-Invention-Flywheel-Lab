@@ -164,6 +164,134 @@ class Test307(unittest.TestCase):
                 candidate(root)
 
 
+
+class Test308FullReconciliation(unittest.TestCase):
+    """Synthetic receipt association only; real unchanged full reconciler.
+
+    Uses the upstream fixture's successful mandatory bundle construction, then
+    changes receipt framing using the generated producer candidate's actual
+    helpers. No live model or financial execution is claimed.
+    """
+    def setUp(self):
+        import sys
+        root = Path(__file__).resolve().parents[2]
+        product = root / "products/alpha-genesis-harness"
+        fixture_path = product / "tests/test_release_reconciliation.py"
+        if git_blob(fixture_path.read_bytes()) != "013b55087e8f49e3da4742ec76c2231eadaaff38":
+            self.fail("UPSTREAM_FIXTURE_CHANGED")
+        sys.path.insert(0, str(product / "tests"))
+        self.addCleanup(sys.path.remove, str(product / "tests"))
+        import test_release_reconciliation as upstream
+        self.reconcile = upstream.reconcile
+        self.f = upstream.ReconciliationTests()
+        self.f.setUp()
+        self.addCleanup(self.f.doCleanups)
+        # Capture the exact upstream positive fixture without replacing
+        # its verifier: its first rows() call really executes reconcile().
+        original_rows = self.f.rows
+        snapshots = []
+        def capture_positive():
+            import copy
+            if not snapshots:
+                snapshots.append((self.f.args.live_receipt.read_bytes(),
+                                  copy.deepcopy(self.f.live_files)))
+            return original_rows()
+        self.f.rows = capture_positive
+        self.f.test_workshop_receipts_reconcile_and_refuse_stale_source()
+        self.f.rows = original_rows
+        self.assertEqual(len(snapshots), 1)
+        import json
+        raw, self.f.live_files = snapshots[0]
+        self.live = json.loads(raw)
+        # Execute only the three extracted functions from the source-bound
+        # generated producer. The real verifier and fixture stay untouched.
+        wanted = {"_record_workshop_command", "_record_workshop_results",
+                  "_record_complete_commands"}
+        nodes = [n for n in ast.parse(candidate(root)).body
+                 if isinstance(n, ast.FunctionDef) and n.name in wanted]
+        self.assertEqual({n.name for n in nodes}, wanted)
+        self.helpers = {}
+        exec(compile(ast.Module(body=nodes, type_ignores=[]),
+                     "exact-candidate-helpers", "exec"), self.helpers)
+
+    def project(self, quote=True, timeout=False):
+        import json
+        rec = self.live
+        rec["commands"] = [row for row in rec["commands"]
+                           if Path(row["entrypoint"]).name != "qualify_workshop.py"]
+        for scope in ("vertical", "contrast", "quote"):
+            ok = scope != "quote" or quote
+            self.helpers["_record_workshop_command"](
+                rec, scope, command(0 if ok else 1, scope == "quote" and timeout))
+        self.helpers["_record_workshop_results"](
+            rec, dict(vertical=True, contrast=True, quote=quote))
+        self.helpers["_record_complete_commands"](rec)
+        # Explicitly synthetic optional raw receipt; not a qualified quote.
+        self.f.live_files["WORKSHOP-QUOTE-QUALIFICATION.json"] = json.dumps(
+            {"scope": "quote", "status": "PASS" if quote else "FAIL",
+             "synthetic_fixture_only": True}).encode()
+        self.f.write_live(rec)
+
+    def rows(self):
+        return self.f.rows()[0]
+
+    def test_full_positive_optional_success(self):
+        self.project()
+        self.assertEqual(self.rows()["W1"]["status"], "PASS")
+        self.assertEqual(self.live["quote_workshop_replay"], "PASS")
+        self.assertEqual(len(self.live["all_commands"]), len(self.live["commands"]) + 1)
+
+    def test_full_optional_timeout_retained(self):
+        self.project(quote=False, timeout=True)
+        self.assertEqual(self.rows()["W1"]["status"], "PASS")
+        self.assertEqual(self.live["quote_workshop_replay"], "FAIL")
+        self.assertTrue(self.live["all_commands"][-1]["timed_out"])
+        self.assertEqual(self.live["all_commands"][-1]["returncode"], 1)
+        self.assertEqual(sum(r.get("wall_seconds", 0) for r in self.live["all_commands"]),
+                         sum(r.get("wall_seconds", 0) for r in self.live["commands"]) + 12.5)
+
+    def test_original_three_scope_full_rejection(self):
+        self.live["workshop_scopes"]["quote"] = True
+        self.live["commands"].append(command())
+        self.f.write_live(self.live)
+        with self.assertRaisesRegex(ValueError, "both successful"):
+            self.rows()
+
+    def test_full_missing_mandatory_bundle(self):
+        self.project()
+        del self.f.live_files["workshop/contrast.zip"]
+        self.f.write_live(self.live)
+        with self.assertRaisesRegex(ValueError, "exact replay bundle"):
+            self.rows()
+
+    def test_full_mandatory_bundle_mutation(self):
+        self.project()
+        self.f.live_files["workshop/contrast.zip"] += b"tampered"
+        self.f.write_live(self.live)
+        with self.assertRaisesRegex(ValueError, "exact replay bundle"):
+            self.rows()
+
+    def test_full_mandatory_command_timeout(self):
+        self.project()
+        for row in self.live["commands"]:
+            if row.get("workshop_scope") == "contrast":
+                row["timed_out"] = True
+        self.f.write_live(self.live)
+        with self.assertRaisesRegex(ValueError, "both successful"):
+            self.rows()
+
+    def test_full_mandatory_source_tampering(self):
+        import json
+        self.project()
+        name = "WORKSHOP-CONTRAST-QUALIFICATION.json"
+        receipt = json.loads(self.f.live_files[name])
+        receipt["sources_sha256"]["server.py"] = "a" * 64
+        self.f.live_files[name] = json.dumps(receipt).encode()
+        self.f.write_live(self.live)
+        with self.assertRaisesRegex(ValueError, "Evidence source hash differs"):
+            self.rows()
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--repo", type=Path)
@@ -177,5 +305,6 @@ if __name__ == "__main__":
         with args.candidate.open("xb") as out:
             out.write(data)
         print("Candidate SHA256:", hashlib.sha256(data).hexdigest())
-    result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Test307))
+    suite=unittest.TestSuite([unittest.defaultTestLoader.loadTestsFromTestCase(cls) for cls in (Test307, Test308FullReconciliation)])
+    result=unittest.TextTestRunner(verbosity=2).run(suite)
     raise SystemExit(not result.wasSuccessful())

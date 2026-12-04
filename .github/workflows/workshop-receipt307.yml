@@ -9,12 +9,15 @@ permissions:
 jobs:
   source-bound-preflight:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
+      - name: Mark actual job start
+        run: echo "AGI_JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Verify exact source and execute ten fixed preflight tests
+      - name: Verify exact source and execute ten original preflight and seven full synthetic reconciliation tests
         run: |
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           mkdir -p "$RUNNER_TEMP/receipt307"
