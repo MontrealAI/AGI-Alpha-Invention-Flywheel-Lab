@@ -294,6 +294,7 @@ def main():
             workshop_run = run([sys.executable, str(PRODUCT/'scripts/qualify_workshop.py'), '--runtime', str(binary),
                                 '--model', str(weights), '--threads', '2', '--scope', scope, '--output', str(workshop_dir)],
                                work/('workshop-' + scope + '.log'), 8100, environment)
+            workshop_run['workshop_scope'] = scope
             record['commands'].append(workshop_run)
             workshop = read(workshop_dir/'RESULT.json')
             workshop_valid = bool(workshop and workshop.get('source_revision') == record['source_revision']
@@ -311,6 +312,7 @@ def main():
                             shutil.copyfile(archive, public/'workshop'/archive.name)
                             accepted.add(name)
             workshop_results[scope] = bool(workshop_valid and workshop_run['returncode'] == 0 and
+                                           workshop_run['timed_out'] is False and
                                            workshop.get('status') == 'PASS' and accepted == expected_names)
         record['workshop_scopes'] = workshop_results
         record['qualifications']['workshop'] = 'PASS' if workshop_results['vertical'] and workshop_results['contrast'] else 'FAIL'
