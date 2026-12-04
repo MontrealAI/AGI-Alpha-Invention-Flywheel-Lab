@@ -490,6 +490,8 @@ from bridge.mission_sources import pinned_source
 from bridge.mission_contracts import describe
 from bridge.mission_tools import EVALUATOR_SHA256
 from bridge.native_intelligence import NativeIntelligenceService
+from bridge.omega_assets import OmegaAssets
+from bridge.pages_missions import OMEGA
 from bridge.paired_missions import PairedMissionService
 from bridge.server import HarnessServer
 from bridge.universal_missions import UniversalMissionService
@@ -502,12 +504,14 @@ print(json.dumps({'local': runtime.local_only, 'registered': len(describe()), 'v
                   'schema': callable(constructor_context), 'pinned_source': callable(pinned_source),
                   'sql_evaluator': EVALUATOR_SHA256, 'bridge': HarnessServer.__name__, 'service': UniversalMissionService.__name__,
                   'native_setup': callable(NativeIntelligenceService.verify), 'paired_setup': callable(PairedMissionService),
-                  'profiles': IntelligenceProfiles.__name__, 'evidence': callable(assess_claims)}))
+                  'profiles': IntelligenceProfiles.__name__, 'evidence': callable(assess_claims),
+                  'omega_bridge': callable(OmegaAssets.call) and 'omega-meter-operate' in OMEGA}))
 '''
     result, elapsed = call(runtime, sys.executable, '-I', '-S', '-c', script)
     require(result['local'] and result['registered'] >= 2 and result['value'] == 14 and result['evidence']
             and result['exact'] == '3/20' and result['outcome'] and result['schema'] and result['pinned_source']
-            and result['native_setup'] and result['paired_setup'] and (runtime / 'app/native-intelligence.js').is_file()
+            and result['native_setup'] and result['paired_setup'] and result['omega_bridge']
+            and (runtime / 'app/native-intelligence.js').is_file()
             and all((runtime / name).is_file() for name in ('Launch-FRONTIER.sh', 'Launch-FRONTIER.command', 'Launch-FRONTIER.cmd')),
             'Distributed executor entry points failed')
     return {'package_sha256': expected, 'payload_revision': payload_revision, 'replayed_ns': elapsed, **result}

@@ -1,0 +1,54 @@
+{
+  "schema": "frontier-discovery-feed/v1",
+  "as_of": "2026-11-29",
+  "sources": [
+    {
+      "id": "engineering",
+      "url": "https://www.kaggle.com/competitions/physical-engineerings-last-exam",
+      "version": "public competition overview",
+      "observed_on": "2026-11-29",
+      "scope": "Organizer announcement; reviewed summary, not downloaded dataset or verified entry rights.",
+      "observation": "Google's autonomous physical-engineering harness competition posts a USD 400,000 contingent prize pool. Access to the 29 development tasks requires consent; 56 hidden tasks use automated checks and/or an LLM rubric judge. A score is not independent acceptance of professional work or revenue."
+    },
+    {
+      "id": "engineering-frontier",
+      "url": "https://ple-bench.com/leaderboard",
+      "version": "observed November 29 organizer table",
+      "observed_on": "2026-11-29",
+      "scope": "Rechecked organizer aggregates and official kit; not our runs, accepted engineering work or full cost.",
+      "observation": "Same Claude Code harness: Opus 5.5 score 0.483 at USD 17.12/task, Gemini 4 Neon 0.519 at USD 10.71/task. Neon model card published November 18. Official kit commit 5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2 added Carbon/Neon/Hydrogen November 23 despite the stale website model list. Sponsored access and lawful inputs remain unestablished. Scores are not professional acceptance probabilities."
+    },
+    {
+      "id": "quantum",
+      "url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/",
+      "version": "public competition overview",
+      "observed_on": "2026-11-29",
+      "scope": "Organizer announced terms; no entry, dataset access, submission, prize, or commercial rights verified.",
+      "observation": "Google Quantum AI's USD 150,000 contingent-prize challenge targets reversible inverse-square-root phasing, Reed-Solomon decoding and quantum chemistry block encoding. The new kickmix library verifies very large circuits classically. Complete submissions require actual verified circuits, not mathematical accuracy alone."
+    },
+    {
+      "id": "quantum-incumbent",
+      "url": "https://qarena.ai/api/v0/kaggle_public/invsqrt",
+      "version": "2026-11-17 public notebook recomputation",
+      "observed_on": "2026-11-29",
+      "scope": "Independent site reports an official-verifier rerun; stale November 17 snapshot, not current private leaderboard or our achievement.",
+      "observation": "Reported inverse-square-root cost Q*(Toffoli+T/4): reference 2,076,774.233715282; public circuit 74,797.3553859174, 44 qubits, 200,540,928 simulated shots. The same artifact appears in five notebooks, not five independent inventions. The dated JSON conflicts with stale no-recomputation wording on the verifier page. The official simulator is public; task-verifier access still needs an authorized source."
+    },
+    {
+      "id": "geothermal",
+      "url": "https://docs.nlr.gov/docs/fy26osti/96647.pdf",
+      "version": "September 2026 official rules, section 1.3; organizer deadline rechecked November 29",
+      "observed_on": "2026-11-29",
+      "scope": "Public funding and eligibility conditions; no eligible entrant, entry or prize established.",
+      "observation": "DOE GEMS posts USD 300,000 contingent funding, deadline December 3, 2026 at 22:00 UTC. Rules require an individual US citizen/permanent resident, or a private entity incorporated and primarily based in the US; eligible teams have separate conditions. No qualifying entrant is established for this campaign. Do not treat the prize as available MONTREAL.AI revenue."
+    },
+    {
+      "id": "quantum-current-public",
+      "url": "https://www.kaggle.com/api/v1/datasets/download/manwithacat/vqcc-apache-public-circuits/manifest.csv",
+      "version": "Public manifest retrieved November 29; SHA-256 906aa75cb07a62971057165d66066becd67d203b03155e2cbbda731f60d4cd47",
+      "observed_on": "2026-11-29",
+      "scope": "Downloaded public dataset metadata; author-reported local verifier results, not independently rerun or our output.",
+      "observation": "The public manifest lists 796 circuits, including 141 inverse-square-root circuits. Lowest reported cost 60,658.39082379929 at 37 qubits, Kydyrbek Kozykorpesh, November 29; artifact SHA-256 353ca11c604aae0ff8256808a55c827ba89b10b232556bb5ad84d18632a8db51. This is a stronger reported comparator than the November 17 QArena result. Artifact access is public; the official task verifier and commercial capture still need an authorized path."
+    }
+  ]
+}

@@ -49,16 +49,16 @@ const words = fr ? {
 function setupShell() {
   const views = [...member.querySelectorAll('[data-member-view]')];
   const destinations = [...member.querySelectorAll('.mf-destinations a, .mf-intelligence-link')];
-  const home = id('frontier-terminal');
+  const home = id('economic-workspace');
   const intentStatus = id('entry-intent-status');
   const intentClear = id('entry-intent-clear');
   const intentLabels = fr ? {
     'frontier-terminal':'Terminal Frontier',
-    'my-frontier':'Ma frontière', 'economic-workspace':'Portefeuille Ω',
+    'my-frontier':'Ma frontière', 'economic-workspace':'Mon univers productif',
     'economic-discovery-lab':'Laboratoire de découverte économique Ω',
   } : {
     'frontier-terminal':'Frontier Terminal',
-    'my-frontier':'My Frontier', 'economic-workspace':'Portfolio Ω',
+    'my-frontier':'My Frontier', 'economic-workspace':'My Productive Universe',
     'economic-discovery-lab':'Economic Discovery Lab Ω',
   };
   let pendingDestination = null, navigationGeneration = 0;

@@ -1,0 +1,110 @@
+{
+  "source": "app/asset-factory-core.js",
+  "sha256": "3010641bdd38ff2918c473269cc469f4d7c5a5c90a146063551aa2df063443da",
+  "checks": 25,
+  "passed": 25,
+  "failed": 0,
+  "results": [
+    {
+      "name": "independent closed-shell geometry and cut-length oracle",
+      "pass": true
+    },
+    {
+      "name": "panel volumes have no interior overlap",
+      "pass": true
+    },
+    {
+      "name": "OBJ metres and exact external extents",
+      "pass": true
+    },
+    {
+      "name": "batch quantity scales work while setup is counted once",
+      "pass": true
+    },
+    {
+      "name": "thickness mutation affects material, cuts and recipe identity",
+      "pass": true
+    },
+    {
+      "name": "independent cross-day precedence oracle",
+      "pass": true
+    },
+    {
+      "name": "calendar capacity, operation sums and dependencies across several orders",
+      "pass": true
+    },
+    {
+      "name": "zero cutting capacity blocks promptly without assembly",
+      "pass": true
+    },
+    {
+      "name": "zero assembly capacity preserves cutting but never marks completed",
+      "pass": true
+    },
+    {
+      "name": "finite horizon leaves honest remaining work",
+      "pass": true
+    },
+    {
+      "name": "aggregate shortage counts starting stock once",
+      "pass": true
+    },
+    {
+      "name": "unknown material stock is explicit and serializable",
+      "pass": true
+    },
+    {
+      "name": "recipe recomputation rejects edited geometry, times, scope and ID",
+      "pass": true
+    },
+    {
+      "name": "invalid domain inputs reject instead of silently coercing",
+      "pass": true
+    },
+    {
+      "name": "invalid work orders and capacities reject",
+      "pass": true
+    },
+    {
+      "name": "input objects remain unchanged",
+      "pass": true
+    },
+    {
+      "name": "recipe SHA256 matches independent Node implementation",
+      "pass": true
+    },
+    {
+      "name": "polished standalone enclosure executes readable tables and French schematic",
+      "pass": true
+    },
+    {
+      "name": "polished planner safely renders escaped and Unicode IDs",
+      "pass": true
+    },
+    {
+      "name": "standalone normal row editing recalculates actual work and selected recipe",
+      "pass": true
+    },
+    {
+      "name": "standalone add/remove orders changes computed order count and resource use",
+      "pass": true
+    },
+    {
+      "name": "standalone invalid row clears stale metrics and recovers after correction",
+      "pass": true
+    },
+    {
+      "name": "standalone imports persist across recomputation and EN/FR changes",
+      "pass": true
+    },
+    {
+      "name": "independently saved planner retains edited settings, orders, recipes and French",
+      "pass": true
+    },
+    {
+      "name": "independently saved enclosure retains edited dimensions and French",
+      "pass": true
+    }
+  ],
+  "scope": "Independent finite review on the identified source. Geometry/operation invariants plus executed standalone JavaScript and user event handlers in a DOM stub. No actual browser/layout, physical production or commerce claim."
+}

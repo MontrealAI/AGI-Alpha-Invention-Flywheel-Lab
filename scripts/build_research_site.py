@@ -80,7 +80,8 @@ ECONOMIC_FILES = ('frontier-omega-alpha/economic-return-core.mjs',
     'frontier-omega-alpha/economic-tools/LICENSE.txt',
     'frontier-omega-alpha/economic-tools/NOTICE.txt',
     'frontier-omega-alpha/economic-tools/SOURCE.json',)
-PAGES += ('frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html', COMPANION_GUIDE, ECONOMIC_PAGE)
+PAGES += ('frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html', COMPANION_GUIDE, ECONOMIC_PAGE,
+          'frontier-omega-alpha/connect-intelligence.html', 'frontier-omega-alpha/connect-intelligence-fr.html')
 STELLAR_CASE = 'frontier-omega-alpha/research-cases/stellar-horizons/'
 PAGES += tuple(STELLAR_CASE + name for name in ('index.en.html', 'index.fr.html'))
 ASSETS += tuple(STELLAR_CASE + name for name in (
@@ -98,6 +99,7 @@ EXPERIENCE_VISUALS_ASSETS = tuple(
                  'SOURCE.json')
 )
 ASSETS += (
+    'frontier-omega-alpha/connect-intelligence.css',
     'frontier-omega-alpha/frontier.css',
     'frontier-omega-alpha/frontier-terminal.mjs',
     'frontier-omega-alpha/frontier-terminal-core.mjs',
@@ -142,6 +144,7 @@ ASSETS += (
     'frontier-omega-alpha/frontier-assisted-work.mjs',
     'frontier-omega-alpha/frontier-browser-model.mjs',
     'frontier-omega-alpha/frontier-execution.mjs',
+    'frontier-omega-alpha/omega-assets-panel.mjs',
     'frontier-omega-alpha/frontier-companion-link.mjs',
     'frontier-omega-alpha/foundry-core.mjs',
     'frontier-omega-alpha/foundry-ui.mjs',
@@ -233,6 +236,12 @@ ATLAS_OUTPUTS = frozenset({
     'frontier-omega-alpha/frontier-harness-executor-1.3.0-cef4d1c.zip',
     'frontier-omega-alpha/frontier-harness-executor-1.4.0.zip',
     'frontier-omega-alpha/frontier-harness-executor-1.5.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.6.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.7.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.8.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.9.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.10.0.zip',
+    'frontier-omega-alpha/frontier-harness-executor-1.11.0.zip',
     'frontier-omega-alpha/opportunity-capture.json',
 })
 STATES = ('discovered', 'qualified', 'testing', 'verified', 'falsified', 'abstain', 'retained', 'deployed', 'value-verified')
@@ -491,6 +500,13 @@ def validate(source, *, staged=False):
                     'https://ollama.com/download',
                     'https://lmstudio.ai/download', 'https://docs.vllm.ai/en/latest/getting_started/installation/',
                 ))
+                intelligence_guide_source = name in (
+                    'frontier-omega-alpha/connect-intelligence.html',
+                    'frontier-omega-alpha/connect-intelligence-fr.html',
+                ) and link in (
+                    'https://developers.openai.com/plugins/build/plugins',
+                    'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt',
+                )
                 companion_source = name == COMPANION_GUIDE and link in (
                     'https://www.python.org/downloads/', PUBLIC_SITE + 'frontier-omega-alpha/#my-frontier',
                     PUBLIC_SITE + 'frontier-omega-alpha/fr.html#my-frontier',
@@ -514,7 +530,7 @@ def validate(source, *, staged=False):
                     'https://www.threekit.com/solutions/ai-visual-configurator',
                     'https://www.mrpeasy.com/production-planning/',
                 )
-                if (not frontier_source and not companion_source and not economic_reference and not economic_source and link not in EXTERNAL_RESEARCH_REFERENCES
+                if (not frontier_source and not intelligence_guide_source and not companion_source and not economic_reference and not economic_source and link not in EXTERNAL_RESEARCH_REFERENCES
                         and (url.scheme != 'https' or url.netloc != 'github.com')):
                     raise ValueError(f'Unexpected external link: {link}')
                 continue

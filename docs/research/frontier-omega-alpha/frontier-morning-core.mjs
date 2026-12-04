@@ -213,7 +213,7 @@ export function buildMorningBrief({now = Date.now(), windowStart, feed: feedInpu
     const identities = new Set([...dates.map(source => sourceIdentity(source.sourceUrl)), ...(row.watch || []).map(watch => sourceIdentity(watch.sourceUrl))]);
     const matched = updates.filter(update => identities.has(update.sourceIdentity));
     const recent = matched.some(update => !update.availabilityOnly && update.sourceStatus !== 'invalid');
-    const exactTiming = matched.some(update => update.events.some(event => !healthKinds.has(event.kind) && event.precision === 'second'));
+    const exactTiming = matched.some(update => !update.availabilityOnly && update.sourceStatus !== 'invalid' && update.events.some(event => !healthKinds.has(event.kind) && event.precision === 'second'));
     return {
       id: row.id, kind, constructionId: kind === 'construction' ? row.id : null, signalId: kind === 'signal' ? row.id : null,
       title: kind === 'construction' ? row.title : row.headline, updateIds: matched.map(update => update.id), recent,
@@ -225,6 +225,7 @@ export function buildMorningBrief({now = Date.now(), windowStart, feed: feedInpu
       reported: row.reported || null, possibility: kind === 'construction' ? row.outcome : row.possibility,
       beneficiary: row.beneficiary, missingMeans: row.missingMeans, strongestAlternative: row.strongestAlternative,
       nextAction: kind === 'construction' ? row.decisiveExperiment : row.nextAction,
+      capturePath: kind === 'construction' ? row.capturePath : row.captureRoute,
       retainedAsset: row.retainedAsset, successor: kind === 'construction' ? row.successor : null,
       limits: row.limits, evidence: row.evidence, sourceDates: dates, toolHref: row.toolHref || null,
       recommendationBasis: recent ? 'dated-linked-source' : 'editorial-selection', timingPrecision: recent ? exactTiming ? 'second' : 'day-overlap' : null,
@@ -294,6 +295,27 @@ export function buildMorningBrief({now = Date.now(), windowStart, feed: feedInpu
     focusOpportunityId: focusId, focus: focus ? clone(focus) : null, updates, openings, revisit, actions, means});
 }
 
+/**
+ * Complete, read-only economic wire. A source event invites investigation; it
+ * does not establish a changed capability, an economic result or a new market.
+ * Access-only and invalid observations remain in the source watch, never in the
+ * economic wire. Editorial directions without a dated link remain accessible.
+ */
+export function buildOpportunityWire(brief) {
+  if (brief?.schema !== MORNING_SCHEMA) fail('wire brief');
+  const eligible = brief.updates.filter(update => !update.availabilityOnly && update.sourceStatus !== 'invalid');
+  const linkedIds = new Set();
+  const linked = [], ongoing = [];
+  for (const opening of brief.openings) {
+    const matches = eligible.filter(update => opening.updateIds.includes(update.id));
+    for (const update of matches) linkedIds.add(update.id);
+    const item = {opening, matches};
+    (matches.length ? linked : ongoing).push(item);
+  }
+  return freeze({linked, ongoing, unreviewed: eligible.filter(update => !linkedIds.has(update.id)),
+    excludedCount: brief.updates.length - eligible.length});
+}
+
 /** Plain text for an explicit member download; never an automatic publication. */
 export function exportMorningBrief(brief, lang = 'en') {
   if (brief?.schema !== MORNING_SCHEMA || !['en', 'fr'].includes(lang)) fail('brief export');
@@ -335,7 +357,7 @@ export function exportMorningBrief(brief, lang = 'en') {
     label('Reported result', 'Résultat rapporté', row.reported); label('Proposed outcome', 'Résultat proposé', row.possibility);
     label('Beneficiary', 'Bénéficiaire', row.beneficiary); label('Missing means', 'Moyens manquants', row.missingMeans);
     label('Strongest alternative', 'Meilleure solution de rechange', row.strongestAlternative); label('Next action', 'Prochaine action', row.nextAction);
-    label('Retained means', 'Moyens à conserver', row.retainedAsset); label('Successor', 'Suite rendue possible', row.successor); label('Limits', 'Limites', row.limits);
+    label('Proposed capture route', 'Voie de création de valeur proposée', row.capturePath); label('Retained means', 'Moyens à conserver', row.retainedAsset); label('Successor', 'Suite rendue possible', row.successor); label('Limits', 'Limites', row.limits);
     for (const source of row.sourceDates) line(source.sourceUrl + (source.publishedAt ? ' — ' + source.publishedAt + ' (' + source.precision + ')' : ''));
     line('');
   }

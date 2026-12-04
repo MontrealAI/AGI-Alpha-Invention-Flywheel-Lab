@@ -1,0 +1,20 @@
+{
+  "name": "montreal-ai-frontier",
+  "interface": {
+    "displayName": "MONTREAL.AI — Independent Plugin Marketplace"
+  },
+  "plugins": [
+    {
+      "name": "frontier-omega",
+      "source": {
+        "source": "local",
+        "path": "./plugins/frontier-omega"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

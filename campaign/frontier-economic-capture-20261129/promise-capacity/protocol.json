@@ -1,0 +1,42 @@
+{
+  "schema": "frontier/promise-capacity-protocol-v1",
+  "status": "registered before implementation and execution",
+  "evidenceRole": "finite authored comparison",
+  "sourceCommit": "866f7ad91dd394b9a8250a9d4c620e7b0da3a1c1",
+  "assetFactoryCoreSha256": "3010641bdd38ff2918c473269cc469f4d7c5a5c90a146063551aa2df063443da",
+  "recipeSpec": {
+    "width": 600,
+    "height": 400,
+    "depth": 300,
+    "thickness": 18,
+    "cutSpeedMmPerMinute": 5000,
+    "assemblyMinutesPerUnit": 12,
+    "setupMinutesPerBatch": 8,
+    "wastePercent": 10
+  },
+  "capacity": {
+    "cuttingMinutesPerDay": 240,
+    "assemblyMinutesPerDay": 120,
+    "workdayMinutes": 480,
+    "horizonDays": 3,
+    "materialAvailableM2": 60
+  },
+  "committed": [
+    {"id": "COMMITTED-1", "quantity": 4, "dueDay": 1},
+    {"id": "COMMITTED-2", "quantity": 6, "dueDay": 2},
+    {"id": "COMMITTED-3", "quantity": 8, "dueDay": 3}
+  ],
+  "probes": [
+    {"id": "first-quote", "offers": [{"id": "A", "quantity": 4, "dueDay": 1}]},
+    {"id": "second-quote", "offers": [{"id": "B", "quantity": 4, "dueDay": 1}]},
+    {"id": "joint-exercise", "offers": [{"id": "A", "quantity": 4, "dueDay": 1}, {"id": "B", "quantity": 4, "dueDay": 1}]},
+    {"id": "later-delivery", "offers": [{"id": "A", "quantity": 4, "dueDay": 1}, {"id": "B", "quantity": 4, "dueDay": 2}]},
+    {"id": "oversized-quote", "offers": [{"id": "C", "quantity": 7, "dueDay": 1}]},
+    {"id": "ordinary-replanning", "offers": [{"id": "D", "quantity": 10, "dueDay": 1}]},
+    {"id": "stock-exhaustion", "offers": [{"id": "E", "quantity": 40, "dueDay": 3}]}
+  ],
+  "parentAcceptance": "The retained Asset Factory schedule contains exactly the committed orders. Independently reconstruct the recipe geometry, material and operation loads, verify time windows, no overlap, complete tasks, cut-before-assembly, material and due days, and bind the schedule and recipe bytes to the frozen input.",
+  "successorAcceptance": "Every affirmative quote decision independently verifies in full under the parent capacities and leaves each protected parent segment at its original time. Reject a changed parent due date, edited retained bytes and changed capacity. Independently witness separate-exercise feasibility, joint-exercise infeasibility and an alternate due date that permits joint fulfillment, or report failure.",
+  "control": "Run the existing earliest-due-date shop scheduler on the complete demand and an exhaustive conventional two-machine flow-shop enumeration with independent cutting and assembly orders, same stock and day windows, and every due-day promise retained. Conventional rescheduling may move the parent segments. Preserve all disagreements and assess no solver superiority. Non-entry leaves the verified parent schedule and incurs no new delivery obligation.",
+  "costScope": "No rates, customers, manufacturing observations, real trades, or resource prices are inferred. Fixture capacity, inventory and orders are authored. Software runtime, material, setup, cutting, and assembly work can be recorded. Complete commercial costs, consent, access, prices and realized value remain unobserved."
+}

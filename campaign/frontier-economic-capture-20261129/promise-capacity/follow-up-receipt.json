@@ -1,0 +1,399 @@
+{
+  "schema": "frontier/promise-capacity-follow-up-receipt-v1",
+  "source": {
+    "commit": "866f7ad91dd394b9a8250a9d4c620e7b0da3a1c1",
+    "protocolSha256": "6c4cba541057cea877ff28e9c55fcc99f3d90d72c22a6a2eda2bb7f05eee5465",
+    "releaseProtocolSha256": "2f3d99aa8f93181383cdf355498436fb2de1e2325a37e0f53fd8e28c1bfadf04",
+    "coreSha256": "3010641bdd38ff2918c473269cc469f4d7c5a5c90a146063551aa2df063443da",
+    "followUpProtocolSha256": "f719e5d5baa19f0a79730fc4708c118b89a844df99080b552beca9f9deb80574",
+    "priorReceiptSha256": "094edb18d702cae611ecf827e3ee993e5b1e8873a9832ccf1d233b6ab6106207"
+  },
+  "arms": [
+    {
+      "mode": "retained-cutting-and-reserved-assembly",
+      "retained": {
+        "sha256": "0e6a379b2882cbf66e90d88ebfe4bcc01662e1bb4e93500cefeeb6acc693c3ab",
+        "body": {
+          "schema": "frontier/committed-capacity-v1",
+          "protocolSha256": "6c4cba541057cea877ff28e9c55fcc99f3d90d72c22a6a2eda2bb7f05eee5465",
+          "mode": "retained-cutting-and-reserved-assembly",
+          "recipe": {
+            "schema": "frontier/enclosure-recipe-v1",
+            "units": {
+              "geometry": "mm",
+              "area": "m2",
+              "time": "minutes",
+              "currency": "CAD"
+            },
+            "spec": {
+              "width": 600,
+              "height": 400,
+              "depth": 300,
+              "thickness": 18,
+              "materialPricePerM2": 35,
+              "cutSpeedMmPerMinute": 5000,
+              "assemblyMinutesPerUnit": 12,
+              "setupMinutesPerBatch": 8,
+              "wastePercent": 10,
+              "cuttingRatePerHour": 60,
+              "assemblyRatePerHour": 45,
+              "markupPercent": 30
+            },
+            "panels": [
+              {
+                "id": "front",
+                "name": "Front",
+                "widthMm": 600,
+                "heightMm": 400,
+                "thicknessMm": 18,
+                "originMm": [
+                  0,
+                  0,
+                  0
+                ],
+                "sizeMm": [
+                  600,
+                  18,
+                  400
+                ],
+                "areaM2": 0.24,
+                "perimeterMm": 2000
+              },
+              {
+                "id": "back",
+                "name": "Back",
+                "widthMm": 600,
+                "heightMm": 400,
+                "thicknessMm": 18,
+                "originMm": [
+                  0,
+                  282,
+                  0
+                ],
+                "sizeMm": [
+                  600,
+                  18,
+                  400
+                ],
+                "areaM2": 0.24,
+                "perimeterMm": 2000
+              },
+              {
+                "id": "left",
+                "name": "Left",
+                "widthMm": 264,
+                "heightMm": 400,
+                "thicknessMm": 18,
+                "originMm": [
+                  0,
+                  18,
+                  0
+                ],
+                "sizeMm": [
+                  18,
+                  264,
+                  400
+                ],
+                "areaM2": 0.1056,
+                "perimeterMm": 1328
+              },
+              {
+                "id": "right",
+                "name": "Right",
+                "widthMm": 264,
+                "heightMm": 400,
+                "thicknessMm": 18,
+                "originMm": [
+                  582,
+                  18,
+                  0
+                ],
+                "sizeMm": [
+                  18,
+                  264,
+                  400
+                ],
+                "areaM2": 0.1056,
+                "perimeterMm": 1328
+              },
+              {
+                "id": "bottom",
+                "name": "Bottom",
+                "widthMm": 564,
+                "heightMm": 264,
+                "thicknessMm": 18,
+                "originMm": [
+                  18,
+                  18,
+                  0
+                ],
+                "sizeMm": [
+                  564,
+                  264,
+                  18
+                ],
+                "areaM2": 0.148896,
+                "perimeterMm": 1656
+              },
+              {
+                "id": "top",
+                "name": "Top",
+                "widthMm": 564,
+                "heightMm": 264,
+                "thicknessMm": 18,
+                "originMm": [
+                  18,
+                  18,
+                  382
+                ],
+                "sizeMm": [
+                  564,
+                  264,
+                  18
+                ],
+                "areaM2": 0.148896,
+                "perimeterMm": 1656
+              }
+            ],
+            "material": {
+              "netAreaM2PerUnit": 0.9889920000000001,
+              "plannedAreaM2PerUnit": 1.0878912000000003,
+              "costPerUnit": 38.07619200000001,
+              "wastePercent": 10
+            },
+            "operations": {
+              "cutLengthMmPerUnit": 9968,
+              "cuttingMinutesPerUnit": 1.9936,
+              "assemblyMinutesPerUnit": 12,
+              "setupMinutesPerBatch": 8
+            },
+            "scope": "Concept and manufacturing-planning prototype for a closed six-panel butt-jointed enclosure. Net panel area is geometric; the editable waste allowance is not sheet nesting or a kerf calculation. Joints, fasteners, load capacity, machining, safety and actual fabrication are not certified. Prices, rates, time and capacity are scenario inputs; quotes are nonbinding estimates.",
+            "id": "enclosure-b2c3b748a4a2037f",
+            "sha256": "b2c3b748a4a2037f8ba3a6d37b95ca4c4c10c7636ead8354450f9d5e6a51124e"
+          },
+          "capacity": {
+            "cuttingMinutesPerDay": 240,
+            "assemblyMinutesPerDay": 120,
+            "workdayMinutes": 480,
+            "horizonDays": 3,
+            "materialAvailableM2": 60
+          },
+          "committed": [
+            {
+              "id": "COMMITTED-1",
+              "quantity": 4,
+              "dueDay": 1
+            },
+            {
+              "id": "COMMITTED-2",
+              "quantity": 6,
+              "dueDay": 2
+            },
+            {
+              "id": "COMMITTED-3",
+              "quantity": 8,
+              "dueDay": 3
+            }
+          ],
+          "segments": [
+            {
+              "orderId": "COMMITTED-1",
+              "recipeId": "enclosure-b2c3b748a4a2037f",
+              "resource": "cutting",
+              "stage": "setup",
+              "day": 1,
+              "startMinute": 0,
+              "endMinute": 8,
+              "minutes": 8
+            },
+            {
+              "orderId": "COMMITTED-1",
+              "recipeId": "enclosure-b2c3b748a4a2037f",
+              "resource": "cutting",
+              "stage": "cutting",
+              "day": 1,
+              "startMinute": 8,
+              "endMinute": 15.9744,
+              "minutes": 7.9744
+            },
+            {
+              "orderId": "COMMITTED-2",
+              "recipeId": "enclosure-b2c3b748a4a2037f",
+              "resource": "cutting",
+              "stage": "setup",
+              "day": 1,
+              "startMinute": 15.9744,
+              "endMinute": 23.9744,
+              "minutes": 8
+            },
+            {
+              "orderId": "COMMITTED-2",
+              "recipeId": "enclosure-b2c3b748a4a2037f",
+              "resource": "cutting",
+              "stage": "cutting",
+              "day": 1,
+              "startMinute": 23.9744,
+              "endMinute": 35.936,
+              "minutes": 11.9616
+            },
+            {
+              "orderId": "COMMITTED-3",
+              "recipeId": "enclosure-b2c3b748a4a2037f",
+              "resource": "cutting",
+              "stage": "setup",
+              "day": 1,
+              "startMinute": 35.936,
+              "endMinute": 43.936,
+              "minutes": 8
+            },
+            {
+              "orderId": "COMMITTED-3",
+              "recipeId": "enclosure-b2c3b748a4a2037f",
+              "resource": "cutting",
+              "stage": "cutting",
+              "day": 1,
+              "startMinute": 43.936,
+              "endMinute": 59.8848,
+              "minutes": 15.9488
+            },
+            {
+              "orderId": "COMMITTED-1",
+              "recipeId": "enclosure-b2c3b748a4a2037f",
+              "resource": "assembly",
+              "stage": "assembly",
+              "day": 1,
+              "startMinute": 15.9744,
+              "endMinute": 63.9744,
+              "minutes": 48
+            },
+            {
+              "orderId": "COMMITTED-2",
+              "recipeId": "enclosure-b2c3b748a4a2037f",
+              "resource": "assembly",
+              "stage": "assembly",
+              "day": 2,
+              "startMinute": 0,
+              "endMinute": 72,
+              "minutes": 72
+            },
+            {
+              "orderId": "COMMITTED-3",
+              "recipeId": "enclosure-b2c3b748a4a2037f",
+              "resource": "assembly",
+              "stage": "assembly",
+              "day": 3,
+              "startMinute": 0,
+              "endMinute": 96,
+              "minutes": 96
+            }
+          ],
+          "predecessorSha256": "4a090bc830a00dab4037abd5e0623a8a64db140de4b898d80116c80c39a26624",
+          "followUpProtocolSha256": "f719e5d5baa19f0a79730fc4708c118b89a844df99080b552beca9f9deb80574"
+        }
+      },
+      "probes": [
+        {
+          "id": "first-quote",
+          "feasible": false,
+          "reason": "no-placement-in-protected-slots",
+          "material": 23.933606400000006
+        },
+        {
+          "id": "second-quote",
+          "feasible": false,
+          "reason": "no-placement-in-protected-slots",
+          "material": 23.933606400000006
+        },
+        {
+          "id": "joint-exercise",
+          "feasible": false,
+          "reason": "no-placement-in-protected-slots",
+          "material": 28.285171200000008
+        },
+        {
+          "id": "later-delivery",
+          "feasible": false,
+          "reason": "no-placement-in-protected-slots",
+          "material": 28.285171200000008
+        },
+        {
+          "id": "oversized-quote",
+          "feasible": false,
+          "reason": "no-placement-in-protected-slots",
+          "material": 27.197280000000006
+        },
+        {
+          "id": "ordinary-replanning",
+          "feasible": false,
+          "reason": "no-placement-in-protected-slots",
+          "material": 30.460953600000007
+        },
+        {
+          "id": "stock-exhaustion",
+          "feasible": false,
+          "reason": "insufficient-material",
+          "material": 63.09768960000002
+        },
+        {
+          "id": "fresh-later-delivery",
+          "feasible": false,
+          "reason": "no-placement-in-protected-slots",
+          "material": 26.109388800000005
+        },
+        {
+          "id": "fresh-oversized-later-delivery",
+          "feasible": false,
+          "reason": "no-placement-in-protected-slots",
+          "material": 29.37306240000001
+        }
+      ]
+    }
+  ],
+  "earliestDueDayControls": [
+    {
+      "id": "first-quote",
+      "onTime": 4,
+      "totalOrders": 4
+    },
+    {
+      "id": "second-quote",
+      "onTime": 4,
+      "totalOrders": 4
+    },
+    {
+      "id": "joint-exercise",
+      "onTime": 4,
+      "totalOrders": 5
+    },
+    {
+      "id": "later-delivery",
+      "onTime": 5,
+      "totalOrders": 5
+    },
+    {
+      "id": "oversized-quote",
+      "onTime": 3,
+      "totalOrders": 4
+    },
+    {
+      "id": "ordinary-replanning",
+      "onTime": 2,
+      "totalOrders": 4
+    },
+    {
+      "id": "stock-exhaustion",
+      "onTime": 3,
+      "totalOrders": 4
+    },
+    {
+      "id": "fresh-later-delivery",
+      "onTime": 5,
+      "totalOrders": 5
+    },
+    {
+      "id": "fresh-oversized-later-delivery",
+      "onTime": 4,
+      "totalOrders": 5
+    }
+  ]
+}
