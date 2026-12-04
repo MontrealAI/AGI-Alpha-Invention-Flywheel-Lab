@@ -486,7 +486,7 @@ jobs:
         run: |
           args=()
           if test "$PUBLISHED" = 'success'; then
-            args+=(--source-commit "$GITHUB_SHA" --workflow-run "$GITHUB_RUN_ID")
+            args+=(--source-commit "$GITHUB_SHA" --workflow-run "$GITHUB_RUN_ID" --await-publication)
           fi
           python3 scripts/frontier_atlas.py verify "$EXPECTED_LEDGER" "${args[@]}" > "$RUNNER_TEMP/frontier-live.json"
           cat "$RUNNER_TEMP/frontier-live.json" >> "$GITHUB_STEP_SUMMARY"
