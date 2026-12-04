@@ -1,0 +1,25 @@
+# CAPACITY RIGHTS Ω — an economic possibility, not an established business
+
+2026-11-29. **Investigate.** Discovery of a structural economic threshold, not a newly invented inference controller. A portfolio of compatible workloads may turn otherwise stranded fractional efficiency into whole avoidable compute blocks. The proposed economic asset is authorized workload access, reusable outcome verification, invention methods and voluntary rights to share *incremental realized savings*. Such rights have not been obtained.
+
+## Fresh evidence and derived result
+
+[Miao et al., November 25](https://arxiv.org/html/2611.34584v1), Table 4 and section 6.2: 16 H200 GPUs, two TP8 replicas, three-hour experiments. SWE strongest measured comparator: SGLang routing (port), 5296 tokens/s and 716.9 turns/min. PARK: 6575 and 905.0. Terminal-Bench strongest measured comparator: shortest queue, 6135 and 156.9; PARK 8590 and 220.4. At 128 GPUs, PARK reports aggregate rates of 50789/6473 for SWE and 67363/1575 for TB (tokens/s and turns/min respectively).
+
+The 128-GPU results cover the aggregate rate vector of nine or ten independent baseline 16-GPU units, respectively, rather than eight; the turn-throughput margin at those integer equivalents is only about 0.32% and 0.38%. This is not demonstrated interchangeability, equal tail latency, independent customer work or hardware decommissioning. Any 1% extra headroom applied to these demands eliminates the highest integer equivalent.
+
+For the explicit prospective scenario of identical homogeneous demand groups, each at the reported baseline rate vector, and separately operated additive 16-GPU blocks, the minimum number of blocks is the maximum of the ceiling of the demand/capacity ratio in each dimension. Give ordinary and candidate policies the same pooling permission. The first modeled whole-block release is at six SWE groups or four TB groups. Eight of each: ordinary 8+8 blocks; improved 7+6. Conditional release: 48 GPUs. No smaller cluster or pooled customer workload was executed. A 16-GPU unit is a comparison choice, not a physical minimum.
+
+[DigitalOcean H200 on demand](https://docs.digitalocean.com/products/droplets/details/pricing/) $4.47/GPU-hour; [12-month reserved reference](https://www.digitalocean.com/pricing/gpu-droplets) $3.40; [Nebius](https://nebius.com/prices) $5.40. These are public reference rates, not experimental costs. At 8760 hours and 100% avoidability, the 48-GPU scenario gives $1,879,545.60, $1,429,632, or $2,270,592 annual gross cost equivalents. At $4.47, an illustrative voluntary 20% share would be $375,909.12 before costs. No agreed share, contract, acquired rights, actual savings or revenue. If the ordinary pooled route improves 50%, incremental advantage disappears in the modeled eight-group cases.
+
+## What makes this worth exploring
+
+[DOE energy savings performance contracts](https://www.energy.gov/cmei/femp/about-federal-energy-savings-performance-contracts) and [ProsperOps shared realized cloud-rate savings](https://www.prosperops.com/pricing/) show that performance contracts already exist. Native serving optimization and pooled managed inference are strong alternatives; public PARK can be adopted directly. The hypothesis is that stronger AI-driven invention can make the *renewal* of the underlying productivity improvement portfolio economically attractive. Do not equate published open methods with proprietary rights.
+
+The next frontier signal, [DFly2](https://arxiv.org/html/2611.34776v1), reports 62% and 81% higher high-concurrency throughput at matched per-user decode speed on two 64K datasets. Preserve it as a distinct investigation; do not add or multiply those gains with PARK, assume identical hardware, or infer a full service contract. [Anthropic's November 25 migration](https://www.anthropic.com/research/migrating-api-to-rust) is another separate source of possible resource transformations, not a GPU saving.
+
+## Reproduction and next action
+
+Run `python3 model.py`. The local executed rational arithmetic checks 8,000 minimal integer covers across the finite parameter grid. This verifies conditional arithmetic only. The next valuable operation is a matched real replay on a consenting operator's workloads, allowing the strongest native current stack ordinary pooling and new public techniques, with equivalent service outcome, privacy, tail-latency and actual avoidability checks. Retain candidate transformations, scope, failures and explicit rights separately. No outreach, paid call, deployment, or GPU job is authorized by this record.
+
+Taste judgment: the high-consequence insight is a possible way for a small invention organization to earn from improvements to other parties' productive capital, with the retained right and verification capability potentially benefiting from future advances. The business precedent is old; the frontier-specific competitive advantage is unestablished. Preserve as a candidate rather than force flagship admission or claim autonomous opportunity discovery.

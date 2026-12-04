@@ -37,6 +37,30 @@ test('raw manual contributions are useful but never auto-approved', () => {
   const p=H.createProject({objective:'Probe adaptive calibration'}); const r=H.importResponse(p,'Try a shared calibration reference.',{model:'My chat account'});
   assert.equal(r.verdict,'UNKNOWN'); assert.equal(p.modelOutputs.length,1); assert.equal(p.opportunities.length,0);
 });
+test('manual discovery carries curated judgments and prior work without promoting them', () => {
+  const p=H.createProject({objective:'Find a consequential engineering opportunity'});
+  p.explorationMemory='The routine cabinet solver worked; seek a more consequential use for the retained geometry skill.';
+  H.importResponse(p,JSON.stringify({opportunities:[{title:'A useful stepping stone',hypothesis:'Adapt a design when a new heat map arrives',interestingness:'Potentially valuable despite uncertain eventual use',productiveAsset:'A reusable design generator',successor:'A new family of manufactured parts',verdict:'PASSED IN SCOPE',accepted:true}]}));
+  p.capabilities=[{id:'geometry',name:'Geometry skill',instrument:quote(),currentVerification:'UNKNOWN',scope:'Authored fixture only'}];
+  const before=JSON.stringify(p),prompt=H.buildPrompt(p),brief=JSON.parse(prompt.split('\nBRIEF\n')[1]);
+  assert.equal(brief.priorExploration.notes,p.explorationMemory);
+  assert.equal(brief.priorExploration.opportunities[0].interestingness,'Potentially valuable despite uncertain eventual use');
+  assert.equal(brief.priorExploration.opportunities[0].verdict,'UNKNOWN');
+  assert.equal(brief.priorExploration.capabilities[0].currentVerification,'UNKNOWN');
+  assert.deepEqual(brief.sources,[]);
+  assert.equal(p.opportunities[0].accepted,false);
+  assert.equal(p.opportunities[0].productiveAsset,'A reusable design generator');
+  assert.equal(JSON.stringify(p),before);
+});
+test('exploration memory is optional plain text and does not change project format', () => {
+  const p=H.createProject(),brief=JSON.parse(H.buildPrompt(p).split('\nBRIEF\n')[1]);
+  assert.equal(brief.priorExploration,undefined);
+  p.explorationMemory={score:99};assert.throws(()=>H.buildPrompt(p),/Exploration memory must be text/);
+  p.explorationMemory='Preserve an interesting possibility without a score.';
+  const restored=H.importProject(H.exportProject(p));
+  assert.equal(restored.schema,'alpha-genesis-project/v1');
+  assert.equal(restored.explorationMemory,p.explorationMemory);
+});
 test('new hypotheses and enabling graphs are accepted without menu membership', () => {
   const p=H.createProject(); p.availableCapabilities=['raw-data'];
   H.importResponse(p,JSON.stringify({opportunities:[{title:'An unseen idea',hypothesis:'Derive a sensor contract',requiredCapabilities:['verified-signal']}],capabilities:[{id:'extract',requires:['raw-data'],provides:['signal'],costMinor:20},{id:'check',requires:['signal'],provides:['verified-signal'],costMinor:12}]}));

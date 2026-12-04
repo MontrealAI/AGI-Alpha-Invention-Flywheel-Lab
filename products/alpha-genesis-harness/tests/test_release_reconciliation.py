@@ -235,7 +235,7 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(matrix['live_qualification_summary']['status'],'FAIL')
         for identifier in reconcile.BLOCKED:self.assertEqual(rows[identifier]['status'],'BLOCKED')
 
-    def test_workshop_receipts_reconcile_and_refuse_stale_source(self):
+    def workshop_receipt(self):
         fixture = self.fixture
         for name in reconcile.WORKSHOP_SOURCES:
             fixture.content.setdefault('bridge/' + name, name.encode())
@@ -275,6 +275,10 @@ class ReconciliationTests(unittest.TestCase):
                                          'events': [{'kind': 'model_completed', 'detail': {
                                              'provider': 'local', 'reported_model': 'fixture'}}]})
             self.live_files['WORKSHOP-' + scope.upper() + '-QUALIFICATION.json'] = json.dumps(receipt).encode()
+        return live
+
+    def test_workshop_receipts_reconcile_and_refuse_stale_source(self):
+        live = self.workshop_receipt()
         self.write_live(live)
         self.assertEqual(self.rows()[0]['W1']['status'], 'PASS')
         report = 'WORKSHOP-CONTRAST-QUALIFICATION.json'
@@ -284,6 +288,67 @@ class ReconciliationTests(unittest.TestCase):
         self.write_live(live)
         with self.assertRaisesRegex(ValueError, 'Evidence source hash differs'):
             self.rows()
+
+    def scoped_workshop_receipt(self):
+        live = self.workshop_receipt()
+        for scope, command in zip(reconcile.WORKSHOP_SCOPES, live['commands'][1:], strict=True):
+            command['workshop_scope'] = scope
+        live['commands'].append({'entrypoint': 'qualify_workshop.py', 'workshop_scope': 'quote',
+                                 'returncode': 1, 'timed_out': False})
+        live['workshop_scopes']['quote'] = False
+        live['quote_workshop_replay'] = 'FAIL'
+        return live
+
+    def test_optional_quote_failure_keeps_core_workshop_pass_and_remains_visible(self):
+        live = self.scoped_workshop_receipt()
+        self.write_live(live)
+        rows, matrix, _ = self.rows()
+        self.assertEqual(rows['W1']['status'], 'PASS')
+        self.assertEqual(matrix['live_qualification_summary']['reported_quote_workshop_replay'], 'FAIL')
+
+    def test_workshop_scoped_inventory_refuses_missing_duplicate_or_unattributed_commands(self):
+        live = self.scoped_workshop_receipt()
+        contrast = live['commands'][2]
+        for bad_scope in ('quote', 'unknown', None):
+            with self.subTest(scope=bad_scope):
+                contrast['workshop_scope'] = bad_scope
+                self.write_live(live)
+                with self.assertRaisesRegex(ValueError, 'scopes differ'):
+                    self.rows()
+        contrast['workshop_scope'] = 'contrast'
+        live['commands'].pop()
+        self.write_live(live)
+        with self.assertRaisesRegex(ValueError, 'scopes differ'):
+            self.rows()
+
+    def test_scoped_workshop_pass_still_requires_its_own_successful_command_and_raw_receipt(self):
+        live = self.scoped_workshop_receipt()
+        contrast = live['commands'][2]
+        for bad_status in ({'returncode': 1}, {'returncode': False}, {'timed_out': True}):
+            with self.subTest(status=bad_status):
+                contrast.update({'returncode': 0, 'timed_out': False}, **bad_status)
+                self.write_live(live)
+                with self.assertRaisesRegex(ValueError, 'both successful live qualification commands|scopes differ'):
+                    self.rows()
+        contrast.update(returncode=0, timed_out=False)
+        del self.live_files['WORKSHOP-CONTRAST-QUALIFICATION.json']
+        self.write_live(live)
+        with self.assertRaisesRegex(ValueError, 'lacks the contrast receipt'):
+            self.rows()
+
+    def test_optional_quote_report_cannot_claim_pass_for_a_failed_command(self):
+        live = self.scoped_workshop_receipt()
+        live['workshop_scopes']['quote'] = True
+        self.write_live(live)
+        with self.assertRaisesRegex(ValueError, 'quote replay contradicts'):
+            self.rows()
+        live['quote_workshop_replay'] = 'PASS'
+        self.write_live(live)
+        with self.assertRaisesRegex(ValueError, 'quote replay contradicts'):
+            self.rows()
+        live['commands'][-1]['returncode'] = 0
+        self.write_live(live)
+        self.assertEqual(self.rows()[1]['live_qualification_summary']['reported_quote_workshop_replay'], 'PASS')
 
     def test_old_commit_live_receipt_cannot_inherit_pass(self):
         value=self.live_receipt();value['source_revision']='c'*40;self.write_live(value)

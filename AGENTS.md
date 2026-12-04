@@ -1,5 +1,24 @@
 # AGI ALPHA Flywheel: developer instructions
 
+## Current clarification: PR #630 opportunity MVP
+
+For PR #630, the current MVP is a compelling economic opportunity demonstrated
+through working productive artifacts, a credible capture arrangement and a
+meaningful successor that reuses retained capability. Use informed judgment and
+taste to select what is worth constructing. Actual production, customer
+acceptance, payments and complete-cost accounts are later commercial validation;
+their absence does not by itself block this opportunity MVP.
+
+Use [the opportunity thesis](campaign/frontier-economic-capture-20261129/OPPORTUNITY-MVP.md)
+and [the executable demonstration](products/alpha-genesis-harness/app/asset-factory.html).
+[OMNI's model of interestingness](https://arxiv.org/html/2306.01711v3) informs
+selection of meaningful new capabilities over repetitive variants; this is not
+a reproduction of its reinforcement-learning experiments. Preserve strong
+alternative comparisons and distinguish demonstrated functions, commercial
+judgment and realized returns. Do not reinterpret historical results, weaken
+financial closeout truth, or change permissions and normal merge/release gates.
+The longer-term enterprise and actual-profit objectives below remain in force.
+
 ## Active direction: Blue Sky only
 
 New mission work must pursue consequential newly attainable productive possibilities. The object of invention is the complete arrangement: valuable outcome, missing productive means, acceptance, voluntary participation and funded expansion. Established mathematics, engineering and economic mechanisms are welcome components. A routine service, optimizer, dashboard, paper or renamed historical example is not an eligible flagship by itself.

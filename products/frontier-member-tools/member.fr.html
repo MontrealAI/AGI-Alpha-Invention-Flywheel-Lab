@@ -10,15 +10,15 @@
       </div>
     </div>
     <nav class="mv-nav mf-destinations" aria-label="Sections de l’espace Member First">
-      <a href="#frontier-terminal" aria-current="page">Terminal</a>
+      <a href="#economic-workspace" aria-current="page">Mon univers productif</a>
+      <a href="#frontier-terminal">Possibilités</a>
       <a href="#my-frontier">Ma frontière</a>
       <a href="#my-intelligence">Intelligence</a>
       <a href="#mv-tools">Capacités</a>
-      <a href="#economic-workspace">Portefeuille Ω</a>
-      <a href="#mv-results">Mes résultats</a>
+      <a href="#mv-results">Preuves et résultats</a>
     </nav>
   </header>
-  <section id="frontier-terminal" class="mf-view ft-view" aria-labelledby="terminal-title" data-member-view>
+  <section id="frontier-terminal" class="mf-view ft-view" aria-labelledby="terminal-title" data-member-view hidden>
     <h2 id="terminal-title" tabindex="-1">Terminal FRONTIER Ω</h2><p>Votre veille, vos possibilités et votre prochaine action.</p>
   </section>
   <section id="my-frontier" class="mf-view" aria-labelledby="workspace-title" data-member-view hidden>
@@ -391,8 +391,17 @@
         <li><a href="#research-packet">Rapports de preuve</a></li><li><a href="#packet-retrofit">Mise à niveau ALPHA-1</a></li>
       </ul></details>
   </section>
-  <section id="economic-workspace" class="mf-view" aria-labelledby="economic-title" data-member-view hidden>
-    <div class="economic-studio portfolio-intro"><p class="packet-meta">FRONTIER Ω · ANTICIPER. CAPTER. FAIRE FRUCTIFIER. ♾️</p><h2 id="economic-title" tabindex="-1">Portefeuille de possibilités Ω</h2><p>Accumulez les moyens productifs de saisir les inventions de demain.</p></div>
+  <section id="economic-workspace" class="mf-view" aria-labelledby="economic-title" data-member-view>
+    <div class="economic-studio portfolio-intro productive-arrival">
+      <p class="eyebrow">Mon univers productif</p>
+      <h2 id="economic-title" tabindex="-1">Qu’est-ce qui devient possible pour vous maintenant?</h2>
+      <p>Repérez ce qui a changé, transformez une ambition en mission ou mettez à profit une capacité que vous détenez déjà.</p>
+      <nav class="productive-routes" aria-label="Entreprendre un travail productif">
+        <a href="#frontier-terminal"><strong>Découvrir les possibilités</strong><span>Voyez ce qui a changé et examinez les preuves.</span></a>
+        <a href="#my-frontier"><strong>Démarrer une mission</strong><span>Choisissez un objectif et construisez les moyens manquants.</span></a>
+        <a href="#my-intelligence"><strong>Connecter mon intelligence</strong><span>Jumelez votre compagnon et choisissez ce qu’il peut faire.</span></a>
+      </nav>
+    </div>
     <section id="opportunity-portfolio" class="opportunity-portfolio" aria-label="Portefeuille de possibilités productives"></section>
     <details class="portfolio-instruments"><summary>Exploiter les instruments conservés</summary>
       <div class="economic-cards"><article class="economic-card"><p class="packet-meta">APPROFONDIR</p><h3>Explorez votre propre ambition</h3><p>Utilisez My Frontier pour étudier une possibilité importante. Rapportez la recherche et conservez les idées prometteuses dans votre portefeuille.</p><a class="entry-button" href="#my-frontier">Activer My Frontier</a></article>
@@ -497,6 +506,15 @@
   <section class="mv-section foundry-panel" id="my-intelligence" aria-labelledby="my-intelligence-title" data-member-view hidden>
     <h3 id="my-intelligence-title" tabindex="-1">Mon intelligence <span>Ω</span></h3>
     <p class="mf-section-intro">Utilisez l’intelligence dont vous disposez déjà. Reprenez la même ambition quand vous êtes prêt.</p>
+    <section class="intelligence-next" aria-labelledby="frontier-independent-title">
+      <h4 id="frontier-independent-title">Connectez votre intelligence <span>Ω</span></h4>
+      <p>Accédez aux recherches publiques examinées et aux instruments productifs de FRONTIER Ω depuis un client IA compatible. Votre espace membre privé reste distinct.</p>
+      <div class="mv-actions">
+        <a class="entry-button" href="connect-intelligence-fr.html#marketplace" target="_blank" rel="noopener noreferrer">Plugin indépendant ChatGPT et Codex ↗</a>
+        <a class="quiet" href="connect-intelligence-fr.html#chatgpt" target="_blank" rel="noopener noreferrer">Connexion MCP personnalisée ↗</a>
+      </div>
+      <p class="packet-meta">L’installation depuis le dépôt utilise une passerelle locale démarrée séparément. ChatGPT web exige un service HTTPS qualifié. Ces outils publics n’accordent ni accès au portefeuille privé, ni inférence, ni utilisation autonome de l’abonnement.</p>
+    </section>
     <div id="intelligence-settings-slot">
     <details class="foundry-stage mission-connection" id="mission-intelligence" open>
       <summary>Intelligence pour cette mission</summary>
@@ -538,7 +556,7 @@
         <summary>Compagnon de bureau et jumelage</summary>
         <p id="intelligence-desktop">Si le compagnon est ouvert, approuvez-y la connexion pour revenir à cette mission.</p>
         <p id="intelligence-mobile" hidden>La configuration locale se fait sur un ordinateur. Sur cet appareil, vous pouvez poursuivre une mission assistée avec ChatGPT.</p>
-        <p class="mv-links"><a id="intelligence-companion-download" href="frontier-harness-executor-1.5.0.zip" download>Télécharger le compagnon de bureau</a> <a href="companion-start.html#fr">Première installation sur votre ordinateur</a></p>
+        <p class="mv-links"><a id="intelligence-companion-download" href="frontier-harness-executor-1.11.0.zip" download>Télécharger le compagnon de bureau</a> <a href="companion-start.html#fr">Première installation sur votre ordinateur</a></p>
         <button id="execution-connect-companion" class="entry-button" type="button">Jumeler le compagnon</button>
         <details id="execution-manual-code">
           <summary>Utiliser un code à usage unique</summary>

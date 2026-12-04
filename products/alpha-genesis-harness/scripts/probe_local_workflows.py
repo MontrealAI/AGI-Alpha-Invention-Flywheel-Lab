@@ -40,7 +40,8 @@ def main():
     process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
     record = {"schema": "alpha-genesis-live-local-workflow/v1", "protocol_revision": "explicit-json-schema-v3", "structured_output": "Explicitly configured generic action/expression schema generation and local response validation for builder and critic. Independent semantic checks and original allocations unchanged. Source48d3 JSON-object-mode failure remains preserved at evidence/hosted-local-48d3f80781d1.", "scope": "Actual local CPU inference against two frozen arithmetic cases. This establishes narrow construction behavior, not frontier reasoning or general invention superiority.",
               "model": {"configured_alias": args.alias, "weights_sha256": sha(weights), "server_sha256": sha(binary), "server_arguments": command[1:]},
-              "source_sha256": {str(p.relative_to(ROOT)): sha(p) for p in [ROOT / "bridge/workflows.py", ROOT / "bridge/workflow_schemas.py", ROOT / "bridge/output_schema.py", ROOT / "bridge/services.py", ROOT / "bridge/workflow_strategies.py", ROOT / "bridge/instruments.py", ROOT / "bridge/adapters.py", ROOT / "bridge/streaming.py", Path(__file__)]}, "runs": []}
+              "resource_cost_scope": "The configured local provider token charge is zero; complete economic resource costs are unknown. CPU time, hosting, model acquisition, development, verification and obligations are not priced by that zero. Wall-time fields measure the named operation, not the full acquisition-to-delivery cost.",
+              "source_sha256": {str(p.relative_to(ROOT)): sha(p) for p in [ROOT / "bridge/workflows.py", ROOT / "bridge/workflow_schemas.py", ROOT / "bridge/output_schema.py", ROOT / "bridge/services.py", ROOT / "bridge/workflow_strategies.py", ROOT / "bridge/instruments.py", ROOT / "bridge/adapters.py", ROOT / "bridge/streaming.py", ROOT / "bridge/economic_discovery.py", ROOT / "bridge/economic_capture.py", ROOT / "examples/economic-discovery-feed.json", Path(__file__)]}, "runs": []}
     try:
         ready = False
         for _ in range(120):
@@ -75,6 +76,26 @@ def main():
                     observations.append(observation)
         runtime = ObservedRuntime(config)
         service = WorkflowService(runtime, args.output / "workspace")
+        # Separate, actual local model discovery on reviewed public economic signals.
+        # Do not change the registered core arithmetic acceptance or release gate.
+        from bridge.economic_discovery import discover
+        feed = json.loads((ROOT / "examples/economic-discovery-feed.json").read_text())
+        record["economic_discovery"] = {"status":"NOT_TESTED","economic_mvp":"OPEN"}
+        discovery_started = time.monotonic()
+        observation_start = len(observations)
+        try:
+            record["economic_discovery"] = discover(service, feed, {"provider":"local","model":args.alias})
+        except Exception as error:
+            record["economic_discovery"] = {"status":"FAILED","error":type(error).__name__,"economic_mvp":"OPEN"}
+        discovery = record["economic_discovery"]
+        discovery["wall_seconds"] = time.monotonic() - discovery_started
+        discovery["observations"] = observations[observation_start:]
+        discovery["raw_evidence_notice"] = "Only responses and transport diagnostics from this frozen public feed are included. Model-written proposal text is untrusted, including rejected attempts. No private workspace, integrity key or unrelated artifact is exported; a valid proposal remains a hypothesis."
+        discovery["cost_scope"] = record["resource_cost_scope"]
+        discovery["source_unchanged"] = all(sha(ROOT / path) == expected for path, expected in record["source_sha256"].items())
+        if not discovery["source_unchanged"]:
+            raise RuntimeError("Source changed during discovery; preserve this attempt and rerun after freeze.")
+        (args.output / "RESULT.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
         for policy in ["single-model", "actor-critic", "parallel-exploration"]:
             roles = {"builder": {"provider": "local", "model": args.alias}}
             if policy == "actor-critic":

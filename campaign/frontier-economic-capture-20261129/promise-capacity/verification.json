@@ -1,0 +1,214 @@
+{
+  "schema": "frontier/promise-capacity-independent-verification-v1",
+  "receiptSha256": "094edb18d702cae611ecf827e3ee993e5b1e8873a9832ccf1d233b6ab6106207",
+  "arms": {
+    "earliest-due-day": {
+      "assetSha256": "4a090bc830a00dab4037abd5e0623a8a64db140de4b898d80116c80c39a26624",
+      "firstDayAssemblyIdleMinutes": 15.974400000000003,
+      "makespanDays": 2,
+      "committedOrdersVerified": 3,
+      "protectedPlacement": {
+        "first-quote": false,
+        "second-quote": false,
+        "joint-exercise": false,
+        "later-delivery": false,
+        "oversized-quote": false,
+        "ordinary-replanning": false,
+        "stock-exhaustion": false
+      },
+      "protectedPlacementDeniedAndFullReplanFeasible": [
+        "first-quote",
+        "second-quote",
+        "later-delivery"
+      ],
+      "usableQuoteArrangement": false
+    },
+    "due-day-reservation": {
+      "assetSha256": "d631ea627ac76bfd17fa709a48029a155af26dbad38549c6f06d2409fc859b43",
+      "firstDayAssemblyIdleMinutes": 72,
+      "makespanDays": 3,
+      "committedOrdersVerified": 3,
+      "protectedPlacement": {
+        "first-quote": true,
+        "second-quote": true,
+        "joint-exercise": false,
+        "later-delivery": false,
+        "oversized-quote": false,
+        "ordinary-replanning": false,
+        "stock-exhaustion": false
+      },
+      "protectedPlacementDeniedAndFullReplanFeasible": [
+        "later-delivery"
+      ],
+      "usableQuoteArrangement": false
+    }
+  },
+  "completeConventionalControl": {
+    "first-quote": {
+      "feasible": true,
+      "orderPairsTested": 29,
+      "cutOrder": [
+        "COMMITTED-1",
+        "COMMITTED-2",
+        "A",
+        "COMMITTED-3"
+      ],
+      "assemblyOrder": [
+        "COMMITTED-1",
+        "A",
+        "COMMITTED-2",
+        "COMMITTED-3"
+      ],
+      "completed": {
+        "COMMITTED-1": {
+          "cutReadyMinute": 15.9744,
+          "completionMinute": 63.9744
+        },
+        "A": {
+          "cutReadyMinute": 51.910399999999996,
+          "completionMinute": 111.9744
+        },
+        "COMMITTED-2": {
+          "cutReadyMinute": 35.936,
+          "completionMinute": 543.9744000000001
+        },
+        "COMMITTED-3": {
+          "cutReadyMinute": 75.85919999999999,
+          "completionMinute": 999.9744000000001
+        }
+      }
+    },
+    "second-quote": {
+      "feasible": true,
+      "orderPairsTested": 29,
+      "cutOrder": [
+        "COMMITTED-1",
+        "COMMITTED-2",
+        "B",
+        "COMMITTED-3"
+      ],
+      "assemblyOrder": [
+        "COMMITTED-1",
+        "B",
+        "COMMITTED-2",
+        "COMMITTED-3"
+      ],
+      "completed": {
+        "COMMITTED-1": {
+          "cutReadyMinute": 15.9744,
+          "completionMinute": 63.9744
+        },
+        "B": {
+          "cutReadyMinute": 51.910399999999996,
+          "completionMinute": 111.9744
+        },
+        "COMMITTED-2": {
+          "cutReadyMinute": 35.936,
+          "completionMinute": 543.9744000000001
+        },
+        "COMMITTED-3": {
+          "cutReadyMinute": 75.85919999999999,
+          "completionMinute": 999.9744000000001
+        }
+      }
+    },
+    "joint-exercise": {
+      "feasible": false,
+      "reason": "due-day-infeasible",
+      "orderPairsTested": 14400
+    },
+    "later-delivery": {
+      "feasible": true,
+      "orderPairsTested": 254,
+      "cutOrder": [
+        "COMMITTED-1",
+        "COMMITTED-2",
+        "A",
+        "COMMITTED-3",
+        "B"
+      ],
+      "assemblyOrder": [
+        "COMMITTED-1",
+        "A",
+        "COMMITTED-2",
+        "B",
+        "COMMITTED-3"
+      ],
+      "completed": {
+        "COMMITTED-1": {
+          "cutReadyMinute": 15.9744,
+          "completionMinute": 63.9744
+        },
+        "A": {
+          "cutReadyMinute": 51.910399999999996,
+          "completionMinute": 111.9744
+        },
+        "COMMITTED-2": {
+          "cutReadyMinute": 35.936,
+          "completionMinute": 543.9744000000001
+        },
+        "B": {
+          "cutReadyMinute": 91.83359999999999,
+          "completionMinute": 591.9744000000001
+        },
+        "COMMITTED-3": {
+          "cutReadyMinute": 75.85919999999999,
+          "completionMinute": 1047.9744
+        }
+      }
+    },
+    "oversized-quote": {
+      "feasible": false,
+      "reason": "due-day-infeasible",
+      "orderPairsTested": 576
+    },
+    "ordinary-replanning": {
+      "feasible": false,
+      "reason": "due-day-infeasible",
+      "orderPairsTested": 576
+    },
+    "stock-exhaustion": {
+      "feasible": false,
+      "reason": "insufficient-material",
+      "orderPairsTested": 0
+    }
+  },
+  "incumbentDueDayControl": {
+    "first-quote": {
+      "id": "first-quote",
+      "onTime": 4,
+      "totalOrders": 4
+    },
+    "second-quote": {
+      "id": "second-quote",
+      "onTime": 4,
+      "totalOrders": 4
+    },
+    "joint-exercise": {
+      "id": "joint-exercise",
+      "onTime": 4,
+      "totalOrders": 5
+    },
+    "later-delivery": {
+      "id": "later-delivery",
+      "onTime": 5,
+      "totalOrders": 5
+    },
+    "oversized-quote": {
+      "id": "oversized-quote",
+      "onTime": 3,
+      "totalOrders": 4
+    },
+    "ordinary-replanning": {
+      "id": "ordinary-replanning",
+      "onTime": 2,
+      "totalOrders": 4
+    },
+    "stock-exhaustion": {
+      "id": "stock-exhaustion",
+      "onTime": 3,
+      "totalOrders": 4
+    }
+  },
+  "comparison": "Operational feasibility only. Authored shop inputs. No commercial outcome or solver advantage."
+}

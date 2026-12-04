@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash, webcrypto} from 'node:crypto';
-import {buildMorningBrief, exportMorningBrief, MORNING_SCHEMA} from '../docs/research/frontier-omega-alpha/frontier-morning-core.mjs';
+import {buildMorningBrief, buildOpportunityWire, exportMorningBrief, MORNING_SCHEMA} from '../docs/research/frontier-omega-alpha/frontier-morning-core.mjs';
 import {terminalEdition} from '../docs/research/frontier-omega-alpha/frontier-terminal-editorial.mjs';
 import {economyEdition} from '../docs/research/frontier-omega-alpha/frontier-economy-editorial.mjs';
 import {createSourceMemory, observeSourceBytes, parseSourceMemory, exportSourceMemory, acknowledgeChanges, captureEconomy} from '../docs/research/frontier-omega-alpha/frontier-economy-core.mjs';
@@ -291,4 +291,52 @@ test('malformed chronology and unsafe sources fail rather than fabricate a morni
   assert.throws(() => buildMorningBrief({...base(), feed: envelope([paper(undefined, {url: 'javascript:alert(1)'})]).feed}), /URL/);
   assert.throws(() => buildMorningBrief({...base(), feed: envelope([paper()], '2026-11-30T00:00:00Z').feed}), /feed/);
   assert.throws(() => buildMorningBrief({...base(), portfolio: {...seedPortfolio(), focusOpportunityId: 'unknown'}}), /REFERENCE/);
+});
+
+test('opportunity wire preserves the entire catalogue and capture routes in both languages', () => {
+  const brief=buildMorningBrief(base()),wire=buildOpportunityWire(brief);
+  assert.equal(wire.linked.length,0);
+  assert.equal(wire.ongoing.length,brief.openings.length);
+  assert.equal(wire.unreviewed.length,0);
+  assert.equal(wire.excludedCount,0);
+  assert.ok(Object.isFrozen(wire));
+  for(const {opening,matches} of wire.ongoing){
+    assert.equal(matches.length,0);
+    assert.ok(opening.capturePath.en && opening.capturePath.fr);
+  }
+  for(const lang of ['en','fr'])assert.ok(exportMorningBrief(brief,lang).includes(brief.openings[0].capturePath[lang]));
+});
+
+test('wire separates unmatched evidence from dated reviewed directions without inventing opportunities', async () => {
+  const inputs=base();
+  const source=inputs.terminalEdition.signals[0].source.url;
+  const known=paper('2611.34813v1',{id:'linked-source',url:source,intake_observed_at:RECENT});
+  const unknown=paper('2611.34814v1',{intake_observed_at:RECENT});
+  const env=envelope([known,unknown]);
+  const memory=await observe(createSourceMemory(),env);
+  const brief=buildMorningBrief({...inputs,feed:env.feed,memory});
+  const wire=buildOpportunityWire(brief);
+  assert.equal(wire.linked.length+wire.ongoing.length,brief.openings.length);
+  assert.ok(wire.linked.some(item=>item.opening.id===inputs.terminalEdition.signals[0].id));
+  assert.ok(wire.linked.every(item=>item.matches.length>0));
+  assert.equal(wire.unreviewed.length,1);
+  assert.equal(wire.unreviewed[0].sourceUrl,unknown.url);
+  assert.ok(wire.unreviewed[0].kinds.includes('watch-intake'));
+  assert.notEqual(wire.unreviewed[0].publishedAt,wire.unreviewed[0].intakeObservedAt);
+});
+
+test('wire excludes availability-only and invalid observations even when linked', () => {
+  const brief=buildMorningBrief(base());
+  const opening=brief.openings[0];
+  const synthetic={...brief,openings:[{...opening,updateIds:['access','bad','good']}],updates:[
+    {id:'access',availabilityOnly:true,sourceStatus:'unavailable'},
+    {id:'bad',availabilityOnly:false,sourceStatus:'invalid'},
+    {id:'good',availabilityOnly:false,sourceStatus:'available'},
+    {id:'unmatched',availabilityOnly:false,sourceStatus:'available'}
+  ]};
+  const before=JSON.stringify(synthetic),wire=buildOpportunityWire(synthetic);
+  assert.deepEqual(wire.linked[0].matches.map(row=>row.id),['good']);
+  assert.deepEqual(wire.unreviewed.map(row=>row.id),['unmatched']);
+  assert.equal(wire.excludedCount,2);
+  assert.equal(JSON.stringify(synthetic),before);
 });

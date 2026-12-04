@@ -1,0 +1,46 @@
+{
+  "schema": "frontier-discovery-feed/v1",
+  "as_of": "2026-11-29",
+  "sources": [
+    {
+      "id": "warm-water-ai-cooling",
+      "url": "https://blogs.nvidia.com/blog/liquid-cooling-ai-factories/",
+      "version": "NVIDIA article, June 21, 2026; observed November 29",
+      "observed_on": "2026-11-29",
+      "scope": "Manufacturer account of its cooling architecture; not a FRONTIER design or measurement.",
+      "observation": "NVIDIA describes Rubin infrastructure using liquid cooling with inlet coolant up to 45 degrees Celsius. Geography and system design affect whether dry cooling can replace refrigeration. The opportunity question is how changing hardware and cooling requirements alter what existing facilities can usefully support; no capacity gain for a particular site follows from this article."
+    },
+    {
+      "id": "current-rack-envelope",
+      "url": "https://lenovopress.lenovo.com/lp2527-lenovo-nvidia-vera-rubin-nvl72",
+      "version": "Lenovo product guide observed November 29, 2026",
+      "observed_on": "2026-11-29",
+      "scope": "Published product specifications; configuration-specific, not an assumed customer installation.",
+      "observation": "Lenovo lists Vera Rubin NVL72 rack thermal design power up to 227 kW at MaxP and 187 kW at MaxQ, with approximately 96% of heat captured by liquid and 4% by air. Use this concrete vendor configuration rather than assuming every implementation is entirely liquid cooled. Rack heat load is not the heat load of one cold plate or a measured throughput opportunity."
+    },
+    {
+      "id": "generative-thermal-incumbent",
+      "url": "https://ansys.synopsys.com/blog/optimize-gpu-cold-plates-geomai",
+      "version": "Ansys GeomAI article, July 26, 2026",
+      "observed_on": "2026-11-29",
+      "scope": "Vendor demonstration and stated limitations; a capable alternative to compare.",
+      "observation": "Ansys demonstrates AI-generated geometry for a roughly 650 W GPU cold plate, exploring topology as well as dimensions. It calls for final high-fidelity validation and notes that specialized topology optimization may be more advanced for cold plates. A generic AI cooling-design workflow is already an established direction; investigate a specific useful adaptation or capacity bottleneck."
+    },
+    {
+      "id": "software-regeneration",
+      "url": "https://www.anthropic.com/research/migrating-api-to-rust",
+      "version": "Anthropic engineering account, November 25, 2026",
+      "observed_on": "2026-11-29",
+      "scope": "First-party account of one live-system migration; not a transferable performance guarantee.",
+      "observation": "Anthropic reports moving its Messages API from Python to Rust with about 70% less CPU per request and about 20% lower median time to first token. An initial core request path was written in about a week; behavioral parity required a substantial verification process. Existing-system behavior served as an oracle and differences drove repairs. Consider previously unattractive regeneration work, while comparing capable incremental optimization and existing migration tools."
+    },
+    {
+      "id": "algorithm-invention-incumbent",
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning/alphaevolve-is-available-for-everyone",
+      "version": "Google Cloud general-availability announcement, July 9, 2026",
+      "observed_on": "2026-11-29",
+      "scope": "Provider announcement; no service access, paid invocation or FRONTIER result is implied.",
+      "observation": "AlphaEvolve accepts a seed program and an evaluator and searches for improved algorithms. Its availability makes generic orchestration a capable incumbent rather than an exclusive asset. Explore consequential problem formulations, reusable evaluators, domain constraints and accumulated solutions that can remain valuable as underlying models and search tools improve."
+    }
+  ]
+}

@@ -716,11 +716,12 @@ def main():
     parser.add_argument("--mission-output-tokens", type=int, default=1024)
     parser.add_argument("--mission-import", type=Path, help="Restore a historical execution record, paused under the new local lease")
     parser.add_argument("--mission-evidence", type=Path, help="Approve inputs for the exact ambition declared in a private structured file")
+    parser.add_argument("--mission-omega-assets", type=Path, help="Enroll a private native asset catalogue and unsigned wallet scope")
     parser.add_argument("--pairing-guide", action="store_true", help="Open a one-use guide on the local device")
     args = parser.parse_args()
     server = None
     try:
-        if (args.mission_import or args.mission_evidence or args.pairing_guide) and not args.pages_missions:
+        if (args.mission_import or args.mission_evidence or args.mission_omega_assets or args.pairing_guide) and not args.pages_missions:
             raise BridgeError("MISSION_AUTHORITY", "Mission setup requires an explicit local mission policy.")
         config = strict_json(args.config.read_bytes()) if args.config else (
             {"local_only": True, "timeout_seconds": 180} if args.pages_missions else {})
@@ -730,6 +731,14 @@ def main():
         guide_url = None
         if args.pages_missions:
             evidence = None
+            omega = None
+            if args.mission_omega_assets:
+                from bridge.omega_assets import LIMIT, OmegaAssets
+                with args.mission_omega_assets.open("rb") as item:
+                    raw = item.read(LIMIT + 1)
+                if len(raw) > LIMIT:
+                    raise BridgeError("OMEGA_SCOPE", "The native asset scope file exceeds its limit.")
+                omega = OmegaAssets(strict_json(raw))
             if args.mission_evidence:
                 limit = 544 * 1024
                 with args.mission_evidence.open("rb") as item:
@@ -749,7 +758,7 @@ def main():
             server.enable_pages_missions(provider=args.mission_provider, model=args.mission_model,
                                          origin=args.pages_origin, lease_minutes=args.mission_lease_minutes,
                                          turns=args.mission_turns, actions=args.mission_actions,
-                                         output_tokens=args.mission_output_tokens, evidence_input=evidence, announce=announce)
+                                         output_tokens=args.mission_output_tokens, evidence_input=evidence, announce=announce, omega=omega)
             if args.mission_import:
                 from bridge.workflows import MAX_STATE
                 with args.mission_import.open("rb") as item:

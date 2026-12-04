@@ -5,6 +5,7 @@ from copy import deepcopy
 import json
 import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -466,8 +467,19 @@ def verify_executor_source(root, manifest, site_revision):
     return revision
 
 
+def release_executor_sha(release):
+    published = release.get('universal_mission_sha256', {})
+    require(isinstance(published, dict), 'Invalid published mission asset inventory')
+    expected = published.get(member.EXECUTOR_ZIP)
+    require(isinstance(expected, str) and re.fullmatch(r'[0-9a-f]{64}', expected),
+            f'Required executor is missing or invalid in release manifest: {member.EXECUTOR_ZIP}')
+    for name, fingerprint in member.HISTORICAL_EXECUTORS.items():
+        require(published.get(name) == fingerprint, f'Release manifest omits or changes historical executor: {name}')
+    return expected
+
+
 def qualify_mission_executor(directory, root, release):
-    expected = release['universal_mission_sha256'][member.EXECUTOR_ZIP]
+    expected = release_executor_sha(release)
     for name, fingerprint in member.HISTORICAL_EXECUTORS.items():
         require(member.digest((directory / name).read_bytes()) == fingerprint, f'Published archive bytes changed for {name}')
     manifest = install(directory / member.EXECUTOR_ZIP, root, {'sha256': expected})
@@ -490,6 +502,8 @@ from bridge.mission_sources import pinned_source
 from bridge.mission_contracts import describe
 from bridge.mission_tools import EVALUATOR_SHA256
 from bridge.native_intelligence import NativeIntelligenceService
+from bridge.omega_assets import OmegaAssets
+from bridge.pages_missions import OMEGA
 from bridge.paired_missions import PairedMissionService
 from bridge.server import HarnessServer
 from bridge.universal_missions import UniversalMissionService
@@ -502,18 +516,24 @@ print(json.dumps({'local': runtime.local_only, 'registered': len(describe()), 'v
                   'schema': callable(constructor_context), 'pinned_source': callable(pinned_source),
                   'sql_evaluator': EVALUATOR_SHA256, 'bridge': HarnessServer.__name__, 'service': UniversalMissionService.__name__,
                   'native_setup': callable(NativeIntelligenceService.verify), 'paired_setup': callable(PairedMissionService),
-                  'profiles': IntelligenceProfiles.__name__, 'evidence': callable(assess_claims)}))
+                  'profiles': IntelligenceProfiles.__name__, 'evidence': callable(assess_claims),
+                  'omega_bridge': callable(OmegaAssets.call) and 'omega-meter-operate' in OMEGA}))
 '''
     result, elapsed = call(runtime, sys.executable, '-I', '-S', '-c', script)
     require(result['local'] and result['registered'] >= 2 and result['value'] == 14 and result['evidence']
             and result['exact'] == '3/20' and result['outcome'] and result['schema'] and result['pinned_source']
-            and result['native_setup'] and result['paired_setup'] and (runtime / 'app/native-intelligence.js').is_file()
+            and result['native_setup'] and result['paired_setup'] and result['omega_bridge']
+            and (runtime / 'app/native-intelligence.js').is_file()
             and all((runtime / name).is_file() for name in ('Launch-FRONTIER.sh', 'Launch-FRONTIER.command', 'Launch-FRONTIER.cmd')),
             'Distributed executor entry points failed')
     return {'package_sha256': expected, 'payload_revision': payload_revision, 'replayed_ns': elapsed, **result}
 
 
-def qualify(directory, live=False):
+def qualify(directory, live=False, *, require_release_executor=False):
+    release_path = directory / 'atlas-release.json'
+    release = json.loads(release_path.read_bytes()) if release_path.is_file() else {}
+    if require_release_executor:
+        release_executor_sha(release)
     manifest = json.loads((directory / member.MEMBER_JSON).read_bytes())
     tools = manifest['capabilities']
     with TemporaryDirectory() as work:
@@ -525,8 +545,7 @@ def qualify(directory, live=False):
                                        tools['archive'], live),
             'measured_productivity': None,
         }
-        if (directory / 'atlas-release.json').is_file():
-            release = json.loads((directory / 'atlas-release.json').read_bytes())
+        if release:
             if 'foundry_sha256' in release:
                 results['foundry'] = qualify_foundry(directory, root / 'foundry', release)
                 if member.STUDY_ZIP in release['foundry_sha256']:
@@ -562,5 +581,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
     parser.add_argument('--live-archive', action='store_true')
+    parser.add_argument('--require-release-executor', action='store_true',
+                        help='Require the current and all pinned historical executors in the release manifest.')
     options = parser.parse_args()
-    print(json.dumps(qualify(options.directory.resolve(), options.live_archive), sort_keys=True))
+    print(json.dumps(qualify(options.directory.resolve(), options.live_archive,
+                            require_release_executor=options.require_release_executor), sort_keys=True))

@@ -1,0 +1,164 @@
+{
+  "schema": "frontier-economic-opportunity-observation/v1",
+  "observed": "2026-11-29",
+  "scope": "Transcribed organizer-published aggregate benchmark observations; not our runs, invoices, accepted engineering work, complete costs, or a historical all-model replay.",
+  "watch": {
+    "ref": "frontier-watch-public",
+    "file": "publication/frontier-watch-refs.json",
+    "blob": "4e309f9abe5d9580cdb1fcf26f8ec86623a7cb9e",
+    "source": "https://arxiv.org/abs/2611.34646v1",
+    "published": "2026-11-25",
+    "claim": "Authors report AI research agents exceeding expert reference solutions on 86% and 81% of 100 benchmark tasks. Does not establish physical engineering reliability, demand, or profit."
+  },
+  "source": "https://ple-bench.com/leaderboard",
+  "sample": "Overall 56 hidden tasks; means over three runs per pair; selected exact displayed score and cost rows only, not all pairs.",
+  "model_releases": [
+    {
+      "model": "Gemini 4 Carbon",
+      "date": "2026-11-10",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/"
+    },
+    {
+      "model": "Gemini 4 Neon",
+      "date": "2026-11-18",
+      "url": "https://deepmind.google/models/model-cards/gemini-4-neon/"
+    }
+  ],
+  "rows": [
+    {
+      "model": "Gemini 4 Argon",
+      "harness": "agy",
+      "score_milli": 406,
+      "cost_usd_minor": 770
+    },
+    {
+      "model": "Gemini 4 Carbon",
+      "harness": "agy",
+      "score_milli": 468,
+      "cost_usd_minor": 716
+    },
+    {
+      "model": "Claude Opus 5.5",
+      "harness": "claude-code",
+      "score_milli": 483,
+      "cost_usd_minor": 1712
+    },
+    {
+      "model": "Gemini 4 Neon",
+      "harness": "claude-code",
+      "score_milli": 519,
+      "cost_usd_minor": 1071
+    },
+    {
+      "model": "Gemini 4 Neon",
+      "harness": "hermes",
+      "score_milli": 525,
+      "cost_usd_minor": 1813
+    },
+    {
+      "model": "Claude Opus 5.5",
+      "harness": "openhands",
+      "score_milli": 486,
+      "cost_usd_minor": 1487
+    },
+    {
+      "model": "Gemini 4 Hydrogen",
+      "harness": "hermes",
+      "score_milli": 437,
+      "cost_usd_minor": 774
+    },
+    {
+      "model": "GPT 6 Astra",
+      "harness": "codex",
+      "score_milli": 458,
+      "cost_usd_minor": 953
+    },
+    {
+      "model": "Gemini 4 Neon",
+      "harness": "agy",
+      "score_milli": 507,
+      "cost_usd_minor": 1013
+    }
+  ],
+  "candidates": [
+    {
+      "id": "physical-engineering",
+      "organizer": "Google",
+      "source": "https://www.kaggle.com/competitions/physical-engineerings-last-exam",
+      "prize_pool_usd": 400000,
+      "terms": "https://www.kaggle.com/competitions/physical-engineerings-last-exam/rules",
+      "decision": "FIRST_PROBE_HOLD",
+      "reason": "Most direct test of the actual HARNESS on valuable engineering outputs. Official kit commit 5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2 supports Carbon and Neon despite the stale website guide. Gated development inputs, applicable terms, sponsored access and independent beneficiary acceptance remain unresolved; scores do not equal accepted designs."
+    },
+    {
+      "id": "quantum-compilation",
+      "organizer": "Google Quantum AI",
+      "source": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/",
+      "prize_pool_usd": 150000,
+      "decision": "PARALLEL_CANDIDATE_HOLD",
+      "reason": "Public circuits and the official Kickmix parser/simulator are available. The strongest downloaded public inverse-square-root artifact reports cost 60658.3908; our bounded transformation attempt emitted no improved circuit. Official task-verifier acquisition, independently reproduced task score, eligibility, accepted demand and capture remain unresolved."
+    },
+    {
+      "id": "geothermal-mapping",
+      "organizer": "U.S. Department of Energy",
+      "source": "https://www.drivendata.org/competitions/306/competition-doe-gems/",
+      "prize_pool_usd": 300000,
+      "decision": "HOLD",
+      "reason": "Official rules section 1.3 requires US citizenship/permanent residence for an individual entry, US incorporation and primary place of business for private entities, or the specified eligible team arrangement. No eligible entrant is established. Posted deadline: 2026-12-03T22:00:00Z; data and commercial-use terms remain unresolved."
+    }
+  ],
+  "economic_verdict": "NOT_ESTABLISHED",
+  "earned_revenue_minor": null,
+  "complete_cost_profit_minor": null,
+  "qualified_asset": null,
+  "source_recheck": {
+    "observed": "2026-11-29",
+    "scope": "Rechecked public primary sources and the public QArena recomputation report. Original November 29 benchmark rows remain organizer observations, not our measurements.",
+    "ple_kit_commit": "5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2",
+    "ple_models_url": "https://github.com/google-research/ple/blob/5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2/docs/models.md",
+    "ple_models_blob": "735569d27e8fd01741d189470a2c93e4647afaa9",
+    "ple_model_eligibility_correction": "Official kit added Carbon, Neon and Hydrogen on November 23; website guide still lists eight models. Do not treat Carbon/Neon absence from the website guide as current kit ineligibility.",
+    "gems_rules_url": "https://docs.nlr.gov/docs/fy26osti/96647.pdf",
+    "gems_rules_section": "1.3",
+    "quantum_report_url": "https://qarena.ai/api/v0/kaggle_public/invsqrt",
+    "quantum_report_generated_at": "2026-11-17T05:41:57Z",
+    "quantum_report_scope": "Independent-site recomputation, not current Kaggle private leaderboard or FRONTIER achievement. Its verifier description contains a stale no-recomputation sentence; the dated JSON supplies the reported results.",
+    "quantum_reference_cost": 2076774.233715282,
+    "quantum_public_cost": 74797.3553859174,
+    "quantum_artifact_sha256": "3b8c457e1378c8e19da2a851cd3ae8ab59fb7a62e94f7a50c0260ce20404755c",
+    "quantum_same_artifact_notebooks": 5,
+    "quantum_verified_shots_reported": 200540928,
+    "quantum_current_public_manifest": {
+      "url": "https://www.kaggle.com/api/v1/datasets/download/manwithacat/vqcc-apache-public-circuits/manifest.csv",
+      "retrieved_on": "2026-11-29",
+      "bytes": 907702,
+      "sha256": "906aa75cb07a62971057165d66066becd67d203b03155e2cbbda731f60d4cd47",
+      "total_rows": 796,
+      "invsqrt_rows": 141,
+      "best_reported_invsqrt_cost": 60658.39082379929,
+      "reported_qubits": 37,
+      "artifact_sha256": "353ca11c604aae0ff8256808a55c827ba89b10b232556bb5ad84d18632a8db51",
+      "author": "Kydyrbek Kozykorpesh",
+      "source_notebook_url": "https://www.kaggle.com/code/kozykappa/vqcc-tests",
+      "release_date_as_reported": "2026-11-29 05:45",
+      "evidence_scope": "Dataset author labels local official verifier, default salt; not independently rerun here, not a private-leaderboard score, and not FRONTIER output."
+    },
+    "quantum_local_inspection": {
+      "observed": "2026-11-29",
+      "artifact_url": "https://www.kaggle.com/api/v1/datasets/download/manwithacat/vqcc-apache-public-circuits/circuits%2Finvsqrt%2F353ca11c604a.kmb",
+      "artifact_bytes": 321239,
+      "verified_artifact_sha256": "353ca11c604aae0ff8256808a55c827ba89b10b232556bb5ad84d18632a8db51",
+      "official_parser": "kickmix==1.0.0",
+      "loaded_qubits": 37,
+      "loaded_instructions": 36502,
+      "bounded_attempts": {
+        "conservative_workspace_lifetimes": "Peak reached all 37 qubits; no straightforward recoloring identified.",
+        "commuting_ccx_cancellation": "1184 unconditional sites, at most 256 subsequent instructions per site; no pair identified.",
+        "measurement_conditioned_ccz_fusion": "All 34 CCZ sites inspected with incomplete exact-identity symbolic propagation; no matching quantum predicates or recognized zero-cost gates."
+      },
+      "improved_circuit_emitted": false,
+      "official_task_verifier_run": false,
+      "scope": "These are bounded local inspections, not an optimality proof, circuit equivalence certification, newly owned circuit or economic improvement. The task resource score remains dataset-reported. No paid service was used; complete assistant/CPU/economic costs remain unpriced."
+    }
+  }
+}

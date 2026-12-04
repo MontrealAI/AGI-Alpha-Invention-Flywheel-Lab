@@ -4,7 +4,7 @@ import {
   createPortfolio, parsePortfolio, exportPortfolio, upsertOpportunity, upsertAsset, addSignal, setPortfolioFocus,
   recordJudgment, recordChallenge, reopenQueue, portfolioSummary, buildInvestigationPrompt, buildChallengePrompt,
   createExperiment, recordExperimentResult, experimentCharterDigest, normalizeExperimentMissionReceipt, verifyExperimentReceiptBindings,
-  normalizeDiscoveryProposal, upsertDiscoveryProposal, buildDiscoveryPrompt,
+  normalizeDiscoveryProposal, upsertDiscoveryProposal, buildDiscoveryPrompt, draftExperimentAcceptance,
 } from './opportunity-portfolio-core.mjs';
 import {seedPortfolio} from './opportunity-portfolio-seed.mjs';
 import {setupInstrumentWorkspace} from './frontier-instrument-workspace.mjs';
@@ -155,6 +155,21 @@ export function setupOpportunityPortfolio(member) {
     briefPanel.append(n('h4',t('Your next investigation','Votre prochaine investigation')),n('p',t('Review this brief, then choose your intelligence in My Frontier. It includes the selected opportunity, retained means and earlier judgments.','Relisez cette consigne, puis choisissez votre intelligence dans My Frontier. Elle comprend la piste choisie, les moyens conservés et les jugements précédents.')));
     const sourceSummary=n('section',undefined,'portfolio-discovery-sources');sourceSummary.id='portfolio-discovery-sources';sourceSummary.hidden=true;briefPanel.append(sourceSummary);
     const briefInput=field(briefPanel,'portfolio-brief',t('Investigation brief','Consigne d’investigation'),{area:true,max:24576});briefInput.readOnly=true;briefInput.rows=12;
+    const runDiscovery=button(t('Run discovery locally','Lancer la découverte locale'),'portfolio-run-local-discovery',()=>{
+      if(!active()||!brief)return;
+      const detail={prompt:brief};
+      const accepted=window.dispatchEvent(new CustomEvent('frontier:run-local-discovery',{cancelable:true,detail}));
+      if(!accepted){
+        const over=detail.reason==='SOURCE_SELECTION_TOO_LARGE',attachments=detail.reason==='SOURCE_FILES';
+        tell(over
+          ? t('This complete discovery brief exceeds the local mission limit. Select fewer sources; none were silently omitted. Your original brief remains available.','Cette consigne complète dépasse la limite de la mission locale. Choisissez moins de sources; aucune n’a été omise silencieusement. La consigne originale reste disponible.')
+          : attachments
+            ? t('Remove unrelated mission attachments before starting local discovery. No files were shared.','Retirez les pièces jointes non liées avant cette découverte locale. Aucun fichier n’a été partagé.')
+            : t('Finish or pause current work before starting another discovery. Your brief is preserved.','Terminez ou mettez en pause le travail en cours avant une nouvelle découverte. Votre consigne est conservée.'));
+      }
+    },'entry-button');
+    runDiscovery.hidden=true;
+    briefPanel.append(runDiscovery);
     briefPanel.append(actions(button(t('Use My Frontier','Utiliser My Frontier'),'portfolio-use-frontier',()=>{window.dispatchEvent(new CustomEvent('frontier:portfolio-investigate',{detail:{prompt:brief}}));},'entry-button'),
       button(t('Copy brief','Copier la consigne'),'portfolio-copy-brief',async()=>{const token=epoch;try{await navigator.clipboard.writeText(brief);if(active()&&token===epoch)tell(t('Investigation brief copied.','Consigne copiée.'));}catch{if(active()&&token===epoch){briefInput.focus();briefInput.select();tell(t('Brief selected. Use your browser’s Copy command.','Consigne sélectionnée. Utilisez la commande Copier du navigateur.'));}}}),
       button(t('Download brief','Télécharger la consigne'),'portfolio-download-brief',()=>saveText(brief,'FRONTIER-OMEGA-investigation.txt','text/plain'))));root.append(briefPanel);
@@ -166,12 +181,13 @@ export function setupOpportunityPortfolio(member) {
       n('p',t('Import replaces the open portfolio. Labels and judgments remain the author’s records; importing does not verify them.','L’importation remplace le portefeuille ouvert. Étiquettes et jugements restent les déclarations de leur auteur; l’importation ne les vérifie pas.')),
       actions(button(t('Use this portfolio','Utiliser ce portefeuille'),'portfolio-import-confirm',()=>{if(!pendingImport)return;const next=pendingImport;pendingImport=undefined;missionReturns.clear();clearDrafts();editing=editingAsset=undefined;selected=next.opportunities[0]?.id;brief='';change(next,t('Portfolio restored for your review.','Portefeuille restauré pour examen.'));el.hidden=true;}),button(t('Cancel','Annuler'),'portfolio-import-cancel',()=>{importSerial++;pendingImport=undefined;el.hidden=true;})));el.scrollIntoView({block:'nearest'});
   }
-  function showBrief(text){brief=text;const el=by('portfolio-brief-panel');by('portfolio-brief').value=text;const sources=by('portfolio-discovery-sources');sources.replaceChildren();sources.hidden=true;el.hidden=false;el.scrollIntoView({block:'start'});by('portfolio-brief').focus({preventScroll:true});}
+  function showBrief(text){brief=text;by('portfolio-run-local-discovery').hidden=true;const el=by('portfolio-brief-panel');by('portfolio-brief').value=text;const sources=by('portfolio-discovery-sources');sources.replaceChildren();sources.hidden=true;el.hidden=false;el.scrollIntoView({block:'start'});by('portfolio-brief').focus({preventScroll:true});}
   function investigate(id){showBrief(buildInvestigationPrompt(state,id,{lang}));}
   function discover({opportunityId,scope='focus',sourceContext=[],sourceCoverage}={}){
     if(!active())return;
     const context=opportunityId?setPortfolioFocus(state,opportunityId):state;
     showBrief(buildDiscoveryPrompt(context,{lang,scope,sourceContext,...(sourceCoverage===undefined?{}:{sourceCoverage})}));
+    by('portfolio-run-local-discovery').hidden=false;
     const sources=by('portfolio-discovery-sources');
     if(sourceContext.length||sourceCoverage){sources.hidden=false;sources.append(n('h5',sourceContext.length?t('The evidence you selected','Les preuves que vous avez choisies'):t('Discover from your current context','Découvrir à partir du contexte actuel')));
       sources.append(n('p',scope==='portfolio'?t('Your open portfolio is included because you chose it explicitly.','Votre portefeuille ouvert est inclus à votre demande explicite.'):context.focusOpportunityId?t('Includes your chosen focus and its linked experience. Other private opportunities are omitted.','Inclut votre priorité choisie et son expérience liée. Les autres pistes privées sont omises.'):t('No daily focus selected. No private portfolio records are included.','Aucune priorité du jour sélectionnée. Aucun élément privé du portefeuille n’est inclus.')));
@@ -200,7 +216,15 @@ export function setupOpportunityPortfolio(member) {
         button(t('Challenge this candidate','Contester ce candidat'),'portfolio-challenge-selected',()=>{showTab('compete');if(by('portfolio-incumbent')){by('portfolio-incumbent').value=o.id;renderComparison();}})));
       const dl=n('dl',undefined,'portfolio-facts');for(const [title,key] of [[t('What blocks the valuable outcome?','Qu’est-ce qui bloque le résultat utile?'),'constraint'],[t('What do we retain?','Que conservons-nous?'),'productiveMeans'],[t('How could we capture value?','Comment pourrions-nous capter la valeur?'),'capturePath'],[t('What changes with intelligence?','Qu’est-ce qui change avec l’intelligence?'),'frontierDependency'],[t('Strongest complete alternative','Meilleure solution complète'),'strongestAlternative'],[t('Next decisive experiment','Prochain essai décisif'),'decisiveExperiment'],[t('What could this enable next?','Que pourrait rendre possible cette étape?'),'nextPossibility']])dl.append(datum(title,o[key]));detail.append(dl);
       if(o.discovery){const discovery=n('details',undefined,'portfolio-evidence');discovery.append(n('summary',t('Why this possibility deserves attention','Pourquoi cette possibilité mérite l’attention')));const detailFields=[['beneficiary',t('Who benefits','Qui en bénéficie')],['arrangement',t('What comes together','Ce qui se combine')],['missingMeans',t('What must be invented','Ce qu’il faut inventer')],['acceptance',t('Acceptance before results','Acceptation avant les résultats')],['exceptionalBecause',t('What could make it exceptional','Ce qui pourrait la rendre exceptionnelle')],['limits',t('Limits and unknowns','Limites et inconnues')]];for(const [key,title]of detailFields)if(o.discovery[key]){discovery.append(n('strong',title),n('p',o.discovery[key]));}for(const assumption of o.discovery.assumptions||[])discovery.append(n('p',t('Assumption · ','Hypothèse · ')+assumption));for(const participant of o.discovery.participants||[])discovery.append(n('p',[participant.role,participant.contribution,participant.outsideOption,participant.reasonToJoin].filter(Boolean).join(' · ')));for(const source of o.discovery.sourceReferences||[]){const row=n('p');row.append(link(source.title||source.url,source.url));if(source.version||source.publishedAt)row.append(doc.createTextNode(' · '+[source.version,source.publishedAt].filter(Boolean).join(' · ')));discovery.append(row);}detail.append(discovery);}
-      if(o.origin){const origin=n('details',undefined,'portfolio-evidence');origin.append(n('summary',t('Returned research identity','Identité de la recherche retournée')),n('p',t('Exact returned text fingerprint · ','Empreinte du texte retourné exact · ')+o.origin.returnSha256,'fi-digest'),n('p',t('Source identity preserves continuity; it does not certify the proposal.','L’identité source préserve la continuité; elle ne certifie pas la proposition.')));detail.append(origin);}
+      if(o.origin){
+        const origin=n('details',undefined,'portfolio-evidence');
+        origin.append(n('summary',t('Returned research identity','Identité de la recherche retournée')),
+          n('p',t('Exact returned text fingerprint · ','Empreinte du texte retourné exact · ')+o.origin.returnSha256,'fi-digest'));
+        if(o.origin.nativeRunId)origin.append(n('p',t('Companion run · ','Exécution du compagnon · ')+o.origin.nativeRunId,'fi-digest'));
+        if(o.origin.reportSha256)origin.append(n('p',t('Original report fingerprint · ','Empreinte du rapport d’origine · ')+o.origin.reportSha256,'fi-digest'));
+        origin.append(n('p',t('Source identity preserves continuity. The proposal remains open to evaluation.','L’identité source préserve la continuité. La proposition reste à évaluer.')));
+        detail.append(origin);
+      }
       if(o.parentIds.length){const lineage=n('p',t('Inherits from: ','Hérite de : '));for(const id of o.parentIds)lineage.append(button(state.opportunities.find(x=>x.id===id).title,'',()=>choose(id)));detail.append(lineage);}
       const assets=assetsFor(o.id);if(assets.length){const links=n('div',undefined,'portfolio-linked');links.append(n('h5',t('Reusable means','Moyens réutilisables')));for(const a of assets)links.append(button(a.title+' · '+label(a.maturity),'',()=>{showTab('means');openAssetEditor(a);}));detail.append(links);}
       const evidence=n('details',undefined,'portfolio-evidence');evidence.append(n('summary',t('Evidence and sources · ','Preuves et sources · ')+label(o.evidenceKind)),n('p',o.evidenceNote||t('No evidence note yet.','Aucune note de preuve.')));for(const [i,url] of o.sources.entries())evidence.append(link(`${t('Source','Source')} ${i+1} ↗`,url));detail.append(evidence);
@@ -340,7 +364,7 @@ export function setupOpportunityPortfolio(member) {
     const create=n('details',undefined,'portfolio-editor');create.id='portfolio-experiment-editor';create.open=draft?.open??!history.childElementCount;create.append(n('summary',t('Prepare a decisive experiment','Préparer une expérience décisive')));const form=n('form');
     field(form,'portfolio-experiment-question',t('The question this test must resolve','La question que l’essai doit trancher'),{value:value('question',o.outcome),area:true,required:true,max:2400});
     field(form,'portfolio-experiment-protocol',t('Inputs, procedure and observations','Entrées, procédure et observations'),{value:value('protocol',o.decisiveExperiment),area:true,required:true,max:12000});
-    field(form,'portfolio-experiment-acceptance',t('Acceptance and falsification criteria','Critères d’acceptation et de réfutation'),{value:value('acceptance',o.discovery?.acceptance||''),area:true,required:true,max:6000});
+    field(form,'portfolio-experiment-acceptance',t('Acceptance and falsification criteria','Critères d’acceptation et de réfutation'),{value:value('acceptance',draftExperimentAcceptance(o,lang)),area:true,required:true,max:6000});
     field(form,'portfolio-experiment-alternative',t('Strongest complete alternative under the same permissions','Meilleure solution complète avec les mêmes permissions'),{value:value('alternative',o.strongestAlternative),area:true,required:true,max:4000});
     field(form,'portfolio-experiment-costs',t('Costs and effort the comparison must include','Coûts et effort à inclure dans la comparaison'),{value:value('costs',t('Construction, failed attempts, data and rights, execution, checking, human intervention, adaptation and maintenance. Record unknown costs explicitly.','Construction, essais échoués, données et droits, exécution, vérification, intervention humaine, adaptation et entretien. Consigner explicitement les coûts inconnus.')),area:true,required:true,max:2400});
     retainDraft(form,create,experimentDrafts,o.id,o.id,['question','protocol','acceptance','alternative','costs'].map(key=>'portfolio-experiment-'+key));

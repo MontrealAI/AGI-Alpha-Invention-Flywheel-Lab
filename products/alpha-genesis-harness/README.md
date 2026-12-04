@@ -2,6 +2,12 @@
 
 [Instrument workshop quick-start · Atelier des instruments](docs/WORKSHOP.md)
 
+[Open the working FRONTIER Ω Asset Factory · Ouvrir la fabrique d’actifs](app/asset-factory.html).
+
+Two local software products demonstrate a concrete opportunity: configure a panel-kit enclosure, retain its manufacturing recipe, then use it in a distinct shop-capacity planner. Each application can be downloaded independently. No account or model is needed to try the products. See the [opportunity scope and later commercial-cycle qualification](docs/ECONOMIC-CAPTURE.md).
+
+Continue exploring with [the opportunity assessment project](examples/economic-opportunity-project.json) in the HARNESS. The earlier cooling/infrastructure, software-regeneration and algorithm directions remain exploration memory; [Asset Factory is the current implemented opportunity](../../campaign/frontier-economic-capture-20261129/OPPORTUNITY-MVP.md).
+
 **Turn an ambition into alternatives, a testable instrument and inspectable evidence.**
 
 Version **0.3.0 — release candidate**. The intended Official Edition price is **CAD $299, one-time, bring your own AI models**. This candidate is not a claim of a completed commercial deployment. Read the current [qualification matrix](evidence/QUALIFICATION-MATRIX.md) before relying on a release claim.
