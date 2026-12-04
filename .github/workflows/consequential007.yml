@@ -21,8 +21,10 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements-cycle007.txt
-      - run: python -m pip install -r requirements-cycle007.txt
+          cache-dependency-path: |
+            requirements-cycle007.txt
+            requirements-cycle007-reproduction-constraints.txt
+      - run: python -m pip install -r requirements-cycle007.txt -c requirements-cycle007-reproduction-constraints.txt
       - name: Reproduce exposed campaign with source-bound repaired resource wrapper
         run: |
           python scripts/stage_cycle007_sources.py --output "$RUNNER_TEMP/cycle007-frozen-source"
@@ -96,7 +98,7 @@ jobs:
               raise SystemExit('Exact-main existing qualification did not finish within the hosted platform window.')
           PY
       - if: steps.release.outputs.existing == 'false'
-        run: python -m pip install -r requirements-cycle007.txt
+        run: python -m pip install -r requirements-cycle007.txt -c requirements-cycle007-reproduction-constraints.txt
       - name: Build and reproduce ordinary and validated clean extractions
         if: steps.release.outputs.existing == 'false'
         run: |
