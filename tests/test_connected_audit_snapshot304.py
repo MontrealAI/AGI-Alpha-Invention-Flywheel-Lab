@@ -158,6 +158,76 @@ def resumed_package(self):
                       "final_events":[final[n]["processed_events"] for n in sorted(final)],
                       "public_audit_accepted":True,
                       "actual_billing":None}), flush=True)
+# 309 prospective privacy control. Only an authored non-secret marker is
+# used, in a disposable already key-free copy; never read a simulation key.
+# Keep the 303 baseline behavior explicit, then qualify a narrow refusal.
+def public_linked_marker(self):
+    import hashlib, json, os, resource, subprocess, sys, time, zipfile
+    from pathlib import Path
+    dest = self.copy("linked-marker309")
+    excluded = dest / "synthetic-excluded-marker.sqlite"
+    alias = dest / "synthetic-public-alias.txt"
+    marker = b"AUTHORED_NONSECRET_MARKER_309"
+    excluded.write_bytes(marker)
+    os.link(excluded, alias)
+    self.assertEqual(alias.stat().st_nlink, 2)
+    old_archive = self.root / "old303-marker.zip"
+    new_archive = self.root / "new309-marker.zip"
+    ordinary_archive = self.root / "ordinary309-marker.zip"
+    # Exercise the precise prior 303 packaging function by undoing only
+    # the newly registered one-line guard in a child process. The actual
+    # frozen audit, source binding and finance are unchanged.
+    script = """
+import inspect, sys
+from connected_enterprise import runner
+source = inspect.getsource(runner.package)
+guard = "                if p.stat().st_nlink != 1:raise ValueError('PUBLIC_PACKAGE_LINKED_FILE_REFUSED')\\n"
+assert source.count(guard) == 1
+exec(compile(source.replace(guard, '', 1), 'prior303-package', 'exec'), runner.__dict__)
+runner.package(sys.argv[1], sys.argv[2])
+"""
+    before = resource.getrusage(resource.RUSAGE_CHILDREN)
+    start = time.monotonic()
+    old = None
+    try:
+        old = subprocess.run([sys.executable, "-B", "-c", script, str(dest), str(old_archive)],
+                             cwd=dest / "source", capture_output=True, text=True,
+                             env={**os.environ, "PYTHONPATH":str(dest / "source"),
+                                  "PYTHONDONTWRITEBYTECODE":"1"})
+    finally:
+        after = resource.getrusage(resource.RUSAGE_CHILDREN)
+        print(json.dumps({"command":"prior303_linked_marker", "exit":None if old is None else old.returncode,
+                          "wall_seconds":time.monotonic()-start,
+                          "waited_child_cpu_seconds":after.ru_utime+after.ru_stime-before.ru_utime-before.ru_stime}),
+              file=sys.stderr, flush=True)
+    self.assertEqual(old.returncode, 0, "Prior 303 behavior must be observed, not assumed")
+    with zipfile.ZipFile(old_archive) as z:
+        self.assertIsNone(z.testzip())
+        self.assertNotIn(excluded.name, z.namelist())
+        self.assertEqual(z.read(alias.name), marker)
+    print(json.dumps({"stage":"linked-marker309-prior303", "privacy_verdict":"FAIL",
+                      "synthetic_marker_in_archive":True, "actual_private_material_used":False,
+                      "scope":"function-level prior303 packaging on audited frozen candidate fixture"}), flush=True)
+    old_archive.unlink()
+    repaired = self.invoke(dest / "source", "package", "--output", str(dest),
+                           "--archive", str(new_archive))
+    self.assertNotEqual(repaired.returncode, 0)
+    self.assertIn("PUBLIC_PACKAGE_LINKED_FILE_REFUSED", repaired.stderr)
+    self.assertFalse(new_archive.exists())
+    self.assertFalse(list(new_archive.parent.glob(".connected-package-*")))
+    alias.unlink()
+    ordinary = self.invoke(dest / "source", "package", "--output", str(dest),
+                           "--archive", str(ordinary_archive))
+    self.assertEqual(ordinary.returncode, 0)
+    with zipfile.ZipFile(ordinary_archive) as z:
+        self.assertIsNone(z.testzip())
+        self.assertNotIn(excluded.name, z.namelist())
+        self.assertNotIn(alias.name, z.namelist())
+    print(json.dumps({"stage":"linked-marker309-candidate", "privacy_verdict":"PASS",
+                      "scope":"stable hardlink alias only; not a general confidentiality or race proof",
+                      "actual_private_material_used":False,
+                      "actual_billing":None}), flush=True)
+AuditSnapshot302.test_public_linked_marker_refused = public_linked_marker
 AuditSnapshot302.test_existing_destination_preserved = existing_destination
 AuditSnapshot302.test_atomic_publication_collision = staged_link_race
 AuditSnapshot302.test_registered_resume_then_independent_public_audit = resumed_package
@@ -181,6 +251,12 @@ class AuditSnapshot304(unittest.TestCase):
         new = "".join(line[1:] for line in hunk if line[0] in "+ ").encode()
         self.assertEqual(original.count(old), 1)
         corrected = original.replace(old, new, 1)
+        # Additive 309 refinement, separate from frozen 303 patch bytes.
+        # This is a narrow stable-hardlink refusal, not a generic privacy proof.
+        anchor = b"                if '.sqlite' in p.name:continue\n                z.write(p,p.relative_to(output).as_posix())"
+        self.assertEqual(corrected.count(anchor), 1)
+        corrected = corrected.replace(anchor, anchor.replace(
+            b"                z.write", b"                if p.stat().st_nlink != 1:raise ValueError('PUBLIC_PACKAGE_LINKED_FILE_REFUSED')\n                z.write"), 1)
         compile(corrected, "connected_enterprise/runner.py", "exec")
         start = time.monotonic()
         children = resource.getrusage(resource.RUSAGE_CHILDREN)
