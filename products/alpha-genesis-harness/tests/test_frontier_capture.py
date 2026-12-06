@@ -70,6 +70,20 @@ class FrontierCaptureTests(unittest.TestCase):
         self.assertEqual(changed["native_job_id"], packet["native_job_id"])
         self.assertNotEqual(changed["evidence_commitment"], packet["evidence_commitment"])
 
+    def test_sponsor_bound_handoff_names_the_native_job(self):
+        terms = {**agreement(), "route": frontier_capture.BOUND_ROUTE}
+        request = {**self.request, "agreement_json": json.dumps(terms)}
+        packet = frontier_capture.prepare(self.service, request)
+        # Independent vector from the installed RC.12 native Job resolver.
+        self.assertEqual(packet["native_job_id"], "@fc.l3mnb4aeufrsjkweqm4sxbmixltsjxd2jbu5ymbkhjj7tui6w7ca")
+        legacy = frontier_capture.prepare(self.service, self.request)
+        self.assertEqual(packet["entitlement_id"], legacy["entitlement_id"])
+        self.assertNotEqual(packet["agreement_id"], legacy["agreement_id"])
+        changed = frontier_capture.prepare(self.service, {
+            **request, "agreement_json": json.dumps({**terms, "sponsor": "another-sponsor"}),
+        })
+        self.assertNotEqual(changed["native_job_id"], packet["native_job_id"])
+
     def test_ambiguous_inputs_and_stale_or_revoked_work_are_refused(self):
         duplicate = self.request["agreement_json"].replace('"amount": 18', '"amount": 19, "amount": 18')
         for agreement_json in (duplicate, json.dumps({**agreement(), "amount": 2**53}),

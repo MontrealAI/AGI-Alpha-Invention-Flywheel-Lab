@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -17,6 +18,7 @@ AGREEMENT = "sovereign.frontier-capture-agreement.v1"
 EVIDENCE = "sovereign.frontier-capture-evidence.v1"
 PACKET = "frontier.capture-private-handoff.v1"
 ROUTE = "native-jobs-v1"
+BOUND_ROUTE = "native-jobs-sponsor-bound-v1"
 CLASSES = {"FC-D", "FC-I", "FC-C", "FC-S"}
 HEXSHA = re.compile(r"[a-f0-9]{64}\Z")
 DUAL = re.compile(r"[a-f0-9]{96}:[a-f0-9]{96}\Z")
@@ -51,7 +53,8 @@ def _agreement(raw):
         value = strict_json(raw)
     except (BridgeError, RecursionError):
         raise BridgeError("CAPTURE_AGREEMENT", "The native agreement JSON is invalid.") from None
-    require(type(value) is dict and set(value) == FIELDS and value["schema"] == AGREEMENT and value["route"] == ROUTE,
+    require(type(value) is dict and set(value) == FIELDS and value["schema"] == AGREEMENT
+            and value["route"] in (ROUTE, BOUND_ROUTE),
             "Choose a native Jobs Frontier Capture v1 agreement.", "CAPTURE_AGREEMENT")
     require(all(_matches(DUAL, value[n]) for n in ("chain_id", "opportunity", "revision", "policy", "rights"))
             and _matches(SOURCE, value["source"]) and type(value["reward_class"]) is str
@@ -67,6 +70,17 @@ def _agreement(raw):
             and dependencies == sorted(set(dependencies)),
             "Agreement dependencies must be sorted unique native commitments.", "CAPTURE_AGREEMENT")
     return value
+
+
+def _job_id(agreement, entitlement):
+    slot = entitlement[:64]
+    if agreement["route"] == ROUTE:
+        return slot
+    # Match native_jobs.bound_id for the validated ASCII principal and slot.
+    material = json.dumps(["sovereign-sponsor-bound-job-v1", agreement["sponsor"], slot],
+                          separators=(",", ":"), ensure_ascii=True).encode("ascii")
+    encoded = base64.b32encode(hashlib.sha256(material).digest()).decode("ascii")
+    return "@fc." + encoded.rstrip("=").lower()
 
 
 def _select(service, run_id):
@@ -198,7 +212,7 @@ def prepare(service, data):
         return {
             "schema": PACKET, "stage": "PRIVATE_DRAFT", "sovereign_status": "UNVERIFIED",
             "commercial_status": "UNVERIFIED", "agreement": agreement, "evidence": evidence, "salt": salt,
-            "agreement_id": agreement_id, "entitlement_id": entitlement, "native_job_id": entitlement[:64],
+            "agreement_id": agreement_id, "entitlement_id": entitlement, "native_job_id": _job_id(agreement, entitlement),
             "evidence_commitment": _wire_commit("evidence", {"evidence": evidence, "salt": salt}),
             "local": {"run": run_id, "revision": summary["revision"], "graph": summary["graph"],
                       "portable_commitments_sha256": commitments, "references_sha256": references,
