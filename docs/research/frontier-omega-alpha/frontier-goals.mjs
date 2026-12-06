@@ -34,7 +34,30 @@ function actionFor(record, context) {
   return 'review';
 }
 
+/** Generated briefs contain selected evidence, instructions and prior portfolio
+ * records, not independent search terms. Preserve them for execution, not Atlas ranking. */
+export function portfolioBriefKind(value){
+ if(typeof value!=='string')return null;
+ const lines=value.trimStart().split(/\r?\n/u);
+ if(/^FRONTIER Ω — (?:Discover the next productive possibility|Découvrir la prochaine possibilité productive)\.$/u.test(lines[0])&&/^(?:Construct at least three materially distinct candidates|Construis au moins trois pistes matériellement différentes)/u.test(lines[1]||''))return 'discovery';
+ if(/^FRONTIER Ω — Anticipate\. Capture\. Compound\./u.test(lines[0])){
+  if(/^(?:Investigate this economic possibility|Investigue cette possibilité économique)/u.test(lines[1]||''))return 'investigation';
+  if(/^(?:Explicitly compare the incumbent opportunity|Mets explicitement les deux possibilités en concurrence)/u.test(lines[1]||''))return 'challenge';
+ }
+ return null;
+}
+export function missionDisplayText(value,lang='en'){
+ const raw=typeof value==='string'?value:'';
+ const kind=portfolioBriefKind(raw);
+ if(kind){
+  const labels={discovery:['Discover the next productive possibility','Découvrir la prochaine possibilité productive'],investigation:['Develop the selected economic opportunity','Développer la possibilité économique choisie'],challenge:['Compare competing economic opportunities','Comparer les possibilités économiques concurrentes']};
+  return {summary:labels[kind][lang==='fr'?1:0],full:raw};
+ }
+ // Only generated briefs are collapsed. Preserve ordinary member-authored ambitions exactly.
+ return {summary:raw,full:''};
+}
 export function rankOpportunities(records, goal) {
+  if(portfolioBriefKind(goal.text))return [];
   const query = normalize(goal.text || '');
   const requestedVersion = goal.text?.match(/\b\d{4}\.\d{4,5}(?:v\d+)?\b/iu)?.[0].toLowerCase();
   const outcome = Object.entries(vocabulary).filter(([, pattern]) => pattern.test(query)).map(([key]) => key);

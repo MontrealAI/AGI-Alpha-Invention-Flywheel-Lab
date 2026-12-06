@@ -251,6 +251,7 @@ jobs:
             products/alpha-genesis-harness/tests/engine.test.cjs
             products/alpha-genesis-harness/tests/acceptance.test.cjs
             products/alpha-genesis-harness/tests/test_pages_missions.py
+            products/alpha-genesis-harness/tests/test_member_commissioning.py
             products/alpha-genesis-harness/tests/test_universal_missions.py
             products/alpha-genesis-harness/tests/test_intelligence_profiles.py
             products/alpha-genesis-harness/tests/test_mission_evidence.py
@@ -329,11 +330,11 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p 'test_member_value.py' -v
           node --test tests/test_member_tools.mjs tests/test_opportunity_portfolio.mjs tests/test_frontier_mission.mjs tests/test_frontier_mission_router.mjs tests/test_frontier_assisted_work.mjs tests/test_frontier_browser_model.mjs tests/test_frontier_mission_context.mjs tests/test_frontier_artifact_exchange.mjs tests/test_frontier_native_work.mjs tests/test_frontier_terminal.mjs tests/test_frontier_economy.mjs tests/test_frontier_morning.mjs tests/test_frontier_source_discovery.mjs tests/test_frontier_retained_instruments.mjs tests/test_economic_workspace.mjs
-          for suite in test_pages_missions.py test_universal_missions.py test_mission_contracts.py test_mission_tools.py test_intelligence_profiles.py test_mission_evidence.py test_mission_schema_context.py test_mission_outcomes.py test_outcome_driven_missions.py test_bridge.py test_instrument_construction.py test_native_intelligence.py test_paired_intelligence.py; do
+          for suite in test_pages_missions.py test_member_commissioning.py test_universal_missions.py test_mission_contracts.py test_mission_tools.py test_intelligence_profiles.py test_mission_evidence.py test_mission_schema_context.py test_mission_outcomes.py test_outcome_driven_missions.py test_bridge.py test_instrument_construction.py test_native_intelligence.py test_paired_intelligence.py; do
             PYTHONPATH="$PWD/products/alpha-genesis-harness" python3 -m unittest discover -s products/alpha-genesis-harness/tests -p "$suite" -v
           done
           python3 -m pip install --target "$RUNNER_TEMP/frontier-wasm" --require-hashes -r products/frontier-member-tools/adaptive/requirements-linux.txt
-          PYTHONPATH="$RUNNER_TEMP/frontier-wasm" python3 scripts/qualify_frontier_member.py "$RUNNER_TEMP/research-site/frontier-omega-alpha"
+          PYTHONPATH="$RUNNER_TEMP/frontier-wasm" python3 scripts/qualify_frontier_member.py "$RUNNER_TEMP/research-site/frontier-omega-alpha" --require-release-executor
           python3 docs/research/frontier-omega-alpha/decision-editions/verify.py all --directory \
             "$RUNNER_TEMP/research-site/frontier-omega-alpha/decision-editions"
       - name: Qualify both member entrances on the candidate artifact
@@ -485,7 +486,7 @@ jobs:
         run: |
           args=()
           if test "$PUBLISHED" = 'success'; then
-            args+=(--source-commit "$GITHUB_SHA" --workflow-run "$GITHUB_RUN_ID")
+            args+=(--source-commit "$GITHUB_SHA" --workflow-run "$GITHUB_RUN_ID" --await-publication)
           fi
           python3 scripts/frontier_atlas.py verify "$EXPECTED_LEDGER" "${args[@]}" > "$RUNNER_TEMP/frontier-live.json"
           cat "$RUNNER_TEMP/frontier-live.json" >> "$GITHUB_STEP_SUMMARY"
@@ -517,19 +518,18 @@ jobs:
           packages="$RUNNER_TEMP/frontier-distributed"
           mkdir -p "$packages"
           origin="https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/frontier-omega-alpha"
+          executor_inventory="$(PYTHONPATH=scripts python3 -B -c 'import frontier_member_value as member; print(*member.EXECUTOR_ARCHIVES, sep="\n")')"
+          mapfile -t executor_archives <<< "$executor_inventory"
           for artifact in atlas-release.json member-value.json endpoint-evidence-screen-1.0.0.zip noaa-archive-point-1.0.0.zip \
               frontier-foundry-1.0.0.zip frontier-foundry-1.1.0.zip frontier-inventor-1.0.0.zip frontier-learning-1.0.0.zip \
               frontier-activation-1.0.0.zip frontier-activation-1.1.0.zip frontier-activation-1.2.0.zip frontier-activation-1.3.0.zip \
               frontier-activation-1.4.0.zip cascade-results.json cascade-fresh-domain.json \
               frontier-activation-1.5.0.zip factory-results.json frontier-game-theory-1.0.0.zip \
-              frontier-game-observation-1.0.0.zip frontier-harness-executor-1.0.0.zip \
-              frontier-harness-executor-1.1.0.zip frontier-harness-executor-1.2.0.zip \
-              frontier-harness-executor-1.3.0.zip frontier-harness-executor-1.3.0-cef4d1c.zip \
-              frontier-harness-executor-1.4.0.zip frontier-harness-executor-1.5.0.zip; do
+              frontier-game-observation-1.0.0.zip "${executor_archives[@]}"; do
             curl --fail --silent --show-error --retry 2 --max-time 20 --max-filesize 20000000 "$origin/$artifact" --output "$packages/$artifact"
           done
           python3 -m pip install --target "$RUNNER_TEMP/frontier-wasm" --require-hashes -r products/frontier-member-tools/adaptive/requirements-linux.txt
-          PYTHONPATH="$RUNNER_TEMP/frontier-wasm" python3 scripts/qualify_frontier_member.py "$packages" | tee "$RUNNER_TEMP/frontier-distributed.json"
+          PYTHONPATH="$RUNNER_TEMP/frontier-wasm" python3 scripts/qualify_frontier_member.py "$packages" --require-release-executor | tee "$RUNNER_TEMP/frontier-distributed.json"
           cat "$RUNNER_TEMP/frontier-distributed.json" >> "$GITHUB_STEP_SUMMARY"
           editions="$packages/decision-editions"
           mkdir "$editions"

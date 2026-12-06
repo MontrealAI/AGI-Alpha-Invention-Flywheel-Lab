@@ -1,7 +1,7 @@
-import {downloadJSON} from './frontier-goals.mjs';
-import {renderReturn} from './economic-workspace.mjs';
+import {downloadJSON,missionDisplayText,portfolioBriefKind} from './frontier-goals.mjs';
+import {renderReturn,inspectReturn} from './economic-workspace.mjs';
 import {browserModelAvailability, runBrowserStarter} from './frontier-browser-model.mjs';
-import {setupExecution} from './frontier-execution.mjs';
+import {setupExecution,nativeDiscoveryBrief} from './frontier-execution.mjs';
 import {
   createMission, reviseMission, prepareMission, beginMission, recordMission, interruptMission,
   cancelMission, continueMission, exportMission, importMission, missionPacket, bindMissionRequest,
@@ -928,6 +928,19 @@ export function setupMissionConsole(member, shell) {
       : state === 'ready' && missionPacket(mission).instruction ? words.nextInstruction : report?.nextAction ?? words.choose));
   }
 
+  function presentText(id,value){
+    const target=node(id),display=missionDisplayText(value,language);
+    target.textContent=display.summary;
+    let details=node(id+'-full');
+    if(!details){
+      details=document.createElement('details');details.id=id+'-full';details.className='mission-context-disclosure';
+      const summary=document.createElement('summary');summary.textContent=language==='fr'?'Consigne complète et contexte':'Full brief and context';
+      const content=document.createElement('pre');details.append(summary,content);target.after(details);
+    }
+    const pre=details.querySelector('pre');
+    if(pre.textContent!==display.full){details.open=false;pre.textContent=display.full;}
+    details.hidden=!display.full;
+  }
   function render(message) {
     const panel = node('frontier-mission-panel');
     panel.hidden = !mission;
@@ -964,7 +977,8 @@ export function setupMissionConsole(member, shell) {
       text('mission-deliverable-feedback', '');
       delete panel.dataset.state;
       delete panel.dataset.route;
-      for (const key of ['mission-ambition','mission-next','mission-status','mission-original','mission-objective','mission-route','mission-work','mission-published-summary']) text(key, '');
+      for (const key of ['mission-ambition','mission-objective']) presentText(key,'');
+      for (const key of ['mission-next','mission-status','mission-original','mission-route','mission-work','mission-published-summary']) text(key, '');
       for (const key of ['mission-published-links','mission-capabilities','mission-assumptions']) node(key).replaceChildren();
       node('mission-returned-files').replaceChildren();
       show('mission-returned-files', false);
@@ -975,13 +989,13 @@ export function setupMissionConsole(member, shell) {
     const route = report?.route;
     panel.dataset.state = state;
     panel.dataset.route = route ?? '';
-    text('mission-ambition', mission.ambition);
+    presentText('mission-ambition', mission.ambition);
     text('mission-original', mission.originalAmbition);
     show('mission-history', mission.originalAmbition !== mission.ambition);
     renderHeadline(message);
     show('mission-understanding', Boolean(report));
     text('mission-route', words.routes[route]);
-    text('mission-objective', report?.objective);
+    presentText('mission-objective', report?.objective);
     renderAssistedWork(node('mission-work'), report?.work);
     const originalResearch=report?.artifacts?.find(file=>['assisted-original','assisted-text'].includes(file.kind));
     renderReturn(node('mission-economic-return'), originalResearch?.content ?? (typeof report?.work==='string'?report.work:''), {fr:language==='fr', originReport:report, originContext:report?{missionId:mission.id,missionRevision:mission.revision,runId:report.runId,requestId:report.requestId}:undefined, onContinue: next=>{if(!active()||!mission)return;const field=node('mission-follow-up');if(next)field.value=next.slice(0,1800);field.focus();field.scrollIntoView({block:'nearest'});}});
@@ -1072,7 +1086,7 @@ export function setupMissionConsole(member, shell) {
     });
   }
 
-  function start(ambition, {execute = false, atlasLead} = {}) {
+  function start(ambition, {execute = false, atlasLead, localDiscovery = false} = {}) {
     if (!active()) return false;
     experimentStageSerial++;
     try {
@@ -1085,7 +1099,7 @@ export function setupMissionConsole(member, shell) {
         if (updated !== mission) {
           stopRequest();
           resetHandoff();
-          execution.clearView({preservePrevious:true});
+          execution.clearView({preservePrevious:!localDiscovery});
           mission = updated;
         }
         editingAmbition = false;
@@ -1100,7 +1114,8 @@ export function setupMissionConsole(member, shell) {
         atlas = atlasLead;
         render();
         shell.show(node('frontier-mission-panel'), {remember:true});
-        if (execute) activateWork();
+        if(localDiscovery)void execution.runLocalDiscovery(mission.ambition);
+        else if (execute) activateWork();
         else execution.clearView();
       };
       if (updated !== mission) afterPendingSetup(open, {stopWork:true});
@@ -1111,6 +1126,24 @@ export function setupMissionConsole(member, shell) {
       return false;
     }
   }
+
+  // Explicit member gesture; never transmit prior mission attachments or
+  // interrupt unrelated native work through this shortcut.
+  window.addEventListener('frontier:run-local-discovery',event=>{
+    const reject=code=>{if(event.detail&&typeof event.detail==='object')event.detail.reason=code;event.preventDefault();};
+    if(!active()){reject('MEMBER_LOCKED');return;}
+    if(files().length){reject('SOURCE_FILES');return;}
+    if(activeRequest||mission?.status==='running'||execution.hasActiveWork()||execution.hasPendingSetup()){
+      reject('ACTIVE_MISSION');return;
+    }
+    try{
+      const brief=nativeDiscoveryBrief(event.detail?.prompt,language);
+      stagedExperiment=null;
+      if(!start(brief,{localDiscovery:true}))reject('INVALID_DISCOVERY_BRIEF');
+    }catch(error){
+      reject(error.message==='NATIVE_DISCOVERY_BRIEF_SIZE'?'SOURCE_SELECTION_TOO_LARGE':'INVALID_DISCOVERY_BRIEF');
+    }
+  });
 
   async function requestForMission() {
     const packet = missionPacket(mission);
@@ -1241,7 +1274,7 @@ export function setupMissionConsole(member, shell) {
     const {ambition, instruction, language:missionLanguage} = missionPacket(mission);
     const requestScope = {ambition, language:missionLanguage, ...evidenceSources};
     const previous = currentReport();
-    const previousScope = !instruction && previous?.provider === 'assisted' && previous.work
+    const previousScope = !instruction && !portfolioBriefKind(ambition) && previous?.provider === 'assisted' && previous.work
       ? selectMissionContext({...requestScope, instruction:workPreview(previous.work,2200)}) : null;
     evidenceContext = previousScope?.items.length ? previousScope : selectMissionContext({...requestScope, instruction});
     selectedEvidence = new Set(evidenceContext.items.map(item => item.id));
@@ -1376,7 +1409,8 @@ export function setupMissionConsole(member, shell) {
     }
     const inspection = inspectReturnedWork(result.raw, resultFiles());
     const proposed = result.work.match(/^#{1,6} +(?:next [^\n]*|prochaine? [^\n]*|suite)\n\s*([^#\n][^\n]*)/imu)?.[1]?.trim();
-    const nextAction = proposed ? `${words.nextFromReply} · ${workPreview(proposed,650)}`
+    const research=inspectReturn(result.raw);
+    const nextAction = research?.next ? workPreview(research.next,1700) : proposed ? `${words.nextFromReply} · ${workPreview(proposed,650)}`
       : (inspection.hasTable || inspection.sources.length) ? words.supplySource : words.workReview;
     const receipt = result.receipt ?? {route:'continuing', objective:mission.ambition, nextAction};
     const work = workPreview(result.work.trim() ? result.work : result.raw);

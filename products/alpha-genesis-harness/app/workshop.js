@@ -35,6 +35,7 @@
     fresh: ['Prepare a fresh logger mission', 'Préparer une nouvelle mission de calibration'],
     export: ['Download instrument and proof', 'Télécharger l’instrument et les preuves'],
     revoke: ['Revoke reuse', 'Révoquer la réutilisation'],
+    capture: ['Prepare Frontier Capture', 'Préparer une capture'],
     secret: ['Remove the configured credential from the mission before continuing.', 'Retirez l’identifiant confidentiel configuré de la mission avant de continuer.'],
     offline: ['Offline', 'Hors ligne'], manual: ['Open the manual workspace', 'Ouvrir l’espace de travail manuel'],
     local: ['Local model', 'Modèle local'], api: ['Configured API', 'API configurée'],
@@ -242,6 +243,8 @@
     el('export').disabled = active || inProgress || !token;
     el('fresh').hidden = docket.status !== 'admitted' || m.family !== 'foundry' || m.fresh;
     el('fresh').disabled = !token || inProgress;
+    el('capture').hidden = docket.status !== 'admitted';
+    el('capture').href = 'frontier-capture.html?' + new URLSearchParams({run: m.id, lang: french() ? 'fr' : 'en'});
     el('revoke').hidden = docket.status !== 'admitted';
     el('revoke').disabled = !token || inProgress;
     // Polling should not announce identical text through the live region.

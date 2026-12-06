@@ -36,6 +36,10 @@ def completion(answer, body=None):
             "usage": {"prompt_tokens": 24, "completion_tokens": 6}}
 
 
+def unsupported_stream(*_args, **_kwargs):
+    raise BridgeError("PROVIDER_STREAM", "Fixture only supplies buffered responses.", 502)
+
+
 class IntelligenceProfileTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -53,10 +57,15 @@ class IntelligenceProfileTests(unittest.TestCase):
         self.base, self.profiles = self.profile(self.config)
 
     def profile(self, config):
-        base = Runtime(config, sender=self.send)
+        base = Runtime(config, sender=self.send, streamer=self.stream)
         access = AccessRuntime(base, config)
         self.addCleanup(access.close)
         return base, IntelligenceProfiles(LocalConnectionService(access, self.workspace))
+
+    def stream(self, url, headers, body, *, kind, timeout, cancel, on_text):
+        response = self.send(url, headers, body, timeout)
+        on_text(response["choices"][0]["message"]["content"])
+        return response
 
     def send(self, url, headers, body=None, timeout=60):
         self.requests.append((url, headers, body, timeout))
@@ -134,7 +143,7 @@ class IntelligenceProfileTests(unittest.TestCase):
                 return completion(42, body)
             raise BridgeError("PROVIDER_CONNECTION", "Test server unavailable.", 502)
 
-        access = AccessRuntime(Runtime({}, sender=sender), {})
+        access = AccessRuntime(Runtime({}, sender=sender, streamer=unsupported_stream), {})
         self.addCleanup(access.close)
         profile = IntelligenceProfiles(LocalConnectionService(access, self.workspace))
         candidate = profile.discover({"consent": True})["candidates"][0]
@@ -160,7 +169,7 @@ class IntelligenceProfileTests(unittest.TestCase):
                 return completion(42)
             raise BridgeError("PROVIDER_CONNECTION", "Test server unavailable.", 502)
 
-        access = AccessRuntime(Runtime({}, sender=sender), {})
+        access = AccessRuntime(Runtime({}, sender=sender, streamer=unsupported_stream), {})
         self.addCleanup(access.close)
         profile = IntelligenceProfiles(LocalConnectionService(access, self.workspace))
         candidate = profile.discover({"consent": True})["candidates"][0]
@@ -178,7 +187,8 @@ class IntelligenceProfileTests(unittest.TestCase):
         self.assertEqual(route["mode"], "hybrid")
         self.assertEqual(route["verification"]["format"], "json_schema")
         self.assertTrue(route["provider"].startswith("frontier-local-"))
-        self.assertFalse(self.base.provider(route["provider"]).models[route["model"]].streaming)
+        self.assertTrue(route["verification"]["streaming"])
+        self.assertTrue(self.base.provider(route["provider"]).models[route["model"]].streaming)
         calls = sum(item[2] is not None for item in self.requests)
         self.assertEqual(calls, 1)
         duplicate = self.profiles.connect({"id": token, "consent": True, "mode": "hybrid"})
@@ -292,7 +302,18 @@ class IntelligenceLoopbackTests(unittest.TestCase):
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 seen.append(("POST", self.path, body))
-                self.send(completion(42, body))
+                result = completion(42, body)
+                if not body.get("stream"):
+                    self.send(result)
+                    return
+                answer = result["choices"][0]["message"]["content"]
+                frames = [{"choices": [{"delta": {"content": answer}}]},
+                          {"choices": [{"delta": {}, "finish_reason": "stop"}], "usage": result["usage"]}]
+                payload = "".join(f"data: {json.dumps(frame)}\n\n" for frame in frames) + "data: [DONE]\n\n"
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                self.wfile.write(payload.encode())
 
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, tempfile.TemporaryDirectory() as temp:
             worker = threading.Thread(target=server.serve_forever, daemon=True)
@@ -310,13 +331,14 @@ class IntelligenceLoopbackTests(unittest.TestCase):
                 catalog = profiles.discover({"consent": True})
                 chosen = profiles.connect({"id": catalog["candidates"][0]["id"], "consent": True, "mode": "local"})["selection"]
                 result = access.generate({"provider": chosen["provider"], "model": chosen["model"], "run_id": "e2e-profile",
-                                          "prompt": "A separate permitted mission", "max_output_tokens": 64})
+                                          "prompt": "A separate permitted mission", "max_output_tokens": 64, "stream": True})
                 self.assertEqual(json.loads(result["text"]), {"answer": 42})
                 self.assertEqual([(method, path) for method, path, _ in seen], [
                     ("GET", "/v1/models"), ("GET", "/v1/models"),
                     ("POST", "/v1/chat/completions"), ("POST", "/v1/chat/completions"),
                 ])
                 self.assertEqual(seen[2][2]["response_format"]["type"], "json_schema")
+                self.assertTrue(all(body["stream"] for _, _, body in seen[2:]))
                 self.assertNotIn("A separate permitted mission", json.dumps(seen[2][2]))
             finally:
                 access.close()

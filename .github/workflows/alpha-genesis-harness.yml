@@ -127,12 +127,53 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/harness-visual/node_modules
           HARNESS_SCREENSHOT_DIR: ${{ runner.temp }}/harness-assets
+          HARNESS_ASSET_FACTORY_PACKAGE_DIR: ${{ runner.temp }}/harness-asset-factory-package
           EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p "$RUNNER_TEMP/harness-visual"
           cp products/alpha-genesis-harness/tests/visual/package*.json "$RUNNER_TEMP/harness-visual/"
           npm ci --prefix "$RUNNER_TEMP/harness-visual" --ignore-scripts --no-audit --no-fund
           node products/alpha-genesis-harness/evidence/UI_BROWSER_REPLAY.cjs
+          node products/alpha-genesis-harness/evidence/ASSET_FACTORY_BROWSER_REPLAY.cjs
+      - name: Archive the exact operated Asset Factory package as one release asset
+        env:
+          EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python -B - <<'PY'
+          import hashlib, json, os, stat, zipfile
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP'])
+          source = root / 'harness-asset-factory-package'
+          target = root / 'harness-assets' / 'ASSET-FACTORY-package.zip'
+          assert source.is_dir() and not source.is_symlink() and not target.exists()
+          manifest_path = source / 'MANIFEST.json'
+          assert stat.S_ISREG(manifest_path.lstat().st_mode)
+          manifest = json.loads(manifest_path.read_text())
+          assert manifest['schema'] == 'frontier/asset-factory-package-v1'
+          assert manifest['sourceRevision'] == os.environ['EXPECTED_SOURCE']
+          assert manifest['workingTreeInputs'] is False
+          files = {}
+          for entry in sorted(source.rglob('*')):
+              assert not entry.is_symlink()
+              if entry.is_dir():
+                  continue
+              assert stat.S_ISREG(entry.lstat().st_mode)
+              name = entry.relative_to(source).as_posix()
+              files[name] = entry.read_bytes()
+          assert set(files) == set(manifest['files']) | {'MANIFEST.json'}
+          for name, info in manifest['files'].items():
+              assert info == {'bytes': len(files[name]), 'sha256': hashlib.sha256(files[name]).hexdigest()}
+          with zipfile.ZipFile(target, 'x', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for name, payload in files.items():
+                  member = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+                  member.compress_type = zipfile.ZIP_DEFLATED
+                  member.external_attr = 0o100644 << 16
+                  archive.writestr(member, payload)
+          with zipfile.ZipFile(target) as archive:
+              assert set(archive.namelist()) == set(files)
+              assert all(archive.read(name) == payload for name, payload in files.items())
+          (target.parent / (target.name + '.sha256')).write_text(hashlib.sha256(target.read_bytes()).hexdigest() + '  ' + target.name + '\n')
+          PY
       - name: Preserve canonical mechanism and platform contracts
         run: |
           python -B -m unittest discover -s tests -p 'test_mechanism_harness_0*.py' -v
@@ -165,7 +206,8 @@ jobs:
               out.write('archive_sha='+receipt['archive_sha256']+'\n')
               out.write('archive_name='+Path(receipt['archive']).name+'\n')
           PY
-          archive=$(find "$RUNNER_TEMP/harness-assets" -name '*.zip' -type f)
+          archive=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["archive"])' "$RUNNER_TEMP/harness-build.json")
+          test -f "$archive"
           archive_sha=$(sha256sum "$archive" | cut -d' ' -f1)
           python -B products/alpha-genesis-harness/scripts/qualify_archive.py "$archive" --expected-sha256 "$archive_sha" --expected-source-revision "$EXPECTED_SOURCE" --output "$RUNNER_TEMP/harness-operation" --dom-modules "$RUNNER_TEMP/harness-dom/node_modules"
       - name: Preserve immutable candidate package
@@ -223,6 +265,7 @@ jobs:
             ${{ runner.temp }}/harness-assets/UPGRADE-FOUNDRY-HOST-VERIFICATION.json
             ${{ runner.temp }}/harness-assets/FRONTIER-MONITOR-VERIFICATION.json
             ${{ runner.temp }}/harness-assets/HARNESS-*.png
+            ${{ runner.temp }}/harness-assets/ASSET-FACTORY-*
           if-no-files-found: warn
   local-model-qualification:
     runs-on: ubuntu-24.04

@@ -2,6 +2,12 @@
 
 [Instrument workshop quick-start · Atelier des instruments](docs/WORKSHOP.md)
 
+[Open the working FRONTIER Ω Asset Factory · Ouvrir la fabrique d’actifs](app/asset-factory.html).
+
+Two local software products demonstrate a concrete opportunity: configure a panel-kit enclosure, retain its manufacturing recipe, then use it in a distinct shop-capacity planner. Each application can be downloaded independently. No account or model is needed to try the products. See the [opportunity scope and later commercial-cycle qualification](docs/ECONOMIC-CAPTURE.md).
+
+Continue exploring with [the opportunity assessment project](examples/economic-opportunity-project.json) in the HARNESS. The earlier cooling/infrastructure, software-regeneration and algorithm directions remain exploration memory; [Asset Factory is the current implemented opportunity](../../campaign/frontier-economic-capture-20261129/OPPORTUNITY-MVP.md).
+
 **Turn an ambition into alternatives, a testable instrument and inspectable evidence.**
 
 Version **0.3.0 — release candidate**. The intended Official Edition price is **CAD $299, one-time, bring your own AI models**. This candidate is not a claim of a completed commercial deployment. Read the current [qualification matrix](evidence/QUALIFICATION-MATRIX.md) before relying on a release claim.
@@ -43,6 +49,7 @@ The synthetic example demonstrates software behavior. It does not establish a ne
 - [Ω GENESIS NEXT: improve and challenge the HARNESS](docs/OMEGA-GENESIS-NEXT.md)
 - [Model-driven Upgrade Foundry](docs/UPGRADE-FOUNDRY.md)
 - [Authorized frontier monitoring and replay](docs/FRONTIER-MONITOR.md)
+- [Frontier Mining Ω private handoff](docs/FRONTIER-CAPTURE.md)
 - [Proof-to-Market: test a conditional economic arrangement](docs/PROOF-TO-MARKET.md)
 - [Advanced operators, verification and inheritance](docs/OPERATOR.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md) and [FAQ](docs/FAQ.md)
@@ -97,6 +104,8 @@ Source repository: https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-La
 Storefront: https://www.quebecartificialintelligence.com/shop
 
 ## Français
+
+[Atelier Frontier Capture et dossier privé](docs/FRONTIER-CAPTURE.md#français)
 
 Décompressez le fichier ZIP au complet, puis ouvrez **START-HERE.html**. Le parcours principal fonctionne dans un navigateur, sans terminal ni clé API. Choisissez le français dans l'application, ouvrez la démonstration synthétique, examinez les hypothèses, exécutez l'instrument et exportez votre projet.
 

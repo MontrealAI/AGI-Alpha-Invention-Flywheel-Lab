@@ -504,7 +504,7 @@ class Runtime:
             return {"run_id": ident, "cancelled": event is not None,
                     "notice": "Cancellation stops retries and result acceptance; an upstream request may continue and incur charges."}
 
-    def generate(self, data, on_event=None, *, cancelled_before_dispatch=None, expected_provider=None):
+    def generate(self, data, on_event=None, *, cancelled_before_dispatch=None, expected_provider=None, on_stream_progress=None):
         if not isinstance(data, dict) or set(data) - {"provider", "model", "prompt", "max_output_tokens", "run_id", "json_mode", "json_schema", "stream", "tools", "required_capabilities"}:
             raise BridgeError("INPUT", "Unsupported generation fields; only text and explicit function declarations are permitted.")
         p = self.provider(data.get("provider"))
@@ -595,8 +595,14 @@ class Runtime:
                         # Hold text until any credential spanning fragments can be redacted.
                         pending = ""
                         keep = max([len(q.key) for q in self.providers.values()] + [0])
+                        received = 0
                         def progress(fragment):
-                            nonlocal pending
+                            nonlocal pending, received
+                            if schema is not None:
+                                received += len(fragment)
+                                if on_stream_progress:
+                                    on_stream_progress(received)
+                                return
                             pending += fragment
                             pending = self.redact(pending)
                             if schema is None and on_event and len(pending) > keep:

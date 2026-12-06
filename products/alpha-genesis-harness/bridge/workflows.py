@@ -645,6 +645,9 @@ class WorkflowService:
             return BUILDER_SCHEMA
         return response_schema(role, state["spec"]["tool_permissions"], state["spec"]["max_actions"] - state["actions"])
 
+    def _decode_response(self, state, role, text):
+        return strict_json(text)
+
     def _record_builder_proposal(self, state, response):
         if state.get("workshop") and isinstance(response.get("summary"), str):
             self._event(state, "route_proposed", {"summary": self.runtime.redact(response["summary"][:3000])})
@@ -772,6 +775,9 @@ class WorkflowService:
             if role in {"builder", "critic"} and hasattr(runtime, "provider"):
                 configured = runtime.provider(route["provider"])
                 model = getattr(configured, "models", {}).get(route["model"])
+                if (state["spec"].get("mission", {}).get("native_discovery") == 1
+                        and not getattr(configured, "remote", True) and getattr(model, "streaming", False) is True):
+                    request["stream"] = True
                 if (getattr(configured, "kind", None) in {"openai", "ollama"}
                         and not getattr(configured, "remote", True) and getattr(model, "json_schema", False) is True):
                     request["json_schema"] = self._response_schema(state, role)
@@ -781,13 +787,16 @@ class WorkflowService:
             def on_event(event):
                 if not isinstance(event, dict):
                     return
-                delta = event.get("delta", "")
+                delta = event.get("delta", event.get("text", ""))
                 if isinstance(delta, str):
                     progress["characters"] += len(delta)
                 observed = event.get("received_characters")
                 if type(observed) is int and observed >= 0:
                     progress["characters"] = max(progress["characters"], observed)
-                if progress["characters"] - progress["reported"] < 2048:
+                first_native_output = request.get("stream") and not progress["reported"] and progress["characters"] > 0
+                if request.get("stream") and self._authority_stop(state):
+                    raise BridgeError("MISSION_AUTHORITY", "Mission authority ended during local model output.", 403)
+                if not first_native_output and progress["characters"] - progress["reported"] < 2048:
                     return
                 with self._lock(ident):
                     live = self._load(ident)
@@ -795,8 +804,10 @@ class WorkflowService:
                         self._event(live, "model_progress", {"run_id": request_id, "role": role, "received_characters": progress["characters"], "scope": "Transport progress, not accepted output."})
                         self._save(live)
                         progress["reported"] = progress["characters"]
-            supports_progress = "on_event" in inspect.signature(runtime.generate).parameters
-            options = {"on_event": on_event} if supports_progress else {}
+            generation_parameters = inspect.signature(runtime.generate).parameters
+            options = {"on_event": on_event} if "on_event" in generation_parameters else {}
+            if request.get("stream") and "on_stream_progress" in generation_parameters:
+                options["on_stream_progress"] = lambda count: on_event({"received_characters": count})
             if _admission is not None:
                 options["_admission"] = _admission
             result = runtime.generate(request, **options)
@@ -823,7 +834,11 @@ class WorkflowService:
                     self._release_closed_lease()
                     return self._view(current)
                 if current["epoch"] == epoch:
-                    current["status"] = "paused"
+                    stop = self._authority_stop(current) if request.get("stream") else None
+                    if stop:
+                        self._stop_for_authority(current, stop)
+                    else:
+                        current["status"] = "paused"
                     current["inflight"] = None
                     budget = getattr(runtime, "budget", None)
                     self._event(current, "model_error", {"run_id": request_id, "role": role, **route, "code": getattr(error, "code", "MODEL_ERROR"), "message": "Model request failed. Its provider allowance or cost may have been consumed; inspect connection before explicitly resuming.", "usage_status": "UNKNOWN", "session_budget_snapshot": budget.view() if budget is not None else None})
@@ -850,9 +865,9 @@ class WorkflowService:
             state = current
             state["inflight"] = None
             completion = {"role": role, "provider": result.get("provider", route["provider"]), "model": result.get("model", route["model"]), "requested_model": result.get("requested_model", route["model"]), "reported_model": result.get("reported_model"), "run_id": request_id, "usage": result.get("usage"), "cost": result.get("cost"), "qualification": result.get("qualification"), "response_sha256": hashlib.sha256(result.get("text", "").encode()).hexdigest()}
-            if state.get("workshop"):
+            if state.get("workshop") or (state["spec"].get("mission", {}).get("native_discovery") == 1 and hasattr(runtime, "redact")):
                 response_bytes = result["text"].encode()
-                completion["response"] = self.runtime.redact(response_bytes[:65536].decode(errors="replace"))
+                completion["response"] = runtime.redact(response_bytes[:65536].decode(errors="replace"))
                 completion["response_truncated"] = len(response_bytes) > 65536
             self._event(state, "model_completed", completion)
             try:
@@ -877,7 +892,7 @@ class WorkflowService:
                                         "reason": "Unchanged candidate passed the fresh development checks. Verify its unchanged bytes on the final checks."})
                             response["actions"] = []
                     else:
-                        response = strict_json(text)
+                        response = self._decode_response(state, role, text)
                     require(isinstance(response, dict), "Model must return a JSON object.")
                     if role == "builder":
                         require(not set(response) - {"summary", "actions", "done"} and isinstance(response.get("actions"), list) and len(response["actions"]) <= 8, "Builder response must contain at most eight actions.")
@@ -1158,7 +1173,7 @@ class WorkflowService:
     def capabilities(self):
         records = []
         for summary in self.list()["runs"]:
-            if summary["status"] == "complete":
+            if summary["status"] == "complete" and summary["verification"]["passed"]:
                 state = self._load(summary["id"])
                 if state.get("workshop"):
                     from .workshop import current_evidence

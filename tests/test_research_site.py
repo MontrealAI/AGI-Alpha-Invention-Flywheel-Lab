@@ -37,6 +37,29 @@ class ResearchSiteTests(unittest.TestCase):
             else:
                 self.assertEqual((self.source / name).read_bytes(), (out / name).read_bytes())
 
+    def test_bilingual_intelligence_connection_guide_is_allowlisted_and_honest(self):
+        english = 'frontier-omega-alpha/connect-intelligence.html'
+        french = 'frontier-omega-alpha/connect-intelligence-fr.html'
+        self.assertIn(english, site.PAGES)
+        self.assertIn(french, site.PAGES)
+        self.assertIn('frontier-omega-alpha/connect-intelligence.css', site.FILES)
+        for path, lang, alternate in ((english, 'en', 'fr'), (french, 'fr', 'en')):
+            body = (self.source / path).read_text()
+            self.assertIn(f'<html lang="{lang}">', body)
+            self.assertIn(f'hreflang="{alternate}"', body)
+            self.assertIn('frontier/integrated-product-20261130', body)
+            self.assertIn('http://127.0.0.1:38501/mcp', body)
+            self.assertIn('https://mcp.montreal.ai/mcp', body)
+            self.assertIn('get_frontier_delta', body)
+            self.assertIn('run_capacity_scenario', body)
+            self.assertIn('id="marketplace"', body)
+            self.assertIn('id="chatgpt"', body)
+            self.assertIn('id="local"', body)
+        english_member = (ROOT / 'products/frontier-member-tools/member.en.html').read_text()
+        french_member = (ROOT / 'products/frontier-member-tools/member.fr.html').read_text()
+        self.assertIn('href="connect-intelligence.html#marketplace"', english_member)
+        self.assertIn('href="connect-intelligence-fr.html#marketplace"', french_member)
+
     def test_possibility_feed_rejects_invalid_content_without_staging(self):
         import json
         path = self.source / site.POSSIBILITY_INPUT
@@ -253,7 +276,7 @@ class ResearchSiteTests(unittest.TestCase):
         collection = (self.source / 'out-series.html').read_text()
         homepage = (self.source / 'index.html').read_text()
         self.assertEqual(len(site.PAPERS), 29)
-        self.assertEqual(len(site.PAGES), 50)
+        self.assertEqual(len(site.PAGES), 54)
         self.assertTrue({'alpha-genesis-live.html', 'alpha-genesis-live-studio.html'}.issubset(site.PAGES))
         self.assertIn('out-series.html', homepage)
         for slug in slugs:
@@ -580,7 +603,8 @@ class ResearchSiteTests(unittest.TestCase):
                 self.assertIn('prefers-reduced-motion', styles)
                 self.assertIn('@media(max-width:', styles.replace('@media (', '@media('))
                 continue
-            french = name in ('continuity-omega-fr.html', 'continuity-omega-media-fr.html', 'frontier-omega-alpha/fr.html')
+            french = name in ('continuity-omega-fr.html', 'continuity-omega-media-fr.html', 'frontier-omega-alpha/fr.html',
+                              'frontier-omega-alpha/connect-intelligence-fr.html', site.STELLAR_CASE + 'index.fr.html')
             self.assertIn('Aller au contenu' if french else 'Skip to content', text)
             styles = text
             if name == 'studio.html':
@@ -590,6 +614,15 @@ class ResearchSiteTests(unittest.TestCase):
                 styles = (self.source / 'ignition/studio.css').read_text()
             elif name == site.ECONOMIC_PAGE:
                 styles = (self.source / 'frontier-omega-alpha/economic-tools/asset-factory.css').read_text()
+            elif name.startswith(site.STELLAR_CASE):
+                self.assertIn('href="atlas.css"', text)
+                styles = (self.source / site.STELLAR_CASE / 'atlas.css').read_text()
+            elif name in ('frontier-omega-alpha/connect-intelligence.html',
+                           'frontier-omega-alpha/connect-intelligence-fr.html'):
+                self.assertIn('href="connect-intelligence.css"', text)
+                self.assertIn('class="skip" href="#main"', text)
+                self.assertIn('<main id="main" tabindex="-1">', text)
+                styles = (self.source / 'frontier-omega-alpha/connect-intelligence.css').read_text()
             elif name.startswith('frontier-omega-alpha/'):
                 styles = (self.source / 'frontier-omega-alpha/frontier.css').read_text()
             self.assertIn('prefers-reduced-motion', styles)
@@ -621,6 +654,9 @@ class ResearchSiteTests(unittest.TestCase):
         self.assertEqual(
             {name for name in site.FILES if name.startswith('frontier-omega-alpha/')},
             {'frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html',
+             'frontier-omega-alpha/connect-intelligence.html',
+             'frontier-omega-alpha/connect-intelligence-fr.html',
+             'frontier-omega-alpha/connect-intelligence.css',
              'frontier-omega-alpha/frontier.css', 'frontier-omega-alpha/carina.webp',
              'frontier-omega-alpha/frontier-terminal.mjs',
              'frontier-omega-alpha/frontier-terminal-core.mjs',
@@ -646,6 +682,7 @@ class ResearchSiteTests(unittest.TestCase):
              'frontier-omega-alpha/frontier-goals.mjs', 'frontier-omega-alpha/foundry-core.mjs',
              'frontier-omega-alpha/frontier-mission.mjs', 'frontier-omega-alpha/frontier-mission-router.mjs',
              'frontier-omega-alpha/frontier-mission-ui.mjs', 'frontier-omega-alpha/frontier-execution.mjs',
+             'frontier-omega-alpha/omega-assets-panel.mjs',
              'frontier-omega-alpha/frontier-mission-context.mjs', 'frontier-omega-alpha/frontier-artifact-exchange.mjs',
              'frontier-omega-alpha/frontier-native-work.mjs',
              'frontier-omega-alpha/frontier-mission-instruments.mjs',
@@ -657,6 +694,10 @@ class ResearchSiteTests(unittest.TestCase):
              'frontier-omega-alpha/frontier-assisted-work.mjs',
              'frontier-omega-alpha/frontier-browser-model.mjs',
              'frontier-omega-alpha/foundry-ui.mjs', 'frontier-omega-alpha/foundry-study.mjs',
+             *(f'frontier-omega-alpha/research-cases/stellar-horizons/{file}' for file in (
+                 'index.en.html', 'index.fr.html', 'atlas.css', 'portfolio.en.json',
+                 'portfolio.fr.json', 'proof_delivery.py', 'proofs.sqlite.xz',
+                 'transfer-protocol.json', 'transfer-result.json', 'source-measurement.json')),
              *site.DECISION_EDITION_ASSETS, *site.ECONOMIC_FILES,
              *('frontier-omega-alpha/experience-visuals/' + name for name in (
                  'frontier-observatory-1672.webp', 'frontier-observatory-960.webp',

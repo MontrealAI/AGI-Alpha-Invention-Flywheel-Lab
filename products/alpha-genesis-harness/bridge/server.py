@@ -33,7 +33,9 @@ PRODUCT = Path(__file__).resolve().parent.parent
 APP = PRODUCT / "app"
 STATIC_FILES = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js",
                 "/engine.js": "engine.js", "/styles.css": "styles.css", "/workshop.js": "workshop.js",
-                "/native-intelligence.js": "native-intelligence.js", "/frontier-pairing.js": "frontier-pairing.js"}
+                "/native-intelligence.js": "native-intelligence.js", "/frontier-pairing.js": "frontier-pairing.js",
+                "/frontier-capture.html": "frontier-capture.html", "/frontier-capture.css": "frontier-capture.css",
+                "/frontier-capture.js": "frontier-capture.js"}
 INTELLIGENCE_API = "/api/frontier-intelligence/"
 PAIR_GUIDE = "/frontier-pair/"
 PAIR_NAVIGATION = {"/frontier-connect?lang=en": "en", "/frontier-connect?lang=fr": "fr"}
@@ -407,6 +409,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.boundary(authenticated=True)
                 return self.json(200, self.connection_status(self.path.split("/")[2]))
             static_path = "/" if setup_navigation else self.path
+            if static_path.startswith("/frontier-capture.html?"):
+                static_path = "/frontier-capture.html"
             if static_path not in STATIC_FILES:
                 raise BridgeError("NOT_FOUND", "Resource not found.", 404)
             path = self.server.app_path / STATIC_FILES[static_path]
@@ -456,6 +460,10 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path.startswith("/api/workshop/"):
                 from bridge.workshop import operate
                 result = operate(self.server.workflows, self.path.rsplit("/", 1)[1], data)
+            elif self.path in {"/api/frontier-capture/inspect", "/api/frontier-capture/prepare"}:
+                from bridge import frontier_capture
+                operation = frontier_capture.inspect if self.path.endswith("/inspect") else frontier_capture.prepare
+                result = operation(self.server.workflows, data)
             elif self.path == "/api/capabilities":
                 result = self.server.workflows.capabilities()
             elif self.path.startswith("/api/genesis-next/"):
@@ -708,11 +716,12 @@ def main():
     parser.add_argument("--mission-output-tokens", type=int, default=1024)
     parser.add_argument("--mission-import", type=Path, help="Restore a historical execution record, paused under the new local lease")
     parser.add_argument("--mission-evidence", type=Path, help="Approve inputs for the exact ambition declared in a private structured file")
+    parser.add_argument("--mission-omega-assets", type=Path, help="Enroll a private native asset catalogue and unsigned wallet scope")
     parser.add_argument("--pairing-guide", action="store_true", help="Open a one-use guide on the local device")
     args = parser.parse_args()
     server = None
     try:
-        if (args.mission_import or args.mission_evidence or args.pairing_guide) and not args.pages_missions:
+        if (args.mission_import or args.mission_evidence or args.mission_omega_assets or args.pairing_guide) and not args.pages_missions:
             raise BridgeError("MISSION_AUTHORITY", "Mission setup requires an explicit local mission policy.")
         config = strict_json(args.config.read_bytes()) if args.config else (
             {"local_only": True, "timeout_seconds": 180} if args.pages_missions else {})
@@ -722,6 +731,14 @@ def main():
         guide_url = None
         if args.pages_missions:
             evidence = None
+            omega = None
+            if args.mission_omega_assets:
+                from bridge.omega_assets import LIMIT, OmegaAssets
+                with args.mission_omega_assets.open("rb") as item:
+                    raw = item.read(LIMIT + 1)
+                if len(raw) > LIMIT:
+                    raise BridgeError("OMEGA_SCOPE", "The native asset scope file exceeds its limit.")
+                omega = OmegaAssets(strict_json(raw))
             if args.mission_evidence:
                 limit = 544 * 1024
                 with args.mission_evidence.open("rb") as item:
@@ -741,7 +758,7 @@ def main():
             server.enable_pages_missions(provider=args.mission_provider, model=args.mission_model,
                                          origin=args.pages_origin, lease_minutes=args.mission_lease_minutes,
                                          turns=args.mission_turns, actions=args.mission_actions,
-                                         output_tokens=args.mission_output_tokens, evidence_input=evidence, announce=announce)
+                                         output_tokens=args.mission_output_tokens, evidence_input=evidence, announce=announce, omega=omega)
             if args.mission_import:
                 from bridge.workflows import MAX_STATE
                 with args.mission_import.open("rb") as item:
