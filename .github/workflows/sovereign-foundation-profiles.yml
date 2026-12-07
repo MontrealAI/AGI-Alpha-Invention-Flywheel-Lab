@@ -29,11 +29,14 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONNOUSERSITE: '1'
     steps:
-      - name: Install Git, curl and OpenSSL in the reference foundation container
+      - name: Install and verify native cryptography in the reference foundation container
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git curl ca-certificates openssl xz-utils
+          apt-get install -y --no-install-recommends git curl ca-certificates libseccomp2 libsodium23 openssl xz-utils
           openssl version
+          openssl list -signature-algorithms > "$RUNNER_TEMP/signature-algorithms"
+          grep -q ML-DSA-65 "$RUNNER_TEMP/signature-algorithms"
+          python -c 'from ctypes import CDLL; from ctypes.util import find_library; assert CDLL(find_library("sodium")).crypto_core_ed25519_is_valid_point'
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ env.SOURCE }}
