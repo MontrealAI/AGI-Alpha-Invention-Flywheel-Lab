@@ -12,7 +12,7 @@ import threading
 
 PRODUCT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(PRODUCT), str(PRODUCT / "tests")]
-from bridge import workshop
+from bridge import frontier_capture, workshop
 from test_workshop import authored_request
 from test_frontier_capture import FrontierCaptureTests, agreement
 
@@ -47,8 +47,11 @@ def qualification(args):
                 expect(page.get_by_role("heading", name=title)).to_be_visible(timeout=10000)
                 expect(page.locator("#capture-result")).to_be_visible(timeout=10000)
                 expect(page.locator("#capture-artifact")).to_have_value("instrument.json")
+                terms = agreement()
+                if language == "fr":
+                    terms["route"] = frontier_capture.BOUND_ROUTE
                 initial = {"name": "fixture-agreement.json", "mimeType": "application/json",
-                           "buffer": json.dumps(agreement()).encode("ascii")}
+                           "buffer": json.dumps(terms).encode("ascii")}
                 page.locator("#capture-agreement").set_input_files(initial)
                 page.locator("#capture-prepare-button").click()
                 expect(page.get_by_role("status")).to_have_text(ready, timeout=10000)
@@ -60,7 +63,7 @@ def qualification(args):
                     page.locator("#capture-download").click()
                 packet = json.loads(Path(download.value.path()).read_bytes())
                 assert packet["stage"] == "PRIVATE_DRAFT" and packet["sovereign_status"] == "UNVERIFIED"
-                assert packet["agreement"] == agreement() and packet["flywheel"]["record"]["verification"]["status"] == "verified-in-scope"
+                assert packet["agreement"] == terms and packet["flywheel"]["record"]["verification"]["status"] == "verified-in-scope"
                 if args.sovereign_source:
                     sys.path.insert(0, str(args.sovereign_source.resolve()))
                     from sovereign_compute import frontier_capture as native
@@ -71,7 +74,7 @@ def qualification(args):
                 image = args.output / f"frontier-capture-{language}.png"
                 page.screenshot(path=str(image), full_page=True)
                 assert not errors, errors
-                evidence.append({"language": language, "viewport": [width, height], "screenshot": image.name,
+                evidence.append({"language": language, "route": terms["route"], "viewport": [width, height], "screenshot": image.name,
                                  "screenshot_sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
                                  "local_checks": packet["local"]["local_checks"], "browser": browser.version,
                                  "native_commitments_recomputed": bool(args.sovereign_source)})

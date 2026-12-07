@@ -227,6 +227,69 @@ runner.package(sys.argv[1], sys.argv[2])
                       "scope":"stable hardlink alias only; not a general confidentiality or race proof",
                       "actual_private_material_used":False,
                       "actual_billing":None}), flush=True)
+
+# 311: publication must refuse a stable symlink destination or parent, even
+# when its resolved target does not exist. All paths/markers are test-owned.
+# Keep the prior six cases and their original acceptance criteria intact.
+def archive_symlink_refused(self):
+    import subprocess, sys, os, resource, time, json, zipfile
+    from pathlib import Path
+    dest = self.copy("archive-symlink311")
+    target = self.root / "unintended311.zip"
+    alias = self.root / "alias311.zip"
+    alias.symlink_to(target)
+    # Reproduce the prior candidate, removing only the new path precheck.
+    script = """
+import inspect, sys
+from connected_enterprise import runner
+source = inspect.getsource(runner.package)
+guard = "    raw_archive=Path(archive).absolute()\\n    if any(q.is_symlink() for q in [raw_archive,*raw_archive.parents]):raise ValueError('PUBLIC_ARCHIVE_SYMLINK_REFUSED')\\n"
+assert source.count(guard) == 1
+exec(compile(source.replace(guard, '', 1), 'prior310-package', 'exec'), runner.__dict__)
+runner.package(sys.argv[1], sys.argv[2])
+"""
+    before = resource.getrusage(resource.RUSAGE_CHILDREN)
+    start = time.monotonic()
+    p = None
+    try:
+        p = subprocess.run([sys.executable, "-B", "-c", script, str(dest), str(alias)],
+                           cwd=dest / "source", capture_output=True, text=True,
+                           env={**os.environ, "PYTHONPATH":str(dest / "source"),
+                                "PYTHONDONTWRITEBYTECODE":"1"})
+    finally:
+        after = resource.getrusage(resource.RUSAGE_CHILDREN)
+        print(json.dumps({"command":"prior310_archive_symlink", "exit":None if p is None else p.returncode,
+                          "wall_seconds":time.monotonic()-start,
+                          "waited_child_cpu_seconds":after.ru_utime+after.ru_stime-before.ru_utime-before.ru_stime}),
+              file=sys.stderr, flush=True)
+    self.assertEqual(p.returncode, 0, "Prior behavior must actually be reproduced")
+    self.assertTrue(alias.is_symlink())
+    self.assertTrue(target.is_file())
+    with zipfile.ZipFile(target) as z:
+        self.assertIsNone(z.testzip())
+    target.unlink()
+    print(json.dumps({"stage":"archive-symlink311-prior310","destination_integrity":"FAIL",
+                      "synthetic_fixture_only":True}), flush=True)
+    rejected = self.invoke(dest / "source", "package", "--output", str(dest), "--archive", str(alias))
+    self.assertNotEqual(rejected.returncode, 0)
+    self.assertIn("PUBLIC_ARCHIVE_SYMLINK_REFUSED", rejected.stderr)
+    self.assertTrue(alias.is_symlink())
+    self.assertFalse(target.exists())
+    actual_parent = self.root / "actual-parent311"
+    actual_parent.mkdir()
+    parent_alias = self.root / "parent-alias311"
+    parent_alias.symlink_to(actual_parent, target_is_directory=True)
+    rejected = self.invoke(dest / "source", "package", "--output", str(dest),
+                           "--archive", str(parent_alias / "unexpected.zip"))
+    self.assertNotEqual(rejected.returncode, 0)
+    self.assertIn("PUBLIC_ARCHIVE_SYMLINK_REFUSED", rejected.stderr)
+    self.assertEqual(list(actual_parent.iterdir()), [])
+    self.assertFalse(list(self.root.glob(".connected-package-*")))
+    print(json.dumps({"stage":"archive-symlink311-candidate","destination_integrity":"PASS",
+                      "scope":"stable symbolic links only; concurrent directory replacement not qualified",
+                      "actual_billing":None}), flush=True)
+AuditSnapshot302.test_archive_symlink_refused = archive_symlink_refused
+
 AuditSnapshot302.test_public_linked_marker_refused = public_linked_marker
 AuditSnapshot302.test_existing_destination_preserved = existing_destination
 AuditSnapshot302.test_atomic_publication_collision = staged_link_race
@@ -257,6 +320,11 @@ class AuditSnapshot304(unittest.TestCase):
         self.assertEqual(corrected.count(anchor), 1)
         corrected = corrected.replace(anchor, anchor.replace(
             b"                z.write", b"                if p.stat().st_nlink != 1:raise ValueError('PUBLIC_PACKAGE_LINKED_FILE_REFUSED')\n                z.write"), 1)
+        # 311 additive stable destination-path check; do not change frozen PATCH.
+        package_anchor = b"    import tempfile\n    output=Path(output).resolve();archive=Path(archive).resolve()\n"
+        package_guard = b"    raw_archive=Path(archive).absolute()\n    if any(q.is_symlink() for q in [raw_archive,*raw_archive.parents]):raise ValueError('PUBLIC_ARCHIVE_SYMLINK_REFUSED')\n"
+        self.assertEqual(corrected.count(package_anchor), 1)
+        corrected = corrected.replace(package_anchor, b"    import tempfile\n" + package_guard + package_anchor.split(b"\n", 1)[1], 1)
         compile(corrected, "connected_enterprise/runner.py", "exec")
         start = time.monotonic()
         children = resource.getrusage(resource.RUSAGE_CHILDREN)
