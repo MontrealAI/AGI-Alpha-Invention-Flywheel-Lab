@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: MontrealAI/AGIJobManager
-          ref: 6f9ec0bb33b6dcb3042e8ae95188bd5c5e6cd96e
+          ref: 557542b9b6f1f3c12b4e487053bc25f284396b19
           persist-credentials: false
           path: manager
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -83,15 +83,42 @@ jobs:
           python -B -X pycache_prefix=/dev/null flywheel/products/alpha-genesis-harness/tests/qualify_sovereign_profiles.py \
             --alpha alpha --jobs jobs --fleet fleet --manager manager \
             --historical-python "$RUNNER_TEMP/historical-wallet/bin/python" --output "$RUNNER_TEMP/foundation-profiles"
-      - name: Retain the synthetic histories, controls and independently replayed settlement
+      - name: Stage and verify the complete public TEST packet
+        env:
+          PUBLIC_PACKET: foundation-profiles-evidence
+        run: |
+          python - <<'PYTHON'
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'foundation-profiles'
+          public = Path(os.environ['PUBLIC_PACKET'])
+          public.mkdir()
+          shutil.copytree(evidence / 'rc13', public / 'rc13')
+          extra = ['default/replay-report.json', 'explicit-rc12/replay-report.json',
+                   'selected-head.json', 'verified.json', 'controls.json']
+          for name in extra:
+              dest = public / name
+              dest.parent.mkdir(exist_ok=True)
+              shutil.copyfile(evidence / name, dest)
+          expected = set(extra) | {'rc13/replay-report.json', 'rc13/harness-certificate.json', 'rc13/history/genesis.json'}
+          expected.update(f'rc13/history/seals/{height:08d}.json' for height in range(1, 23))
+          assert {p.relative_to(public).as_posix() for p in public.rglob('*') if p.is_file()} == expected
+          sources = {}
+          for name in ('flywheel', 'alpha', 'fleet', 'manager'):
+              checkout = Path(name).resolve()
+              sources[name] = subprocess.check_output(['git', '-c', 'safe.directory=' + str(checkout),
+                                                      '-C', checkout, 'rev-parse', 'HEAD'], text=True).strip()
+          assert sources['flywheel'] == os.environ['SOURCE']
+          sources['jobs'] = json.loads(Path('jobs/SOURCE.json').read_text())['source']
+          (public / 'sources.json').write_text(json.dumps(sources, indent=2, sort_keys=True) + '\n')
+          PYTHON
+      - name: Retain the synthetic history, controls and independently replayed settlement
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: sovereign-foundation-profiles-${{ env.SOURCE }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/foundation-profiles/rc13
-            ${{ runner.temp }}/foundation-profiles/default/replay-report.json
-            ${{ runner.temp }}/foundation-profiles/explicit-rc12/replay-report.json
-            ${{ runner.temp }}/foundation-profiles/selected-head.json
-            ${{ runner.temp }}/foundation-profiles/verified.json
-            ${{ runner.temp }}/foundation-profiles/controls.json
+          path: foundation-profiles-evidence/
           if-no-files-found: error
