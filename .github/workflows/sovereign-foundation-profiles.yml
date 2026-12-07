@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: MontrealAI/AGIJobManager
-          ref: 557542b9b6f1f3c12b4e487053bc25f284396b19
+          ref: eb8f301cd2863ed148f6a6000a76009f1cb10c67
           persist-credentials: false
           path: manager
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
