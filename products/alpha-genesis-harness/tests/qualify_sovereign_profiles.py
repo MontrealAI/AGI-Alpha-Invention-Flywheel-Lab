@@ -46,6 +46,8 @@ def main():
                             ('rc13', ['--foundation-release', 'rc13', '--trusted-source', RC13])]:
         out = args.output / name
         runtime = historical if name == 'explicit-rc12' else command
+        if name == 'rc13':
+            runtime = [command[0], '-I', *command[1:]]
         result = subprocess.run([*runtime, *selection, '--output', str(out)], cwd=PRODUCT, stdout=subprocess.PIPE, check=True)
         report = json.loads(result.stdout)
         if report != wallet.read_json(out / 'replay-report.json') or report['head']['height'] != 22:

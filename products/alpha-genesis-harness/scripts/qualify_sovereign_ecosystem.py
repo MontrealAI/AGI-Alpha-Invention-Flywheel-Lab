@@ -33,8 +33,8 @@ if __name__ == "__main__":
     if arguments.foundation_release == "rc13":
         if arguments.trusted_source != RC13_SOURCE:
             raise SystemExit("RC.13 requires its independently selected trusted source")
-        if sys._xoptions.get("pycache_prefix") != os.devnull or not sys.dont_write_bytecode:
-            os.execv(sys.executable, [sys.executable, "-B", "-X", f"pycache_prefix={os.devnull}", __file__, *sys.argv[1:]])
+        sys.pycache_prefix = os.devnull
+        sys.dont_write_bytecode = True
         sys.path.insert(0, str(arguments.manager.resolve(strict=True) / "scripts/integrations"))
         try:
             from sovereign_foundation_release import prepare_wallet_imports
@@ -173,11 +173,15 @@ def construction(trial, service, trusted_source):
     checkpoint = service.root / "commission-checkpoint.json"
     wallet.write_json(handoff, packet)
     wallet.write_json(checkpoint, state_head(trial.chain))
-    interpreter = [sys.executable, "-B"]
     if trusted_source == RC13_SOURCE:
-        interpreter.extend(["-X", f"pycache_prefix={os.devnull}"])
-    prepared = run([*interpreter, "-m", "bridge.frontier_capture_native", str(trial.directory),
-                    str(handoff), "--head", str(checkpoint)], cwd=PRODUCT, capture_output=True, check=True)
+        command = [sys.executable, "-I", "-B", "-X", f"pycache_prefix={os.devnull}"]
+        if sys.flags.no_site:
+            command.append("-S")
+        command.append(str(PRODUCT / "bridge/frontier_capture_native.py"))
+    else:
+        command = [sys.executable, "-B", "-m", "bridge.frontier_capture_native"]
+    prepared = run([*command, str(trial.directory), str(handoff), "--head", str(checkpoint)],
+                   cwd=PRODUCT, capture_output=True, check=True)
     references["submit"] = trial.certify(json.loads(prepared.stdout))
     disclosure = {key: packet[key] for key in ("evidence", "salt")}
     decision = {"schema": capture.VERDICT, "agreement": packet["agreement_id"],
