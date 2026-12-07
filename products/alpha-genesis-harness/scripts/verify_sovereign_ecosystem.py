@@ -3,8 +3,27 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import sys
+
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path, help="retained output from qualify_sovereign_ecosystem.py")
+    parser.add_argument("--head", required=True, type=Path, help="independently retained native checkpoint")
+    parser.add_argument("--trusted-source", required=True, help="independently selected RC.13 foundation source")
+    parser.add_argument("--manager", required=True, type=Path, help="source-qualified AGIJobManager checkout")
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    arguments = parse_args()
+    if sys._xoptions.get("pycache_prefix") != os.devnull or not sys.dont_write_bytecode:
+        os.execv(sys.executable, [sys.executable, "-B", "-X", f"pycache_prefix={os.devnull}", __file__, *sys.argv[1:]])
+    sys.path.insert(0, str(arguments.manager.resolve(strict=True) / "scripts/integrations"))
+    from sovereign_foundation_release import prepare_wallet_imports
+
+    prepare_wallet_imports()
 
 from cryptogenesis import sdk, wallet
 from qualification.frontier_capture_campaign import campaign_history
@@ -61,13 +80,7 @@ def verify(directory, head, trusted_source, manager):
         history.close()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path, help="retained output from qualify_sovereign_ecosystem.py")
-    parser.add_argument("--head", required=True, type=Path, help="independently retained native checkpoint")
-    parser.add_argument("--trusted-source", required=True, help="independently selected RC.13 foundation source")
-    parser.add_argument("--manager", required=True, type=Path, help="source-qualified AGIJobManager checkout")
-    args = parser.parse_args()
+def main(args):
     sys.path.insert(0, str(args.manager.resolve(strict=True) / "scripts/integrations"))
     import sovereign_work
 
@@ -76,4 +89,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(arguments)

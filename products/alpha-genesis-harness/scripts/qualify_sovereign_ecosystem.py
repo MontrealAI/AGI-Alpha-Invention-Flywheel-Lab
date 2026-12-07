@@ -11,6 +11,39 @@ from subprocess import run
 import sys
 from tempfile import TemporaryDirectory
 
+
+RC12_SOURCE = "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa"
+RC13_SOURCE = "8aa36391db8cadd0fc80e74527261f6de66e31f9"
+RC13_WHEEL_SHA256 = "546d503338fc85fbc708fac860fb5c3200ec84e320d9cd40a20f8e56439eb5de"
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("alpha", "jobs", "fleet", "manager"):
+        parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--foundation-release", choices=("rc12", "rc13"), default="rc12",
+                        help="historical RC.12 or source-qualified RC.13")
+    parser.add_argument("--trusted-source", help="independently selected foundation Git revision, required for RC.13")
+    parser.add_argument("--output", type=Path, help="new directory for signed TEST history and the replay report")
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    arguments = parse_args()
+    if arguments.foundation_release == "rc13":
+        if arguments.trusted_source != RC13_SOURCE:
+            raise SystemExit("RC.13 requires its independently selected trusted source")
+        if sys._xoptions.get("pycache_prefix") != os.devnull or not sys.dont_write_bytecode:
+            os.execv(sys.executable, [sys.executable, "-B", "-X", f"pycache_prefix={os.devnull}", __file__, *sys.argv[1:]])
+        sys.path.insert(0, str(arguments.manager.resolve(strict=True) / "scripts/integrations"))
+        try:
+            from sovereign_foundation_release import prepare_wallet_imports
+        except ImportError as error:
+            raise SystemExit("RC.13 requires AGIJobManager with foundation profile verification") from error
+        # Authenticate the installed wallet bytes before their first import.
+        prepare_wallet_imports()
+
+
 from cryptogenesis import sdk, wallet
 from qualification import institution_fixture
 from qualification.checkpoint_sync import state_head
@@ -28,9 +61,6 @@ from bridge.workflows import WorkflowService
 from test_workshop import AuthoredTransport, candidate
 
 
-RC12_SOURCE = "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa"
-RC13_SOURCE = "8aa36391db8cadd0fc80e74527261f6de66e31f9"
-RC13_WHEEL_SHA256 = "546d503338fc85fbc708fac860fb5c3200ec84e320d9cd40a20f8e56439eb5de"
 OWNER, BUYERS, WORKER, REVIEWER, ARBITER = "worker-0", ("sponsor-2", "sponsor-3"), "worker-1", "reviewer-2", "arbiter"
 ASSET, PRICE, ESCROW = 1, 12_000, 3_200
 CREATE_HANDOFF = """
@@ -143,7 +173,10 @@ def construction(trial, service, trusted_source):
     checkpoint = service.root / "commission-checkpoint.json"
     wallet.write_json(handoff, packet)
     wallet.write_json(checkpoint, state_head(trial.chain))
-    prepared = run([sys.executable, "-B", "-m", "bridge.frontier_capture_native", str(trial.directory),
+    interpreter = [sys.executable, "-B"]
+    if trusted_source == RC13_SOURCE:
+        interpreter.extend(["-X", f"pycache_prefix={os.devnull}"])
+    prepared = run([*interpreter, "-m", "bridge.frontier_capture_native", str(trial.directory),
                     str(handoff), "--head", str(checkpoint)], cwd=PRODUCT, capture_output=True, check=True)
     references["submit"] = trial.certify(json.loads(prepared.stdout))
     disclosure = {key: packet[key] for key in ("evidence", "salt")}
@@ -332,15 +365,7 @@ def qualify(directory, paths, *, foundation_release="rc12", trusted_source=None)
         history.close()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("alpha", "jobs", "fleet", "manager"):
-        parser.add_argument("--" + name, required=True, type=Path)
-    parser.add_argument("--foundation-release", choices=("rc12", "rc13"), default="rc12",
-                        help="historical RC.12 or source-qualified RC.13")
-    parser.add_argument("--trusted-source", help="independently selected foundation Git revision, required for RC.13")
-    parser.add_argument("--output", type=Path, help="new directory for signed TEST history and the replay report")
-    args = parser.parse_args()
+def main(args):
     sys.path.insert(0, str(args.manager.resolve(strict=True) / "scripts/integrations"))
     import sovereign_work
 
@@ -362,4 +387,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(arguments)

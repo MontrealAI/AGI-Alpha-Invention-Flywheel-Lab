@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: MontrealAI/AGIJobManager
-          ref: 78d4dcca8fce86241123556d9598ddc4fecc164d
+          ref: 6f9ec0bb33b6dcb3042e8ae95188bd5c5e6cd96e
           persist-credentials: false
           path: manager
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -80,7 +80,7 @@ jobs:
           npm ci --prefix fleet/fleet --omit=dev --no-audit --no-fund
       - name: Commission, purchase, reinvest and settle on both source profiles
         run: |
-          python -B flywheel/products/alpha-genesis-harness/tests/qualify_sovereign_profiles.py \
+          python -B -X pycache_prefix=/dev/null flywheel/products/alpha-genesis-harness/tests/qualify_sovereign_profiles.py \
             --alpha alpha --jobs jobs --fleet fleet --manager manager \
             --historical-python "$RUNNER_TEMP/historical-wallet/bin/python" --output "$RUNNER_TEMP/foundation-profiles"
       - name: Retain the synthetic histories, controls and independently replayed settlement
