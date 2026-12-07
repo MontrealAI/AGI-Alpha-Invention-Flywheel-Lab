@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Run the five application components on a new, locally certified RC.12 TEST history."""
+"""Run the five application components on a new, locally certified SOVEREIGN TEST history."""
 
 import argparse
 from hashlib import sha256
@@ -28,7 +28,9 @@ from bridge.workflows import WorkflowService
 from test_workshop import AuthoredTransport, candidate
 
 
-SOURCE = "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa"
+RC12_SOURCE = "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa"
+RC13_SOURCE = "8aa36391db8cadd0fc80e74527261f6de66e31f9"
+RC13_WHEEL_SHA256 = "546d503338fc85fbc708fac860fb5c3200ec84e320d9cd40a20f8e56439eb5de"
 OWNER, BUYERS, WORKER, REVIEWER, ARBITER = "worker-0", ("sponsor-2", "sponsor-3"), "worker-1", "reviewer-2", "arbiter"
 ASSET, PRICE, ESCROW = 1, 12_000, 3_200
 CREATE_HANDOFF = """
@@ -38,14 +40,14 @@ import { appendCycle, createProject } from './examples/successor-alpha/project.m
 import { createNativeHandoff } from './examples/successor-alpha/continuity.mjs';
 import { computeInstalledSourceHash } from './examples/successor-alpha/native-cli.mjs';
 
-const { leftCsv, rightCsv } = JSON.parse(readFileSync(0, 'utf8'));
+const { leftCsv, rightCsv, foundationLabel } = JSON.parse(readFileSync(0, 'utf8'));
 const sourceHash = await computeInstalledSourceHash();
 const mission = createJoinMission({ leftCsv, rightCsv, leftKey: 'sku', rightKey: 'key' });
 const project = appendCycle(createProject({ name: 'Reconcile a fresh licensed catalog' }),
     { mission, result: await runJoinExperiment(mission), sourceHash });
 process.stdout.write(await createNativeHandoff(project, {
     route: 'AGIALPHA', sourceHash, owner: 'disposable-test-owner', reviewMinutes: 10,
-    rights: { dataClass: 'synthetic', source: 'Licensed HARNESS instrument on RC.12 TEST', license: 'Apache-2.0' },
+    rights: { dataClass: 'synthetic', source: `Licensed HARNESS instrument on ${foundationLabel} TEST`, license: 'Apache-2.0' },
 }));
 """
 
@@ -99,7 +101,7 @@ def save(path, data):
     return path
 
 
-def construction(trial, service):
+def construction(trial, service, trusted_source):
     named_right = omega_assets.asset_id(trial.chain.chain_id, ASSET)
     rights = {"schema": capture.RIGHTS, "mode": "controlled", "asset": named_right,
               **{key: commit(key, "Fixture owner retains the instrument and licenses local operation")
@@ -111,7 +113,7 @@ def construction(trial, service):
               "limits": {"evidence_bytes": 262_144, "verification_cpu_ms": 60_000}}
     opportunity = capture.opportunity_id("catalog", "half-unit-conversion", commit("fixture", "synthetic catalogs"))
     agreement = {
-        "schema": capture.AGREEMENT, "route": capture.BOUND_ROUTE, "chain_id": trial.chain.chain_id, "source": SOURCE,
+        "schema": capture.AGREEMENT, "route": capture.BOUND_ROUTE, "chain_id": trial.chain.chain_id, "source": trusted_source,
         "opportunity": opportunity, "revision": capture.revision_id(opportunity, None, commit("policy", policy)),
         "reward_class": "FC-I", "milestone": "fixture-normalizer", "sponsor": "sponsor-0", "worker": OWNER,
         "reviewer": "reviewer-0", "arbiter": ARBITER, "amount": 11, "expires": 50, "policy": capture.policy_id(policy),
@@ -130,7 +132,7 @@ def construction(trial, service):
         "run_id": current["id"], "revision": local["revision"], "artifact": "instrument.json",
         "agreement_json": json.dumps(agreement), "references": {},
     })
-    require(packet["native_job_id"] == capture.job_id(agreement), "HARNESS and RC.12 derived different Jobs")
+    require(packet["native_job_id"] == capture.job_id(agreement), "HARNESS and the native wallet derived different Jobs")
     refuse(lambda: frontier_capture_native.prepare_handoff(trial.chain, {
         **packet, "native_job_id": packet["entitlement_id"][:64],
     }), "does not name the agreement's sponsor-bound native Job")
@@ -192,10 +194,12 @@ def fresh_catalog(service, capability, values):
             "rightCsv": "key,name\n" + "".join(f"{key},item-{i}\n" for i, key in enumerate(reversed(control)))}
 
 
-def successor(trial, service, capability, paths, folder, buyer, values, purchase, purchase_packet, asset):
+def successor(trial, service, capability, paths, folder, buyer, values, purchase, purchase_packet, asset,
+              foundation_release, trusted_source):
     alpha, jobs, fleet, manager = paths
     cli = alpha / "examples/successor-alpha/native-cli.mjs"
     inputs = fresh_catalog(service, capability, values)
+    inputs["foundationLabel"] = "RC.13" if foundation_release == "rc13" else "RC.12"
     handoff = save(folder / "handoff.json", node(["--input-type=module", "-e", CREATE_HANDOFF], cwd=alpha,
                                                data=json.dumps(inputs).encode("ascii")))
     orders = node([cli, "sovereign-order", handoff], cwd=folder)
@@ -209,11 +213,14 @@ def successor(trial, service, capability, paths, folder, buyer, values, purchase
     rights = {"schema": capture.RIGHTS, "mode": "controlled", "asset": omega_assets.asset_id(trial.chain.chain_id, ASSET),
               **{label: commit(label, [asset["implementation"], purchase["transaction"], buyer])
                  for label in ("attribution", "licence", "operations", "ownership", "revenue")}}
+    # Keep the original three-argument Manager API usable by historical RC.12 installations.
+    selection = {"foundation_release": foundation_release, "trusted_source": trusted_source} if foundation_release == "rc13" else {}
     agreement = manager.create_job(trial.chain, order, {
         "chainId": trial.chain.chain_id, "workOrderSha256": sha256(order).hexdigest(), "sponsor": OWNER,
         "worker": WORKER, "reviewer": REVIEWER, "arbiter": ARBITER, "amount": str(ESCROW), "expires": "60",
         "policy": policy, "rights": rights,
-    })["agreement"]
+    }, **selection)["agreement"]
+    require(agreement["source"] == trusted_source, "Manager agreement differs from the selected foundation source")
     identity = omega_capital.job_id(purchase["transaction"])
     terms = {**{key: agreement[key] for key in omega_capital.TERMS - {"spec"}},
              "spec": capture.agreement_id(agreement)}
@@ -246,18 +253,32 @@ def successor(trial, service, capability, paths, folder, buyer, values, purchase
     reviewed = action(REVIEWER, "review", {"verdict": commit("fleet-review", sha256(review).hexdigest()), "approve": True})
     accepted = action(OWNER, "accept", {})
     settled = action(WORKER, "settle", {})
-    return {"buyer": buyer, "purchase": purchase, "job": identity, "funded": funded, "submitted": submitted,
+    return {**({"agreement": agreement} if foundation_release == "rc13" else {}),
+            "buyer": buyer, "purchase": purchase, "job": identity, "funded": funded, "submitted": submitted,
             "reviewed": reviewed, "accepted": accepted, "settled": settled, "spec": terms["spec"], "opening": opening,
             "order_sha256": sha256(order).hexdigest(), "fleet_review_sha256": sha256(review).hexdigest(),
             "fresh_inputs": len(values), "same_inputs_as_direct_control": True}
 
 
-def qualify(directory, paths):
+def qualify(directory, paths, *, foundation_release="rc12", trusted_source=None):
+    foundation = None
+    if foundation_release == "rc13":
+        require(trusted_source == RC13_SOURCE, "RC.13 requires its independently selected trusted source")
+        verifier = getattr(paths[3], "verify_foundation_release", None)
+        require(callable(verifier), "RC.13 requires AGIJobManager with foundation profile verification")
+        foundation = verifier(foundation_release, trusted_source)
+        require(foundation["release"] == "rc13" and foundation["source"] == trusted_source
+                and foundation["wheelSha256"] == RC13_WHEEL_SHA256 and foundation["installedWalletMembers"] == 810,
+                "Installed Manager foundation identity differs from the selected RC.13 release")
+    else:
+        require(foundation_release == "rc12" and trusted_source in (None, RC12_SOURCE),
+                "RC.12 requires its historical trusted source")
+        trusted_source = RC12_SOURCE
     trial = TestHistory(directory / "history")
     service = WorkflowService(AuthoredTransport(candidate("2 * x")), directory / "work",
                               server_source_sha256=LOADED_SOURCE_SHA256)
     try:
-        capability, document, instrument, origin = construction(trial, service)
+        capability, document, instrument, origin = construction(trial, service, trusted_source)
         successors = []
         for index, buyer in enumerate(BUYERS):
             output = directory / buyer
@@ -265,7 +286,7 @@ def qualify(directory, paths):
             purchase, packet = sale(trial, document, buyer)
             values = range(100 + index * 20, 104 + index * 20)
             successors.append(successor(trial, service, capability, paths, output, buyer, values,
-                                        purchase, packet, document))
+                                        purchase, packet, document, foundation_release, trusted_source))
         raw_instrument = sha256(instrument.read_bytes()).hexdigest()
     finally:
         service.close()
@@ -275,7 +296,7 @@ def qualify(directory, paths):
     try:
         agreement, disclosure, decision, references = origin
         certificate = capture.certificate(history, agreement, **disclosure, verdict=decision, transactions=references)
-        parent = capture.verify(history, head, SOURCE, certificate)
+        parent = capture.verify(history, head, trusted_source, certificate)
         chain = history.ledger
         asset_proof = omega_assets.prove(chain, ASSET, document)
         pins = {"chain_id": head["chain_id"], "height": head["height"], "tip": head["block_id"], "root": head["state_root"]}
@@ -296,7 +317,14 @@ def qualify(directory, paths):
             follow.update({"paid_test_units": ESCROW, "sale_test_units": PRICE, "escrow_test_units": 0})
         supply = sdk.native_supply(chain)
         require(supply["total"] == trial.supply and supply["job_escrow"] == "0", "Unexpected terminal native custody")
-        return {"scope": "authored fixture, one administrator, RC.12 valueless TEST", "rc12_source": SOURCE,
+        if foundation_release == "rc13":
+            certificate_path = directory / "harness-certificate.json"
+            wallet.write_json(certificate_path, certificate)
+            profile = {"scope": "authored fixture, one administrator, RC.13 valueless TEST", "foundation": foundation,
+                       "harness_certificate_sha256": sha256(certificate_path.read_bytes()).hexdigest()}
+        else:
+            profile = {"scope": "authored fixture, one administrator, RC.12 valueless TEST", "rc12_source": RC12_SOURCE}
+        return {**profile,
                 "head": head, "harness_job": parent["job"], "harness_paid_test_units": parent["accounting"]["paid"],
                 "instrument_sha256": raw_instrument, "successors": successors, "native_supply": supply,
                 "compounding": "No advantage over the direct normalization control was demonstrated."}
@@ -308,6 +336,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("alpha", "jobs", "fleet", "manager"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--foundation-release", choices=("rc12", "rc13"), default="rc12",
+                        help="historical RC.12 or source-qualified RC.13")
+    parser.add_argument("--trusted-source", help="independently selected foundation Git revision, required for RC.13")
     parser.add_argument("--output", type=Path, help="new directory for signed TEST history and the replay report")
     args = parser.parse_args()
     sys.path.insert(0, str(args.manager.resolve(strict=True) / "scripts/integrations"))
@@ -318,10 +349,12 @@ def main():
     try:
         with TemporaryDirectory(prefix="sovereign-ecosystem-test-") as folder:
             directory = Path(folder)
-            receipt = qualify(directory, paths)
+            receipt = qualify(directory, paths, foundation_release=args.foundation_release, trusted_source=args.trusted_source)
             if args.output:
                 args.output.mkdir(mode=0o700, exist_ok=False)
                 copytree(directory / "history", args.output / "history")
+                if args.foundation_release == "rc13":
+                    save(args.output / "harness-certificate.json", (directory / "harness-certificate.json").read_bytes())
                 wallet.write_json(args.output / "replay-report.json", receipt)
             print(json.dumps(receipt, indent=2, sort_keys=True))
     finally:

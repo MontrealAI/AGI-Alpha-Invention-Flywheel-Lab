@@ -55,6 +55,16 @@ python -B scripts/qualify_sovereign_ecosystem.py \
 
 The trial commissions and settles a HARNESS instrument on a fresh local TEST history. Two buyers buy and exercise operating rights. Each sale funds the escrow for a fresh catalog Job compiled by AGIJobsv0 and bound to the work order by AGIJobManager. Alpha carries out the catalog work and Fleet recomputes the evidence before the native reviewer and sponsor accept it. Keyless replay checks the asset owner, operating rights and settled balances. The output contains certified TEST history and a reconciliation report. The author-supplied instrument and the direct control produce identical inputs for catalog reconciliation. The fixture uses one administrator and tests no external demand, complete costs or compounding advantage.
 
+For a new RC.13 agreement, install the [official RC.13 wheel](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13) with SHA-256 `546d503338fc85fbc708fac860fb5c3200ec84e320d9cd40a20f8e56439eb5de`. Use a Manager with RC.13 foundation verification and a qualified Jobs work-order package. Give the operator both `--foundation-release rc13` and `--trusted-source 8aa36391db8cadd0fc80e74527261f6de66e31f9` in addition to the paths above. This authenticates the installed wallet, binds the commissioned instrument and both licence-funded successors to the selected source, and retains `harness-certificate.json` in the private output directory. Keep its synthetic evidence and disclosure salt with the authorized verifier. `--foundation-release rc12` and the original command preserve the historical agreement source and receipt format.
+
+Use a separately retained final checkpoint to verify the three settlements and conserved supply from the signed history. The fixture uses one administrator and valueless TEST units.
+
+```sh
+python -B scripts/verify_sovereign_ecosystem.py /absolute/new/test-evidence \
+  --manager /absolute/AGIJobManager --head /absolute/retained/final-head.json \
+  --trusted-source 8aa36391db8cadd0fc80e74527261f6de66e31f9
+```
+
 ## Français
 
 L’atelier local prépare un dossier Frontier Capture à partir d’une mission admise dans l’atelier de construction HARNESS et d’un accord original des tâches natives. L’accord engage le commanditaire, le contributeur, le réviseur, l’arbitre, la catégorie de récompense, le montant maximal, l’échéance, les droits et la politique de vérification. Le financement et le règlement souverains ainsi que l’acceptation externe s’appuient sur leurs preuves propres.
@@ -109,3 +119,13 @@ python -B scripts/qualify_sovereign_ecosystem.py \
 ```
 
 L’essai commande et règle un instrument HARNESS sur un nouvel historique TEST local. Deux acheteurs acquièrent et exercent des droits d’exploitation. Chaque vente finance une nouvelle tâche de rapprochement de catalogues, compilée par AGIJobsv0 et liée au bon de travail par AGIJobManager. Alpha exécute la tâche et Fleet recalcule la preuve avant l’acceptation par le réviseur natif et le commanditaire. Le rejeu sans clés vérifie le titulaire de l’actif, les droits d’exploitation et les soldes réglés. Le résultat contient l’historique certifié TEST et un rapport de rapprochement. L’instrument rédigé pour l’essai et le calcul direct produisent les mêmes données d’entrée. L’essai relève d’un seul administrateur et ne mesure ni la demande externe, ni les coûts complets, ni un avantage cumulatif.
+
+Pour un nouvel accord RC.13, installez la [distribution officielle RC.13](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13) dont le SHA-256 est `546d503338fc85fbc708fac860fb5c3200ec84e320d9cd40a20f8e56439eb5de`. Utilisez une version de Manager qui vérifie la fondation RC.13 et un paquet qualifié de bons de travail Jobs. Ajoutez `--foundation-release rc13` et `--trusted-source 8aa36391db8cadd0fc80e74527261f6de66e31f9` à la commande ci-dessus. Le programme authentifie le portefeuille installé et lie à la source choisie l’instrument commandé ainsi que ses deux successeurs financés par les licences. Le répertoire privé conserve `harness-certificate.json`. Confiez les preuves synthétiques et leur sel de divulgation au vérificateur autorisé. La commande d’origine et l’option `--foundation-release rc12` conservent la source historique et le format du reçu.
+
+Un point de contrôle final conservé séparément permet de vérifier les trois règlements et la conservation des avoirs dans l’historique signé. Un seul administrateur contrôle l’essai en unités TEST sans valeur.
+
+```sh
+python -B scripts/verify_sovereign_ecosystem.py /chemin/absolu/nouvelles-preuves-test \
+  --manager /chemin/absolu/AGIJobManager --head /chemin/absolu/point-de-controle.json \
+  --trusted-source 8aa36391db8cadd0fc80e74527261f6de66e31f9
+```

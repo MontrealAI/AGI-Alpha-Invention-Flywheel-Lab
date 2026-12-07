@@ -1,0 +1,97 @@
+name: Source-qualified SOVEREIGN TEST foundation profiles
+
+on:
+  pull_request:
+    paths:
+      - 'products/alpha-genesis-harness/scripts/*sovereign_ecosystem.py'
+      - 'products/alpha-genesis-harness/tests/qualify_sovereign_profiles.py'
+      - 'products/alpha-genesis-harness/bridge/frontier_capture*.py'
+      - '.github/workflows/sovereign-foundation-profiles.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'products/alpha-genesis-harness/scripts/*sovereign_ecosystem.py'
+      - 'products/alpha-genesis-harness/tests/qualify_sovereign_profiles.py'
+      - 'products/alpha-genesis-harness/bridge/frontier_capture*.py'
+      - '.github/workflows/sovereign-foundation-profiles.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  certify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+    steps:
+      - name: Install Git, curl and OpenSSL in the reference foundation container
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git curl ca-certificates openssl xz-utils
+          openssl version
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+          path: flywheel
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MontrealAI/AGI-Alpha-Agent-v0
+          ref: 1e1119a5d5ebfe31dda76c70d5d3310e8d6800dc
+          persist-credentials: false
+          path: alpha
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MontrealAI/AGI-Fleet-Linux
+          ref: ba4a94d40caa2fc0b498097fe7f0fe5ffbeb674b
+          persist-credentials: false
+          path: fleet
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MontrealAI/AGIJobManager
+          ref: 78d4dcca8fce86241123556d9598ddc4fecc164d
+          persist-credentials: false
+          path: manager
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: Install and verify the published wheel and merged Jobs work-order package
+        run: |
+          set -eu
+          url=https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.13
+          wheel=cryptogenesis_omega-0.1.0-py3-none-any.whl
+          curl --fail --location --retry 3 "$url/$wheel" --output "$wheel"
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/MontrealAI/AGIJobsv0/69d3b8d44ebd6aa4269d5195d72c327ce3622b26/evidence/native-work-orders/4727c64efccf/AGIJobs-SOVEREIGN-Work-Orders-1.2.0.zip --output jobs.zip
+          printf '%s  %s\n' 546d503338fc85fbc708fac860fb5c3200ec84e320d9cd40a20f8e56439eb5de "$wheel" 010e984cd292827f85137204aefa3d20b7b78b988a34302edbc9531d4aecc3fd jobs.zip | sha256sum -c -
+          python -m zipfile -e jobs.zip jobs
+          python -c 'import json; assert json.load(open("jobs/SOURCE.json"))["source"] == "4727c64efccf0461cbc04c6f28e501f80de69566"'
+          python -m pip install --disable-pip-version-check "./$wheel" wasmtime==51.0.0
+          mkdir historical
+          old_url=https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.12
+          curl --fail --location --retry 3 "$old_url/$wheel" --output "historical/$wheel"
+          printf '%s  %s\n' 42e11f9d8785177619185d01a7aae1ece285920780accd10e08af76060533e39 "historical/$wheel" | sha256sum -c -
+          python -m venv "$RUNNER_TEMP/historical-wallet"
+          "$RUNNER_TEMP/historical-wallet/bin/python" -m pip install --disable-pip-version-check "./historical/$wheel" wasmtime==51.0.0
+          npm ci --prefix fleet/fleet --omit=dev --no-audit --no-fund
+      - name: Commission, purchase, reinvest and settle on both source profiles
+        run: |
+          python -B flywheel/products/alpha-genesis-harness/tests/qualify_sovereign_profiles.py \
+            --alpha alpha --jobs jobs --fleet fleet --manager manager \
+            --historical-python "$RUNNER_TEMP/historical-wallet/bin/python" --output "$RUNNER_TEMP/foundation-profiles"
+      - name: Retain the synthetic histories, controls and independently replayed settlement
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sovereign-foundation-profiles-${{ env.SOURCE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/foundation-profiles/rc13
+            ${{ runner.temp }}/foundation-profiles/default/replay-report.json
+            ${{ runner.temp }}/foundation-profiles/explicit-rc12/replay-report.json
+            ${{ runner.temp }}/foundation-profiles/selected-head.json
+            ${{ runner.temp }}/foundation-profiles/verified.json
+            ${{ runner.temp }}/foundation-profiles/controls.json
+          if-no-files-found: error
