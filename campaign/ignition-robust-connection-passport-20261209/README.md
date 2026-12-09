@@ -1,29 +1,33 @@
 # ROBUST CONNECTION PASSPORT Ω
 
-Status: **mission-specific construction frozen; prospective result not yet inspected**
+Status: **prospective FAIL — passport refused; strict flagship withheld**
 
 This public-engineering successor reuses the qualified `CAPACITY GENESIS Ω` and `CONNECTION DISCOVERY Ω` work instead of repeating the failed bubble-column campaign or the separate hourly ALPHA commercial task.
 
-## Beneficiary consequence
+## Outcome
 
-For the authored beneficiary scenario—a fixed-site, 900 MW additional connection request at Maryland model bus 82—the construction issues a source-bound passport:
+The first registered four-hour protocol was not executed because the pinned public revision exposes only `04h/` and `16h/`. That source-set failure is preserved without substitution.
 
-- **PASS** only when one preselected, physically explicit topology action (opening branch 63, source endpoints 80 → 82) supports the request in every registered unseen hourly snapshot;
-- **REFUSE** otherwise, preserving every failed solve and threshold miss;
-- report the original-topology capacity, strongest single-branch-opening result, original-topology companion arrangement at bus 80, and free-relocation outside option for every snapshot.
+The successor prospectively tested the fixed branch-63 construction against every single source-branch contingency in the two available snapshots:
 
-This is deliberately a connection-screening construction, not another generic optimizer. The action, site, request, snapshots, comparators, thresholds and stopping rule are frozen before the holdout files are downloaded.
+- **768 contingencies**
+- **61 infeasible fixed-action solves**
+- **62 cases that failed the 900 MW consequence**
+- weakest solved fixed capacity: **539.780839 MW**
+- verdict: **FAIL — REFUSE**
+
+See [FLAGSHIP-SHOWCASE.md](FLAGSHIP-SHOWCASE.md) for the inspected demonstration and [CONTINGENCY-RESULT-SUMMARY.json](CONTINGENCY-RESULT-SUMMARY.json) for source identities, failures, exact values, costs and reproduction.
 
 ## Public source
 
-Microsoft, `GridSFM_US_power_grid` approximate Maryland snapshots, revision:
+Microsoft `GridSFM_US_power_grid` approximate Maryland snapshots, revision:
 
 `2d770f48cb79cd8e5eae662a780edcb3ecec6c14`
 
-Paths are registered in `REGISTRATION.md`. The runner records the retrieved byte counts and SHA-256 identities. Inputs are public; no private customer, operator, or participant data is used.
+All inputs are public and byte-identified. No private customer, operator or participant data was used.
 
 ## Boundaries
 
-The passport is a DC linear screening result on a synthetic/approximate public model. It is **not** an interconnection approval, switching instruction, reliability study, operational authorization, economic award, or evidence of a real 900 MW project. Complete construction, protection, outage, curtailment, legal, transaction, implementation, and lifecycle costs are unknown.
+This is DC screening on a synthetic/approximate public model. It is not an interconnection approval, switching instruction, operator-grade reliability study, operational authorization, economic award or evidence of physical delivery. Complete construction, protection, dynamic stability, voltage/reactive, curtailment, legal, transaction, implementation and lifecycle costs remain unknown.
 
-No purchase, outreach, invitation, external deployment, or off-repository publication is authorized or performed.
+No purchase, outreach, invitation, external deployment, merge, off-repository publication or breakthrough announcement was performed.
