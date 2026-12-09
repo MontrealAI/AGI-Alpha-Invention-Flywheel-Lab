@@ -1,0 +1,157 @@
+{
+  "schema": "frontier/contingent-connection-passport-summary/v1",
+  "full_result_sha256": "ef65e81f2b07d111c3a0799e8faedf0145b65ca8a83eac9d996b90dd69bc75f4",
+  "full_result_bytes": 1042927,
+  "registration_sha256": "9af88044805393f283233cbdb78fec5d0dd33402ca44afd66048dc8f97027bfc",
+  "prospective_verdict": "FAIL",
+  "passport": "REFUSE",
+  "beneficiary_consequence": "fixed-site 900 MW additional connection at bus 82 under every registered single source-branch contingency",
+  "total_contingencies_tested": 768,
+  "source_identities": [
+    {
+      "path": "04h/maryland_model.json",
+      "bytes": 256560,
+      "sha256": "378bb05267d9b8e9bdd5bda4e8f4e96c5ae8ce60033b83fc4e2e0d6c26b6d7ed"
+    },
+    {
+      "path": "04h/maryland_ac_results.json",
+      "bytes": 54704,
+      "sha256": "d3b5d822520dfde8b1b36adcfa28acacabdc9a04cf2201327218ccd4ecda4632"
+    },
+    {
+      "path": "16h/maryland_model.json",
+      "bytes": 256986,
+      "sha256": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410"
+    },
+    {
+      "path": "16h/maryland_ac_results.json",
+      "bytes": 54347,
+      "sha256": "6f5788e11f85cce4523ab031a0a21bed1a5ce4c9403bc0580deb33ca1363ba06"
+    }
+  ],
+  "source_revision": "2d770f48cb79cd8e5eae662a780edcb3ecec6c14",
+  "hours": [
+    {
+      "hour": "04h",
+      "contingencies_tested": 384,
+      "primary_infeasible": 31,
+      "request_failures": 32,
+      "improvement_failures": 32,
+      "failed_primary_branches": [
+        22,
+        23,
+        37,
+        47,
+        48,
+        87,
+        113,
+        114,
+        127,
+        130,
+        141,
+        144,
+        176,
+        184,
+        225,
+        226,
+        233,
+        234,
+        241,
+        246,
+        247,
+        249,
+        250,
+        254,
+        260,
+        267,
+        278,
+        318,
+        319,
+        320,
+        323
+      ],
+      "minimum_solved": {
+        "outage_branch": 210,
+        "primary_mw": 539.780839139119,
+        "direct_mw": 539.7808391391376,
+        "companion_target_mw": 539.7808391391376,
+        "companion_mw": 0
+      },
+      "registered_worst": {
+        "outage_branch": 22,
+        "primary": "infeasible",
+        "direct": "infeasible",
+        "companion": "infeasible",
+        "corrective_openings_tested": 383,
+        "corrective_successes": 0,
+        "relocation_buses_tested": 165,
+        "relocation_successes": 0
+      }
+    },
+    {
+      "hour": "16h",
+      "contingencies_tested": 384,
+      "primary_infeasible": 30,
+      "request_failures": 30,
+      "improvement_failures": 30,
+      "failed_primary_branches": [
+        22,
+        23,
+        37,
+        47,
+        48,
+        87,
+        113,
+        114,
+        127,
+        130,
+        144,
+        176,
+        184,
+        225,
+        226,
+        233,
+        234,
+        241,
+        246,
+        247,
+        249,
+        250,
+        254,
+        260,
+        267,
+        278,
+        318,
+        319,
+        320,
+        323
+      ],
+      "minimum_solved": {
+        "outage_branch": 107,
+        "primary_mw": 961.0027931386987,
+        "direct_mw": 832.9861408792183,
+        "companion_target_mw": 941.7895040484332,
+        "companion_mw": 92.50573557228172
+      },
+      "registered_worst": {
+        "outage_branch": 22,
+        "primary": "infeasible",
+        "direct": "infeasible",
+        "companion": "infeasible",
+        "corrective_openings_tested": 383,
+        "corrective_successes": 0,
+        "relocation_buses_tested": 165,
+        "relocation_successes": 0
+      }
+    }
+  ],
+  "solver_failure": "HiGHS status 8: model infeasible",
+  "cost_accounting": {
+    "public_input_bytes": 622597,
+    "wall_seconds": 109.22351477099983,
+    "github_actions_billing": "not incurred by independent execution",
+    "complete_system_cost": "unknown: construction, protection, dynamic stability, voltage/reactive support, curtailment, switching, legal, transaction, implementation and lifecycle costs"
+  },
+  "interpretation_limit": "DC contingency screening on two Microsoft GridSFM approximate public snapshots; not an operator-grade N-1 study, approval, switching instruction, economic award or physical measurement",
+  "reproduction": "python fetch_contingency_sources.py && python evaluate_contingencies.py"
+}
