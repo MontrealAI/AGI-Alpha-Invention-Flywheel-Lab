@@ -1,0 +1,66 @@
+name: IGNITION contingent connection passport
+
+on:
+  push:
+    branches:
+      - campaign/ignition-robust-connection-passport-20261209
+    paths:
+      - campaign/ignition-robust-connection-passport-20261209/**
+      - .github/workflows/ignition-robust-connection-passport.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce-contingency-result:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: campaign/ignition-robust-connection-passport-20261209
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: campaign/ignition-robust-connection-passport-20261209/requirements.txt
+      - name: Install pinned solver
+        run: python -m pip install -r requirements.txt
+      - name: Fetch exact registered public sources
+        run: python fetch_contingency_sources.py
+      - name: Reproduce exhaustive registered consequence
+        run: python evaluate_contingencies.py
+      - name: Publish exact verdict summary
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          r = json.loads(Path("CONTINGENCY-RESULT.json").read_text())
+          lines = [
+              "# CONTINGENT CONNECTION PASSPORT Ω",
+              "",
+              f"Prospective verdict: **{r['prospective_verdict']}**",
+              f"Passport: **{r['passport']}**",
+              f"Contingencies: **{r['total_contingencies_tested']}**",
+              "",
+              "| Hour | Contingencies | Infeasible primary | Below request |",
+              "|---|---:|---:|---:|",
+          ]
+          for h in r["hours"]:
+              infeasible = len(h["failed_primary_solves"])
+              below = sum(not x["checks"]["request_supported"] for x in h["all_contingencies"])
+              lines.append(f"| {h['hour']} | {h['contingencies_tested']} | {infeasible} | {below} |")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contingent-connection-passport
+          path: |
+            campaign/ignition-robust-connection-passport-20261209/CONTINGENCY-RESULT.json
+            campaign/ignition-robust-connection-passport-20261209/.cache/CONTINGENCY-SOURCE-IDENTITIES.json
+          if-no-files-found: error
+          retention-days: 30
