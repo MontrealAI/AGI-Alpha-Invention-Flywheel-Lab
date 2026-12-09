@@ -1,4 +1,4 @@
-name: IGNITION robust connection passport
+name: IGNITION contingent connection passport
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  prospective-holdout:
+  reproduce-contingency-result:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -28,42 +28,39 @@ jobs:
           cache-dependency-path: campaign/ignition-robust-connection-passport-20261209/requirements.txt
       - name: Install pinned solver
         run: python -m pip install -r requirements.txt
-      - name: Fetch registered public holdouts
-        run: python fetch_sources.py
-      - name: Execute finite prospective comparison
-        run: python evaluate.py
+      - name: Fetch exact registered public sources
+        run: python fetch_contingency_sources.py
+      - name: Reproduce exhaustive registered consequence
+        run: python evaluate_contingencies.py
       - name: Publish exact verdict summary
         run: |
           python - <<'PY'
           import json
+          import os
           from pathlib import Path
-          r = json.loads(Path("RESULT.json").read_text())
+          r = json.loads(Path("CONTINGENCY-RESULT.json").read_text())
           lines = [
-              "# ROBUST CONNECTION PASSPORT Ω",
+              "# CONTINGENT CONNECTION PASSPORT Ω",
               "",
               f"Prospective verdict: **{r['prospective_verdict']}**",
-              f"Passport: **{r['beneficiary_consequence']['passport']}**",
+              f"Passport: **{r['passport']}**",
+              f"Contingencies: **{r['total_contingencies_tested']}**",
               "",
-              "| Hour | Original MW | Fixed switch MW | Adaptive best MW | Best branch | Relocation MW |",
-              "|---|---:|---:|---:|---:|---:|",
+              "| Hour | Contingencies | Infeasible primary | Below request |",
+              "|---|---:|---:|---:|",
           ]
           for h in r["hours"]:
-              lines.append(
-                  f"| {h['hour']} | {h['direct_original_topology'].get('target_mw', float('nan')):.2f} "
-                  f"| {h['primary_fixed_branch_63_open'].get('target_mw', float('nan')):.2f} "
-                  f"| {h['adaptive_best_single_opening']['result'].get('target_mw', float('nan')):.2f} "
-                  f"| {h['adaptive_best_single_opening']['branch']} "
-                  f"| {h['free_relocation_original_topology']['result'].get('target_mw', float('nan')):.2f} |"
-              )
-          with open(Path.home() / "summary.md", "w") as f:
+              infeasible = len(h["failed_primary_solves"])
+              below = sum(not x["checks"]["request_supported"] for x in h["all_contingencies"])
+              lines.append(f"| {h['hour']} | {h['contingencies_tested']} | {infeasible} | {below} |")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               f.write("\n".join(lines) + "\n")
           PY
-          cat "$HOME/summary.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: robust-connection-passport
+          name: contingent-connection-passport
           path: |
-            campaign/ignition-robust-connection-passport-20261209/RESULT.json
-            campaign/ignition-robust-connection-passport-20261209/.cache/SOURCE-IDENTITIES.json
+            campaign/ignition-robust-connection-passport-20261209/CONTINGENCY-RESULT.json
+            campaign/ignition-robust-connection-passport-20261209/.cache/CONTINGENCY-SOURCE-IDENTITIES.json
           if-no-files-found: error
           retention-days: 30
