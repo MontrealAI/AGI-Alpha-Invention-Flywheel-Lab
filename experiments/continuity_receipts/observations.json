@@ -1,0 +1,103 @@
+{
+  "observations": [
+    {
+      "route": "prebound",
+      "elapsed_ms": 2886,
+      "prepare_us": 824,
+      "cpu_ms": 1338,
+      "child_peak_kib_cumulative": 114344,
+      "bytes": 92431
+    },
+    {
+      "route": "recompose",
+      "elapsed_ms": 2693,
+      "prepare_us": 5451,
+      "cpu_ms": 1045,
+      "child_peak_kib_cumulative": 114776,
+      "bytes": 94295
+    },
+    {
+      "route": "retained",
+      "elapsed_ms": 2106,
+      "prepare_us": 852,
+      "cpu_ms": 1002,
+      "child_peak_kib_cumulative": 118396,
+      "bytes": 94295
+    },
+    {
+      "route": "bind",
+      "elapsed_ms": 2645,
+      "prepare_us": 580,
+      "cpu_ms": 1104,
+      "child_peak_kib_cumulative": 118396,
+      "bytes": 92431
+    },
+    {
+      "route": "bind",
+      "elapsed_ms": 2254,
+      "prepare_us": 2012,
+      "cpu_ms": 1256,
+      "child_peak_kib_cumulative": 118396,
+      "bytes": 92431
+    },
+    {
+      "route": "retained",
+      "elapsed_ms": 2034,
+      "prepare_us": 299,
+      "cpu_ms": 905,
+      "child_peak_kib_cumulative": 118396,
+      "bytes": 94295
+    },
+    {
+      "route": "recompose",
+      "elapsed_ms": 2767,
+      "prepare_us": 2160,
+      "cpu_ms": 1151,
+      "child_peak_kib_cumulative": 118396,
+      "bytes": 94295
+    },
+    {
+      "route": "prebound",
+      "elapsed_ms": 2826,
+      "prepare_us": 5380,
+      "cpu_ms": 1188,
+      "child_peak_kib_cumulative": 118396,
+      "bytes": 92431
+    }
+  ],
+  "routing": [
+    {
+      "filter": false,
+      "input": "different payment",
+      "route": "verify",
+      "verified": false,
+      "elapsed_us": 1527735
+    },
+    {
+      "filter": false,
+      "input": "matched",
+      "route": "verify",
+      "verified": true,
+      "elapsed_us": 913633
+    },
+    {
+      "filter": true,
+      "input": "different payment",
+      "route": "hold",
+      "verified": false,
+      "elapsed_us": 90
+    },
+    {
+      "filter": true,
+      "input": "matched",
+      "route": "verify",
+      "verified": true,
+      "elapsed_us": 1533829
+    }
+  ],
+  "human_review": null,
+  "maintenance": null,
+  "independent": false,
+  "upstream_recompile": null,
+  "complete_cost_winner": null
+}

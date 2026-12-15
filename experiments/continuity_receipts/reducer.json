@@ -1,0 +1,54 @@
+{
+  "asset": {
+    "code": "4b93df1e85c43c026a086b71dc4419db33c37c5fca2bcd9a8664de3889a82bf2",
+    "format": "payment-v1",
+    "measurement": "5904e9586703a76cb13c8fba9391d8d77203fc5fa078e6106748637dfbcae7fe",
+    "obligations": "preserve notices and independently authenticate every new reference",
+    "sources": {
+      "build.py": "53147a60aafb71ce67c03648df7b405cba1b9d18600b62c736d899cd19988331",
+      "compare.py": "799de1fad5c01cd76df1614773395155fcf5782ddf31b756e6da9fc551754353",
+      "examples.py": "46a69da5474fd37ffa91cb598e87381e898880a6493e689ffbfed6a7bf6325d6",
+      "reader.html": "69aa1e7041124562cd2f369fa4442e69491f36cef469cf3ded93eb171bca5f7a",
+      "test_reader.py": "ebab6e99620146a960bb6b238b8f69da526dd53b6b65c553a618e1d34b6897a7"
+    },
+    "terms": "916f3ab4e6e056fec1c0e4bc4b526e6a123cb83498d0002753ad9ebc76ed2be6"
+  },
+  "chain_authority": false,
+  "expiry_refund": 15,
+  "fees_measured": null,
+  "independent_review": null,
+  "live_job_receipt": null,
+  "mode": "unsigned in-memory reducer only",
+  "simulated": [
+    {
+      "amount": 15,
+      "arbiter": "judge",
+      "challenge": null,
+      "escrow": 0,
+      "evidence": "8304f51010c016612f3f774094429ab43c81cf6d06057c42a41a36b0e49aefb73431bec0a80db6f7ee8a9dc710d38ff0:21cf7f53658fcd924255e4be3e8ef0f71b2b676242fcee620aa0e36953b63bb50db317dc57fcf858085afa447fb2fb58",
+      "expires": 251,
+      "reason": "accepted",
+      "reviewer": "review",
+      "spec": "40b63e7ca3804288c13de15ed4d07e09227d0149128f580e6ada5b30a8efef6846e3f91da68446eeb25dd8db7d1e2827:c434a84d859e8b5b08bdebfe4f0e61399260dc32a5a78262171a9b08e6a8b4529714f679b1eb1bddb42a1c4074f7ceb6",
+      "sponsor": "sponsor",
+      "status": "settled",
+      "verdict": "c06a378aa4dad6bdde290d78d08bdb39d163098a0a3efe79162129cd70d4868864d17becbc43469a91b04f75940874a1:d04a435b65c0494570b8d700ed3b45887426c14f2cd3ccf9c4abd764dc0922e6873c2db91c2e98203988118f4fd14e4b",
+      "worker": "reader-a"
+    },
+    {
+      "amount": 15,
+      "arbiter": "judge",
+      "challenge": null,
+      "escrow": 0,
+      "evidence": "d1e175b0cb3c695f8f8adcb8b73d64b8ecdc5ab2830b07b0e77de7ac6e567c092ec4efae13ed7685b9a916ad37a539c1:6b09caeea49b4d9b51e15334e8b56064ed82f58c63db2fac52f37ca48abbcd77fa1d8a2087c6a280adbcbe48ed68c1c4",
+      "expires": 257,
+      "reason": "accepted",
+      "reviewer": "review",
+      "spec": "aa761e6a76cbfb5e89c6361c8744301a6eda0cc4d68d4852a91232b1046e98a891ee6e8bcc49fa6109c716ddc4a2ad5f:3708aa2941b4d3f1145df85103dd5f1c6bdd83f5ca1e2982f2d4056dbadaa6d9157c2d1f044ae5174ba3d0643307bfe2",
+      "sponsor": "sponsor",
+      "status": "settled",
+      "verdict": "b0ff0ef75725cc3dbc8d20bfe4e8c37d600e91aeddc319f47f25238a78d1c3bdc25b7e6aeaee27b4550461b3328bb92c:ada6a1d018974985ac8d5b1e30b4623628aac4b63ff776c07328c3a77245912f98909f4d64b585a2eeb444583be6063e",
+      "worker": "reader-b"
+    }
+  ]
+}

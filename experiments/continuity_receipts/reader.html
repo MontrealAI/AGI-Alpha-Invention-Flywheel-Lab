@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-@@SCRIPT@@'; worker-src blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Ω · Offline payment check / Vérification hors ligne</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:1rem;max-width:53rem;background:#081c26;color:#f6f7ec;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}header{padding-bottom:1rem;letter-spacing:.15em;border-bottom:1px solid #39626c}
+h1,h2{font:normal clamp(2rem,6vw,3.4rem)/1.08 Georgia,serif;letter-spacing:-.03em;margin:.45em 0}
+button,a,input,summary,textarea{font:inherit;min-height:44px}button,a,summary{cursor:pointer;padding:.6rem .75rem;border-radius:.45rem;font-weight:650}
+a,small,summary{color:#97f2db}button{background:#98efd6;border:0;color:#0b2029}
+section{border-radius:1rem;padding:clamp(.9rem,4vw,2rem);background:#faf6ea;color:#0b2029;margin:1rem 0}
+label{display:block;font-weight:650;margin-top:.9rem}
+input,textarea{display:block;background:white;border:1px solid #718387;border-radius:.35rem;margin:.4rem 0;width:100%;padding:.45rem;font-size:1rem}
+textarea{font: .88rem/1.35 monospace;resize:vertical}
+input::file-selector-button{padding:.5rem;border:0;background:#def2ee;cursor:pointer}
+#run{margin-top:1rem;width:100%;background:#06574e;color:white}#run:disabled{opacity:.55}
+#status{font-weight:bold}#status[data-state=error]{color:#902215}#status[data-state=pass]{color:#085a4a}
+#save{display:block;background:#06473f;text-align:center;color:white}
+[hidden],#save[hidden],html[lang=en] [lang=fr],html[lang=fr] [lang=en]{display:none!important}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem}
+:focus-visible{outline:3px solid #e88117;outline-offset:3px}
+</style></head>
+<body><header><strong>Ω &nbsp; SOVEREIGN</strong><button id="lang">Français</button></header>
+<main>
+<nav><a href="#verify"><span lang="en">Verify a payment</span><span lang="fr">Vérifier un paiement</span></a>
+<a href="#try"><span lang="en">Try TEST</span><span lang="fr">Essayer TEST</span></a>
+<a href="#node"><span lang="en">Run a node</span><span lang="fr">Exploiter un nœud</span></a></nav>
+<small>TEST &nbsp; / &nbsp; <span lang="en">OFFLINE · NO VALUE</span><span lang="fr">HORS LIGNE · SANS VALEUR</span></small>
+<h1 id="verify"><span lang="en">Is it still the same payment?</span><span lang="fr">Est-ce toujours le même paiement ?</span></h1>
+<p lang="en">No account needed. Check this reader’s hash first. Copy the reference from an independently authenticated record. Never take it from a receipt or mirror. Files stay on your device.</p>
+<p lang="fr">Aucun compte requis. Vérifiez d’abord l’empreinte de cet outil. Copiez la référence depuis un registre authentifié séparément. Ne la prenez jamais dans un reçu ou un miroir. Les fichiers restent sur votre appareil.</p>
+<section>
+<label for="ref"><span lang="en">1 · Paste the separate reference</span><span lang="fr">1 · Collez la référence indépendante</span></label>
+<textarea id="ref" rows="3" maxlength="500" spellcheck="false" autocapitalize="none" autocomplete="off"></textarea>
+<label for="anchor"><span lang="en">2 · Starting checkpoint</span><span lang="fr">2 · Point de départ</span> · trust.json</label>
+<input id="anchor" type="file" accept=".json">
+<label for="proof"><span lang="en">3 · Latest receipt</span><span lang="fr">3 · Reçu le plus récent</span> · .jsonl</label>
+<input id="proof" type="file" accept=".jsonl">
+<label for="old"><span lang="en">4 · Earlier copy to compare (optional)</span><span lang="fr">4 · Copie antérieure à comparer (facultatif)</span></label>
+<input id="old" type="file" accept=".jsonl">
+<button id="run"><span lang="en">Verify offline</span><span lang="fr">Vérifier hors ligne</span></button>
+<p role="status" id="status" aria-live="polite"></p><pre id="out"></pre>
+<a hidden id="save"><span lang="en">Save verified receipt</span><span lang="fr">Enregistrer le reçu vérifié</span></a>
+<noscript>Enable JavaScript locally. / Activez JavaScript localement.</noscript>
+</section>
+<p lang="en">This checks historical signatures, inclusion and validator changes. Checking balances requires full ledger replay. Only a live network can establish current finality.</p>
+<p lang="fr">L’outil contrôle les signatures historiques, l’inclusion et les changements de validateurs. La vérification des soldes exige la relecture du registre. Seul un réseau actif peut établir la finalité actuelle.</p>
+<details id="try"><summary><span lang="en">Try TEST · Closed</span><span lang="fr">Essayer TEST · Fermé</span></summary>
+<p lang="en">Public payments are closed. Try the archived transfer with trust.json, payment-h7.jsonl and payment-h4.jsonl. Keep the separate reference to check it again.</p>
+<p lang="fr">Les paiements publics sont fermés. Essayez le virement archivé avec trust.json, payment-h7.jsonl et payment-h4.jsonl. Conservez la référence séparément pour refaire la vérification.</p></details>
+<details id="node"><summary><span lang="en">Run a node · Staging</span><span lang="fr">Exploiter un nœud · Préparation</span></summary>
+<p lang="en">On Linux x86-64, authenticate the separate NODE r7 ZIP. Extract to a private folder. Run the commands below as a regular user. Choose Verify offline for its own six-block sample. Joining the network requires an approved installer.</p>
+<p lang="fr">Sous Linux x86-64, authentifiez le ZIP distinct NODE r7. Extrayez-le dans un répertoire privé. Comme utilisateur ordinaire, exécutez ces commandes. Choisissez Vérifier hors ligne pour son exemple de six blocs. La connexion au réseau exige une trousse autorisée.</p>
+<pre>bash node install
+bash node shortcut</pre></details>
+<details><summary>Licences</summary><pre>@@NOTICES@@</pre></details></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+let fr=navigator.language.startsWith('fr'),worker,timer,blob,link,epoch=0
+const t=(en,f)=>fr?f:en
+function state(key,text){$('status').dataset.state=key;$('status').textContent=text}
+function stop(){
+ epoch++;worker?.terminate();worker=null;clearTimeout(timer)
+ if(blob)URL.revokeObjectURL(blob);blob=null
+ $('run').disabled=false
+}
+function reset(){
+ stop()
+ if(link)URL.revokeObjectURL(link);link=null
+ $('save').hidden=true;$('save').removeAttribute('href');$('out').textContent=''
+ state('idle',t('Ready to check','Prêt pour la vérification'))
+}
+function render(){
+ document.documentElement.lang=t('en','fr');$('lang').textContent=t('Français','English');reset()
+}
+$('lang').onclick=()=>{fr=!fr;render()}
+for(const a of document.querySelectorAll('nav a'))a.onclick=()=>{const dest=$(a.hash.slice(1));if(dest.tagName==='DETAILS')dest.open=true}
+for(const el of document.querySelectorAll('textarea,input'))el.oninput=el.onchange=reset
+$('run').onclick=()=>{
+ reset()
+ const fields=$('ref').value.trim().split(/\s+/)
+ const [format,trusted,profile,id,through]=fields
+ if(fields.length!==5||format!=='TEST1'||![trusted,id].every(x=>/^[a-f0-9]{64}$/.test(x))||
+    !/^[a-f0-9]{96}:[a-f0-9]{96}$/.test(profile)||!(/^[1-9][0-9]{0,4}$/).test(through)||Number(through)>16384)
+   return state('error',t('Paste the complete TEST1 reference.','Collez la référence TEST1 complète.'))
+ const anchor=$('anchor').files[0],proof=$('proof').files[0],original=$('old').files[0]
+ if(!anchor||!proof)return state('error',t('Choose the checkpoint and the latest receipt.','Choisissez le point de départ et le dernier reçu.'))
+ const current=epoch
+ function fail(){
+   if(current!==epoch)return
+   reset();state('error',t('Could not verify. Check the reference, files and their order.','Échec de vérification. Vérifiez la référence, les fichiers et leur ordre.'))
+ }
+ try{
+   $('run').disabled=true;state('busy',t('Checking the certificates…','Vérification des certificats…'))
+   blob=URL.createObjectURL(new Blob([Uint8Array.from(atob('@@WORKER@@'),c=>c.charCodeAt(0))],{type:'text/javascript'}))
+   worker=new Worker(blob);worker.onerror=worker.onmessageerror=fail
+   worker.onmessage=({data})=>{
+    if(current!==epoch||data.phase==='checking')return
+    const v=data.result
+    if(data.phase!=='verified'||v.id!==id||v.head.height<BigInt(through))return fail()
+    stop()
+    state('pass',data.compared?t('Same receipt','Même reçu')+' · '+data.compared+' → '+v.head.height:t('Historically verified','Historique vérifié'))
+    $('out').textContent=v.amount+' TEST · '+t('Fee','Frais')+' '+v.fee+' TEST\n'+t('Included at block ','Inclus au bloc ')+v.height+
+      t(' · Checked through ',' · Vérifié jusqu’au bloc ')+v.head.height+'\n'+v.from+' → '+v.to+
+      v.changes.map(c=>'\n#'+c.height+' '+c.outgoing+' → '+c.incoming).join('')+'\nTX '+v.id+'\nSHA-256 '+v.receipt+'\nTEST '+v.chain
+    link=URL.createObjectURL(proof);$('save').href=link;$('save').download='TEST-'+id+'.jsonl';$('save').hidden=false
+   }
+   timer=setTimeout(fail,120000);worker.postMessage({trusted,profile,proof,anchor,original})
+ }catch{fail()}
+}
+window.addEventListener('pagehide',reset);render()
+</script></body></html>
