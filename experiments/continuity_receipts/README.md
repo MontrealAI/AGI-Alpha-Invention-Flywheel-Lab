@@ -166,3 +166,29 @@ work. Record already-bound reuse, binding where necessary, retained reuse and
 declining the work. Only compare accepted outcomes with the same scope. Keep
 unknowns explicit. The tool reports machine timings, with input checks outside
 the timed region. It cannot measure full costs, confer rights or release escrow.
+
+## Blind handoff · registered for preparation
+
+[Operator instructions in English and French](OPERATOR.md) · [Job coordinator and independent review](HANDOFF.md)
+· [Original terms and current status](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7739296022)
+
+The original HTML and terms remain frozen. After reproducing template.html and
+verify.html as above, build separate archives. The operator receives a reader,
+instructions, blank form and integrity manifest. Only the coordinator receives
+the assembly tools. Neither archive includes a case, target, trusted reference
+or decision. Obtain all pins independently. Run the following checks using only
+the old public fixtures and, optionally, the prior privately retained 12-block
+kit. Do not give practice answers or test scripts to the blind operators.
+
+```sh
+python3 -B pack_handoff.py new-output
+python3 -B test_blind.py cases fixture-refs.txt "$CHROMIUM"
+PYTHONPATH="$NODE" "$NODE/env/bin/python" -B test_readback.py "$OLD_KIT"
+```
+
+The test first caught a parsing error in the chain identifier. The ordinary
+viewer displays a separator after TEST. The corrected comparison extracts the
+complete dual commitment and rejects the known rehearsal histories. Automatic
+comparisons of scripted reports, negative controls and existing settlement
+proofs remain engineering checks. No independent delivery, full-cost win or
+improved construction method is established.
