@@ -114,3 +114,55 @@ ignored transaction type. Requalify changed formats, workers, assets and rights.
 Retain original copyrights, attribution, upstream notices and independent evidence.
 No transfer of title or new licence is asserted. Commission each follow-on under
 separate terms and authority. See the public [operating decision](https://github.com/MontrealAI/CRYPTOGENESIS/issues/184#issuecomment-7726779140).
+
+## Ω Asset · payment-v1 · field use
+
+The unchanged reader is the executable. Keep the exact HTML, original source,
+worker notices, [terms and rights](TERMS.md), reproducible build above and
+[separate public reader digest](https://github.com/MontrealAI/CRYPTOGENESIS/issues/188#issuecomment-7739645253).
+Version 1 supports historical TEST transfers only. No proof supplies an
+executable or establishes its own checkpoint. A new assignment requires fresh
+evidence, authorization and review. No signing or settlement permission travels.
+
+**Independent recipient** — obtain the transfer ID, trusted checkpoint digest,
+profile pin and required minimum height from the accepted witness separately.
+Use that single TEST1 line with the unchanged reader on a clean offline machine.
+Compare the first and later copies, payment, fee, roster and heights. Reject a
+substituted transfer. Preserve the original inputs and signed decision privately.
+Return accept, reject or unable to check, the reason, elapsed effort and a
+redacted evidence reference through the existing handoff. The automated check
+cannot supply another person's verdict.
+
+**Destinataire indépendant** — obtenir séparément la référence TEST1 auprès
+du témoin accepté. Sur un ordinateur vierge hors ligne, utiliser le même
+vérificateur pour comparer les deux reçus, le paiement, les frais, les
+validateurs et les hauteurs. Refuser tout autre virement. Conserver les
+originaux en privé. Indiquer le résultat, le motif, le temps et la référence
+expurgée. Une nouvelle mission exige son propre accord.
+
+### Matched measurement on new inputs
+
+The optional field tool needs Python, Playwright and local Chromium on Linux.
+An ordinary reader needs only the HTML and browser. Run in a disconnected
+environment. Pass the independent reference as a separate single-line file.
+Use an existing authenticated bound checker when available. Otherwise omit
+--prebound to time ordinary template binding. Reverse order on the next task.
+
+```sh
+python3 -IB field.py verify.html template.html independent.txt trust.json \
+  earlier.jsonl later.jsonl "$CHROMIUM" --prebound verify-payment.html
+```
+
+Both arms require the exact expected transfer, strict chronological advancement,
+minimum terminal height, matching payment facts, fee, certificate and handover
+checks by the reviewed worker. The tool pins the reader, template and terms.
+Exit 0 means both routes returned matching facts. Keep every result including
+nonzero exits. A mismatch requires investigation. Do not submit raw files or
+digests of private inputs publicly.
+
+For each assignment retain actual setup, operator time, CPU and elapsed time,
+storage, review, support, failures, recovery, ongoing maintenance and displaced
+work. Record already-bound reuse, binding where necessary, retained reuse and
+declining the work. Only compare accepted outcomes with the same scope. Keep
+unknowns explicit. The tool reports machine timings, with input checks outside
+the timed region. It cannot measure full costs, confer rights or release escrow.
