@@ -1,0 +1,39 @@
+name: Operator 324 descriptor-bound package qualification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/operator-package-descriptor324.yml'
+      - 'research/cli_audit_snapshot303/operator324_package_descriptor.py'
+permissions:
+  contents: read
+jobs:
+  native-package-acquisition:
+    if: github.event.pull_request.number == 642
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Record execution start
+        run: echo "AGI_JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          path: qualification
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 53c31df89c57741b315c2d102b18f0e1e9094434
+          persist-credentials: false
+          path: candidate
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify exact candidate and install pinned dependencies
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = 53c31df89c57741b315c2d102b18f0e1e9094434
+          /usr/bin/time -v python -m pip install --only-binary=:all: -r candidate/requirements-commercial010.txt
+      - name: Execute original and descriptor-bound package acquisition cases
+        run: |
+          /usr/bin/time -v python -B qualification/research/cli_audit_snapshot303/operator324_package_descriptor.py candidate
+      - name: Report job elapsed boundary
+        if: always()
+        run: echo "Job elapsed seconds since recorded start $(( $(date +%s) - AGI_JOB_START_EPOCH ))"
