@@ -615,8 +615,24 @@ def package(output,archive):
             for p in sorted(output.rglob('*')):
                 if not p.is_file() or p.is_symlink() or p.name.endswith('.adaptive-simulation-key') or p.suffix in {'.sqlite','-wal','-shm'} or '__pycache__' in p.parts or p.name in {'WORKER.lock','RUN.lock'}:continue
                 if '.sqlite' in p.name:continue
-                if p.stat().st_nlink != 1:raise ValueError('PUBLIC_PACKAGE_LINKED_FILE_REFUSED')
-                z.write(p,p.relative_to(output).as_posix())
+                # Acquire the exact checked object, not a second pathname open.
+                import stat
+                before=p.lstat()
+                if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1:
+                    raise ValueError('PUBLIC_PACKAGE_LINKED_FILE_REFUSED')
+                fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+                with os.fdopen(fd,'rb') as stream:
+                    acquired=os.fstat(stream.fileno())
+                    fingerprint=lambda s:(s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+                    if fingerprint(acquired)!=fingerprint(before):
+                        raise ValueError('PUBLIC_PACKAGE_INPUT_CHANGED')
+                    info=zipfile.ZipInfo(p.relative_to(output).as_posix())
+                    info.compress_type=zipfile.ZIP_DEFLATED
+                    info.external_attr=0o100600<<16
+                    with z.open(info,'w',force_zip64=True) as member:
+                        shutil.copyfileobj(stream,member,1024*1024)
+                    if fingerprint(os.fstat(stream.fileno()))!=fingerprint(acquired):
+                        raise ValueError('PUBLIC_PACKAGE_INPUT_CHANGED')
         with zipfile.ZipFile(candidate) as z:
             if z.testzip() is not None:raise ValueError('STAGED_ARCHIVE_CRC_FAILED')
             z.extractall(extracted)

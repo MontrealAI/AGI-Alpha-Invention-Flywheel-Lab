@@ -297,9 +297,14 @@ def public_linked_marker(self):
 import inspect, sys
 from connected_enterprise import runner
 source = inspect.getsource(runner.package)
-guard = "                if p.stat().st_nlink != 1:raise ValueError('PUBLIC_PACKAGE_LINKED_FILE_REFUSED')\\n"
-assert source.count(guard) == 1
-exec(compile(source.replace(guard, '', 1), 'prior303-package', 'exec'), runner.__dict__)
+start_marker = "                # Acquire the exact checked object, not a second pathname open.\\n"
+end_marker = "        with zipfile.ZipFile(candidate) as z:\\n"
+assert source.count(start_marker) == 1 and source.count(end_marker) == 1
+start = source.index(start_marker)
+end = source.index(end_marker, start)
+assert start < end
+historical = source[:start] + "                z.write(p,p.relative_to(output).as_posix())\\n" + source[end:]
+exec(compile(historical, 'prior303-package', 'exec'), runner.__dict__)
 runner.package(sys.argv[1], sys.argv[2])
 """
     before = resource.getrusage(resource.RUSAGE_CHILDREN)
@@ -410,6 +415,82 @@ AuditSnapshot302.test_public_linked_marker_refused = public_linked_marker
 AuditSnapshot302.test_existing_destination_preserved = existing_destination
 AuditSnapshot302.test_atomic_publication_collision = staged_link_race
 AuditSnapshot302.test_registered_resume_then_independent_public_audit = resumed_package
+
+
+# 325: carry the independently qualified descriptor-acquisition cases into
+# native regression discovery. Only authored markers on key-free copies.
+ACQUISITION_DRIVER = r'''
+import os, sys, zipfile
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+from connected_enterprise import runner
+root, archive, kind = Path(sys.argv[2]),Path(sys.argv[3]),sys.argv[4]
+marker=root/'authored-public-marker.txt'
+excluded=root/'authored-excluded-marker.sqlite'
+swapped=False
+def replace(path):
+    global swapped
+    if not swapped and Path(path)==marker:
+        swapped=True
+        marker.unlink()
+        if kind=='symlink':
+            marker.symlink_to(excluded)
+        else:
+            os.link(excluded,marker)
+        print('AUTHORED_MARKER_REPLACED',file=sys.stderr,flush=True)
+original_write=zipfile.ZipFile.write
+def write(self,filename,*args,**kwargs):
+    replace(filename)
+    return original_write(self,filename,*args,**kwargs)
+original_open=os.open
+def acquire(path,*args,**kwargs):
+    if not isinstance(path,int):
+        replace(path)
+    return original_open(path,*args,**kwargs)
+zipfile.ZipFile.write=write
+os.open=acquire
+try:
+    result=runner.package(root,archive)
+    print(__import__('json').dumps(result))
+finally:
+    if not swapped: raise AssertionError('REGISTERED_ACQUISITION_SEAM_NOT_EXERCISED')
+'''
+
+def descriptor_acquisition(self, kind):
+    dest = self.copy("descriptor325-" + kind)
+    marker = dest / "authored-public-marker.txt"
+    excluded = dest / "authored-excluded-marker.sqlite"
+    marker.write_bytes(b"AUTHORED_PUBLIC_NONSECRET")
+    excluded.write_bytes(b"AUTHORED_EXCLUDED_NONSECRET")
+    archive = self.root / ("descriptor325-" + kind + ".zip")
+    before = resource.getrusage(resource.RUSAGE_CHILDREN)
+    start = time.monotonic()
+    result = None
+    try:
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", "-c", ACQUISITION_DRIVER,
+             str(dest / "source"), str(dest), str(archive), kind],
+            cwd=dest / "source", capture_output=True, text=True)
+    finally:
+        after = resource.getrusage(resource.RUSAGE_CHILDREN)
+        print(json.dumps({"command": "descriptor325-" + kind,
+                          "exit": None if result is None else result.returncode,
+                          "wall_seconds": time.monotonic() - start,
+                          "waited_child_cpu_seconds": after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime}),
+              file=sys.stderr, flush=True)
+    self.assertIn("AUTHORED_MARKER_REPLACED", result.stderr)
+    self.assertNotEqual(result.returncode, 0)
+    self.assertFalse(archive.exists())
+    self.assertFalse(list(self.root.glob(".connected-package-*")))
+
+def descriptor_symlink_refused(self):
+    descriptor_acquisition(self, "symlink")
+
+def descriptor_hardlink_refused(self):
+    descriptor_acquisition(self, "hardlink")
+
+AuditSnapshot302.test_descriptor_symlink_refused = descriptor_symlink_refused
+AuditSnapshot302.test_descriptor_hardlink_refused = descriptor_hardlink_refused
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
