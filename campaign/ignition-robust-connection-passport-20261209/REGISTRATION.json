@@ -1,0 +1,59 @@
+{
+  "schema": "frontier/robust-connection-passport-registration/v1",
+  "registered_at_utc": "2026-12-09T15:55:00Z",
+  "construction_commit": "87e2e00d4baf26cd9040cc38052930f0fcb6a129",
+  "source": {
+    "publisher": "Microsoft",
+    "dataset": "GridSFM_US_power_grid",
+    "revision": "2d770f48cb79cd8e5eae662a780edcb3ecec6c14",
+    "jurisdiction_model": "maryland",
+    "license_identity": "repository-documented public dataset; preserve source terms",
+    "paths": [
+      "00h/maryland_model.json",
+      "00h/maryland_ac_results.json",
+      "08h/maryland_model.json",
+      "08h/maryland_ac_results.json",
+      "12h/maryland_model.json",
+      "12h/maryland_ac_results.json",
+      "20h/maryland_model.json",
+      "20h/maryland_ac_results.json"
+    ]
+  },
+  "holdout_hours": [
+    "00h",
+    "08h",
+    "12h",
+    "20h"
+  ],
+  "target_bus": 82,
+  "helper_bus": 80,
+  "fixed_open_branch": 63,
+  "fixed_branch_endpoints": [
+    80,
+    82
+  ],
+  "request_mw": 900,
+  "primary_checks_each_hour": [
+    "original topology DC solve succeeds",
+    "fixed branch-63-open DC solve succeeds",
+    "fixed construction supports at least 900 MW",
+    "fixed construction improves original topology capacity by at least 10 percent",
+    "fixed construction reaches at least 90 percent of the strongest per-hour exhaustive single-branch-opening result",
+    "branch 63 remains active with source endpoints 80 to 82"
+  ],
+  "aggregate_checks": [
+    "every per-hour check passes",
+    "original topology is below 900 MW in at least one registered hour"
+  ],
+  "comparators": [
+    "direct original topology at fixed bus 82",
+    "adaptive exhaustive search over every active single-branch opening at fixed bus 82",
+    "original topology with unconstrained companion injection at bus 80",
+    "free relocation to the best bus in the original topology"
+  ],
+  "stopping_rule": "Run exactly the four registered hours once. Do not change the action, site, request, hours, comparators, or thresholds after source download or outcome inspection.",
+  "flagship_rule": "A prospective PASS is necessary but not sufficient. Public flagship admission remains withheld unless the evidence establishes a real beneficiary consequence with authorized operator-grade model, reliability study, fixed-site demand, implementability, and complete costs.",
+  "outcome_blinding": "The listed holdout files were not fetched or inspected during construction and registration.",
+  "cost_rule": "Record input bytes, runtime, known execution venue and all named complete-cost unknowns.",
+  "authority": "public repository engineering only; no private input, purchase, outreach, deployment, invitation, merge, or outside publication"
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "frontier/contingent-connection-passport-registration/v1",
+  "registered_at_utc": "2026-12-09T16:00:00Z",
+  "construction_commit": "0d078a6cf1f77f267efffcbb446ee72d09ba410d",
+  "source": {
+    "publisher": "Microsoft",
+    "dataset": "GridSFM_US_power_grid",
+    "revision": "2d770f48cb79cd8e5eae662a780edcb3ecec6c14",
+    "snapshots": {
+      "04h/maryland_model.json": "378bb05267d9b8e9bdd5bda4e8f4e96c5ae8ce60033b83fc4e2e0d6c26b6d7ed",
+      "04h/maryland_ac_results.json": "d3b5d822520dfde8b1b36adcfa28acacabdc9a04cf2201327218ccd4ecda4632",
+      "16h/maryland_model.json": "d39ff477630a7c6376adf68be4e63d0664add2093796567e1c3e33f73b4a5410",
+      "16h/maryland_ac_results.json": "6f5788e11f85cce4523ab031a0a21bed1a5ce4c9403bc0580deb33ca1363ba06"
+    }
+  },
+  "source_hours": [
+    "04h",
+    "16h"
+  ],
+  "target_bus": 82,
+  "helper_bus": 80,
+  "fixed_open_branch": 63,
+  "fixed_branch_endpoints": [
+    80,
+    82
+  ],
+  "request_mw": 900,
+  "contingency_set": "every originally active source AC branch other than branch 63, removed one at a time",
+  "primary_checks_each_contingency": [
+    "fixed branch-63-open plus the contingency DC solve succeeds",
+    "fixed construction supports at least 900 MW",
+    "fixed construction improves direct original-topology contingency capacity by at least 10 percent; a solved primary also wins when the direct solve is infeasible"
+  ],
+  "comparators_each_contingency": [
+    "direct original topology under the same contingency",
+    "original topology plus unconstrained companion injection at bus 80 under the same contingency"
+  ],
+  "worst_case_comparators": [
+    "exhaustive additional single-branch corrective opening from the fixed construction after its worst contingency",
+    "free relocation to every bus in the original topology under that same worst contingency"
+  ],
+  "aggregate_acceptance": "every primary check passes for every registered contingency in both snapshots",
+  "worst_case_selection": "first failed primary contingency by ascending source branch number; otherwise minimum primary target capacity",
+  "stopping_rule": "Run the full finite source contingency sets once. Do not alter action, site, request, source hashes, comparators, thresholds, worst-case selection, or aggregation after execution begins.",
+  "prior_knowledge": "normal-state 04h and 16h capacities were qualified earlier; exhaustive contingency consequences for this successor were not inspected before registration",
+  "flagship_rule": "PASS is necessary but insufficient; strict flagship admission still requires operator-grade model, full steady-state and dynamic reliability, actual fixed-site demand, implementability, beneficiary acceptance, and complete costs",
+  "authority": "public repository engineering only; no private input, purchase, outreach, deployment, invitation, merge, or outside publication"
+}
