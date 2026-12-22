@@ -549,10 +549,11 @@ def comparison(output,control=None,candidate=None):
     control=control or f['protocol']['control_arm'];candidate=candidate or f['protocol']['candidate_arm']
     if control==candidate or control not in f['protocol']['arms'] or candidate not in f['protocol']['arms']:
         raise ValueError('DISTINCT_REGISTERED_COMPARISON_ARMS_REQUIRED')
-    checked=audit_output(output)
+    audited_f, audited_results, _, checked = _audited_snapshot(output)
+    if audited_f != f:raise ValueError('FROZEN_COMPARISON_CHANGED_DURING_AUDIT')
     if not checked['accepted']:raise ValueError('ACCEPTED_NATIVE_AND_OPERATING_AUDIT_REQUIRED')
     from .scale import compare
-    results=[json.loads((output/'worlds'/task['id']/'RESULT.json').read_text()) for task in tasks(f['protocol']) if task['arm'] in {control,candidate}]
+    results=[result for result in audited_results if result['arm'] in {control,candidate}]
     result=compare(results,baseline=control,candidate=candidate)
     result.update(source_sha256=f['source']['sha256'],frozen_sha256=f['sha256'],audit=checked,
                   evidence_role=f['protocol'].get('evidence_role','reproduction'),funding_authority=False)
@@ -566,7 +567,8 @@ def _service_manifest(manifest,configs):
     return selected
 
 
-def audit_output(output):
+def _audited_snapshot(output):
+    # The verified objects, not subsequently reread mutable files, are the evidence.
     output=Path(output).resolve();f=read_freeze(output);manifest=json.loads((output/'SERVICES.json').read_text());receipts=[];items=[];results=[]
     from .verify import audit
     from .scale import analyze
@@ -589,19 +591,70 @@ def audit_output(output):
     if stored!=expected_report:raise ValueError('TOP_LEVEL_COMMERCIAL_REPORT_CHANGED')
     complete={'source_sha256':f['source']['sha256'],'report_sha256':digest(expected_report),'worlds':len(items)}
     if json.loads((output/'COMPLETE.json').read_text())!=complete:raise ValueError('COMPLETION_RECEIPT_CHANGED')
-    receipt={'schema':'agi-alpha/connected014-package-audit/v1','source_sha256':f['source']['sha256'],'worlds':len(receipts),'accepted':all(r['accepted'] for r in receipts),'scope':'NATIVE_FINANCE_AND_OPERATING_SEMANTICS_WITH_ARTIFACT_REEXECUTION_AND_REPORT_REDERIVATION','service_cohort':cohort,'simulation_keys_required':False,'resource_cpu_metadata':'Command resource observations retained, not independently reproduced timing measurements'};write(output/'PACKAGE_AUDIT.json',receipt);return receipt
+    receipt={'schema':'agi-alpha/connected014-package-audit/v1','source_sha256':f['source']['sha256'],'worlds':len(receipts),'accepted':all(r['accepted'] for r in receipts),'scope':'NATIVE_FINANCE_AND_OPERATING_SEMANTICS_WITH_ARTIFACT_REEXECUTION_AND_REPORT_REDERIVATION','service_cohort':cohort,'simulation_keys_required':False,'resource_cpu_metadata':'Command resource observations retained, not independently reproduced timing measurements'};write(output/'PACKAGE_AUDIT.json',receipt);return f,results,expected_report,receipt
+
+
+def audit_output(output):
+    return _audited_snapshot(output)[3]
+
 
 def package(output,archive):
-    output=Path(output).resolve();archive=Path(archive).resolve();read_freeze(output)
-    checked=audit_output(output)
-    if not checked['accepted']:raise ValueError('ACCEPTED_COMPLETE_PACKAGE_AUDIT_REQUIRED')
+    import tempfile
+    raw_archive=Path(archive).absolute()
+    if any(q.is_symlink() for q in [raw_archive,*raw_archive.parents]):raise ValueError('PUBLIC_ARCHIVE_SYMLINK_REFUSED')
+    output=Path(output).resolve();archive=Path(archive).resolve()
     if archive.exists() or output in archive.parents:raise ValueError('NEW_ARCHIVE_OUTSIDE_OUTPUT_REQUIRED')
-    with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-        for p in sorted(output.rglob('*')):
-            if not p.is_file() or p.is_symlink() or p.name.endswith('.adaptive-simulation-key') or p.suffix in {'.sqlite','-wal','-shm'} or '__pycache__' in p.parts or p.name in {'WORKER.lock','RUN.lock'}:continue
-            if '.sqlite' in p.name:continue
-            z.write(p,p.relative_to(output).as_posix())
-    return {'bytes':archive.stat().st_size,'sha256':hashlib.sha256(archive.read_bytes()).hexdigest(),'scope':'KEY_FREE_AUDIT_AND_FRESH_REPRODUCTION_NOT_ACCOUNT_TAKEOVER'}
+    f,_,report,checked=_audited_snapshot(output)
+    if not checked['accepted']:raise ValueError('ACCEPTED_COMPLETE_PACKAGE_AUDIT_REQUIRED')
+    # Keep staging private and on the destination filesystem. No publication
+    # until the exact extracted archive has passed its own frozen-source audit.
+    with tempfile.TemporaryDirectory(prefix='.connected-package-',dir=archive.parent,
+                                     ignore_cleanup_errors=True) as tmp:
+        tmp=Path(tmp);candidate=tmp/'candidate.zip';extracted=tmp/'extracted'
+        with zipfile.ZipFile(candidate,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+            for p in sorted(output.rglob('*')):
+                if not p.is_file() or p.is_symlink() or p.name.endswith('.adaptive-simulation-key') or p.suffix in {'.sqlite','-wal','-shm'} or '__pycache__' in p.parts or p.name in {'WORKER.lock','RUN.lock'}:continue
+                if '.sqlite' in p.name:continue
+                # Acquire the exact checked object, not a second pathname open.
+                import stat
+                before=p.lstat()
+                if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1:
+                    raise ValueError('PUBLIC_PACKAGE_LINKED_FILE_REFUSED')
+                fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+                with os.fdopen(fd,'rb') as stream:
+                    acquired=os.fstat(stream.fileno())
+                    fingerprint=lambda s:(s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+                    if fingerprint(acquired)!=fingerprint(before):
+                        raise ValueError('PUBLIC_PACKAGE_INPUT_CHANGED')
+                    info=zipfile.ZipInfo(p.relative_to(output).as_posix())
+                    info.compress_type=zipfile.ZIP_DEFLATED
+                    info.external_attr=0o100600<<16
+                    with z.open(info,'w',force_zip64=True) as member:
+                        shutil.copyfileobj(stream,member,1024*1024)
+                    if fingerprint(os.fstat(stream.fileno()))!=fingerprint(acquired):
+                        raise ValueError('PUBLIC_PACKAGE_INPUT_CHANGED')
+        with zipfile.ZipFile(candidate) as z:
+            if z.testzip() is not None:raise ValueError('STAGED_ARCHIVE_CRC_FAILED')
+            z.extractall(extracted)
+        if read_freeze(extracted)!=f or digest(strict_json((extracted/'REPORT.json').read_bytes()))!=digest(report):
+            raise ValueError('STAGED_PACKAGE_AUDITED_IDENTITY_CHANGED')
+        code=("import sys,json; sys.path.insert(0,sys.argv[1]); "
+              "from connected_enterprise.runner import audit_output; "
+              "print(json.dumps(audit_output(sys.argv[2]),sort_keys=True))")
+        run=subprocess.run([sys.executable,'-I','-B','-c',code,str(extracted/'source'),str(extracted)],
+                           cwd=extracted/'source',capture_output=True)
+        if run.returncode!=0:raise ValueError('STAGED_PACKAGE_INDEPENDENT_AUDIT_FAILED')
+        if strict_json(run.stdout)!=checked:
+            raise ValueError('STAGED_PACKAGE_AUDIT_RECEIPT_CHANGED')
+        h=hashlib.sha256()
+        with candidate.open('rb') as stream:
+            for chunk in iter(lambda:stream.read(1024*1024),b''):h.update(chunk)
+            os.fsync(stream.fileno())
+        result={'bytes':candidate.stat().st_size,'sha256':h.hexdigest(),'scope':'KEY_FREE_AUDIT_AND_FRESH_REPRODUCTION_NOT_ACCOUNT_TAKEOVER'}
+        # Link is atomic and create-only: a racing existing destination is not
+        # overwritten. No rejected or partly written archive is published.
+        os.link(candidate,archive)
+    return result
 
 def main():
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest='command',required=True)
