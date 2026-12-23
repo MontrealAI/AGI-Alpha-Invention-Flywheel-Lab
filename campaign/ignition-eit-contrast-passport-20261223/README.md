@@ -1,6 +1,6 @@
 # EIT CONTRAST PASSPORT Ω
 
-Status: **construction source only — no held-out verdict inspected**
+Status: **registered consequence PASS (12/12); strict flagship WITHHOLD**
 
 This public-engineering successor pivots from the refused grid passport in PR #657 to the remaining executable Blue Sky interior-observatory question. It asks for a decision that is narrower than image reconstruction but directly useful: from partial physical EIT boundary measurements, determine whether a tank contains resistive contrast, conductive contrast, both, or evidence too weak to issue a result.
 
@@ -16,3 +16,6 @@ Strong alternatives are preserved:
 The original KTC measurements are physical and licensed CC BY 4.0. Retrieval uses exact public GitHub mirrors pinned by commit and SHA-256. The mirror predates the 2024 geometric correction to the ground-truth images; this experiment uses only class presence, not geometry or reconstruction scores.
 
 No clinical claim is made. The phantoms are not patients, contrast presence is not diagnosis, and no new observation channel is physically installed. Acquisition, apparatus, calibration, specialist review, integration, false-action consequence, regulatory, maintenance and complete lifecycle costs remain unknown.
+
+The inspected result, comparator tie, preserved retrieval failure, reproduction commands and exact next decision are in [`FLAGSHIP-SHOWCASE.md`](./FLAGSHIP-SHOWCASE.md). The complete machine record is [`RESULT.json`](./RESULT.json).
+
