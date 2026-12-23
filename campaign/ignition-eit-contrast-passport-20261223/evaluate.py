@@ -166,7 +166,7 @@ def main():
         for name in ("nearest_neighbour", "ridge", "released_specialist", "always_both")
     }
     strongest = max(comparator.items(), key=lambda item: (item[1], item[0]))
-    strict_flagship = primary_pass and strongest[1] < len(outcomes)
+    strict_flagship = (primary_pass and strongest[1] < len(outcomes)\n                       and registration["allow_flagship_admission"])
 
     result = {
         "schema": "frontier/eit-contrast-passport-result/v1",
@@ -183,7 +183,7 @@ def main():
         "comparators": {**comparator, "denominator": len(outcomes), "strongest": strongest[0]},
         "flagship": {"verdict": "ADMIT" if strict_flagship else "WITHHOLD",
                      "reason": ("newly attainable registered consequence" if strict_flagship else
-                                "a strong released or conventional route already attains the same registered consequence, or the primary failed")},
+                                "the registered tank replay cannot establish a new information channel or unseen-beneficiary result; strong alternatives and any primary failure remain controlling")},
         "costs": {"input_bytes": sum(row["bytes"] for row in source_rows),
                   "wall_seconds": time.perf_counter() - begun,
                   "included_compute_billing": "not separately billed in this execution",
