@@ -1,0 +1,77 @@
+{
+  "schema": "frontier/eit-contrast-passport-registration/v1",
+  "registered_at_utc": "2026-12-23T15:20:00Z",
+  "construction_commit": "82b0dec28de908fdfa7fee2f18c9d9444620e814",
+  "continuation": [
+    "PR #441",
+    "PR #598",
+    "PR #657"
+  ],
+  "mission": "From partial physical EIT boundary measurements, issue resistive_only, conductive_only, both, or refuse.",
+  "beneficiary_consequence": "A tank-test operator receives the correct contrast-presence action without requiring a complete image reconstruction.",
+  "sources": {
+    "dataset_doi": "10.5281/zenodo.10986692",
+    "dataset_license": "CC BY 4.0",
+    "measurement_mirror": {
+      "repository": "alexdenker/ktc2023_conditional_diffusion",
+      "commit": "e08c24c286dfc2dd7773f746e97f3ddb59353c2b"
+    },
+    "specialist_mirror": {
+      "repository": "CUQI-DTU/KTC2023-CUQI8",
+      "commit": "a975dff689e35db0a72c1f82a5f9b954eb8c92f2",
+      "license": "Apache-2.0"
+    },
+    "source_manifest_sha256": "66d19c5c368e5e9a81b0ce7c3e1e79cea49d82e0263f8a2e1dd5ffda2146b9b0",
+    "scope_note": "Historical mirror predates v3 geometry correction; only class presence, not geometry or reconstruction score, is tested."
+  },
+  "calibration_levels": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "holdout_levels": [
+    5,
+    6,
+    7
+  ],
+  "phantoms": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "actions": [
+    "resistive_only",
+    "conductive_only",
+    "both"
+  ],
+  "denominator": 12,
+  "construction": {
+    "method": "common-coordinate normalized voltage differences; mean pure-conductive and pure-resistive fingerprints; two-column non-negative least squares; calibrated presence threshold; calibrated residual refusal",
+    "minimum_common_measurements": 500,
+    "residual_multiplier": 1.1
+  },
+  "minimum_common_measurements": 500,
+  "residual_multiplier": 1.1,
+  "ridge_lambda": 0.001,
+  "minimum_primary_coverage": 10,
+  "acceptance": [
+    "all 45 source bytes match the frozen SHA-256 manifest",
+    "at least 500 measurement coordinates are finite in every registered case",
+    "primary issues at least 10 of 12 holdout actions",
+    "primary issues zero incorrect actions",
+    "refusals remain refusals rather than errors or retroactive threshold changes"
+  ],
+  "comparators": [
+    "direct overlap-normalized nearest neighbour using all calibration cases",
+    "conventional kernel ridge classifier on the exact common coordinates",
+    "released CUQI-DTU level-set reconstruction outputs reduced only to class presence",
+    "no-information always-both action"
+  ],
+  "flagship_rule": "The public showcase reports the exact result, but this registered same-phantom mask-degradation replay cannot by itself establish a new information channel, an unseen beneficiary, clinical validity, economic advantage or a strict Blue Sky flagship.",
+  "allow_flagship_admission": false,
+  "stopping_rule": "Fetch and verify exactly 45 registered files; calibrate on levels 1-4; execute all 12 level 5-7 cases once; do not change labels, thresholds, refusal rule, comparators or acceptance after outcome inspection.",
+  "costs": "Record input bytes and wall time. Apparatus, calibration, specialist review, integration, false-action consequence, regulatory, maintenance and lifecycle costs remain unknown.",
+  "authority": "public repository engineering only; no private input, paid API, purchase, participant contact, deployment, merge, outside publication or announcement"
+}
