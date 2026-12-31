@@ -205,6 +205,12 @@ EXTERNAL_RESEARCH_REFERENCES = frozenset({
 })
 
 
+# The game is a standalone application with its own offline checks. Subject it
+# to the same source, staged link and verbatim-copy checks as the research pages.
+GAME_PAGE = 'infinite-evolution/index.html'
+GAME_POSTER = 'infinite-evolution/poster.webp'
+FILES += (GAME_PAGE, GAME_POSTER)
+
 POSSIBILITY_INPUT = 'frontier-omega-alpha/possibility-shifts.json'
 POSSIBILITY_PAGES = frozenset({'frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html'})
 POSSIBILITY_MARKER = '<!-- FRONTIER_POSSIBILITY_RECORDS -->'
@@ -469,7 +475,7 @@ def validate(source, *, staged=False):
             raise ValueError(f'PDF integrity mismatch: {item["file"]}')
     records = None if staged else read_possibilities(source)
     parsed = {}
-    for name in PAGES:
+    for name in PAGES + (GAME_PAGE,):
         parser = Links()
         page = (source / name).read_text()
         if name == CONCLAVE_PAGE:
