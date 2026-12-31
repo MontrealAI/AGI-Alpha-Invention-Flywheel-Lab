@@ -956,6 +956,41 @@ console.log('11 wallet qualification checks and both workspace open/lock fixture
 
 
 
+class InfiniteEvolutionTests(unittest.TestCase):
+    def test_standalone_game_and_share_card(self):
+        published = {name for name in site.FILES if name.startswith('infinite-evolution/')}
+        self.assertEqual(published, {'infinite-evolution/index.html', 'infinite-evolution/poster.webp'})
+        source = ROOT / 'docs/research'
+        html = (source / site.GAME_PAGE).read_text(encoding='utf-8')
+        poster = (source / site.GAME_POSTER).read_bytes()
+        self.assertEqual(poster[:4], b'RIFF')
+        self.assertEqual(poster[8:12], b'WEBP')
+        self.assertEqual(int.from_bytes(poster[4:8], 'little') + 8, len(poster))
+
+        class GameMarkup(site.Links):
+            def handle_starttag(self, tag, attrs):
+                super().handle_starttag(tag, attrs)
+                tags.append((tag, dict(attrs)))
+
+        tags = []
+        markup = GameMarkup()
+        markup.feed(html)
+        markup.close()
+        self.assertTrue(any(tag == 'canvas' for tag, attrs in tags))
+        self.assertTrue(any(attrs.get('name') == 'viewport' for tag, attrs in tags if tag == 'meta'))
+        self.assertIn('prefers-reduced-motion', html)
+        self.assertIn('https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab', html)
+        self.assertIn('https://github.com/MontrealAI/CRYPTOGENESIS', html)
+        self.assertIn(site.PUBLIC_SITE + site.GAME_POSTER,
+                      [attrs.get('content') for tag, attrs in tags
+                       if tag == 'meta' and attrs.get('property') == 'og:image'])
+        for tag, attrs in tags:
+            if tag in ('script', 'img', 'iframe', 'source', 'video', 'audio'):
+                self.assertNotIn('src', attrs, tag)
+            if tag == 'link':
+                self.assertNotIn('stylesheet', attrs.get('rel', '').split())
+
+
 if __name__ == '__main__':
     unittest.main()
 

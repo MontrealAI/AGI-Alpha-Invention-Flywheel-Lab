@@ -1,0 +1,1308 @@
+{
+  "sourceSha256": "1546d0fe7f2300ef147a9207ed0ab4dac0aff9bf66af94a405cbb619b8cb9b63",
+  "scope": "Flight controller and field simulation with stub DOM and storage. No rendering, human participants or network.",
+  "protocol": "Seeds 1–12 at each layout. All routes request the signaled crystal after harvest and buy the forecast upgrade. No dash or helper. Time covers flight, including archive recovery, and excludes menus. Hits are recorded storm impacts. Sanctuary time is actual simulated time inside the completed triangle.",
+  "policies": {
+    "nearest": "Enter chooses the nearest unfinished seed.",
+    "starred": "Visit the nearest signaled seed first, then the nearest remaining seed.",
+    "wide": "Choose the widest attainable triangle, then its nearest unfinished vertex. Recompute after incidental blooms.",
+    "parallel": "Dispatch a field to the farthest available seed while flying to the nearest unassigned seed."
+  },
+  "seeds": 12,
+  "rounds": 8,
+  "ticksPerSecond": 90,
+  "layouts": [
+    [
+      1366,
+      768
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "summary": {
+    "nearest": {
+      "deliveries": 192,
+      "meanRunSeconds": 32.048,
+      "meanNetUSD": 10287623526.833,
+      "exactNetSum": "246902964644",
+      "totalHits": 64,
+      "meanShelteredSeconds": 3.503,
+      "meanTriangleAreaPercent": 3.748,
+      "signaledBlooms": 168,
+      "signaledCrystals": 168,
+      "dispatches": 0,
+      "strictFastest": 0,
+      "strictRichest": 4
+    },
+    "starred": {
+      "deliveries": 192,
+      "meanRunSeconds": 33.383,
+      "meanNetUSD": 10472399225.583,
+      "exactNetSum": "251337581414",
+      "totalHits": 74,
+      "meanShelteredSeconds": 2.381,
+      "meanTriangleAreaPercent": 3.306,
+      "signaledBlooms": 276,
+      "signaledCrystals": 160,
+      "dispatches": 0,
+      "strictFastest": 0,
+      "strictRichest": 13
+    },
+    "wide": {
+      "deliveries": 192,
+      "meanRunSeconds": 34.966,
+      "meanNetUSD": 9735227828,
+      "exactNetSum": "233645467872",
+      "totalHits": 114,
+      "meanShelteredSeconds": 4.697,
+      "meanTriangleAreaPercent": 5.933,
+      "signaledBlooms": 173,
+      "signaledCrystals": 130,
+      "dispatches": 0,
+      "strictFastest": 0,
+      "strictRichest": 4
+    },
+    "parallel": {
+      "deliveries": 192,
+      "meanRunSeconds": 29.579,
+      "meanNetUSD": 9899384344.167,
+      "exactNetSum": "237585224260",
+      "totalHits": 49,
+      "meanShelteredSeconds": 5.87,
+      "meanTriangleAreaPercent": 5.788,
+      "signaledBlooms": 167,
+      "signaledCrystals": 150,
+      "dispatches": 156,
+      "strictFastest": 24,
+      "strictRichest": 3
+    }
+  },
+  "matched": [
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 1,
+      "data": {
+        "nearest": {
+          "time": 35.722,
+          "shelter": 2.167,
+          "hits": 4,
+          "net": "3939287285",
+          "dispatches": 0,
+          "matches": 6,
+          "cues": 7,
+          "ratio": 0.013,
+          "mixes": "111 111 111 201 111 210 120"
+        },
+        "starred": {
+          "time": 41.278,
+          "shelter": 3.767,
+          "hits": 2,
+          "net": "4226156816",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 7,
+          "ratio": 0.04,
+          "mixes": "012 111 201 012 012 021 210"
+        },
+        "wide": {
+          "time": 42.378,
+          "shelter": 4.833,
+          "hits": 6,
+          "net": "4099286588",
+          "dispatches": 0,
+          "matches": 9,
+          "cues": 5,
+          "ratio": 0.053,
+          "mixes": "102 012 102 102 102 111 111"
+        },
+        "parallel": {
+          "time": 32.489,
+          "shelter": 4.989,
+          "hits": 2,
+          "net": "3189743789",
+          "dispatches": 7,
+          "matches": 7,
+          "cues": 5,
+          "ratio": 0.051,
+          "mixes": "111 012 102 102 102 111 021"
+        }
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 2,
+      "data": {
+        "nearest": {
+          "time": 31.756,
+          "shelter": 0.733,
+          "hits": 2,
+          "net": "9664406870",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.009,
+          "mixes": "111 111 111 111 111 012 012"
+        },
+        "starred": {
+          "time": 31.611,
+          "shelter": 0.711,
+          "hits": 1,
+          "net": "10542583324",
+          "dispatches": 0,
+          "matches": 9,
+          "cues": 7,
+          "ratio": 0.014,
+          "mixes": "111 111 111 210 111 012 111"
+        },
+        "wide": {
+          "time": 38.367,
+          "shelter": 4.744,
+          "hits": 5,
+          "net": "9316670528",
+          "dispatches": 0,
+          "matches": 4,
+          "cues": 7,
+          "ratio": 0.055,
+          "mixes": "111 012 120 021 120 021 021"
+        },
+        "parallel": {
+          "time": 29.533,
+          "shelter": 3.222,
+          "hits": 2,
+          "net": "9316670528",
+          "dispatches": 6,
+          "matches": 4,
+          "cues": 7,
+          "ratio": 0.047,
+          "mixes": "111 012 120 021 120 021 021"
+        }
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 3,
+      "data": {
+        "nearest": {
+          "time": 32.922,
+          "shelter": 1.589,
+          "hits": 4,
+          "net": "9947715228",
+          "dispatches": 0,
+          "matches": 6,
+          "cues": 7,
+          "ratio": 0.013,
+          "mixes": "210 111 111 111 012 111 111"
+        },
+        "starred": {
+          "time": 36.878,
+          "shelter": 3.956,
+          "hits": 2,
+          "net": "10087766499",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 6,
+          "ratio": 0.032,
+          "mixes": "111 210 111 120 021 201 201"
+        },
+        "wide": {
+          "time": 38.733,
+          "shelter": 4.711,
+          "hits": 8,
+          "net": "8847342314",
+          "dispatches": 0,
+          "matches": 8,
+          "cues": 4,
+          "ratio": 0.053,
+          "mixes": "120 111 120 111 111 201 210"
+        },
+        "parallel": {
+          "time": 31.278,
+          "shelter": 4.678,
+          "hits": 4,
+          "net": "9979603058",
+          "dispatches": 8,
+          "matches": 6,
+          "cues": 7,
+          "ratio": 0.051,
+          "mixes": "210 111 120 111 111 102 111"
+        }
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 4,
+      "data": {
+        "nearest": {
+          "time": 30,
+          "shelter": 0.178,
+          "hits": 2,
+          "net": "13641552760",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.011,
+          "mixes": "021 012 111 102 201 111 111"
+        },
+        "starred": {
+          "time": 33.211,
+          "shelter": 1.456,
+          "hits": 3,
+          "net": "13642607568",
+          "dispatches": 0,
+          "matches": 10,
+          "cues": 7,
+          "ratio": 0.023,
+          "mixes": "021 111 111 201 012 111 111"
+        },
+        "wide": {
+          "time": 36.711,
+          "shelter": 5.633,
+          "hits": 7,
+          "net": "13598605289",
+          "dispatches": 0,
+          "matches": 8,
+          "cues": 5,
+          "ratio": 0.055,
+          "mixes": "111 111 111 201 102 201 111"
+        },
+        "parallel": {
+          "time": 28.444,
+          "shelter": 3.811,
+          "hits": 0,
+          "net": "13612967923",
+          "dispatches": 6,
+          "matches": 9,
+          "cues": 7,
+          "ratio": 0.047,
+          "mixes": "021 111 111 201 102 201 111"
+        }
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 5,
+      "data": {
+        "nearest": {
+          "time": 30.856,
+          "shelter": 0.856,
+          "hits": 2,
+          "net": "5148822831",
+          "dispatches": 0,
+          "matches": 6,
+          "cues": 7,
+          "ratio": 0.013,
+          "mixes": "111 201 120 210 120 111 021"
+        },
+        "starred": {
+          "time": 34.7,
+          "shelter": 3.1,
+          "hits": 5,
+          "net": "5770625372",
+          "dispatches": 0,
+          "matches": 11,
+          "cues": 6,
+          "ratio": 0.034,
+          "mixes": "111 012 120 021 210 012 111"
+        },
+        "wide": {
+          "time": 36.389,
+          "shelter": 5.578,
+          "hits": 5,
+          "net": "5073731714",
+          "dispatches": 0,
+          "matches": 6,
+          "cues": 4,
+          "ratio": 0.053,
+          "mixes": "102 102 111 111 111 111 012"
+        },
+        "parallel": {
+          "time": 29.778,
+          "shelter": 4.789,
+          "hits": 2,
+          "net": "4542240528",
+          "dispatches": 6,
+          "matches": 7,
+          "cues": 6,
+          "ratio": 0.049,
+          "mixes": "111 102 111 111 111 111 012"
+        }
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 6,
+      "data": {
+        "nearest": {
+          "time": 32.456,
+          "shelter": 1.344,
+          "hits": 4,
+          "net": "21933581328",
+          "dispatches": 0,
+          "matches": 6,
+          "cues": 7,
+          "ratio": 0.011,
+          "mixes": "111 111 012 111 012 201 102"
+        },
+        "starred": {
+          "time": 33.722,
+          "shelter": 1.556,
+          "hits": 3,
+          "net": "22647024077",
+          "dispatches": 0,
+          "matches": 11,
+          "cues": 7,
+          "ratio": 0.023,
+          "mixes": "210 111 012 120 111 111 201"
+        },
+        "wide": {
+          "time": 39.778,
+          "shelter": 4.556,
+          "hits": 6,
+          "net": "21697843365",
+          "dispatches": 0,
+          "matches": 8,
+          "cues": 7,
+          "ratio": 0.055,
+          "mixes": "120 021 021 021 111 111 111"
+        },
+        "parallel": {
+          "time": 30.289,
+          "shelter": 3.667,
+          "hits": 3,
+          "net": "18936773532",
+          "dispatches": 6,
+          "matches": 8,
+          "cues": 6,
+          "ratio": 0.047,
+          "mixes": "111 021 021 021 111 111 111"
+        }
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 7,
+      "data": {
+        "nearest": {
+          "time": 31.767,
+          "shelter": 1.556,
+          "hits": 3,
+          "net": "6177523969",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.013,
+          "mixes": "111 111 111 111 111 120 111"
+        },
+        "starred": {
+          "time": 36.433,
+          "shelter": 1.678,
+          "hits": 2,
+          "net": "6314227288",
+          "dispatches": 0,
+          "matches": 11,
+          "cues": 7,
+          "ratio": 0.027,
+          "mixes": "102 102 111 201 111 201 111"
+        },
+        "wide": {
+          "time": 38.033,
+          "shelter": 5.4,
+          "hits": 7,
+          "net": "5789271796",
+          "dispatches": 0,
+          "matches": 6,
+          "cues": 4,
+          "ratio": 0.053,
+          "mixes": "120 111 210 201 210 210 210"
+        },
+        "parallel": {
+          "time": 29.956,
+          "shelter": 4.033,
+          "hits": 1,
+          "net": "5864411784",
+          "dispatches": 6,
+          "matches": 6,
+          "cues": 7,
+          "ratio": 0.041,
+          "mixes": "111 111 210 111 210 210 210"
+        }
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 8,
+      "data": {
+        "nearest": {
+          "time": 30.478,
+          "shelter": 0.344,
+          "hits": 1,
+          "net": "12564534656",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.011,
+          "mixes": "111 102 111 111 210 111 111"
+        },
+        "starred": {
+          "time": 36.056,
+          "shelter": 3.278,
+          "hits": 2,
+          "net": "12507918793",
+          "dispatches": 0,
+          "matches": 14,
+          "cues": 7,
+          "ratio": 0.035,
+          "mixes": "102 201 021 210 120 012 012"
+        },
+        "wide": {
+          "time": 37.244,
+          "shelter": 5.4,
+          "hits": 5,
+          "net": "10648212917",
+          "dispatches": 0,
+          "matches": 11,
+          "cues": 4,
+          "ratio": 0.055,
+          "mixes": "111 201 111 201 111 102 012"
+        },
+        "parallel": {
+          "time": 30.444,
+          "shelter": 4.867,
+          "hits": 1,
+          "net": "12283656990",
+          "dispatches": 6,
+          "matches": 11,
+          "cues": 4,
+          "ratio": 0.047,
+          "mixes": "111 201 111 201 111 102 012"
+        }
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 9,
+      "data": {
+        "nearest": {
+          "time": 36.2,
+          "shelter": 1.278,
+          "hits": 3,
+          "net": "20790574240",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.011,
+          "mixes": "120 210 021 111 012 111 111"
+        },
+        "starred": {
+          "time": 40.033,
+          "shelter": 2.811,
+          "hits": 5,
+          "net": "21375762858",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 7,
+          "ratio": 0.027,
+          "mixes": "120 120 111 111 120 012 102"
+        },
+        "wide": {
+          "time": 42.444,
+          "shelter": 6.733,
+          "hits": 8,
+          "net": "20660900455",
+          "dispatches": 0,
+          "matches": 8,
+          "cues": 5,
+          "ratio": 0.053,
+          "mixes": "111 111 012 111 021 111 012"
+        },
+        "parallel": {
+          "time": 33.389,
+          "shelter": 4.778,
+          "hits": 3,
+          "net": "20773901295",
+          "dispatches": 6,
+          "matches": 9,
+          "cues": 7,
+          "ratio": 0.049,
+          "mixes": "120 111 012 111 021 111 012"
+        }
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 10,
+      "data": {
+        "nearest": {
+          "time": 30.178,
+          "shelter": 0.167,
+          "hits": 1,
+          "net": "3468855955",
+          "dispatches": 0,
+          "matches": 10,
+          "cues": 7,
+          "ratio": 0.009,
+          "mixes": "012 111 102 201 102 111 111"
+        },
+        "starred": {
+          "time": 32.578,
+          "shelter": 0.622,
+          "hits": 2,
+          "net": "3438117201",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 7,
+          "ratio": 0.021,
+          "mixes": "120 111 102 201 102 111 210"
+        },
+        "wide": {
+          "time": 36.944,
+          "shelter": 6.033,
+          "hits": 5,
+          "net": "3386310842",
+          "dispatches": 0,
+          "matches": 6,
+          "cues": 5,
+          "ratio": 0.055,
+          "mixes": "021 021 111 111 111 120 111"
+        },
+        "parallel": {
+          "time": 29.111,
+          "shelter": 5.611,
+          "hits": 0,
+          "net": "2894453607",
+          "dispatches": 7,
+          "matches": 5,
+          "cues": 5,
+          "ratio": 0.054,
+          "mixes": "012 021 111 111 111 120 111"
+        }
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 11,
+      "data": {
+        "nearest": {
+          "time": 30.122,
+          "shelter": 0.578,
+          "hits": 1,
+          "net": "10025992669",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.013,
+          "mixes": "111 111 111 120 111 021 012"
+        },
+        "starred": {
+          "time": 34.7,
+          "shelter": 4.022,
+          "hits": 4,
+          "net": "9910624874",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 6,
+          "ratio": 0.037,
+          "mixes": "201 201 111 111 201 012 012"
+        },
+        "wide": {
+          "time": 36.344,
+          "shelter": 5.133,
+          "hits": 4,
+          "net": "9137317886",
+          "dispatches": 0,
+          "matches": 8,
+          "cues": 5,
+          "ratio": 0.053,
+          "mixes": "210 201 210 210 210 111 111"
+        },
+        "parallel": {
+          "time": 28.656,
+          "shelter": 4.078,
+          "hits": 2,
+          "net": "9960284406",
+          "dispatches": 6,
+          "matches": 7,
+          "cues": 6,
+          "ratio": 0.049,
+          "mixes": "111 201 210 210 210 111 111"
+        }
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "seed": 12,
+      "data": {
+        "nearest": {
+          "time": 29.833,
+          "shelter": 0.122,
+          "hits": 3,
+          "net": "7057114548",
+          "dispatches": 0,
+          "matches": 9,
+          "cues": 7,
+          "ratio": 0.009,
+          "mixes": "111 111 111 111 111 201 201"
+        },
+        "starred": {
+          "time": 30.589,
+          "shelter": 0.144,
+          "hits": 5,
+          "net": "7059429888",
+          "dispatches": 0,
+          "matches": 10,
+          "cues": 6,
+          "ratio": 0.011,
+          "mixes": "111 021 111 111 111 201 201"
+        },
+        "wide": {
+          "time": 36.022,
+          "shelter": 3.989,
+          "hits": 7,
+          "net": "5102858647",
+          "dispatches": 0,
+          "matches": 5,
+          "cues": 5,
+          "ratio": 0.055,
+          "mixes": "111 201 012 102 012 102 102"
+        },
+        "parallel": {
+          "time": 28.156,
+          "shelter": 3.4,
+          "hits": 2,
+          "net": "6350290935",
+          "dispatches": 8,
+          "matches": 5,
+          "cues": 6,
+          "ratio": 0.05,
+          "mixes": "111 201 012 102 012 111 111"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 1,
+      "data": {
+        "nearest": {
+          "time": 32.778,
+          "shelter": 5.144,
+          "hits": 3,
+          "net": "4189518455",
+          "dispatches": 0,
+          "matches": 5,
+          "cues": 7,
+          "ratio": 0.06,
+          "mixes": "021 021 111 111 111 210 111"
+        },
+        "starred": {
+          "time": 31.922,
+          "shelter": 2.433,
+          "hits": 3,
+          "net": "4229059827",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 7,
+          "ratio": 0.04,
+          "mixes": "102 111 201 102 102 111 210"
+        },
+        "wide": {
+          "time": 32.133,
+          "shelter": 4.067,
+          "hits": 2,
+          "net": "3678587188",
+          "dispatches": 0,
+          "matches": 8,
+          "cues": 6,
+          "ratio": 0.065,
+          "mixes": "012 102 012 102 012 111 021"
+        },
+        "parallel": {
+          "time": 29.311,
+          "shelter": 6.6,
+          "hits": 2,
+          "net": "4161363283",
+          "dispatches": 7,
+          "matches": 6,
+          "cues": 7,
+          "ratio": 0.065,
+          "mixes": "021 021 111 111 111 120 210"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 2,
+      "data": {
+        "nearest": {
+          "time": 34.222,
+          "shelter": 6.456,
+          "hits": 2,
+          "net": "10469897773",
+          "dispatches": 0,
+          "matches": 6,
+          "cues": 7,
+          "ratio": 0.068,
+          "mixes": "201 201 210 210 210 111 111"
+        },
+        "starred": {
+          "time": 32.556,
+          "shelter": 1.411,
+          "hits": 3,
+          "net": "10538605498",
+          "dispatches": 0,
+          "matches": 10,
+          "cues": 7,
+          "ratio": 0.031,
+          "mixes": "111 111 111 201 201 012 111"
+        },
+        "wide": {
+          "time": 33.122,
+          "shelter": 5.167,
+          "hits": 5,
+          "net": "7642107465",
+          "dispatches": 0,
+          "matches": 2,
+          "cues": 5,
+          "ratio": 0.061,
+          "mixes": "111 102 120 111 021 120 021"
+        },
+        "parallel": {
+          "time": 31.4,
+          "shelter": 8.633,
+          "hits": 1,
+          "net": "10475409999",
+          "dispatches": 6,
+          "matches": 6,
+          "cues": 6,
+          "ratio": 0.068,
+          "mixes": "201 201 210 210 210 111 111"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 3,
+      "data": {
+        "nearest": {
+          "time": 32.344,
+          "shelter": 7.478,
+          "hits": 4,
+          "net": "9242001819",
+          "dispatches": 0,
+          "matches": 6,
+          "cues": 7,
+          "ratio": 0.068,
+          "mixes": "111 111 012 012 111 102 102"
+        },
+        "starred": {
+          "time": 30.6,
+          "shelter": 2.256,
+          "hits": 5,
+          "net": "9193675885",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 7,
+          "ratio": 0.041,
+          "mixes": "111 210 111 120 021 201 210"
+        },
+        "wide": {
+          "time": 30.978,
+          "shelter": 3.511,
+          "hits": 3,
+          "net": "10032834815",
+          "dispatches": 0,
+          "matches": 8,
+          "cues": 7,
+          "ratio": 0.065,
+          "mixes": "210 120 111 120 102 210 201"
+        },
+        "parallel": {
+          "time": 28.389,
+          "shelter": 6.167,
+          "hits": 4,
+          "net": "8927726507",
+          "dispatches": 8,
+          "matches": 5,
+          "cues": 7,
+          "ratio": 0.066,
+          "mixes": "111 111 012 012 111 102 012"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 4,
+      "data": {
+        "nearest": {
+          "time": 30.189,
+          "shelter": 6.511,
+          "hits": 3,
+          "net": "12307206513",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.068,
+          "mixes": "111 111 111 111 111 120 120"
+        },
+        "starred": {
+          "time": 29.644,
+          "shelter": 3.222,
+          "hits": 2,
+          "net": "13432129053",
+          "dispatches": 0,
+          "matches": 11,
+          "cues": 7,
+          "ratio": 0.047,
+          "mixes": "021 111 111 201 102 120 111"
+        },
+        "wide": {
+          "time": 30.022,
+          "shelter": 3.811,
+          "hits": 4,
+          "net": "13519187379",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.065,
+          "mixes": "102 111 102 201 012 210 111"
+        },
+        "parallel": {
+          "time": 26.644,
+          "shelter": 7.889,
+          "hits": 2,
+          "net": "12310591401",
+          "dispatches": 6,
+          "matches": 7,
+          "cues": 6,
+          "ratio": 0.068,
+          "mixes": "111 111 111 111 111 120 120"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 5,
+      "data": {
+        "nearest": {
+          "time": 29.967,
+          "shelter": 6.311,
+          "hits": 2,
+          "net": "5744473288",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.06,
+          "mixes": "111 111 111 111 111 111 111"
+        },
+        "starred": {
+          "time": 30.111,
+          "shelter": 3.7,
+          "hits": 4,
+          "net": "5757808059",
+          "dispatches": 0,
+          "matches": 11,
+          "cues": 7,
+          "ratio": 0.042,
+          "mixes": "111 102 120 111 210 012 111"
+        },
+        "wide": {
+          "time": 30.267,
+          "shelter": 3.244,
+          "hits": 3,
+          "net": "5189485093",
+          "dispatches": 0,
+          "matches": 8,
+          "cues": 7,
+          "ratio": 0.065,
+          "mixes": "012 102 021 111 021 012 021"
+        },
+        "parallel": {
+          "time": 27.367,
+          "shelter": 6.511,
+          "hits": 2,
+          "net": "5758052410",
+          "dispatches": 6,
+          "matches": 6,
+          "cues": 7,
+          "ratio": 0.067,
+          "mixes": "111 111 111 111 111 120 111"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 6,
+      "data": {
+        "nearest": {
+          "time": 32.756,
+          "shelter": 5.133,
+          "hits": 2,
+          "net": "21816842446",
+          "dispatches": 0,
+          "matches": 8,
+          "cues": 7,
+          "ratio": 0.062,
+          "mixes": "210 210 012 111 111 111 111"
+        },
+        "starred": {
+          "time": 32.578,
+          "shelter": 1.811,
+          "hits": 3,
+          "net": "22641267464",
+          "dispatches": 0,
+          "matches": 11,
+          "cues": 7,
+          "ratio": 0.035,
+          "mixes": "201 111 012 021 111 111 201"
+        },
+        "wide": {
+          "time": 32.533,
+          "shelter": 4.9,
+          "hits": 5,
+          "net": "18940653347",
+          "dispatches": 0,
+          "matches": 6,
+          "cues": 4,
+          "ratio": 0.065,
+          "mixes": "120 111 120 111 120 210 111"
+        },
+        "parallel": {
+          "time": 29.756,
+          "shelter": 7.089,
+          "hits": 2,
+          "net": "18936216158",
+          "dispatches": 6,
+          "matches": 7,
+          "cues": 6,
+          "ratio": 0.067,
+          "mixes": "210 210 111 111 111 111 111"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 7,
+      "data": {
+        "nearest": {
+          "time": 31.133,
+          "shelter": 5.044,
+          "hits": 3,
+          "net": "6337973147",
+          "dispatches": 0,
+          "matches": 9,
+          "cues": 7,
+          "ratio": 0.062,
+          "mixes": "012 012 102 102 102 120 111"
+        },
+        "starred": {
+          "time": 31.889,
+          "shelter": 2.478,
+          "hits": 3,
+          "net": "6277044027",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 7,
+          "ratio": 0.046,
+          "mixes": "012 012 111 201 012 210 111"
+        },
+        "wide": {
+          "time": 30.211,
+          "shelter": 3.6,
+          "hits": 2,
+          "net": "6343374343",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 6,
+          "ratio": 0.065,
+          "mixes": "111 120 201 210 201 210 201"
+        },
+        "parallel": {
+          "time": 28.211,
+          "shelter": 6.067,
+          "hits": 2,
+          "net": "6359095555",
+          "dispatches": 6,
+          "matches": 9,
+          "cues": 7,
+          "ratio": 0.067,
+          "mixes": "012 012 102 102 102 111 111"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 8,
+      "data": {
+        "nearest": {
+          "time": 32.011,
+          "shelter": 5.156,
+          "hits": 3,
+          "net": "12092190571",
+          "dispatches": 0,
+          "matches": 8,
+          "cues": 7,
+          "ratio": 0.055,
+          "mixes": "111 111 111 120 210 012 021"
+        },
+        "starred": {
+          "time": 32,
+          "shelter": 2.578,
+          "hits": 4,
+          "net": "10725813175",
+          "dispatches": 0,
+          "matches": 14,
+          "cues": 5,
+          "ratio": 0.042,
+          "mixes": "102 201 120 201 120 102 012"
+        },
+        "wide": {
+          "time": 32.689,
+          "shelter": 3.767,
+          "hits": 5,
+          "net": "12831031603",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 6,
+          "ratio": 0.061,
+          "mixes": "102 201 111 210 111 012 102"
+        },
+        "parallel": {
+          "time": 30.411,
+          "shelter": 7.633,
+          "hits": 2,
+          "net": "11992172079",
+          "dispatches": 6,
+          "matches": 9,
+          "cues": 7,
+          "ratio": 0.067,
+          "mixes": "111 111 021 120 120 021 021"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 9,
+      "data": {
+        "nearest": {
+          "time": 34.367,
+          "shelter": 6.689,
+          "hits": 5,
+          "net": "19851763592",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.068,
+          "mixes": "111 111 111 111 111 201 201"
+        },
+        "starred": {
+          "time": 33.4,
+          "shelter": 3.767,
+          "hits": 3,
+          "net": "20099014443",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 5,
+          "ratio": 0.046,
+          "mixes": "120 120 111 111 021 012 012"
+        },
+        "wide": {
+          "time": 32.689,
+          "shelter": 4.4,
+          "hits": 4,
+          "net": "20226824096",
+          "dispatches": 0,
+          "matches": 8,
+          "cues": 5,
+          "ratio": 0.065,
+          "mixes": "021 111 021 012 120 012 111"
+        },
+        "parallel": {
+          "time": 29.256,
+          "shelter": 8.622,
+          "hits": 3,
+          "net": "20273402278",
+          "dispatches": 6,
+          "matches": 7,
+          "cues": 5,
+          "ratio": 0.068,
+          "mixes": "111 111 111 111 111 201 201"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 10,
+      "data": {
+        "nearest": {
+          "time": 31.5,
+          "shelter": 6.744,
+          "hits": 2,
+          "net": "3485348419",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.068,
+          "mixes": "111 111 111 111 111 111 111"
+        },
+        "starred": {
+          "time": 30.467,
+          "shelter": 2.5,
+          "hits": 2,
+          "net": "3467682913",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 7,
+          "ratio": 0.034,
+          "mixes": "021 111 102 201 102 111 210"
+        },
+        "wide": {
+          "time": 30.8,
+          "shelter": 4.289,
+          "hits": 3,
+          "net": "2700971714",
+          "dispatches": 0,
+          "matches": 5,
+          "cues": 6,
+          "ratio": 0.065,
+          "mixes": "120 111 210 111 210 210 120"
+        },
+        "parallel": {
+          "time": 27.444,
+          "shelter": 7.844,
+          "hits": 2,
+          "net": "3485037985",
+          "dispatches": 7,
+          "matches": 7,
+          "cues": 6,
+          "ratio": 0.068,
+          "mixes": "111 111 111 111 111 111 111"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 11,
+      "data": {
+        "nearest": {
+          "time": 32.456,
+          "shelter": 5.411,
+          "hits": 2,
+          "net": "10055356402",
+          "dispatches": 0,
+          "matches": 7,
+          "cues": 7,
+          "ratio": 0.06,
+          "mixes": "102 102 111 111 111 021 111"
+        },
+        "starred": {
+          "time": 33.022,
+          "shelter": 2.911,
+          "hits": 4,
+          "net": "10058268140",
+          "dispatches": 0,
+          "matches": 12,
+          "cues": 7,
+          "ratio": 0.033,
+          "mixes": "210 201 111 111 210 012 012"
+        },
+        "wide": {
+          "time": 33.244,
+          "shelter": 4.911,
+          "hits": 2,
+          "net": "10089549899",
+          "dispatches": 0,
+          "matches": 10,
+          "cues": 6,
+          "ratio": 0.065,
+          "mixes": "201 210 201 210 201 111 102"
+        },
+        "parallel": {
+          "time": 30.467,
+          "shelter": 7.611,
+          "hits": 2,
+          "net": "10000244091",
+          "dispatches": 6,
+          "matches": 8,
+          "cues": 7,
+          "ratio": 0.067,
+          "mixes": "102 102 111 111 111 012 111"
+        }
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "seed": 12,
+      "data": {
+        "nearest": {
+          "time": 33.133,
+          "shelter": 7.078,
+          "hits": 3,
+          "net": "6950429880",
+          "dispatches": 0,
+          "matches": 6,
+          "cues": 7,
+          "ratio": 0.068,
+          "mixes": "120 120 021 021 021 111 111"
+        },
+        "starred": {
+          "time": 31.222,
+          "shelter": 0.978,
+          "hits": 2,
+          "net": "7394368372",
+          "dispatches": 0,
+          "matches": 11,
+          "cues": 7,
+          "ratio": 0.032,
+          "mixes": "111 120 120 111 111 201 201"
+        },
+        "wide": {
+          "time": 31.111,
+          "shelter": 4.311,
+          "hits": 3,
+          "net": "5092508589",
+          "dispatches": 0,
+          "matches": 5,
+          "cues": 5,
+          "ratio": 0.065,
+          "mixes": "111 210 012 111 012 012 102"
+        },
+        "parallel": {
+          "time": 29.722,
+          "shelter": 8.289,
+          "hits": 3,
+          "net": "7200914139",
+          "dispatches": 8,
+          "matches": 6,
+          "cues": 6,
+          "ratio": 0.068,
+          "mixes": "120 120 021 021 021 111 111"
+        }
+      }
+    }
+  ]
+}
