@@ -148,7 +148,7 @@ function ribbon(from,to,col,z){
 }
 function props(z){
   if(retro)pixelWorld(z);else{
-  const next=closest(goals());
+  const next=nextTarget();
   if(next&&phase<5){
     ribbon({x:px,y:py},next,next.col,z);
     if(!phase&&model.round===1) {

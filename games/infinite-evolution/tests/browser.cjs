@@ -223,6 +223,12 @@ async function run(name,opts,out){
       out.steps.push('single settlement after archive '+i);
     }
     const r=s.last;
+    if(i===8){
+      const text=(await read('#eight')).replace(/[^0-9]/g,'');
+      assert(text.includes(s.score),'Eight-flight mark does not match the ledger');
+      out.eight=s.score;
+      await shot('eight');
+    }
     if(i>1){assert.equal(r.field.reduce((v,b)=>v+b,0),3);assert.deepEqual(r.field,s.log.at(-1)[3])}
     assert.equal(BigInt(r.revenue)-BigInt(r.cost),BigInt(r.net));
     assert.equal(BigInt(s.capital)+BigInt(s.cash),BigInt(s.score));
@@ -367,6 +373,16 @@ async function run(name,opts,out){
       assert.equal((await save()).state.log.length,0);
       out.steps.push('corrupt save rejected');
     }
+    if(out.eight){
+      const {key,state}=await save();
+      await press('#pause');await press(open+' [data-act=restart]');await press(open+' [data-act=same]');
+      await closed();await p.reload();await ready();
+      const rec=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
+      assert.deepEqual(rec.e,E.newGame(state.seed));
+      assert.equal(rec.skyBest,out.eight);assert.equal(rec.eightBest,out.eight);assert.equal(rec.eight,'0');
+      await press('#pause');assert((await read('#eight')).replace(/[^0-9]/g,'').includes(out.eight));await resume();
+      out.steps.push('same sky · seed retained, zero capital, eight-flight record retained');
+    }
     await press('#pause');await press(open+' [data-act=restart]');await press(open+' [data-act=confirm]');
     await closed();
     assert.equal(await read('#score'),initial);
@@ -375,6 +391,12 @@ async function run(name,opts,out){
     assert.equal(await read('#score'),initial);
     assert.equal(await read('#gen'),gen);
     out.steps.push('restart and reload');
+    if(out.eight){
+      const {key}=await save();
+      const rec=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
+      assert.equal(rec.skyBest,'0');assert.equal(rec.eightBest,out.eight);
+      out.steps.push('new sky · overall record retained, local target cleared');
+    }
     assert.deepEqual(out.requests,[],'Unexpected subresource request');
     assert.deepEqual(out.errors,[],'Page or console error');
     out.pass=true;

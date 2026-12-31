@@ -19,7 +19,7 @@ function trailLight(from,to,col,z){
   }
 }
 function pixelWorld(z){
-  const next=closest(goals());
+  const next=nextTarget();
   if(next&&phase<5){
     trailLight({x:px,y:py},next,next.col,z);
     if(phase===0&&model.round===1){

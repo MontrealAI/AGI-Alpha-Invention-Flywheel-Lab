@@ -65,6 +65,16 @@ const act=(id,label,cl='')=>'<button data-act="'+id+'" class="'+cl+'">'+label+'<
 const closeBtn=()=>'<button class="close" data-act="close" aria-label="'+t('Close','Fermer')+'">'+icon('close')+'</button>';
 const recipeLine=mix=>mix.map((v,k)=>'<span style="color:'+fieldColors[k]+'">'+fieldName(k)+' × '+v+'</span>').join('   ');
 const label=(s)=>'<div class="eyebrow">'+s+'</div>';
+function challenge(){
+  const exact=n=>new Intl.NumberFormat(fr?'fr-CA':'en-US',{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(BigInt(n));
+  const finish=eight!=='0',record=finish&&eight===skyBest;
+  if(!finish&&e.log.length>=8)return '';
+  return '<div class="small" id="eight">'+label(t('Eight flights','Huit vols')+' · '+(finish?exact(eight):e.log.length+'/8'))+
+    (record?t('★ Best for this sky','★ Record pour ce ciel'):skyBest!=='0'?t('Beat ','À battre · ')+exact(skyBest):
+      t('How much net value can you earn in eight deliveries?','Quel bénéfice peux-tu réaliser en huit livraisons ?'))+
+    (eightBest!=='0'?' · '+t('All skies ','Tous les ciels · ')+exact(eightBest):'')+
+    (finish?'<br>'+t('Try a new route via Pause → Start over → Replay this sky.','Essaie un autre trajet dans Pause → Recommencer → Rejouer ce ciel.'):'')+'</div>'
+}
 function purchases(){
   const r=Econ.receipt(e,fr),options=Econ.options(e,fr);
   const payout=n=>BigInt(n)<1000000n?new Intl.NumberFormat(fr?'fr-CA':'en-US',{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(BigInt(n)):'≈ '+money(n);
@@ -73,6 +83,7 @@ function purchases(){
   return label(head)+'<h2 id="heading">+'+payout(r.net)+'</h2><div class="prize">'+r.name+' &nbsp;·&nbsp; '+Econ.sov(r.sov,fr)+'</div>'+
    '<p class="small">'+t('Sales ','Ventes ')+payout(r.revenue)+' − '+t('costs ','coûts ')+payout(r.cost)+'  ·  '+(hits?t('Storm hits ','Chocs ')+hits:t('Clean flights × ','Vols parfaits × ')+chain)+(parries?' · '+t('Storms cleared ','Tempêtes dissipées ')+parries:'')+'</p>'+
    (r.field?'<div class="mix">'+recipeLine(r.field)+'</div>':'')+
+   (r.round===8?challenge():'')+
    '<h3>'+t('Reinvest to evolve','Réinvestis pour évoluer')+'</h3>'+label(t('Next up · ','À venir · ')+options[0].event)+
    '<div class="options">'+options.map((o,i)=>'<button data-buy="'+o.key+'"><span class="sigil">'+icon(o.key)+'</span><span class="optmain"><b>'+o.name+(o.priority?' ✦':'')+'</b><span>'+o.desc+(o.orbit?' · ☀ '+o.orbit.sectors+'/12':'')+'</span></span><span class="cost">'+money(o.cost)+'<small>'+num(o.units)+' '+t('lots','lots')+'</small></span></button>').join('')+'</div>'+
    '<div class="small">'+t('✦ Fits the forecast · Lots show your next capacity','✦ Selon les prévisions · Capacité après l’achat, en lots')+'</div>'+
@@ -89,7 +100,7 @@ function openPage(id){
   let html=id==='buy'?purchases():closeBtn()+label('α × Ω = ∞')+'<h2 id="heading">'+heading[id]+'</h2>';
   if(id==='pause'){
     html+='<p>'+model.world+' · '+money(e.score)+'<br>'+t('Personal best','Record personnel')+' · '+money(best)+'</p>'+
-     act('resume',phase===5?t('Choose an upgrade','Choisir une amélioration'):t('Resume','Reprendre'),'primary')+
+     act('resume',phase===5?t('Choose an upgrade','Choisir une amélioration'):t('Resume','Reprendre'),'primary')+challenge()+
      '<div class="prefs">'+act('book',t('Flight log','Carnet de vol'))+act('guide',t('How to play','Comment jouer'))+
      act('art',retro?t('Painted mode','Mode illustré'):t('Pixel mode','Mode pixel'))+act('motion',low?t('Full motion','Animations complètes'):t('Reduce motion','Réduire les animations'))+
      act('lang',t('Français','English'))+act('share',t('Share score','Partager le pointage'))+
@@ -100,7 +111,9 @@ function openPage(id){
   }else if(id==='restart'){
     html+='<p>'+t('Start from the first leaf. Your current flight and receipts will be cleared. Your personal best stays.',
       'Repars de la première feuille. Tu effaceras ce vol et ses reçus, mais tu garderas ton record.')+'</p>'+
-      act('confirm',t('Start again','Recommencer'),'primary')+act('resume',t('Keep playing','Poursuivre'),'linkBtn')
+      '<div class="prefs">'+act('same',t('Replay this sky','Rejouer ce ciel'))+act('confirm',t('New sky','Nouveau ciel'))+'</div>'+
+      '<p class="small">'+t('Replay the same starting conditions to beat your eight-flight score. A new sky keeps your overall records.','Repars dans les mêmes conditions pour battre ton record en huit vols. Un nouveau ciel conserve tes records toutes parties confondues.')+'</p>'+
+      act('resume',t('Keep playing','Poursuivre'),'linkBtn')
   }else if(id==='guide'||id==='book'){
     html+='<div class="read">'+(id==='book'?'<p>'+money(e.score)+' · '+t('Personal best ','Record ')+money(best)+'</p>':'')+guideHTML(id)+'</div>'+
       '<div class="inline">'+act('resume',t('Back','Retour'),'primary')+act(id==='book'?'share':'book',id==='book'?t('Share','Partager'):t('My flight','Mon vol'))+'</div>';
@@ -111,7 +124,7 @@ function openPage(id){
   }
   sheet.className=id;sheet.innerHTML=html;
   if(id==='licenses')sheet.querySelector('pre').textContent=$('notices').content.textContent;
-  if(id==='share')sheet.querySelector('textarea').value=t('I flew with Luma in Infinite Evolution!','J’ai volé avec Luma dans Évolution infinie !')+' ✦ '+stats.count+(stats.count===1?t(' verified delivery · ',' livraison vérifiée · '):t(' verified deliveries · ',' livraisons vérifiées · '))+money(e.score)+t(' simulated net value.',' de bénéfice fictif.')+' '+stats.world+(e.orbit?.active?' · Type II ☀':'')+' · α × Ω = ∞\n'+HOME+(fr?'?lang=fr':'?lang=en');
+  if(id==='share')sheet.querySelector('textarea').value=t('I flew with Luma in Infinite Evolution!','J’ai volé avec Luma dans Évolution infinie !')+' ✦ '+stats.count+(stats.count===1?t(' verified delivery · ',' livraison vérifiée · '):t(' verified deliveries · ',' livraisons vérifiées · '))+money(e.score)+t(' simulated net value.',' de bénéfice fictif.')+' '+stats.world+(e.orbit?.active?' · Type II ☀':'')+(eight!=='0'?t(' · First eight flights ',' · Huit premiers vols ')+money(eight):'')+' · α × Ω = ∞\n'+HOME+(fr?'?lang=fr':'?lang=en');
   if(!sheet.open)sheet.showModal();
   sheet.scrollTop=0;sheet.querySelector('button')?.focus({preventScroll:true})
 }
@@ -154,8 +167,10 @@ sheet.addEventListener('click',async ev=>{
   const id=btn.dataset.act;unlock();
   if(btn.dataset.buy)return buy(btn.dataset.buy);
   if(id==="resume"||id==="close")return closePage();
-  if(id==='confirm'){
-    stop();e=Econ.newGame(seed());chain=0;delegate=false;sheet.close();page='';newFlight();canvas.focus();return
+  if(id==='confirm'||id==='same'){
+    stop();e=Econ.newGame(id==='same'?e.seed:seed());
+    eight='0';if(id==='confirm')skyBest='0';
+    chain=0;delegate=false;sheet.close();page='';newFlight();canvas.focus();return
   }
   if(['motion','sound','lang','art','delegate'].includes(id))return editSetting(id);
   if(id==='older'||id==='newer'){
@@ -184,7 +199,7 @@ function launch(){
   }
   canvas.dataset.renderer=three?'p5+three':ink?'p5':'canvas';
   newFlight(recovered?saved.f:null);
-  if(saved&&!recovered)pop(t('Save unreadable · new flight','Sauvegarde illisible · nouveau vol'),3);
+  if(unreadable)pop(t('Save unreadable · new flight','Sauvegarde illisible · nouveau vol'),3);
   if(!storageOK)pop(t('Session only · saving unavailable','Sauvegarde inaccessible'),3);
   paint(0);requestAnimationFrame(frame)
 }

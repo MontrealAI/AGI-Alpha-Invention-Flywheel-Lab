@@ -15,8 +15,8 @@ function guideHTML(tab) {
     return label(t('First flight','Premier vol'))+
       para(t('<strong>Fly close to three golden seeds. Your field makes them bloom.</strong> Fly to the lab to invent, prove it at the sanctuary, then deliver at the gateway. Invest your earnings to help Luma grow.',
         '<strong>Approche-toi de trois graines dorées. Ton champ les fait éclore.</strong> Passe au labo pour inventer, fais vérifier ton invention au sanctuaire, puis livre-la au portail. Réinvestis tes gains pour aider Luma à évoluer.'))+
-      para(t('Tap or click a destination, drag or swipe. You can also steer with the arrows or <kbd>WASD</kbd>. Press <kbd>Enter</kbd> to fly to the nearest objective.',
-        'Touche une cible ou clique dessus. Tu peux aussi faire glisser ton doigt ou balayer l’écran. Au clavier, pilote avec les flèches ou <kbd>WASD</kbd>. Appuie sur <kbd>Entrée</kbd> pour voler vers la cible la plus proche.'))+
+      para(t('Tap or click a destination, drag or swipe. You can also steer with the arrows or <kbd>WASD</kbd>. Press <kbd>Enter</kbd> to fly to the nearest free objective.',
+        'Touche une cible ou clique dessus. Tu peux aussi faire glisser ton doigt ou balayer l’écran. Au clavier, pilote avec les flèches ou <kbd>WASD</kbd>. Appuie sur <kbd>Entrée</kbd> pour voler vers la cible libre la plus proche.'))+
       para(t('Dodge red storms or dash through them with <kbd>Space</kbd>. Burst through a storm to clear it and recharge instantly. Bloom three seeds in quick succession for a shield. A hit can lower the next payment.',
         'Évite les tempêtes rouges ou traverse-les à toute vitesse avec la barre <kbd>Espace</kbd>. L’élan dissipe la tempête et se recharge aussitôt. Fais éclore trois graines d’affilée, sans traîner, pour obtenir un bouclier. Un choc peut réduire le prochain paiement.'))+
       fold(t('Intelligence Field Ω','Champ d’intelligence Ω'),
@@ -26,6 +26,9 @@ function guideHTML(tab) {
           'Les jardins poussent lentement pendant le vol. Fais passer ton champ sur une graine pour la faire éclore. Elle stimule sa voisine. Reviens souvent pour y faire naître une ville. Le triangle formé par trois jardins te protège des tempêtes.'))+
         para(t('From flight three, press Split or F, then choose a seed. A second field tends it while you fly elsewhere. Compute can unlock another field early, relays spread each pulse and instruments speed up growth. Only verified deliveries pay.',
           'Dès le troisième vol, appuie sur Diviser ou F, puis choisis une graine. Un champ s’en occupe pendant que tu voles ailleurs. Le calcul débloque plus tôt un autre champ, les relais propagent les impulsions et les instruments accélèrent la croissance. Seules les livraisons vérifiées rapportent.')))+
+      fold(t('Eight flights','Huit vols'),
+        para(t('Your net score after eight deliveries is a short challenge inside the longer journey. For a rematch, choose Pause → Start over → Replay this sky. Your score and equipment reset. The starting gardens and market signals repeat. Your decisions can change how rivals respond.',
+          'Ton bénéfice après huit livraisons te donne un premier défi à relever. Pour tenter de battre ton record, choisis Pause → Recommencer → Rejouer ce ciel. Tu repars de zéro avec les mêmes jardins et les mêmes indices du marché. Tes choix peuvent changer la réaction de tes concurrents.')))+
       fold(t('Choose a crystal','Choisir un cristal'),
         para(t('From flight two, the three blooms reveal optional crystals. Pick one before delivery. Read the market hint and weigh the detour.',
           'Dès le deuxième vol, trois éclosions révèlent les cristaux. Tu peux en choisir un avant la livraison. Consulte l’indice du marché et vois si le détour en vaut la peine.'))+

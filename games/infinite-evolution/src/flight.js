@@ -8,7 +8,17 @@ const names=['research','security','coop'],colors=['#ff98d7','#82cdff','#72ffe0'
 let saved=null,storageOK=true,version=null,conflict=false;
 try{saved=JSON.parse(version=localStorage.getItem(storeKey))}catch{storageOK=false}
 const recovered=Econ.valid(saved?.e),seed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+const unreadable=version!=null&&!recovered;
 let e=recovered?saved.e:Econ.newGame(seed());
+// Local records are for comparison only. They never become starting capital.
+const mark=v=>recovered&&typeof v==='string'&&/^\d{1,30}$/.test(v)?v:'0';
+let skyBest=mark(saved?.skyBest),eightBest=mark(saved?.eightBest),eight=mark(saved?.eight);
+function finishEight(){
+  if(e.log.length!==8||!e.pending)return;
+  eight=e.score;
+  if(BigInt(eight)>BigInt(skyBest))skyBest=eight;
+  if(BigInt(eight)>BigInt(eightBest))eightBest=eight
+}
 let fr=lang?lang==='fr':(saved?.fr??navigator.language.startsWith('fr')),quiet=saved?.quiet??false;
 let low=saved?.low??matchMedia('(prefers-reduced-motion: reduce)').matches, delegate=!!saved?.delegate;
 let best=recovered&&/^\d+$/.test(saved.best)?saved.best:'0', chain=0;
@@ -29,7 +39,7 @@ function save(){
       if(!conflict)pop(t('Another tab saved. Reload to use it.','Sauvegarde dans un autre onglet. Recharge la page.'),4);
       conflict=true;storageOK=false;return
     }
-    const record=JSON.stringify({fr,quiet,low,retro,delegate,best,e,f});
+    const record=JSON.stringify({fr,quiet,low,retro,delegate,best,skyBest,eightBest,eight,e,f});
     localStorage.setItem(storeKey,record);version=record;
     storageOK=true;
   }catch{storageOK=false}
@@ -103,6 +113,13 @@ function relevant(a){
   return towers[phase-1]===a;
 }
 function goals(){return sites.filter(a=>relevant(a)&&a.kind!=='bonus')}
+function nextTarget(){
+  const all=goals();
+  if(phase)return closest(all);
+  const free=all.filter(a=>!garden.echoes.includes(plotIndex(a)));
+  const unassigned=free.filter(a=>garden.helper?.i!==plotIndex(a)||!delegate);
+  return closest(unassigned)||closest(free)||(!casting&&closest(all))
+}
 function sync(){
   if(phase===2&&!blocked&&model.round%4===0&&!e.levels.shield&&bonus!=='security'){
     towers[1].x=archive.x;towers[1].y=archive.y
@@ -110,7 +127,8 @@ function sync(){
   const focussed=document.activeElement?.classList.contains('target');
   const nodes=$('sites');nodes.replaceChildren();
   for(const a of sites.filter(relevant)){
-    const b=document.createElement('button');b.className='target';b.dataset.id=a.id;b.dataset.active='true';b.ariaLabel=a.label;
+    const b=document.createElement('button');b.className='target';b.dataset.id=a.id;b.dataset.active='true';
+    b.ariaLabel=a.kind==='proof'&&blocked?t('Witness','Témoin'):a.label;
     const d=max(42,(a.kind==='idea'?86:a.kind==='bonus'?49:114)*u);
     b.style.cssText='left:'+a.x+'px;top:'+a.y+'px;width:'+d+'px;height:'+d+'px';
     b.onclick=ev=>{if(!ev.detail)directed(a)};nodes.append(b)
@@ -150,7 +168,7 @@ function newFlight(f){
 function go(p){if(page||phase===5)return;unlock();active=true;aim={x:p.x,y:p.y}}
 function dash(){
   if(page||cool>0||phase===5)return;
-  if(!aim&&!held.size){const a=closest(goals());if(a)go(a)}
+  if(!aim&&!held.size){const a=nextTarget();if(a)go(a)}
   active=true;rush=.255;cool=cooldown();immune=max(immune,.4);ping('dash');burst(px,py,'#8bfaff',12)
 }
 function collect(a,assist=false){
@@ -173,6 +191,7 @@ function collect(a,assist=false){
   }else if(a.kind==='gate'){
     const payment=Econ.settle(e,{id:model.id,proof:phase===3&&done.length===harvest,hits,...(model.round===1?{}:{field:recipe()}),...(bonus?{[bonus]:true}:{})},fr);
     if(!payment){pop(t('Payment held','Règlement suspendu'));return}
+    finishEight();
     chain=hits===0?chain+1:0;stats=Econ.stats(e,fr);ping('gate');flash=.48;
     aim=null;held.clear();vx=vy=0;
     if(model.round%5===0){phase=4;pop(t('Lost reply! Check the archive','Réponse perdue ! Vérifie les archives'),1.8)}
@@ -270,7 +289,7 @@ document.addEventListener('keydown',ev=>{
   if((k===' '||k==='enter')&&ev.target.closest('button,a'))return;
   if(k===' '||k==='enter'){
     ev.preventDefault();unlock();if(ev.repeat)return;
-    if(k===' ')dash();else {const a=closest(goals().filter(x=>!casting||!garden.echoes.includes(plotIndex(x))));if(a)directed(a)}
+    if(k===' ')dash();else {const a=nextTarget();if(a)directed(a)}
   }
   if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){
     ev.preventDefault();unlock();aim=null;active=true;held.add(k);canvas.focus({preventScroll:true})

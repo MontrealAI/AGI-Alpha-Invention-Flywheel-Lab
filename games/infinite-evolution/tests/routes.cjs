@@ -8,6 +8,7 @@ return {
  state:()=>({e,garden,phase,done,hits,bonus,w,h,clock,flightTime,cool,px,py,chain,fr,page,version,model,stats,storageOK,best,blocked,delegate,retro,win,goals:goals().map(g=>g.id),active}),
  options:()=>Econ.options(e,fr),
  enter:()=>document.listeners.keydown({key:'Enter',preventDefault(){},target:canvas}),
+ next:()=>nextTarget()?.id,
  directed,dispatchField,goals,step,save,buy,openPage,closePage,editSetting,valid:()=>Econ.valid(e),
  crystal:()=>{const a=boosts.find(b=>b.id===model.bonus);if(a)go(a)},
  proof:()=>go(towers[1]),
@@ -38,6 +39,7 @@ for(const [w,h,seed] of [[1440,900,53],[320,568,698],[568,320,87],[390,844,4232]
   if(i===3||i===12){
     const available=ui.goals(),target=available.at(-1);
     assert(ui.dispatchField(target));assert.equal(ui.dispatchField(target),false);
+    assert.notEqual(ui.next(),target.id);
     const start=ui.state(),energy=JSON.stringify(start.e),initial=start.garden.beds.map(b=>b.juice);
     ui.step(.05);
     const g=ui.state().garden;
@@ -45,7 +47,11 @@ for(const [w,h,seed] of [[1440,900,53],[320,568,698],[568,320,87],[390,844,4232]
     assert(g.beds[0].juice>initial[0],'unattended garden advances');
     assert.deepEqual(JSON.stringify(ui.state().e),energy);
     reload();
-    if(i===12)assert(ui.dispatchField(ui.goals()[2]));
+    if(i===12){
+      const preferred=ui.goals().find(a=>a.id===ui.next());
+      assert(ui.dispatchField(preferred));assert.notEqual(ui.next(),preferred.id);
+      assert.notEqual(ui.next(),target.id)
+    }
   }
   assert.equal(a.stats.count,i-1);assert.equal(B(a.e.score),score);
   

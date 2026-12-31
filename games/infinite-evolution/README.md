@@ -18,14 +18,18 @@ Approche-toi d’une graine. Le champ de Luma la réveille. Fais fleurir trois j
 | --- | --- | --- |
 | Tap, click, swipe, drag | Fly | Voler |
 | ↑ ↓ ← → · WASD | Steer | Piloter |
-| Enter | Fly to the nearest objective with the playfield in focus | Viser la cible la plus proche quand la zone de jeu a le focus |
+| Enter | Fly to the nearest free objective with the playfield in focus | Viser la cible libre la plus proche quand la zone de jeu a le focus |
 | F · Split | Choose a remote seed | Choisir une graine à distance |
 | Space | Dash | Élan |
 | Tab · Enter | Select and activate a control | Sélectionner et activer une commande |
 | P · Esc | Pause, then Esc to return | Pause, puis Échap pour revenir |
 | HD · 8BIT | Switch worlds | Changer de style |
 
-Use the book for exact figures and the pause menu for a local copy, reduced motion, settings and sharing. Saving depends on local storage in the same browser and origin. Downloaded copies may have separate or unavailable storage. A restart clears the campaign and keeps your best. A stale tab stops writing if it sees a newer save.
+**Eight flights.** How much net value can you earn in your first eight deliveries? Choose Pause → Start over → Replay this sky for another attempt with the same starting conditions. Each attempt starts from zero. Your past score is a target, with no cash or equipment carried over. You can also keep flying toward the star.
+
+**Huit vols.** Quel bénéfice peux-tu réaliser en huit livraisons ? Dans Pause → Recommencer → Rejouer ce ciel, tente de battre ton record dans les mêmes conditions de départ. Tu repars de zéro, sans argent ni équipement supplémentaire. Tu peux aussi poursuivre ton voyage vers les étoiles.
+
+Use the book for exact figures and the pause menu for a local copy, reduced motion, settings and sharing. Saving depends on local storage in the same browser and origin. Downloaded copies may have separate or unavailable storage. A restart clears the campaign and keeps your overall records. A stale tab stops writing if it sees a newer save.
 
 Ouvre le carnet pour consulter les montants exacts. Le menu de pause permet de télécharger le jeu, de réduire les animations et de partager ton pointage. La sauvegarde dépend du stockage local du navigateur et de l’adresse de la page. Une copie téléchargée peut avoir sa propre sauvegarde ou ne pas pouvoir en créer. Recommencer efface la partie et conserve ton record.
 

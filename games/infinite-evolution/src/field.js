@@ -79,7 +79,7 @@ function seedBloom(a){
     .sort((x,y)=>hypot(x.x-a.x,x.y-a.y)-hypot(y.x-a.x,y.y-a.y));
   for(const target of free.slice(0,1+Number(e.levels.relay>0))){
     const j=plotIndex(target),q=garden.beds[j];
-    const v=.125+.095*min(1,(b.life-1)/3)+.18*e.levels.relay/(e.levels.relay+2)+(bonus==='coop'?.115:0);
+    const v=.125+.095*min(1,(b.life-1)/3)+.18*e.levels.relay/(e.levels.relay+2);
     q.juice=max(q.juice,min(.94,q.juice+v));
     waves.push({from:i,to:j,t:0,span:.36})
   }
