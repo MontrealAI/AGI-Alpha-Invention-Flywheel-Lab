@@ -2,6 +2,34 @@
 
 **Infinite Evolution Arcade** · Cumulative fictional game value and fictional settlement only. No external inference, account, wallet, financial transaction, TEST activation or real SOV.
 
+## Flight controls · Commandes de vol
+
+Current standalone · 5,440,972 bytes · SHA-256 `00b3e05183f4fd42a7b05cf7ca87dcdf5e11b34390c077807a3f3327c3e54afb`
+
+During two live Crown Sprints on [#666](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/666), an extra Enter after delivery sometimes focused a card. That correctly protected against buying an upgrade too early. The document handler then ignored number keys because a button held focus. The [original](evidence/controls/before.json) ignored all six test choices. On the [corrected build](evidence/controls/after.json), keys 1, 2 and 3 bought the requested upgrade in each language with a different card focused. Each test reloaded the receipt before making its choice. Focus now follows the arrow keys. Tab and native button activation still work. [Site staging](evidence/controls/staging.txt) passed.
+
+Two agents played the earlier release from its visible screens. The pink arc now says when to tap after adjusting it. **Echo duo** launches two loops with one action. The crown prompt adapts to touch. The receipt and sprint result explain that the pupil has taught a stronger pilot. The upgrade change does not alter accounting, physics or the pupil's search.
+
+À la livraison, la touche Entrée peut placer le curseur sur une carte sans l’acheter. Même si une autre carte est sélectionnée, les touches 1, 2 et 3 fonctionnent maintenant. L’indication rose précise comment partir après avoir modifié la courbe. Un seul appui sur **Écho duo** lance les deux boucles. L’écran de réussite explique ce que l’élève a transmis.
+
+[English campaign](evidence/controls/lineage-en.json) · [Campagne en français](evidence/controls/lineage-fr.json). Both earned the achievement on flight four, restored a paid receipt without a second payment and continued after the sixth purchase. The two gameplay films and the earlier test matrix below retain their original #666 hash.
+
+### Does learning how to improve help?
+
+In [256 matched experiments](evidence/controls/paired.json), each pupil flew eight times with competing harvests. The initial shape swept 18,254 stars in total. Learning the shape with a fresh search policy each time collected 30,300. Inheriting both geometry and search policy collected 30,707. Against the reset policy, inheritance won 170, tied 42 and lost 44. The largest effect was adapting the shape. The policy advantage averaged 1.34% in this test. Synthetic gestures, equal funding and game collision logic. These are star counts, with no effect on a player's score.
+
+Sur 256 essais jumelés, l’élève qui a hérité du tracé et de la méthode de recherche l’a emporté 170 fois sur celui qui a conservé uniquement le tracé amélioré. Il y a eu 42 égalités et 44 défaites. Les essais utilisent des gestes simulés et ne rapportent aucun dollar fictif.
+
+```sh
+node build.cjs index.html
+node tests/focused-cards.cjs index.html
+node tests/lineage.cjs index.html
+GAME_LANG=fr node tests/lineage.cjs index.html
+node tests/paired.cjs
+```
+
+## Previous release · Édition précédente #666
+
 HTML · 5,439,708 bytes · SHA-256 `7e63aabee97e531cb5882242a2b1ceef4280603941a0420cf0819be7fbef87e3`
 
 [Preserved NOVA](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/664) · [Compatibility change](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/665) · [Failures and retests](evidence/retest.md) · [Mechanics](Loop-School.md) · [Economy](Market-results.md)

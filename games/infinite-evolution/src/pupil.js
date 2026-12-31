@@ -78,6 +78,7 @@ const Pupil=(()=>{
     const role=s.full?t('∞ Full RSI','∞ Autoamélioration complète'):s.depth?t('New pupil','Nouvel élève'):t('First pupil','Premier élève');
     return role+' · '+(s.last===null?t('In training','En formation'):'+'+s.last+' ★')
   }
+  const lesson=()=>t('Your pupil taught a better pilot.','Ton élève a formé un meilleur pilote.');
   function book(){
     if(!run?.rsi)return '';
     const s=run.rsi;
@@ -94,5 +95,5 @@ const Pupil=(()=>{
       '<p class="small">'+t('Each new shape has to outperform its parent in training and on unseen trials. Compute, instruments and research fund more tries. Trials pay nothing. Turn off echoes above to pause the school.',
       'Il faut battre le parent à l’entraînement et sur des parcours inédits pour le remplacer. Le calcul, les instruments et la recherche permettent plus d’essais. Les essais ne rapportent rien. Désactive les échos ci-dessus pour suspendre les leçons.')+'</p>'
   }
-  return {restore,tick,paint,caption,book}
+  return {restore,tick,paint,caption,lesson,book}
 })();

@@ -165,7 +165,7 @@ const FlightSchool=(()=>{
     if(b.dataset.school===id)return;
     b.dataset.school=id;
     b.hidden=!visible;
-    if(visible)control('echo',t('Echo','Écho')+(team?' ×2':''),
+    if(visible)control('echo',t('Echo','Écho')+(team?' duo':''),
       !phase?t('Echo · E · Loop the marked seed','Écho · E · Encercle la graine ciblée'):t('Echo · E · Intercept a rival','Écho · E · Intercepte un rival'))
   }
   function tune(k){

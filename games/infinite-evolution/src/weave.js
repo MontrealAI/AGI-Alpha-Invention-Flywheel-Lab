@@ -335,7 +335,10 @@ function updateArcadeHud(){
     if(model.round===1)msg('clue',!done.length?t('Fly to a seed or draw a loop around it','Vole vers une graine ou fais le tour'):t('Cross your trail to sweep up stars','Recoupe ta traînée pour cueillir les étoiles'));
   }else if(phase===1&&!charged()){
     msg('goal',chargeOK()?t('Dash through the crown','Fonce sur la couronne'):t('Gather stars','Attrape les étoiles')+' '+run.power+'/'+need);
-    msg('clue',chargeOK()?t('Space or Dash · A loop works too','Espace ou Élan · Tu peux aussi tracer une boucle'):t('Light the lab with a loop','Alimente le labo avec une boucle'))
+    const crownTip=typeof Takeoff!=='undefined'&&Takeoff.touch()?
+      t('Aim at the crown and tap Dash','Vise la couronne et touche Élan'):
+      t('Space or Dash · A loop works too','Espace ou Élan · Tu peux aussi tracer une boucle');
+    msg('clue',chargeOK()?crownTip:t('Light the lab with a loop','Alimente le labo avec une boucle'))
   }
   if(casting)return;
   const touch=media('(pointer: coarse)')||narrow;
@@ -346,6 +349,7 @@ function updateArcadeHud(){
       (e.orbit?.sectors>=8?t('Keep the star lit · ','Entretiens l’étoile · ')+fieldName(e.orbit.need==='power'?1:2):
       run.memory&&FlightSchool.ready()&&model.round===2?t('Echo · Send your loop to the pink target','Écho · Envoie ta boucle sur la cible rose'):
       model.round===3?t('Split · Send one field ahead while you fly','Diviser · Envoie un champ devant toi'):
+      model.round>=6&&run.memory?.cards.length>1&&FlightSchool.ready()?t('Echo duo · One press sends both loops','Écho duo · Un appui lance deux boucles'):
       run.echo.length&&!run.ghostDone?t('Your last loop flies with you','Ta dernière boucle vole avec toi'):
       boss?bossName()+t(' · Dash through or loop it',' · Fonce ou encercle la couronne'):
       model.round%2?t('Catch a blue bolt to blaze through rivals','Attrape un éclair bleu pour foncer sur tes rivaux'):
@@ -371,11 +375,16 @@ function showFork(){
     '<strong>+'+money(r.net)+'</strong><div class="payout">'+r.name+' · '+Econ.sov(r.sov,fr)+' · '+(lesson?'<b class="lineage">'+lesson+'</b>':(run.loops?t('Loops ','Boucles ')+run.loops:t('Stars ','Étoiles ')+run.power))+'</div>'+
     '<h2>'+t('Reinvest & fly','Réinvestis et vole')+'  →</h2>'+
     '<div class="tapnow">'+(typeof Takeoff==='undefined'?t('Choose one','Choisis une carte'):Takeoff.pick())+'</div>'+
-    (options[0].effect?'<div class="fuelTip">'+t('Next flight · Match the seed to activate the bonus','Prochain vol · La graine indiquée active le bonus')+'</div>':'')+
+    (lesson&&run.rsi.full&&run.rsi.depth===2?'<div class="fuelTip">'+Pupil.lesson()+'</div>':
+      options[0].effect?'<div class="fuelTip">'+t('Next flight · Match the seed to activate the bonus','Prochain vol · La graine indiquée active le bonus')+'</div>':'')+
     '<div class="launches">'+options.map((o,i)=>'<button data-pick="'+o.key+'" title="'+(o.risk||o.desc)+'"><span class="slot">'+(i+1)+'</span>'+icon(o.key)+'<b>'+o.name+(o.priority?' ✦':'')+'</b><span>'+o.desc+'</span>'+(o.effect?'<span class="bonusLine" style="color:'+fieldColors[o.fuel]+'">'+o.effect+' · '+o.capacity+'</span>':'')+'<em>'+money(o.cost)+(o.orbit?' · ☀ '+o.orbit.sectors+'/12':'')+'</em></button>').join('')+'</div>'+
     (model.round===8?challenge():'')+
     '<div class="footnote">'+t('Game only · Fictional dollars and SOV · No cash value','Jeu · Dollars et SOV fictifs · Aucune valeur monétaire')+'</div>';
-  for(const b of panel.querySelectorAll('[data-pick]'))b.onclick=()=>{if(!page)buy(b.dataset.pick)};
+  for(const [i,b] of panel.querySelectorAll('[data-pick]').entries()){
+    b.setAttribute('aria-keyshortcuts',String(i+1));
+    b.onfocus=()=>{forkIndex=i;highlightFork()};
+    b.onclick=()=>{if(!page)buy(b.dataset.pick)}
+  }
   panel.hidden=false;panel.scrollTop=0;document.documentElement.classList.add('choosing');
   canvas.focus({preventScroll:true});highlightFork();
 }
