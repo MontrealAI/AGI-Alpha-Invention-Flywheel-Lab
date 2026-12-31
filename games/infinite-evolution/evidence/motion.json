@@ -1,0 +1,567 @@
+{
+  "artifact": "Infinite-Evolution-Arcade.html",
+  "sha256": "7e63aabee97e531cb5882242a2b1ceef4280603941a0420cf0819be7fbef87e3",
+  "passed": true,
+  "method": "Automated Chromium UI checks. Touch viewports are emulated. No human ratings.",
+  "profiles": [
+    {
+      "name": "desktop-fr",
+      "input": "mouse",
+      "lang": "fr",
+      "reduce": true,
+      "passed": true,
+      "lesson": [
+        {
+          "cue": "Voler avec Luma   ↵",
+          "goal": "Vole vers la graine dorée",
+          "clue": "Clique sur la graine qui brille ou utilise les flèches.",
+          "help": "",
+          "meter": "Graines 0/3\n★ 0/12\n♥♥♥",
+          "atMs": 7
+        },
+        {
+          "cue": "Faire un demi-tour   ↵",
+          "goal": "Encercle les étoiles",
+          "clue": "Trace le cercle rose ou utilise le bouton.",
+          "help": "",
+          "meter": "Graines 1/3\n★ 6/12\n♥♥♥\n×6",
+          "atMs": 1030
+        },
+        {
+          "cue": "Fermer ma boucle   ↵",
+          "goal": "Ferme la boucle !",
+          "clue": "Glisse le bouton rose de côté pour courber le trajet.",
+          "help": "",
+          "meter": "Graines 1/3\n★ 10/12\n♥♥♥\n×4",
+          "atMs": 2540
+        },
+        {
+          "cue": "Cueillir la graine 2/3   ↵",
+          "goal": "Boucle réussie !",
+          "clue": "Livre ton invention pour lui apprendre la boucle.",
+          "help": "",
+          "meter": "Graines 1/3\n★ ✓ 18\n♥♥♥",
+          "atMs": 4547
+        },
+        {
+          "cue": "Cueillir la graine 3/3   ↵",
+          "goal": "Encore une graine !",
+          "clue": "Trois fleurs réveillent le labo.",
+          "help": "",
+          "meter": "Graines 2/3\n★ ✓ 23\n♥♥♥\n×5",
+          "atMs": 5666
+        },
+        {
+          "cue": "Inventer   ↵",
+          "goal": "Réveille le labo",
+          "clue": "Vole vers le labo bleu pour inventer.",
+          "help": "",
+          "meter": "Graines ✓\n★ ✓ 30\n♥♥♥\n×7",
+          "atMs": 7515
+        },
+        {
+          "cue": "Vérifier   ↵",
+          "goal": "Fais tes preuves",
+          "clue": "Lentille à rosée · Vise le cristal violet",
+          "help": "",
+          "meter": "Graines ✓\n★ ✓ 38\n♥♥♥\n×8",
+          "atMs": 9035
+        },
+        {
+          "cue": "Livrer et encaisser   ↵",
+          "goal": "Livre au portail Ω",
+          "clue": "Ça marche ! Ton client t’attend.",
+          "help": "",
+          "meter": "Graines ✓\n★ ✓ 49\n♥♥♥\n×9",
+          "atMs": 10980
+        }
+      ],
+      "trailPrompts": [
+        {
+          "cue": "Suis ma traînée…",
+          "goal": "Encercle les étoiles",
+          "clue": "Chaque étoile à l’intérieur alimente le labo."
+        },
+        {
+          "cue": "Suis ma traînée…",
+          "goal": "Ferme la boucle !",
+          "clue": "Chaque étoile à l’intérieur alimente le labo."
+        }
+      ],
+      "second": [
+        {
+          "goal": "Fais éclore 3 graines 1/3",
+          "clue": "Contrats lointains · ★ Réseau",
+          "help": "↑ Active ton amélioration · Idées ★ Demande",
+          "meter": "Graines 1/3\n★ 9/14\n♥♥♥"
+        },
+        {
+          "goal": "Fais éclore 3 graines 2/3",
+          "clue": "Contrats lointains · ★ Réseau",
+          "help": "↑ Active ton amélioration · Idées ★ Demande",
+          "meter": "Graines 2/3\n★ ✓ 30\n♥♥♥\n×21"
+        },
+        {
+          "goal": "Réveille le labo",
+          "clue": "Pile lumineuse · Réseau Hélio",
+          "help": "Flamme ! Fonce sur tes rivaux",
+          "meter": "Graines ✓\n★ ✓ 36\n♥♥♥\n×27"
+        },
+        {
+          "goal": "Fais vérifier ton invention",
+          "clue": "Pile lumineuse · Réseau Hélio",
+          "help": "Flamme ! Fonce sur tes rivaux",
+          "meter": "Graines ✓\n★ ✓ 46\n♥♥♥"
+        },
+        {
+          "goal": "Livre au portail Ω",
+          "clue": "Pile lumineuse · Réseau Hélio",
+          "help": "Flamme ! Fonce sur tes rivaux",
+          "meter": "Graines ✓\n★ ✓ 54\n♥♥♥\n×8"
+        }
+      ],
+      "receipts": [
+        {
+          "id": "1901688634-1",
+          "earned": "1270",
+          "score": "1270",
+          "cash": "292",
+          "capital": "978",
+          "stars": 58,
+          "loops": 1,
+          "echoes": 0,
+          "choices": [
+            {
+              "key": "tools",
+              "text": "1\nInstruments\nPlus de labos par dollar\nIdées · −48 $/lot · 8 lots\n978 $"
+            },
+            {
+              "key": "relay",
+              "text": "2\nFlotte de relais ✦\nPlus de contrats • alliés moins chers\nRéseau · portée +56 · 6 lots\n864 $"
+            },
+            {
+              "key": "compute",
+              "text": "3\nCalcul\nPlus d’essais • recharge accélérée\nÉnergie · essais +10 % · 7 lots\n1k $"
+            }
+          ],
+          "choice": "tools",
+          "spend": "978"
+        },
+        {
+          "id": "1901688634-2",
+          "earned": "9904",
+          "score": "11174",
+          "cash": "2277",
+          "capital": "8897",
+          "stars": 67,
+          "loops": 0,
+          "echoes": 1,
+          "choices": [
+            {
+              "key": "mind",
+              "text": "1\nCuriosité\nPortée accrue • meilleurs prix\nIdées · offre +62 $ · 63 lots\n7,32k $"
+            },
+            {
+              "key": "tools",
+              "text": "2\nInstruments\nPlus de labos par dollar\nIdées · −48 $/lot · 76 lots\n7,92k $"
+            },
+            {
+              "key": "energy",
+              "text": "3\nMoteur solaire ✦\nVol accéléré • coûts réduits\nÉnergie · −106 $/lot · 64 lots\n7,42k $"
+            }
+          ],
+          "choice": "tools",
+          "spend": "7919"
+        }
+      ],
+      "targets": [
+        "Graine 2 · Énergie",
+        "Graine 3 · Réseau",
+        "Inventer",
+        "Vérifier",
+        "Encaisser"
+      ],
+      "practice": {
+        "steps": [
+          {
+            "cue": "Voler avec Luma   ↵",
+            "goal": "Vole vers la graine dorée",
+            "clue": "Clique sur la graine qui brille ou utilise les flèches.",
+            "help": "",
+            "meter": "Graines 0/3\n★ 0/12\n♥♥♥",
+            "atMs": 4
+          }
+        ],
+        "started": true,
+        "bloomed": 1,
+        "replay": true,
+        "campaignUnchanged": true
+      },
+      "screens": [
+        {
+          "image": "desktop-fr-step-01.png",
+          "sha256": "c2dbd1b21fae23b81acd680b4e1130522bf42b05882203c036032f2ebd492de8"
+        },
+        {
+          "image": "desktop-fr-step-02.png",
+          "sha256": "c94800f5e0e120f5e7dbca15ca09ae22b273b927f724eb7e568a1c426d0bc966"
+        },
+        {
+          "image": "desktop-fr-trail-1.png",
+          "sha256": "a4d4a3aa1bfbe42eab2af97601c626e341e786a396aba257fe257e7d87356846"
+        },
+        {
+          "image": "desktop-fr-step-03.png",
+          "sha256": "7c5bd1416599dbbffb2589172897a35c64468fc6c119a4a1722cfd7d32d29d53"
+        },
+        {
+          "image": "desktop-fr-trail-2.png",
+          "sha256": "fb7ba70e423ed9253b069aef48febe277cba2f0cefeee9b120fa7b589b66d785"
+        },
+        {
+          "image": "desktop-fr-step-04.png",
+          "sha256": "f85cf498f9615115c33be37395813b8930e0bc7138b1728396681e639f95d6f9"
+        },
+        {
+          "image": "desktop-fr-step-05.png",
+          "sha256": "ed1fd5b86029c275281caf38f200547e85151ea2ad762d135e8b16169e661be7"
+        },
+        {
+          "image": "desktop-fr-step-06.png",
+          "sha256": "bfbc8e4c0ae63240db21d90cff1c15d152736cabc7305a31cc18a7969ba070ed"
+        },
+        {
+          "image": "desktop-fr-step-07.png",
+          "sha256": "e709f304ec1868f1587616a6c9e3542416c6d94502c566222da68e5b06e975ea"
+        },
+        {
+          "image": "desktop-fr-step-08.png",
+          "sha256": "12bf49ea3268ef5bd636e09eae86d3d0d8d3c01ed9b617bf13c1ba1d0b6854bb"
+        },
+        {
+          "image": "desktop-fr-receipt-1.png",
+          "sha256": "b31e8971cb2b4089815734c5a496c0c0612daf226b68244022492dcb4465b59c"
+        },
+        {
+          "image": "desktop-fr-echo-ready.png",
+          "sha256": "302caffb499a2908aef6c06cea2144d922d29ac4902316546f2e4fffedc7f845"
+        },
+        {
+          "image": "desktop-fr-echo-in-flight.png",
+          "sha256": "714c531eff09deb06bb7ff3df71e8a22e1266cf395c61699e9cdd6cb0b46137c"
+        },
+        {
+          "image": "desktop-fr-receipt-2.png",
+          "sha256": "1b8e367d82d39e456a43fbe6be514c0d1b4e510d4722fa132621a77b51f65db0"
+        },
+        {
+          "image": "desktop-fr-parallel-unlocked.png",
+          "sha256": "d8606e4fa9bab65d128cb54d8820b540f368e873660098f48d4dc566c4a80f6d"
+        },
+        {
+          "image": "desktop-fr-pause.png",
+          "sha256": "40107e669097f5353c589b85266c208b4d49e9ee99d8e6e07fcb0d24f9bc3900"
+        },
+        {
+          "image": "desktop-fr-practice.png",
+          "sha256": "88ac344acd741feee9a09de62659c91f6f0692359bd217b1df71ab56c78bb29a"
+        },
+        {
+          "image": "desktop-fr-practice-replay.png",
+          "sha256": "88ac344acd741feee9a09de62659c91f6f0692359bd217b1df71ab56c78bb29a"
+        },
+        {
+          "image": "desktop-fr-return.png",
+          "sha256": "333dda477c6d910698fe8f7480e6794b455a455f723bf06ea8e0f449d61f99dc"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "chromium": "143.0.7499.0",
+      "renderer": "p5",
+      "echoPrompt": "Appuie sur E ou clique sur Écho pour lancer ta boucle",
+      "freehandSweeps": 0,
+      "reload": true
+    },
+    {
+      "name": "phone-en",
+      "input": "touch",
+      "lang": "en",
+      "reduce": true,
+      "passed": true,
+      "lesson": [
+        {
+          "cue": "Fly with Luma",
+          "goal": "Fly to the gold seed",
+          "clue": "Tap the glowing seed to fly.",
+          "help": "",
+          "meter": "Seeds 0/3\n★ 0/12\n♥♥♥",
+          "atMs": 23
+        },
+        {
+          "cue": "Fly a half circle",
+          "goal": "Circle the stars",
+          "clue": "Trace the pink ring or use the button.",
+          "help": "",
+          "meter": "Seeds 1/3\n★ 4/12\n♥♥♥\n×4",
+          "atMs": 1108
+        },
+        {
+          "cue": "Close my loop",
+          "goal": "Close the loop!",
+          "clue": "Slide the pink button sideways to bend the turn.",
+          "help": "",
+          "meter": "Seeds 1/3\n★ 7/12\n♥♥♥",
+          "atMs": 2270
+        },
+        {
+          "cue": "Catch seed 2/3",
+          "goal": "Loop caught!",
+          "clue": "Deliver to teach Luma that loop.",
+          "help": "",
+          "meter": "Seeds 1/3\n★ ✓ 15\n♥♥♡\n×8",
+          "atMs": 3553
+        },
+        {
+          "cue": "Catch seed 3/3",
+          "goal": "One more seed!",
+          "clue": "Three blooms wake the lab.",
+          "help": "",
+          "meter": "Seeds 2/3\n★ ✓ 23\n♥♥♡\n×8",
+          "atMs": 4446
+        },
+        {
+          "cue": "Invent",
+          "goal": "Wake the lab",
+          "clue": "Fly to the blue lab to invent.",
+          "help": "",
+          "meter": "Seeds ✓\n★ ✓ 28\n♥♥♡\n×5",
+          "atMs": 5780
+        },
+        {
+          "cue": "Verify",
+          "goal": "Prove it works",
+          "clue": "Dew lens · Fly to the violet crystal",
+          "help": "",
+          "meter": "Seeds ✓\n★ ✓ 33\n♥♥♡\n×5",
+          "atMs": 6651
+        },
+        {
+          "cue": "Deliver & earn",
+          "goal": "Deliver at Ω",
+          "clue": "It works! Your buyer is waiting.",
+          "help": "",
+          "meter": "Seeds ✓\n★ ✓ 42\n♥♥♡\n×7",
+          "atMs": 7825
+        }
+      ],
+      "trailPrompts": [
+        {
+          "cue": "Watch my trail…",
+          "goal": "Circle the stars",
+          "clue": "Every star inside will power the lab."
+        },
+        {
+          "cue": "Watch my trail…",
+          "goal": "Close the loop!",
+          "clue": "Every star inside will power the lab."
+        }
+      ],
+      "second": [
+        {
+          "goal": "Bloom three seeds 2/3",
+          "clue": "Remote orders · ★ Links",
+          "help": "Your echo flew! Pick three gardens in all.",
+          "meter": "Seeds 2/3\n★ 10/14\n♥♥♥"
+        },
+        {
+          "goal": "Wake the lab",
+          "clue": "Glow cell · Helio Grid",
+          "help": "Blaze! Fly through your rivals",
+          "meter": "Seeds ✓\n★ ✓ 34\n♥♥♥\n×24"
+        },
+        {
+          "goal": "Verify at the crystal",
+          "clue": "Glow cell · Helio Grid",
+          "help": "Blaze! Fly through your rivals",
+          "meter": "Seeds ✓\n★ ✓ 39\n♥♥♥\n×5"
+        },
+        {
+          "goal": "Deliver at the Ω gate",
+          "clue": "Glow cell · Helio Grid",
+          "help": "Blaze! Fly through your rivals",
+          "meter": "Seeds ✓\n★ ✓ 46\n♥♥♥\n×5"
+        }
+      ],
+      "receipts": [
+        {
+          "id": "2826993825-1",
+          "earned": "1237",
+          "score": "1237",
+          "cash": "284",
+          "capital": "953",
+          "stars": 50,
+          "loops": 1,
+          "echoes": 0,
+          "choices": [
+            {
+              "key": "tools",
+              "text": "Instruments\nBuild more labs per dollar\nIdeas · −$48/lot · 8 lots\n$953"
+            },
+            {
+              "key": "energy",
+              "text": "Solar drive\nFly faster • lower costs\nPower · −$66/lot · 7 lots\n$891"
+            },
+            {
+              "key": "relay",
+              "text": "Relay fleet ✦\nMore orders • cheaper allies\nLinks · reach +56 · 6 lots\n$842"
+            }
+          ],
+          "choice": "tools",
+          "spend": "953"
+        },
+        {
+          "id": "2826993825-2",
+          "earned": "16596",
+          "score": "17833",
+          "cash": "5310",
+          "capital": "12523",
+          "stars": 54,
+          "loops": 0,
+          "echoes": 1,
+          "choices": [
+            {
+              "key": "mind",
+              "text": "Curiosity\nWider reach • better bids\nIdeas · bid +$62 · 99 lots\n$12.1k"
+            },
+            {
+              "key": "relay",
+              "text": "Relay fleet ✦\nMore orders • cheaper allies\nLinks · reach +56 · 95 lots\n$11.6k"
+            },
+            {
+              "key": "compute",
+              "text": "Compute\nMore trials • faster recharge\nPower · trials +10% · 119 lots\n$13.4k"
+            }
+          ],
+          "choice": "relay",
+          "spend": "11570"
+        }
+      ],
+      "targets": [
+        "Seed 2 · Power",
+        "Invent",
+        "Verify",
+        "Earn"
+      ],
+      "practice": {
+        "steps": [
+          {
+            "cue": "Fly with Luma",
+            "goal": "Fly to the gold seed",
+            "clue": "Tap the glowing seed to fly.",
+            "help": "",
+            "meter": "Seeds 0/3\n★ 0/12\n♥♥♥",
+            "atMs": 8
+          }
+        ],
+        "started": true,
+        "bloomed": 1,
+        "replay": true,
+        "campaignUnchanged": true
+      },
+      "screens": [
+        {
+          "image": "phone-en-step-01.png",
+          "sha256": "14746c9e680a493094aa40135269927bc73e1ad5e038e09bb04080b131829b6d"
+        },
+        {
+          "image": "phone-en-step-02.png",
+          "sha256": "5f6233f40e05a71de3a739308ea507f88637148ac6006044030c3af2c236ae46"
+        },
+        {
+          "image": "phone-en-trail-1.png",
+          "sha256": "e7dfa677ae5d2984d3a4ca744701f24fa738cf40b822519aacc700455fa5a3b8"
+        },
+        {
+          "image": "phone-en-step-03.png",
+          "sha256": "bb82434b0fd84db676c69778ea4dc26c750e3a7e0b27a4060ba0a6328c3b499d"
+        },
+        {
+          "image": "phone-en-trail-2.png",
+          "sha256": "0ff33255b90e7f7dbb1d9759f8cd0f3410e2e33cd4d130df932314932e23b40d"
+        },
+        {
+          "image": "phone-en-step-04.png",
+          "sha256": "2d4e2bf7beb683c09ae3a7b7b6751c775b37413058fb79129824b127e5294bac"
+        },
+        {
+          "image": "phone-en-step-05.png",
+          "sha256": "c75cebb714b18d314257cdbe85a8735f73267d780324b13b466ea10e242c7407"
+        },
+        {
+          "image": "phone-en-step-06.png",
+          "sha256": "598c3d57ccf00a58afd61a3c8ab835e5716b39e2b3629412daba7df5c32c26ec"
+        },
+        {
+          "image": "phone-en-step-07.png",
+          "sha256": "ebaec09d7cbdbaea394cce252f0f7dcd4652c24677736d3731114444b9cc225f"
+        },
+        {
+          "image": "phone-en-step-08.png",
+          "sha256": "295fca0b2ad7c621432fb17580b66086c7c4007d80a27bef1fb8daf3df4100ff"
+        },
+        {
+          "image": "phone-en-receipt-1.png",
+          "sha256": "60e9ce32f28bdef90429260c6e7048e9db395a1c55e49560550d0c0f1da638dc"
+        },
+        {
+          "image": "phone-en-echo-ready.png",
+          "sha256": "e38f19c674dcea0fa1b1349ce3c60310ed5aacc78864aea4801e2c4591be418b"
+        },
+        {
+          "image": "phone-en-echo-in-flight.png",
+          "sha256": "367b86e7fc1f190d7b7eb77557692b7617b0ade5fb7ee5be9f6b24affb57e0f6"
+        },
+        {
+          "image": "phone-en-receipt-2.png",
+          "sha256": "9e0189aff96f29dc2b28b496d90f6ac5cb29e49c7465955f83fd0f166ad1136e"
+        },
+        {
+          "image": "phone-en-parallel-unlocked.png",
+          "sha256": "4c1c51d801f3bee88e1752be82f881c9fc0ef4d887a2a623face6451187a1929"
+        },
+        {
+          "image": "phone-en-pause.png",
+          "sha256": "2b181f103da6a7d598bc11f5b6fa44e39d78039e0e74b90ddf8bf8c492f105ad"
+        },
+        {
+          "image": "phone-en-practice.png",
+          "sha256": "2783c5a31d9a129cb79d08a250df43c9d923b73c53990f7cc1413f2a634c3849"
+        },
+        {
+          "image": "phone-en-practice-replay.png",
+          "sha256": "2783c5a31d9a129cb79d08a250df43c9d923b73c53990f7cc1413f2a634c3849"
+        },
+        {
+          "image": "phone-en-return.png",
+          "sha256": "0dd984b1730d549100f158b7d974d951ca2c5c6514b0da7b8687bf58d31ca2f7"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "chromium": "143.0.7499.0",
+      "renderer": "p5",
+      "echoPrompt": "Tap Echo to grow a seed from afar",
+      "freehandSweeps": 0,
+      "reload": true
+    }
+  ]
+}

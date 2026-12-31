@@ -24,11 +24,11 @@ const report = {
   sha256:require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex'),
   profiles:{}
 };
-const args = env.WEBGL==='1' ?
+const args = env.BRAVE ? [] : env.WEBGL==='1' ?
   ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist',
    '--disable-gpu-compositing','--disable-accelerated-2d-canvas'] :
   ['--disable-webgl','--disable-gpu'];
-const saveKey='infinite-evolution-v1';
+const saveKey=env.NOVA?'infinite-evolution-v1':'infinite-evolution-stellar';
 const picks='#fork:not([hidden]) button[data-pick]';
 const seeds='.target[data-active="true"][data-id^="idea"]';
 const money = s => {
@@ -43,6 +43,7 @@ async function run(name,out){
   const browser=await type.launch(engine==='chromium'?{headless:true,executablePath,args}:
     {executablePath:type.executablePath(),headless:true,...(engine==='firefox'?{firefoxUserPrefs:{'dom.ipc.processCount':1,'dom.ipc.processPrelaunch.enabled':false}}:{})});
   report[engine]=browser.version();
+  if(env.BRAVE)report.product=require('node:child_process').execFileSync(executablePath,['--version'],{encoding:'utf8'}).trim();
   try {
     const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch&&engine!=='firefox',
       deviceScaleFactor:engine==='chromium'&&touch?2:1,offline:engine!=='webkit',serviceWorkers:'block',locale:touch?'fr-CA':'en-CA',
@@ -127,6 +128,7 @@ async function run(name,out){
     }
     try {
       await p.goto(url.href);
+      if(env.BRAVE)out.brave=await p.evaluate(async()=>({identified:!!(await navigator.brave?.isBrave?.()),ua:navigator.userAgent}));
       await ready();
       assert((await L('#fiction').innerText()).match(/cash value|monétaire/i));
       await press(L('#pause'));await press(L('#sheet [data-act=notice]'));

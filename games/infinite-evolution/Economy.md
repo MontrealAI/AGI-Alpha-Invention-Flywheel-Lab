@@ -4,6 +4,60 @@ Every dollar is fictional. A discovery earns nothing until an outside buyer acce
 
 Chaque dollar est fictif. Une découverte rapporte de l’argent uniquement lorsqu’un client accepte une livraison vérifiée. Le jeu ajoute au pointage le bénéfice de cette vente, une seule fois. Les SOV du jeu ne s’achètent pas et ne sont ni convertibles ni transférables à l’extérieur du jeu. Ils ne confèrent aucun droit réel.
 
+## Stellar Ascension · How to read an upgrade
+
+**Choose tomorrow’s route today.** If the Compute card says *Power · trials +30%*, fly through at least one Power seed on the next order. A route with no Power still keeps your equipment, but that trial expires unused. The capacity beside the offer is an installation forecast. Buyers can order less, and a trial or a paid partner can help fill more.
+
+A rival can copy your **last delivered mix**. Repeating the same three types in a different order still counts. If the season changes and that mix becomes impossible, there is nothing to copy. Look for *Vary your mix*. Changing one resource type avoids the response. Taking Research instead of another crystal softens the impact of a repeat. Sometimes repeating is worthwhile to service the collector.
+
+**Prépare ton prochain vol.** Si la carte Calcul indique « Énergie · essais +30 % », récolte au moins une graine d’énergie au prochain vol. Sinon, tu conserves ton équipement, mais tu perds cet avantage ponctuel. La capacité indiquée sur la carte est une prévision. Le client peut commander moins de lots. Des essais supplémentaires ou l’aide d’un partenaire peuvent te permettre d’en livrer plus.
+
+Ton rival connaît la recette de ta dernière livraison. Quand tu vois « Varie tes choix », remplace une graine par une d’un autre type. Changer l’ordre de récolte ne suffit pas. Si tu reprends ta recette pour assurer l’entretien du collecteur, le cristal Recherche peut limiter la baisse de prix. Ton rival ne voit ni tes commandes de jeu ni ton trajet en cours.
+
+### Terms of a trial
+
+| Upgrade | Seed required | Ordinary trial | Matching market event |
+| --- | --- | ---: | ---: |
+| Curiosity | Ideas | +$62 to bid quality | +$155 |
+| Compute | Power | +10 points of trial capacity | +30 |
+| Solar drive | Power | −$66 cost per lot | −$106 |
+| Relay fleet | Links | +21 to buyer reach | +56 |
+| Proof shield | Links | +18 to buyer trust | +52 |
+| Instruments | Ideas | −$48 cost per lot | −$94 |
+
+These are inputs to the order calculation. They cannot override the price cap, cost floor, training ceiling, available partners, buyer budget or demand. Acquisition and maintenance still cost money. Reach and trust affect a share of the available lots, never a cash balance. A matching Solar drive also avoids a power shortage surcharge. Installations retain their longer-term effects after the trial.
+
+A repeat reduces the cheapest competing offer by 64 fictional dollars per lot and adds 12 to rival weight in the order allocation. With Research, those figures fall to 18 and 3. The previous receipt is the only source for this response. An opponent never gets paid for copying. Customers still purchase actual lots at the quoted prices. The ledger records the trial used and the rival discount on each eligible receipt. A repeated order cannot mint a second receipt.
+
+A new arcade campaign records its first Stellar order in the saved ledger. A returning NOVA player keeps previously earned balances and the pending menu exactly. The first *unpaid* flight on the new rules adopts the trial terms. The arcade checks attainable resource counts against each season’s two–two–one distribution. Flight one has no optional crystal. The old model remains available to reconstruct earlier receipts and run historical comparisons. Sums are integers. Compact cash and capacity labels round decimal digits directly. The detailed Frontier percentages use integer division with up to 26 fractional digits, with an ellipsis for a repeating decimal.
+
+### Balancing and held-out evaluation
+
+Run `node tests/markets.cjs` from the game directory. [Complete results](evidence/markets.json) include the calibration grid, held-out skies, a matched reference and four sensitivity trials. The seed stride is 65,537. Selection used 16 skies starting at 0x1af50000. The comparison used 64 different skies starting at 0xe1ca0000. Every policy faced the same initial gardens, market sequence and imposed hits per sky. Costs, capacity and rival strength could diverge through sales. Each policy ran 32 deliveries. Flight time and the skill needed to execute a route are outside this experiment.
+
+On the calibration skies the fixed one-of-each approach led on early earnings in eight of 16 skies without any copying. At a rival discount of $180 with 36 extra rival weight it led in one, and at $320 with 72 it never led. The shipped $64 and 12 setting kept three early wins for that approach and encouraged adapting to a previous delivery. All four settings and the Research mitigations are reproducible with `--calibrate`. This is a design choice from a small comparison.
+
+| Strategy on 64 held-out skies | Net after 8 flights, game US$ billions | Cumulative AGI share | Mean annual ASI share, flights 25–32 | Flights at full power |
+| --- | ---: | ---: | ---: | ---: |
+| Steady · one of each, weakest skill | 12.704 | 47.954% | 46.922% | 10.516 |
+| Cash · one of each, cheapest offer | 7.114 | 39.912% | 45.075% | 10.141 |
+| Industry · Power, cooperation, capacity | 8.596 | 30.939% | 33.337% | 7.969 |
+| Defence · Links, security, shields | 2.100 | 16.303% | 37.803% | 8.125 |
+| Research · Ideas and research first | 11.550 | 40.441% | 38.372% | 0 |
+| Signal · prioritize market and event | 12.635 | 48.724% | 48.208% | 6.922 |
+| Cycle · alternate a balanced and idea-heavy mix | 12.879 | 49.531% | 49.410% | 8.953 |
+| Service · vary the mix, maintain coverage | 13.284 | 50.248% | 49.495% | 10.641 |
+| Adapt · match the trial, demand and upkeep | 12.842 | 49.294% | 49.001% | 10.516 |
+| Privileged foresight · maximize the next sale | 14.050 | 53.044% | 52.546% | 7.141 |
+
+All values are means. Seven of the nine ordinary policies won or shared an early earnings lead at least once. Cycle led in 31 skies on the annual measure and Service in 27. Foresight could inspect all 20 current offers after flight one and all three upgrades against every next-flight mix and pickup, including no pickup. It had advance knowledge of impacts. It earned more on average but operated at full power for 3.50 fewer flights than Service. Research without a maintenance plan never held the complete collector. No claim of dominance, equilibrium or optimal play follows from these samples.
+
+The first 16 held-out skies were also tested with one assumption altered at a time. Service averaged $14.316 billion over eight flights under standard demand growth of 7–10 times. That fell to $2.367 billion at 5–8 times and rose to $34.705 billion at 9–12 times. Raising base operating cost by $120 per lot dropped its AGI share from 49.807% to 45.807%. Reducing both rival offers by $100 per lot gave 47.089%. The scale depends strongly on the assumed demand path. The game makes no real-world growth forecast.
+
+### Migration and adverse actions
+
+Run `node tests/market-replay.cjs`. [Ledger checks](evidence/market-replay.json) reproduce 18 SHA-256 fixtures across six NOVA pending orders, menus and purchases from [the preserved release](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/tree/50782a0264c2fa19ce506d1cd57f92a4f86d1816/games/infinite-evolution). Thirty pending histories each continued through three new purchases. An independent reconciliation of 2,176 new sales and purchases included a 1,024-flight run, 407 successful save round trips and 1,156 rejected mutations. There were 36,860 rejected commands including 10,715 impossible recipes. All six trials were both activated and missed. Sales fell below installed capacity in 1,847 cases and rose above it in 240 through training or cooperation. Any player who controls the local code can construct another history. These checks do not authenticate public scores.
+
 ## Reading the ledger
 
 | Measure | Meaning |
@@ -50,9 +104,11 @@ The first bloom in a resource contributes six units of effective input. The next
 
 À partir du deuxième vol, fais éclore trois régions sur cinq. Les idées bonifient ton offre. L’énergie te permet de produire davantage à moindre coût. Le réseau facilite la livraison et élargit ta clientèle. La première région d’un type apporte plus que la deuxième. Un bon choix dépend du marché et des capacités que tu as déjà développées. Seule une livraison vérifiée et acceptée rapporte un bénéfice.
 
-The engine accepts an optional three-integer vector in the order ideas, power, links. Counts must lie between zero and three and sum to three. The board determines which counts are reachable. The engine stores an independent copy in the receipt and a fourth entry in the action log. A missing fourth entry preserves the original calculation for older saves. Replaying an action does not credit a second payment.
+The historical engine accepts an optional three-integer vector in the order ideas, power, links. Counts must lie between zero and three and sum to three. The board determines which counts are reachable. The engine stores an independent copy in the receipt and a fourth entry in the action log. A missing fourth entry preserves the original calculation for older saves. Replaying an action does not credit a second payment.
 
-## Reproduce the field comparison
+## NOVA reference · Reproduce the field comparison
+
+The allocation, collector and original accounting comparisons below use the pre-Ascension rules to protect existing histories. The arcade now applies trials, seasonal supply checks and adaptive pricing as described above.
 
 Run `node tests/allocation.cjs`. Across 128 seeds, flights 2–24 supplied 2,944 matched markets. The test reads the game's actual region generator, checks all ten ways to pick three regions per market and compares the five distinct feasible mixes. It holds skills, budget, buyer, rivals, pickup and storm damage fixed within a market. Each next market starts from the balanced choice with a rotating upgrade. Every fourth seed skips pickups and the others use the indicated pickup. Two hits occur every fifth order, staggered by seed.
 
@@ -133,9 +189,9 @@ The [arcade trials](evidence/weave.json) compare three assisted routes on the sa
 
 | Approach | Mean seconds | Mean net game US$ billions | Impacts |
 | --- | ---: | ---: | ---: |
-| Fly directly | 28.097 | 10.961 | 53 |
-| Dispatch remote fields | 26.819 | 10.929 | 53 |
-| Start with a loop | 35.377 | 11.010 | 48 |
+| Fly directly | 27.588 | 10.645 | 53 |
+| Dispatch remote fields | 26.397 | 10.641 | 53 |
+| Start with a loop | 34.374 | 10.660 | 46 |
 
 Parallel attention saved time. Drawing a loop first gathered more stars and slightly improved mean net receipts at the cost of time. These are small samples of scripted strategies. The earnings spread is narrow and does not establish an optimum. Run `node tests/weave.cjs` to repeat the comparison and the additional long campaigns.
 
@@ -145,9 +201,9 @@ Run `node tests/spatial.cjs`. The real movement controller, growth, contacts and
 
 | Route | Mean seconds | Mean net US$ billions | Impacts in 24 runs | Highest net in 24 |
 | --- | ---: | ---: | ---: | ---: |
-| Nearest | 32.05 | 10.288 | 64 | 4 |
-| Market signal | 33.38 | 10.472 | 74 | 13 |
-| Widest triangle | 34.97 | 9.735 | 114 | 4 |
-| Send a parallel field to the far side | 29.58 | 9.899 | 49 | 3 |
+| Nearest | 31.65 | 10.340 | 64 | 4 |
+| Market signal | 32.87 | 10.495 | 64 | 13 |
+| Widest triangle | 34.44 | 9.748 | 108 | 4 |
+| Send a parallel field to the far side | 29.17 | 9.935 | 50 | 3 |
 
-Parallel fields were fastest in all 24 comparisons. The widest triangles gave more time under shelter than the nearest route, yet the extra distance led to more impacts. Each strategy led on net earnings at least three times. Timings exclude menus and reflect scripted movement, not human reaction times. See the exact per-seed [results](evidence/spatial.json).
+Parallel fields were fastest in 23 of 24 comparisons. The widest triangles gave more time under shelter than the nearest route, yet the extra distance led to more impacts. Each strategy led on net earnings at least three times. Timings exclude menus and reflect scripted movement, not human reaction times. See the exact per-seed [results](evidence/spatial.json).

@@ -1,6 +1,8 @@
 // Infinite Evolution • clockwork rivals and pickups. Each color is a whole texel.
 function rivalSprite(name,frame=0){
-  const f=frame&3,cache=rivalSprite.frames||(rivalSprite.frames=new Map()),key=name+f;
+  const boss=name==='titan',season=boss?Math.max(0,Math.floor((model.round-4)/4)%3):
+    (name==='spark'||name==='battery')?0:model.stage;
+  const f=frame&3,cache=rivalSprite.frames||(rivalSprite.frames=new Map()),key=name+season+f;
   if(cache.has(key))return cache.get(key);
   const n=name==='titan'?40:32,C=n/2,canvas=document.createElement('canvas');
   canvas.width=canvas.height=n;
@@ -147,6 +149,46 @@ function rivalSprite(name,frame=0){
     stamp(8,7,bolt);
     pair(3,6,'QQWWQ/QW.../Q..../q....');
     glint(6+f,5-bob,'Q');glint(24-f,23+bob,'q')
+  }
+  // Three crowns with a repeatable attack order and silhouettes.
+  if(boss){
+    if(season===0){
+      Object.assign(palette,{J:'721535',a:'d91a42',t:'ba091b',g:'ff4846',y:'ff8f1e',Y:'ffe46a',F:'ffad00'});
+      pair(0,3+bob,'Y...../YY..../yYy.../gYYy../gYYYg./.gYyg./.gYyga/..gYgg/..ggag/..agt./..aa..');
+      pair(10,29,'.yY......../..YYy....../..yYyy...../...gyYyyy../....aagyygg/.....ataaaa');
+      stamp(16,5,'...YY.../..YWWY../..iWWi../.YWyyWY./YWWaaWWY/.yyWWyy./..YWWY../...YY...');
+      glint(12+f,8-bob,'Y');
+    }else if(season===1){
+      // Crescent outriggers and a revolving amber diadem.
+      pair(0,3+bob,'.....i.../....Yi.../...YY..../..Yi..../..Yy..../.Yi...../.iy...../YYYg..../Yyyg..../yggga.../gygyaa../.gYygg../.gYYyygg/..gYyiYY/....ayYY');
+      for(let j=1;j<39;j++){
+        const d=(j-19.5)/19,off=Math.round(3*Math.sqrt(1-d*d)),h=7+Math.round(3*d);
+        if(j<8||j>31){dot(j,h-off,'Y');dot(j,h+1-off,'g')}
+        dot(j,h+off,'i');dot(j,h+off+1,'g')
+      }
+      glint(8+f*6,9+bob,'Y');glint(32-f*5,11+bob,'Y');
+      stamp(16,6,'....W.../...YW.../..YWW.../.YWig..Y/iWyyggyY/YyyWWyyg/.yYYYyg./..gggg..')
+    }else{
+      Object.assign(palette,{J:'3e205d',a:'9e1782',t:'770648',g:'ff238b',y:'ff7db7',Y:'ffb6ff',F:'05edff',R:'3545bb',S:'a8ffff'});
+      pair(0,2+bob,'.......q.../......qQ.../.....qQQ.../....qQqe.../...qQqed.../..qQqedT.../..QqeedT.../.Qqeeud..../.qqedu...../.qeduv...../eeduvv...../eduvvr...../duvvrh...../.vvrhh...../..rrh......');
+      pair(3,25-bob,'....v..../...vlq.../..vleqQ../.vleeq.../.veeqQ.../veeqQ..../veqQ...../eqQ....../qQ......./Q........');
+      stamp(14,1,'.....QQ...../....QWWQ..../...QWWqqQ.../..QWWqqeeQ../.QWWqqeeudQ./QWWqeeedduuq/.qeeddduuuq./..eedduuuq../...dduuvq.../....uuvq..../.....vq.....');
+      glint(17+f,5-bob,'Q');glint(32,29-bob,'Q')
+    }
+  }else if(season){
+    if(name==='chaser'){
+      if(season>2)pair(0,8-bob,'S....../FS...../SFF..../.FFFS../.RFFFg./..RFFgy/...RFFg');
+      stamp(13,4,season%2?'..SS../.SiYS./SiYyyS/.gyyg./..gg..':'Y....Y/YY..YY/gyYYyg/.gyyg./..gg..')
+    }
+    if(name==='mimic'){
+      pair(2,18-bob,'P...../SP..../gYp.../.gYpm./.ggypp/..agYY/....gg');
+      if(season>=4)pair(3,3,'....Yy./...YWy./..Yiy../.Yyg.../YYg....')
+    }
+    if(name==='slicer'){
+      const s=season>=3;
+      Object.assign(palette,{e:s?'ff4c8b':'79ffff',q:s?'ffb5da':'ffeefe',d:s?'fc207d':'00acfc',u:s?'d10a61':'4d46db'});
+      pair(12,6,'..ii/.iyy/..gg')
+    }
   }
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
     let k=A[y][x];

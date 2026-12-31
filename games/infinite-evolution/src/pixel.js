@@ -26,7 +26,13 @@ function pixelSprite(key,frame=0){
   const flipPair=(x,y,art)=>{tile(x,y,art);tile(n-x-art.split('/')[0].length,y,art,true)};
   const wing='..pppl..../.pWlvvl.../plvvvrp.../plrvvmpl../lvrrlvpll./vrlpllrvvl/rlvvrrrrvp/vrrrllpppl/rpllrvvvrl/lrvvrrrlpr/..rrrvpll./....llpr../.....rv...';
   const fan='...YYyy.gg./..YWyygyYyY/.WYyggygYya/WYygagyyya./Ygagagyga../ggaaayga.../..ttgaa..../....yga..../.....ya..../.....tya...';
-  if(key==='luma'||key==='happy'||key==='ouch'){
+  if(['luma','happy','ouch','comet','wink','echo','ally','guide'].includes(key)){
+    const dash=key==='comet',guiding=key==='guide',echo=key==='echo',ally=key==='ally';
+    // The pilot's left wing, the shape of the antennae, and the lenses
+    // stay legible when each little companion is only twenty pixels tall.
+    if(echo)Object.assign(colors,{o:'163b83',g:'00ebec',a:'1588e1',t:'155cac',y:'9affff',Y:'f1ffff',b:'3b75d5',c:'91f9ff',s:'4cd4f2',r:'0670d5',v:'22b5ff',l:'43f5ff',p:'90fff4',m:'63c7ff'});
+    if(ally)Object.assign(colors,{o:'8d185f',g:'ff62b6',a:'e8228c',t:'a42084',y:'ffbcd0',Y:'ffedef',b:'983774',c:'ffcfe0',s:'ffa1d7',r:'ac1764',v:'ff307e',l:'ff77be',p:'ffd1da',m:'ff826a'});
+    if(dash)Object.assign(colors,{b:'963964',c:'fff6bc',s:'ffbf52',r:'c24320',v:'ff9800',l:'fff285',p:'fffcdb',m:'ff7644'});
     const cheer=key==='happy', hurt=key==='ouch', lift=cheer?-2:hurt?1:move;
     // Twin winglets pivot at the shoulder. The near one silhouettes against open sky.
     tile(26,16+move,wing,true);tile(1,14+move*2,wing);
@@ -37,7 +43,12 @@ function pixelSprite(key,frame=0){
       tile(x,y,'.Bssc./BicccB/WWicas/iWsysb/cgyta./.ato..')
     }
     tile(12,24,'...DBBBBBB.../..BgyYYYygt../.sWtaaaatso../cWiWWccccscb./WWWWYyggaccsb/WicsyarpggcBb/iccyapWvlgcBb/cssagvrvgtbb./.cssagggtsb../..bssssbbB.../....BBB......');
-    tile(26,25+lift,'.....BBB../....gWict./.sssyWica./Wiicctga../cicsast.../sbbB......');
+    if(dash){
+      tile(25,27,'..BBssacyYYg../BccccagYWWYga./iWWWiaaYiiYga./cccsbtoaaaaa../bbBB....tt....');
+    }else if(guiding||key==='wink'){
+      // A little passing wave, one ivory finger raised.
+      tile(28,21+move,'........Y../....c..YWY./...cWccWWa./.BBiWiWiiag/sscyiiWggt./cWcoyYgat../csagggt..../bgYgto...../Bato.......');
+    }else tile(26,25+lift,'.....BBB../....gWict./.sssyWica./Wiicctga../cicsast.../sbbB......');
     tile(7,26+lift,'..BcccB./.oYgsiWc/oiWygiWc/tWWatosb/aicaoBB./.gtB....');
     // Enamel shell and amber gasket.
     rows(21,5,[10,16,20,22,24,26,27,29,29,30,30,30,30,30,29,28,27,25,23,20,17,13,8],'b');
@@ -67,6 +78,13 @@ function pixelSprite(key,frame=0){
       tile(28,14,'pi..../.ip.../..ip../...ii./..ip../.ip.../pi....',true);
       tile(22,21,'.ppp./p...p');
       tile(32,18,'.q./qQe/.e.');
+    }else if(dash){
+      for(const x of [15,27])tile(x,14,'...y.../..yYy../..YWY../yYWWWYy/..YWY../..yYy../...y...');
+      tile(22,20,'Y...Y/.YyY./..a..');
+    }else if(guiding){
+      tile(15,15,'..ppp../.pWWWp./pWl.lWp/Wl...lW/l.....l');
+      tile(28,13,'.vlv./vrrlv/hrWWp/rpWWW/krWWl/hrrvl/lvvlp/pWWp./.mp..');
+      tile(22,20,'ipppi/.Pmm./..P..')
     }else if(f===3){
       for(const x of [15,27])tile(x,17,'v.....v/ppppppp/.lllll.');
       tile(22,20,'p...p/.ppp.');
@@ -75,11 +93,28 @@ function pixelSprite(key,frame=0){
       tile(28,13,'.vlv./vrrlv/hrWWp/rpWWW/krWWl/hrrvl/lvvlp/pWWp./.mp..');
       tile(22,20,'p...p/.ppp.');
     }
-    tile(14,21,'mmmm/.PP.');tile(31,21,'mmm/.PP');
+    tile(14,21,'mPmm/.Pm.');tile(31,21,'mPm/.Pm');
+    if(key==='wink'){
+      for(let y=13;y<21;y++)rect(15,y,7,1,'K');
+      tile(15,16,'.....lp/..lpWWl/pWWpp../ll.....')
+    }
+    if(!hurt&&!cheer&&!guiding&&!dash&&f===1)spark(31,15,'p');
+    tile(7,14,'..Wi./.Wicc/iiyag/iyYya/cagto/.to..');
     // Tender brass ginkgo antennae.
     tile(4+move,1,fan);tile(25-move,1,fan,true);
     tile(11+move,8,'.gYg./gyYat/.taa.');tile(26-move,7,'.gYg./gyYat/.taa.');
-    if(cheer){spark(35,5+move);spark(3,12-move,'p')}
+    if(echo||ally){
+      tile(16,4,ally?'..yYy..Yy../.iWWyiWYy../.gWWYYWga../..agWYa..../...tga.....':'....Yy..../...YWWy.../..YWYggt../...agygo../....ta....')
+    }
+    if(guiding||key==='wink'){
+      tile(33,18+move,'....W../...iWc./.c.icc./cicWicW/siWWiic/bccicc./byyyga./.taa...');
+      spark(38,15+move,'Y')
+    }
+    if(cheer||guiding){spark(35,5+move);spark(3,12-move,'p')}
+    if(dash){
+      tile(0,23,'...yyYWY....../yyYWWYYYYyggy./.yYYyygt....../...ggyYy...../');
+      spark(36,11,'Y',2)
+    }
   }else if(key==='leaf'){
     tile(1,1,'.....yYy..gyY...../...yYYWyg.gyYWyg../..yWYyyyg.gyYYWyy./.yWYyygyg.gyYyyYYg/yWYyyggygagyYyggyY/YYyggagygggyygggyY/yyggaggyggyyggaagy/yggaggaygyyggaaggg/ygaggaaagygggaagga/ggt.tagagyggaa.tag/.....atagygga...../.......agyga....../........gyg......./........gy......../.......gy........./......gy........../.....gy...........');
     spark([4,8,12,15][f],[4,5,5,4][f],'Y',1);

@@ -1,0 +1,141 @@
+{
+  "artifact": "Infinite-Evolution-Arcade.html",
+  "sha256": "7e63aabee97e531cb5882242a2b1ceef4280603941a0420cf0819be7fbef87e3",
+  "passed": false,
+  "method": "Automated Chromium UI checks. Touch viewports are emulated. No human ratings.",
+  "profiles": [
+    {
+      "name": "desktop-fr",
+      "input": "mouse",
+      "lang": "fr",
+      "reduce": true,
+      "passed": false,
+      "lesson": [
+        {
+          "cue": "Voler avec Luma   ↵",
+          "goal": "Vole vers la graine dorée",
+          "clue": "Clique sur la graine qui brille ou utilise les flèches.",
+          "help": "",
+          "meter": "Graines 0/3\n★ 0/12\n♥♥♥",
+          "atMs": 55
+        }
+      ],
+      "trailPrompts": [],
+      "second": [],
+      "receipts": [],
+      "targets": [],
+      "practice": {
+        "steps": []
+      },
+      "screens": [
+        {
+          "image": "desktop-fr-step-01.png",
+          "sha256": "54f48b54637b8997901fabcbcf9797161ad66d1ec0790438d480ecdbcc79e447"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "chromium": "143.0.7499.0",
+      "renderer": "p5",
+      "failure": "page.evaluate: Target crashed \n    at observe (tests/first-flight.cjs:64:25)\n    at teach (tests/first-flight.cjs:91:23)\n    at async run (tests/first-flight.cjs:225:7)\n    at async tests/first-flight.cjs:267:9"
+    },
+    {
+      "name": "phone-en",
+      "input": "touch",
+      "lang": "en",
+      "reduce": true,
+      "passed": false,
+      "lesson": [
+        {
+          "cue": "Fly with Luma",
+          "goal": "Fly to the gold seed",
+          "clue": "Tap the glowing seed to fly.",
+          "help": "",
+          "meter": "Seeds 0/3\n★ 0/12\n♥♥♥",
+          "atMs": 5
+        },
+        {
+          "cue": "Fly a half circle",
+          "goal": "Circle the stars",
+          "clue": "Trace the pink ring or use the button.",
+          "help": "",
+          "meter": "Seeds 1/3\n★ 4/12\n♥♥♥\n×4",
+          "atMs": 1395
+        },
+        {
+          "cue": "Close my loop",
+          "goal": "Close the loop!",
+          "clue": "Slide the pink button sideways to bend the turn.",
+          "help": "",
+          "meter": "Seeds 1/3\n★ 7/12\n♥♥♥",
+          "atMs": 2652
+        },
+        {
+          "cue": "Catch seed 2/3",
+          "goal": "Loop caught!",
+          "clue": "Deliver to teach Luma that loop.",
+          "help": "",
+          "meter": "Seeds 1/3\n★ ✓ 15\n♥♥♥\n×8",
+          "atMs": 3716
+        }
+      ],
+      "trailPrompts": [
+        {
+          "cue": "Watch my trail…",
+          "goal": "Circle the stars",
+          "clue": "Every star inside will power the lab."
+        },
+        {
+          "cue": "Watch my trail…",
+          "goal": "Close the loop!",
+          "clue": "Every star inside will power the lab."
+        }
+      ],
+      "second": [],
+      "receipts": [],
+      "targets": [],
+      "practice": {
+        "steps": []
+      },
+      "screens": [
+        {
+          "image": "phone-en-step-01.png",
+          "sha256": "22231644c1a5d36850a910eceab8ce609fb188e9a4e0423ae2f4acfafa33234d"
+        },
+        {
+          "image": "phone-en-step-02.png",
+          "sha256": "3f0cdce01efa83f1bcc1f45d0f6b9dc125fbfe65aa792a5f0d1bd2bf9d1b5505"
+        },
+        {
+          "image": "phone-en-trail-1.png",
+          "sha256": "b52856caa86299ecc7b00be6827b00d4093a014c1b8a4f4a764d1b81b5fca51f"
+        },
+        {
+          "image": "phone-en-step-03.png",
+          "sha256": "3b40edbc4445063037b44d7d1ddf8342a4e04e5bc476b3aae169efee25594451"
+        },
+        {
+          "image": "phone-en-trail-2.png",
+          "sha256": "d0ae6258159fd30d45b3c0271f5ecf2828924dbbdd87de570eeb2aa318c4dca4"
+        },
+        {
+          "image": "phone-en-step-04.png",
+          "sha256": "65477b13a198b7741ef4770695a0009e994bffb021c0f6ef73405b61f6d61fcd"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "chromium": "143.0.7499.0",
+      "renderer": "p5",
+      "failure": "page.evaluate: Target crashed \n    at observe (tests/first-flight.cjs:64:25)\n    at teach (tests/first-flight.cjs:91:23)\n    at async run (tests/first-flight.cjs:225:7)\n    at async tests/first-flight.cjs:267:9"
+    }
+  ]
+}

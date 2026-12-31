@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {pathToFileURL}=require('node:url');
 const {chromium}=(()=>{try{return require('playwright')}catch{return require('playwright-core')}})();
 const file=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
-const url=pathToFileURL(file),key='infinite-evolution-v1';
+const url=pathToFileURL(file),key='infinite-evolution-stellar';
 const report={
   artifact:path.basename(file),sha256:require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex'),
   measurement:'Peak absolute amplitude and largest window RMS at Web Audio destination, before device volume.',

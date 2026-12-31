@@ -1,0 +1,65 @@
+{
+  "scope": "Local files, offline Chromium. Real elapsed time. Desktop mouse + Enter to mobile emulation with touch to fresh desktop. Native download and file chooser events. Denied localStorage on both ends, then persistent reload. No saved contents injected into game state.",
+  "runs": [
+    {
+      "file": "Nova-Compatibility.html",
+      "pass": true,
+      "errors": [],
+      "requests": [],
+      "profiles": [
+        {
+          "lang": "en",
+          "denied": true,
+          "downloads": 1,
+          "choosers": 0,
+          "attempts": 2
+        },
+        {
+          "lang": "fr-CA",
+          "denied": true,
+          "downloads": 8,
+          "choosers": 5,
+          "attempts": 2,
+          "preview": "Remplacer cette partie ? Exporte-la d’abord pour la garder. Le fichier contient 1 livraisons · 1 370 $ US fictifs. Une amélioration est en attente.",
+          "exactLedger": true
+        },
+        {
+          "lang": "en",
+          "denied": false,
+          "downloads": 3,
+          "choosers": 1,
+          "preview": "Replace this run? Export first to keep it. File contains 1 deliveries · 1,370 fictional US$. An upgrade is waiting.",
+          "exactLedger": true
+        }
+      ],
+      "sha256": "57297c007d125ae7ee02fc581fd9f8f14be5fcacba28e70065a40a36d3bffba7",
+      "choices": [
+        "mind",
+        "relay",
+        "tools"
+      ],
+      "pending": {
+        "net": "1370",
+        "cash": "1370",
+        "capital": "0",
+        "sha256": "980fa7bd576735d75c85d5736ce1bf78a9dfbf76394dbd1ced5a9ccb7562eaf4"
+      },
+      "cancelUnchanged": true,
+      "invalidLedgerRejected": true,
+      "invalidFlightRejected": true,
+      "upgrade": {
+        "key": "mind",
+        "net": "1370",
+        "cash": "397",
+        "capital": "973",
+        "sha256": "9d747b16c46c98f9c0a4f4da79eecf41b0bd1ead67fb5b3590439dd4d428528a"
+      },
+      "blockedReloadFresh": true,
+      "blockedReloadRestored": true,
+      "pendingPersisted": true,
+      "purchasePersisted": true
+    }
+  ],
+  "version": "143.0.7499.0",
+  "pass": true
+}

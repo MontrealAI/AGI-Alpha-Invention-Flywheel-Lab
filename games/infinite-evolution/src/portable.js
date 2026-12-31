@@ -12,10 +12,14 @@ function portablePanel(){
     t('Replace this run','Remplacer cette partie')+'</button><button type="button" id="cancelSave">'+
     t('Cancel','Annuler')+'</button></div></div></section>';
 }
-const portableSky=()=>typeof daily==='string'?daily:'';
+// Match the mode and its course before restoring any progress.
+const portableSprint=()=>typeof sprint!=='undefined'&&sprint;
+const portableSky=()=>portableSprint()?'sprint-'+sprintSeed:
+  typeof practice!=='undefined'&&practice?'practice':typeof daily==='string'?daily:'';
 function flightData(){
   return {format:'Infinite Evolution Arcade / 1',sky:portableSky(),mode:arcade?'arcade':'garden',
     e,best,skyBest,eightBest,eight,
+    ...(portableSprint()&&typeof Sprint!=='undefined'?{race:Sprint.state()}:{}),
     f:{...(arcade?{weave:run}:{}),id:model.id,done,phase,hits,bonus,chain,flightTime,x:px/w,y:py/h,
       clock,cool,blocked,streak,lastLeaf,immune,parries,cleared,garden,rush,flip,casting}};
 }
@@ -33,7 +37,8 @@ function readCheckpoint(data){
   const nat=n=>Number.isSafeInteger(n)&&n>=0;
   const rate=n=>scalar(n)&&n>=0&&n<=1;
   check(Array.isArray(s?.log)&&s.log.length<=50000&&Econ.valid(s));
-  if(portableSky())check(s.seed===dailySeed());
+  if(portableSky())check(s.seed===seed());
+  if(portableSprint())check(s.log.length<4||(s.log.length===4&&s.pending));
   for(const key of ['best','skyBest','eightBest','eight'])check(typeof record[key]==='string'&&/^\d{1,32}$/.test(record[key]));
   const m=s.pending?Econ.receipt(s):Econ.market(s);
   check(f&&f.id===m.id&&nat(f.phase)&&f.phase<=5&&s.pending===(f.phase>=4));
@@ -73,6 +78,8 @@ function readCheckpoint(data){
       check(!a.bow||curve(a.bow)&&a.bow.length<=12);
       if(z.kind==='titan'&&z.mask!==undefined)a.mask=z.mask;
     }
+    if(q.rsi!==undefined)check(typeof Recursion!=='undefined'&&Recursion.valid(q.rsi)&&q.rsi.round===m.round&&q.memory);
+    if(q.anchor!==undefined)check(nat(q.anchor)&&q.anchor<110);
     if(q.memory!==undefined)check(typeof FlightSchool!=='undefined'&&FlightSchool.valid(q.memory));
   }
   return record;
@@ -95,6 +102,11 @@ function bindPortable(){
       a.download='Luma-'+(portableSky()||'flight')+'-'+e.log.length+'.json';
       area.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
       note(t('Download requested. Check your downloads before leaving.','Téléchargement demandé. Vérifie tes téléchargements avant de quitter.'))
+      // Only a successful export request from this open panel enables departure
+      // during temporary play. The player confirms that the file actually arrived.
+      area.dataset.exported='1';
+      const next=$('confirmDeparture');
+      if(next?.dataset.route){next.hidden=false;next.focus()}
     }catch{
       note(t('Could not export. Keep this tab open.','Exportation impossible. Garde cet onglet ouvert.'))
     }
@@ -132,6 +144,7 @@ function bindPortable(){
     best=larger(best,data.best);eightBest=larger(eightBest,data.eightBest);
     skyBest=same?larger(skyBest,data.skyBest):data.skyBest;eight=data.eight;
     e=data.e;garden=null;delegate=false;chain=0;sheet.close();page='';previous=0;
+    if(portableSprint()&&typeof Sprint!=='undefined')Sprint.restore(data.race??null);
     newFlight(data.f);
     if(!page)canvas.focus({preventScroll:true});
     if(!page&&phase!==5)pop(t('Flight restored','Partie restaurée'),1.4)

@@ -1,3 +1,9 @@
+# Stellar Ascension
+
+On the same origin, a new Stellar campaign can copy a valid NOVA campaign once. Your NOVA slot stays available. The campaign, practice, each dated sky and each Crown Sprint course use separate saves. If a private window or a local file has no storage, use the export control below. A receipt can survive an interrupted upgrade even when the animation never played.
+
+Sur le même site, une nouvelle partie peut reprendre une sauvegarde NOVA valide sans l’écraser. Ta campagne, ton entraînement, chaque ciel du jour et chaque parcours du Sprint royal ont leur propre sauvegarde. Si ton navigateur ne peut rien enregistrer, exporte ta partie avant de quitter. Un achat en attente reste accessible même si l’animation a été interrompue.
+
 # NOVA · Browser compatibility · Compatibilité
 
 The first flight now starts on DOM readiness. WebGL and p5 can join once the document finishes loading. If a jewel renderer fails, Luma keeps flying on Canvas 2D. A simpler SVG view takes over if even the drawing surface is unavailable. A missed frame can recover while the tab is visible. Flight controls tolerate refused pointer capture. No browser privacy setting needs to change. The game never requires access to pixel readback.
@@ -51,3 +57,13 @@ The full first candidate matrix completed 25 of 26 profiles. A Chromium page pro
 ```sh
 CASES=reduce node tests/compat.cjs index.html
 ```
+
+## Isolated repeats of the NOVA candidate
+
+The initial reduced-motion crash did not recur in the [fresh two-language run](evidence/nova/reduced.json). [File recovery](evidence/nova/transfer.json) with WebGL disabled succeeded from denied English desktop storage to a denied French touch layout and then to a clean persistent profile. The pending receipt was restored, an upgrade was purchased, the invested balance survived reload, and invalid or cancelled imports left the ledger unchanged. The initial crashes have no confirmed cause.
+
+[Chromium 143](evidence/nova/chromium.json), [Firefox 153](evidence/nova/firefox.json) and [WebKit 26.5](evidence/nova/webkit.json) completed two full orders and purchases in English desktop and the French touch layout. These were separate Linux engine processes with no HTTP dependency. Chromium used the supplied SwiftShader test configuration. The Firefox and WebKit repeats used reduced browser process/compositing settings in this test host. See also the [first Firefox run](evidence/nova/firefox-first.json), [first WebKit run](evidence/nova/webkit-first.json) and [interrupted purchase test](evidence/nova/continuation.json). These are browser-engine tests, with no inference about the identity or settings of the player’s device.
+
+Pour NOVA, les reprises isolées dans Chromium, Firefox et WebKit sous Linux ont franchi les deux premières livraisons et les deux achats. Le fichier de sauvegarde a permis de reprendre une partie après un refus de stockage. Les rapports des premiers essais demeurent accessibles. Un véritable essai de Brave sur Mac reste à faire.
+
+Run the NOVA commands above against a checkout of [the compatibility commit](https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/tree/3b655de348d9db49da2f5c82b4260fa20841e04e/games/infinite-evolution). The parent directory in the new edition contains the Stellar Ascension tests.

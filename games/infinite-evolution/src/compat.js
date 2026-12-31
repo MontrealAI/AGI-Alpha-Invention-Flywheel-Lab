@@ -1,6 +1,6 @@
 // The renderers never write to the ledger. The field, hit testing and the
 // receipt UI share one coordinate system and work without reading pixels.
-let flatLayer=null, lastFlat=-1, frameToken=0, pulseAt=0;
+let timerFlight=false, flatLayer=null, lastFlat=-1, frameToken=0, pulseAt=0;
 function rendererName(){canvas.dataset.renderer=flatLayer?'svg':three?'p5+three':ink?'p5':'canvas'}
 function fallbackLayer(){
   if(flatLayer)return;
@@ -43,7 +43,7 @@ function drawFlat(){
   }
   const r=max(16,30*u);
   html+='<g transform="translate('+f(px)+' '+f(py)+') scale('+(r/30)+')"><circle r="52" stroke="#8affff" fill="#683ddd44" stroke-width="2"/><path d="M-10 -22L-22 -40M10 -22L22 -40" stroke="#ffd944" stroke-width="4"/><path d="M-23 -36l-10 -8 15 -5z M23 -36l10 -8 -15 -5z" fill="#ffe973"/><rect x="-30" y="-23" width="60" height="48" rx="19" fill="ivory" stroke="#ffbd46" stroke-width="3"/><rect x="-25" y="-15" width="50" height="33" rx="14" fill="#150c47"/><path d="M-12 -5v8M12 -5v8" stroke="#e099ff" stroke-width="7" stroke-linecap="round"/><path d="M-4 6Q0 11 4 6" fill="none" stroke="pink" stroke-width="2"/></g>';
-  flatLayer.innerHTML=html;
+  flatLayer.innerHTML=html+Takeoff.svg();
   texts.length=particles.length=0;
   $('dash').style.setProperty('--charge',clamp(0,1-cool/cooldown(),1))
 }
@@ -65,15 +65,24 @@ function nextFrame(){
   const id=++frameToken;
   pulseAt=performance.now();
   const tick=time=>{if(id===frameToken)frame(time)};
+  if(timerFlight){
+    setTimeout(()=>tick(performance.now()),document.hidden?600:active&&!page?33:100);return
+  }
   try{requestAnimationFrame(tick)}catch{setTimeout(()=>tick(performance.now()),33)}
 }
 function runDisplay(){
   nextFrame();drawSafely(0);
+  setTimeout(warmSound,100);
   // A browser may drop an outstanding animation frame on sleep. Invalidate
   // it before rescheduling. No time or physics accrue in a hidden tab.
   setInterval(()=>{
-    if(!document.hidden&&!page&&performance.now()-pulseAt>450)frame(performance.now())
+    if(!document.hidden&&!page&&!timerFlight&&performance.now()-pulseAt>450){
+      timerFlight=true;frame(performance.now());
+      // A transient late frame at load, resize or wake should never lock the
+      // pilot into timer mode. Only one probe is outstanding during a stall.
+      try{requestAnimationFrame(()=>{timerFlight=false;previous=0;nextFrame()})}catch{}
+    }
   },400);
   canvas.addEventListener('contextlost',fallbackLayer);
-  window.addEventListener('pageshow',ev=>{if(ev.persisted){previous=0;nextFrame()}});
+  window.addEventListener('pageshow',ev=>{if(ev.persisted){timerFlight=false;previous=0;nextFrame()}});
 }

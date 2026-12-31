@@ -34,11 +34,21 @@ const Econ = (() => {
     return ((n^(n>>>16))>>>0)%limit;
   }
   const gain=(level,cap)=>Math.floor(level*cap/(level+3));
-  function newGame(seed=1) {
+  // An absent marker means a NOVA history. Pay and invest any outstanding
+  // NOVA receipt unchanged. Subsequent play uses the new terms prospectively.
+  function ascend(s) {
+    if(s.ascend!==undefined||s.pending)return;
+    const orbit=s.orbit;
+    if(orbit)delete s.orbit;
+    s.ascend=s.log.length+1;
+    if(orbit)s.orbit=orbit;
+  }
+  const current=s=>s.ascend!==undefined&&s.log.length+1>=s.ascend;
+  function newGame(seed=1,start) {
     return {seed:seed>>>0,log:[],pending:false,last:null,
       levels:{mind:0,compute:0,energy:0,relay:0,shield:0,tools:0},
       kits:'1',demand:'4',rivals:[45,45],closed:false,agi:'0',drawn:'0',annual:'0',annualNet:'0',
-      score:'0',cash:'0',capital:'0',revenue:'0',cost:'0',sov:'0',reserve:'0',volume:'0'};
+      score:'0',cash:'0',capital:'0',revenue:'0',cost:'0',sov:'0',reserve:'0',volume:'0',...(start===undefined?{}:{ascend:start})};
   }
   function plant(s) {
     const L=s.levels,k=min(B(s.kits),ASI/1000n);
@@ -48,11 +58,38 @@ const Econ = (() => {
     return min(compute,min(energy,network));
   }
   const era=u=>[150n,100000n,100000000n,100000000000n,5000000000000000n].filter(n=>u>=n).length;
+  // A buyer can observe delivered recipes only. The next competitor can copy
+  // just the last recipe, and only if the current garden can still supply it.
+  const resources=['Ideas|Idées','Power|Énergie','Links|Réseau'];
+  const rare=s=>(2+s.seed+Math.floor(s.log.length/3))%3;
+  const feasible=(s,v)=>!!v&&v[rare(s)]<=1&&v.every(x=>x<=2);
+  const specialty={mind:0,compute:1,energy:1,relay:2,shield:2,tools:0};
+  const terms={mind:[62,155],compute:[10,30],energy:[66,106],relay:[21,56],shield:[18,52],tools:[48,94]};
+  function contract(s,fr){
+    const v=s.last?.field;
+    if(!current(s)||!feasible(s,v))return {signal:'',insight:'',copied:null};
+    const mix=resources.map((r,i)=>v[i]?pick(r,fr)+' × '+v[i]:'').filter(Boolean).join(' · ');
+    return {
+      signal:pick('Vary your mix|Varie tes choix',fr),copied:v.slice(),
+      insight:fr?'Ton rival a étudié ta dernière livraison ('+mix+'). Change un type de graine pour éviter la baisse de prix ou choisis Recherche pour en limiter l’effet.':
+        'Your rival studied the last delivery ('+mix+'). Change one seed type to avoid a price cut or pick Research to soften it.'
+    };
+  }
+  function forecast(s,key,a,fr){
+    const resource=pick(resources[specialty[key]],fr);
+    const x=terms[key][Number(a.event===key)];
+    const label=fr?{mind:'offre +'+x+' $',compute:'essais +'+x+' %',energy:'−'+x+' $/lot',relay:'portée +'+x,shield:'confiance +'+x,tools:'−'+x+' $/lot'}:
+      {mind:'bid +$'+x,compute:'trials +'+x+'%',energy:'−$'+x+'/lot',relay:'reach +'+x,shield:'trust +'+x,tools:'−$'+x+'/lot'};
+    const cap=String(a.units);
+    return {fuel:specialty[key],effect:resource+' · '+label[key],capacity:compact(cap,fr)+(cap==='1'?' lot':' lots'),
+      risk:fr?'Au prochain vol, récolte au moins une graine de type « '+resource+' » pour activer cet avantage. Le marché et ta capacité en limitent l’effet.':
+        'Next flight, harvest at least one '+resource+' seed to activate this edge. Market and capacity limits still apply.'};
+  }
   function market(s,fr=false) {
     const u=plant(s),stage=era(u),n=s.log.length,event=draw(s,0,6),p=n%4;
     const bonus=bonuses[event];
     return {id:s.seed+'-'+(n+1),round:n+1,stage,world:pick(worlds[stage],fr),name:pick(projects[stage][p],fr),
-      buyer:pick(buyers[p],fr),event:pick(events[event],fr),bonus,hint:pick(hints[bonus],fr),priority:keys[event],
+      ...contract(s,fr),buyer:pick(buyers[p],fr),event:pick(events[event],fr),bonus,hint:pick(hints[bonus],fr),priority:keys[event],
       fieldHint:[0,0,1,2,2,1][event],units:String(u),scenario:s.closed?'ASI':'AGI'};
   }
   function stats(s,fr=false) {
@@ -88,33 +125,42 @@ const Econ = (() => {
     const protectedHits=L.shield+(flags.security?2:0);
     const damage=Math.min(4,Math.max(0,hits-protectedHits)),care=4-damage;
     const focus=s.log.length?s.log[s.log.length-1][2]:'';
+    const asc=current(s);
+    const focusReady=!asc||!!field?.[specialty[focus]];
+    const edge=k=>focusReady&&focus===k?terms[k][Number(f===k)]:0;
+    // The advance is a competitive edge for one flight only. No payment
+    // depends on the upgrade itself. A repeat lets rivals specialize too.
+    const copied=!!m.copied&&field?.every((n,i)=>m.copied[i]===n);
+    const undercut=copied?(flags.research?18:64):0;
     const novelty=flags.research?(m.bonus==='research'?240:105):0;
-    const merit=gain(L.mind,320)+novelty+(focus==='mind'?(f==='mind'?155:62):0)+mix.design;
+    const merit=gain(L.mind,320)+novelty+edge('mind')+mix.design;
     const costLeader=1960-a*6+draw(s,1,225),premium=2110-b*7+draw(s,2,250);
-    const outside=Math.min(costLeader,premium);
+    const outside=Math.min(costLeader,premium)-undercut;
     const price=B(Math.min(2460,outside-260+merit+55*care));
     const buyerCap=s.closed?ASI:AGI-B(s.drawn);
     const requested=max(1n,scale(B(s.demand),72+draw(s,3,57)));
     const budget=min(buyerCap,requested*2460n),lots=budget/2460n;
     const trust=gain(L.shield,66)+(flags.security?(m.bonus==='security'?78:21):0);
     const attraction=64+gain(L.relay,55)+Math.floor(merit/6)+trust+9*care+mix.reach+
-      (focus==='shield'?(f==='shield'?52:18):0)+(focus==='relay'?(f==='relay'?56:21):0)+
+      edge('shield')+edge('relay')+
       (flags.coop&&m.bonus==='coop'?34:0);
-    const quota=(lots*B(attraction)+B(attraction+a+b)-1n)/B(attraction+a+b);
+    const weight=B(attraction+a+b+(copied?(flags.research?3:12):0));
+    const quota=(lots*B(attraction)+weight-1n)/weight;
     const capacity=B(m.units);
-    const trained=scale(capacity,Math.min(130,(focus==='compute'?(f==='compute'?130:110):100)+mix.throughput));
+    const trained=scale(capacity,Math.min(130,100+edge('compute')+mix.throughput));
     const available=flags.coop?max(1n,scale(lots,(m.bonus==='coop'?22:12)+mix.partners)):0n;
     const hired=min(min(available,max(1n,scale(trained,50))),max(0n,quota-trained));
     const sold=min(quota,trained+hired);
     const revenue=sold*price;
     // Every accepted batch covers input, review, service continuity and partner royalties.
     const perUnit=518+draw(s,4,91)-gain(L.energy,145)-20*care+
-      (f==='energy'&&focus!=='energy'?95:0)-(focus==='energy'?66:0)+
+      (f==='energy'&&focus!=='energy'?95:0)-(asc?edge('energy')+edge('tools'):focus==='energy'?66:0)+
       (f==='shield'&&!flags.security?65:0)-(flags.security?(m.bonus==='security'?118:24):0)-
       (flags.coop?(m.bonus==='coop'?120:40):0);
     const cost=sold*B(Math.max(92,perUnit-mix.savings))+hired*B(270-gain(L.relay,135));
     const used=revenue+(lots-sold)*B(outside);
-    return {revenue,cost,sold,price,used,lots,hired,budget,outside,damage,closed:s.closed||budget===buyerCap};
+    return {revenue,cost,sold,price,used,lots,hired,budget,outside,damage,
+      pressure:undercut,trial:focusReady?focus:'',closed:s.closed||budget===buyerCap||(asc&&buyerCap-used<2460n)};
   }
   function settle(s,action,fr=false) {
     if(s.pending||!action||action.proof!==true)return null;
@@ -133,6 +179,7 @@ const Econ = (() => {
       field=[v[0],v[1],v[2]];
       if(field.some(x=>!Number.isInteger(x)||x<0||x>3)||field[0]+field[1]+field[2]!==3)return null;
     }
+    if(current(s)&&(m.round===1?(research||security||coop):!feasible(s,field)))return null;
     const q=quote(s,m,{research,security,coop},hits,field);
     const {revenue,cost,sold,used,lots,hired,budget}=q,net=revenue-cost;
     if(sold<1n||net<=0n||used>budget)return null;
@@ -146,6 +193,7 @@ const Econ = (() => {
       sov:String(paid),grossSov:String(gross),reserve:String(held),hired:String(hired),
       alternative:String(q.outside),budget:String(budget),marketSpend:String(used),orders:String(lots)};
     if(field)r.field=field.slice();
+    if(current(s)&&m.round>1){r.undercut=q.pressure;r.trial=q.trial}
     if(s.closed){s.annual=String(revenue);s.annualNet=String(net)}
     else {s.agi=String(B(s.agi)+net);s.drawn=String(B(s.drawn)+used)}
     s.closed=q.closed;
@@ -208,7 +256,7 @@ const Econ = (() => {
       const a=plan(s,key);
       return {key,name:pick(skills[key][0],fr),desc:pick(skills[key][1],fr),cost:String(a.cost),
         units:String(a.units),priority:key===a.event,event:pick(events[keys.indexOf(a.event)],fr),
-        ...(a.orbit?{orbit:a.orbit}:{})};
+        ...(current(s)?forecast(s,key,a,fr):{}),...(a.orbit?{orbit:a.orbit}:{})};
     });
   }
   function invest(s,key) {
@@ -229,7 +277,8 @@ const Econ = (() => {
   function valid(s) {
     try {
       if(!s||!Array.isArray(s.log)||!Number.isInteger(s.seed)||s.seed!==(s.seed>>>0))return false;
-      const x=newGame(s.seed);
+      if(s.ascend!==undefined&&(!Number.isSafeInteger(s.ascend)||s.ascend<1||s.ascend>s.log.length+Number(!s.pending)))return false;
+      const x=newGame(s.seed,s.ascend);
       for(const row of s.log){
         if(!Array.isArray(row)||(row.length!==3&&row.length!==4))return false;
         const [b,hits,key,field]=row;
@@ -241,10 +290,19 @@ const Econ = (() => {
     } catch {return false}
   }
   function compact(value,fr=false) {
-    const n=Number(value),k=Math.min(10,Math.max(0,Math.floor(Math.log10(Math.abs(Number(n.toPrecision(3)))||1)/3)));
+    // Round cash and capacity in decimal. At 999,499,999,999,999,999 a
+    // conversion through a binary float can otherwise invent the next unit.
+    const digits=String(value);
+    if(!/^\d+$/.test(digits)){
+      const raw=String(Number(Number(value).toPrecision(3)));
+      return fr?raw.replace('.',','):raw;
+    }
+    const clean=digits.replace(/^0+(?=\d)/,'');
+    const rounded=clean.length<=3?clean:String(Number(clean.slice(0,3))+Number(clean[3]>='5'))+'0'.repeat(clean.length-3);
+    const k=Math.min(10,Math.floor((rounded.length-1)/3)),pos=rounded.length-3*k;
     const suffix=(fr?['','k','M','G','T','P','E','Z','Y','R','Q']:['','k','M','B','T','Qa','Qi','Sx','Sp','Oc','No'])[k];
-    const str=String(Number((n/(1000**k)).toPrecision(3)));
-    return (fr?str.replace('.',','):str)+suffix;
+    const whole=rounded.slice(0,pos),fraction=rounded.slice(pos).replace(/0+$/,'');
+    return whole+(fraction?(fr?',':'.')+fraction:'')+suffix;
   }
   const money=(v,fr=false)=>fr?compact(v,true)+' $':'$'+compact(v);
   const percent=(v,fr=false)=>{
@@ -253,6 +311,16 @@ const Econ = (() => {
     return (fr?t.replace('.',',')+' ':t)+'%';
   };
   const sov=(v,fr=false)=>compact(Number(v)/1e6,fr)+' SOV';
-  return {newGame,market,stats,settle,options,invest,valid,receipt,money,percent,sov,compact};
+  // Exact long division where possible. AGI shares can contain recurring thirds.
+  // Display only. No floating-point value participates in a payment.
+  function exactShare(s,fr=false,scenario=stats(s).scenario) {
+    const annual=scenario==='ASI',d=annual?ASI:AGI;
+    let n=B(annual?s.annualNet:s.agi)*100n;
+    const whole=n/d;
+    let fraction='';
+    for(n%=d;n&&fraction.length<26;n%=d){n*=10n;fraction+=String(n/d)}
+    return String(whole)+(fraction?(fr?',':'.')+fraction:'')+(n?'…':'')+(fr?' %':'%');
+  }
+  return {affinity:s=>current(s)?specialty[s.log.at(-1)?.[2]]:undefined,newGame,ascend,exactShare,market,stats,settle,options,invest,valid,receipt,money,percent,sov,compact};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Econ;
