@@ -50,7 +50,7 @@ function hud(){
   msg('clue',phase===4?t('Already paid · recover only','Paiement confirmé · consulte les archives'):
     phase===5?model.name:hint?model.event+' · '+(bonus?bonusName(bonus)+' ✓':model.hint):model.name+'  ·  '+model.buyer);
   if(hint)$('clue').innerHTML=model.event+' · <span style="color:'+fieldColors[model.fieldHint]+'">★ '+fieldName(model.fieldHint)+'</span>'+(bonus?' · '+bonusName(bonus)+' ✓':'');
-  const touch=matchMedia('(pointer: coarse)').matches||narrow;
+  const touch=media('(pointer: coarse)')||narrow;
   $('controls').innerHTML=casting?t('Tap a seed to grow it remotely · Enter for nearest','Touche une graine · Entrée pour la plus proche'):
     phase===4?t('Follow the path to the archive','Suis le chemin vers les archives'):
     model.round===1&&phase===0?(touch?t('Tap a seed or drag Luma','Touche une graine ou fais glisser Luma'):
@@ -111,7 +111,7 @@ function openPage(id){
      (model.round>=6?act('delegate',delegate?t('Recall helper','Rappeler l’assistant'):t('Delegate one leaf','Confier une feuille'),'linkBtn'):'')+
      '<p class="small">'+(storageOK?t('Saved in this browser','Sauvegardé dans ce navigateur'):t('Storage unavailable · session only','Stockage inaccessible · partie temporaire'))+'</p>'+
      '<p class="small">'+t('Game only. Fictional US dollars and SOV have no cash value.','Jeu seulement. Les dollars et les SOV fictifs sont sans valeur monétaire.')+'</p>'+
-     '<div class="inline">'+act('notice',t('Game notice','Avis sur le jeu'))+act('download',t('Offline copy','Copie hors ligne'),'linkBtn')+act('licenses',t('Credits','Crédits'),'linkBtn')+'</div>';
+     '<div class="inline">'+act('notice',t('Game notice','Avis sur le jeu'))+act('download',t('Offline copy','Copie hors ligne'),'linkBtn')+act('licenses',t('Credits','Crédits'),'linkBtn')+'</div>'+(typeof portablePanel==='function'?portablePanel():'');
   }else if(id==='restart'){
     html+='<p>'+t('Start from the first leaf. Your current flight and receipts will be cleared. Your personal best stays.',
       'Repars de la première feuille. Tu effaceras ce vol et ses reçus, mais tu garderas ton record.')+'</p>'+
@@ -131,6 +131,7 @@ function openPage(id){
   sheet.className=id;sheet.innerHTML=html;
   if(id==='licenses')sheet.querySelector('pre').textContent=$('notices').content.textContent;
   if(id==='share')sheet.querySelector('textarea').value=t('Infinite Evolution Arcade · Fictional $ and SOV, no cash value.','Évolution infinie Arcade · $ et SOV fictifs, sans valeur monétaire.')+' ✦ '+stats.count+(stats.count===1?t(' verified delivery · ',' livraison vérifiée · '):t(' verified deliveries · ',' livraisons vérifiées · '))+money(e.score)+t(' simulated net value.',' de bénéfice fictif.')+' '+stats.world+(e.orbit?.active?' · Type II ☀':'')+(eight!=='0'?t(' · First eight flights ',' · Huit premiers vols ')+money(eight):'')+' · α × Ω = ∞\n'+HOME+(fr?'?lang=fr':'?lang=en');
+  if(id==='pause'&&typeof bindPortable==='function')bindPortable();
   if(!sheet.open)sheet.showModal();
   sheet.scrollTop=0;sheet.querySelector('button')?.focus({preventScroll:true})
 }
@@ -200,16 +201,17 @@ $('split').onclick=()=>{switchCast();canvas.focus({preventScroll:true})};
 $('dash').onclick=()=>{unlock();dash();canvas.focus({preventScroll:true})};
 function launch(){
   layout(true);
-  try{studio()}catch{}
-  try{three=workshop()}catch{}
+
   for(let i=0;i<110;i++){
-    const v=ink?ink.p.noise(i*.417):Math.random();
+    const v=Math.random();
     sources.push({x:Math.random(),t:Math.random(),a:v*TAU,r:.65+v*2.35,v:.006+v*.04,petal:i%5===1})
   }
-  canvas.dataset.renderer=three?'p5+three':ink?'p5':'canvas';
+  if(typeof rendererName==='function')rendererName();
   newFlight(recovered?saved.f:null);
   if(unreadable)pop(t('Save unreadable · new flight','Sauvegarde illisible · nouveau vol'),3);
   if(!storageOK)pop(t('Session only · saving unavailable','Sauvegarde inaccessible'),3);
-  paint(0);requestAnimationFrame(frame)
+  if(typeof runDisplay==='function')runDisplay();else {paint(0);requestAnimationFrame(frame)}
 }
-window.addEventListener('load',launch,{once:true});
+// DOM ready is sufficient. Optional images and GPU effects may arrive later.
+document.addEventListener('DOMContentLoaded',launch,{once:true});
+window.addEventListener('load',()=>enhance(),{once:true});

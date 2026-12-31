@@ -959,7 +959,13 @@ console.log('11 wallet qualification checks and both workspace open/lock fixture
 class InfiniteEvolutionTests(unittest.TestCase):
     def test_standalone_game_and_share_card(self):
         published = {name for name in site.FILES if name.startswith('infinite-evolution/')}
-        self.assertEqual(published, {'infinite-evolution/index.html', 'infinite-evolution/poster.webp'})
+        self.assertEqual(published, {'infinite-evolution/index.html', 'infinite-evolution/poster.webp',
+                                     'infinite-evolution/nova/index.html', 'infinite-evolution/nova/poster.webp'})
+        nova = ROOT / 'docs/research/infinite-evolution/nova'
+        self.assertEqual(hashlib.sha256((nova / 'index.html').read_bytes()).hexdigest(),
+                         'd4d9ad92c0ae4cf8e036f33ea913c5e72e44cfc3361eded9f799bad4dac9a02b')
+        self.assertEqual(hashlib.sha256((nova / 'poster.webp').read_bytes()).hexdigest(),
+                         '9f29433d03758a4c0b441da22fa3eab9bced1a734e8b942784bddf79e3b1141d')
         source = ROOT / 'docs/research'
         html = (source / site.GAME_PAGE).read_text(encoding='utf-8')
         poster = (source / site.GAME_POSTER).read_bytes()

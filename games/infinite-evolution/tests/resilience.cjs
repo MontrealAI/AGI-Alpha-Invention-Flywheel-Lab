@@ -24,8 +24,15 @@ const key='infinite-evolution-v1';
      result.tested.push('storage denied on launch, temporary game indicated');
    }else{
      const engine=await L('#flight').getAttribute('data-renderer');assert.equal(engine,'p5+three');
-     assert(await p.evaluate(()=>{let e=document.querySelector('#gl canvas').getContext('webgl2').getExtension('WEBGL_lose_context');if(!e)return false;e.loseContext();return true}));
+     assert(await p.evaluate(()=>{let e=document.querySelector('#gl canvas').getContext('webgl2').getExtension('WEBGL_lose_context');if(!e)return false;window.fixture=e;e.loseContext();return true}));
      await L('#flight[data-renderer="p5"]').waitFor();result.tested.push('lost WebGL context during play, p5 continued');
+     await p.evaluate(()=>new Promise((resolve,reject)=>{
+       const timer=setTimeout(()=>reject(Error('No WebGL restoration')),3500);
+       document.querySelector('#gl canvas').addEventListener('webglcontextrestored',()=>{clearTimeout(timer);resolve()},{once:true});
+       window.fixture.restoreContext()
+     }));
+     assert.equal(await L('#flight').getAttribute('data-renderer'),'p5');
+     result.tested.push('browser restored WebGL, gameplay retained the software path');
    }
    await L('#flight').focus();
    for(let i=0;i<6;i++){
