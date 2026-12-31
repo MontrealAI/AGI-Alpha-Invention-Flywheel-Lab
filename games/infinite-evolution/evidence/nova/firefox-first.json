@@ -1,0 +1,40 @@
+{
+  "artifact": "Nova-Compatibility.html",
+  "sha256": "57297c007d125ae7ee02fc581fd9f8f14be5fcacba28e70065a40a36d3bffba7",
+  "profiles": {
+    "desktop": {
+      "width": 1024,
+      "height": 720,
+      "lang": "en",
+      "touch": false,
+      "reduce": false,
+      "rounds": 2,
+      "pass": false,
+      "errors": [],
+      "requests": [],
+      "controls": [],
+      "flights": [],
+      "images": [],
+      "last": null,
+      "failure": "page.waitForFunction: Target crashed \n    at ready (tests/arcade.cjs:71:15)\n    at async run (tests/arcade.cjs:130:7)\n    at async tests/arcade.cjs:259:9"
+    },
+    "phone": {
+      "width": 390,
+      "height": 844,
+      "lang": "fr-CA",
+      "touch": true,
+      "reduce": true,
+      "rounds": 2,
+      "pass": false,
+      "errors": [],
+      "requests": [],
+      "controls": [],
+      "flights": [],
+      "images": [],
+      "renderer": "p5",
+      "last": null,
+      "failure": "locator.tap: Target crashed \nCall log:\n\u001b[2m  - waiting for locator('#pause')\u001b[22m\n\u001b[2m    - locator resolved to <button id=\"pause\" class=\"ico\" title=\"Pause et réglages\" aria-label=\"Pause et réglages\">…</button>\u001b[22m\n\u001b[2m  - attempting tap action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - performing tap action\u001b[22m\n\n    at press (tests/arcade.cjs:61:63)\n    at run (tests/arcade.cjs:132:13)\n    at async tests/arcade.cjs:259:9"
+    }
+  },
+  "firefox": "153.0"
+}

@@ -20,7 +20,7 @@ ignite=(path,echo=false)=>{
 };
 `;
 const shim=harness.slice(0,end)
-  .replace("'flight','field','guide'","'flight','field','encounters','weave','guide'")
+  .replace("'flight','field','guide'","'flight','field','encounters','memory','weave','guide'")
   .replace("search:'?mode=garden'","search:''")
   .replace('querySelector(){return el()}',`querySelector(){return el()},querySelectorAll(selector){
     if(selector!=='[data-pick]')return [];
@@ -135,6 +135,15 @@ function session(w,h,seed){
     assert(b.run.capture.length>=6);assert.equal(b.e.score,String(score));
     if(b.model.round===1){assert(b.done.includes(center.id));assert(b.run.power>0);opening=copy(b.run.capture)}
   }
+  function patrol(until,side){
+    // A stopped first-flight pilot has reading time. Fly across a live
+    // patrol to exercise contact and re-proof instead of waiting for damage.
+    const R=state().arcBounds;
+    for(let i=0;i<90*60&&until();i++){
+      if(i%14===0)ui.directed({x:R.l+side*R.w,y:R.t+(.62+.3*Math.sin(i/40))*R.h});
+      tick();
+    }
+  }
   function absorb(){
     const a=state();const spark=a.sparks.slice().sort((p,q)=>distance(a,p)-distance(a,q))[0];
     ui.directed(spark);let i=0;
@@ -143,7 +152,11 @@ function session(w,h,seed){
     const R=state().arcBounds;
     ui.directed({x:R.l+.08*R.w,y:R.t+.54*R.h});
     const before=stats.reboots;
-    for(let k=0;k<90*60&&stats.reboots===before;k++)tick();
+    for(let k=0;k<90;k++)tick();
+    const resting=state().hits;
+    for(let k=0;k<90*5;k++)tick();
+    assert.equal(state().hits,resting,'Stationary pilot hit during reading time');
+    patrol(()=>stats.reboots===before,.12);
     assert(stats.reboots>before,'No reboot from live hits');assert.equal(state().e.score,'0');
     const result={hits:state().hits,time:num(state().clock),armor:state().run.armor};
     reload();return result;
@@ -166,7 +179,7 @@ function session(w,h,seed){
         // Drift out of shelter with an accepted proof but no settlement.
         const before=JSON.stringify(a.e),R=a.arcBounds;
         ui.directed({x:R.l+.91*R.w,y:R.t+.87*R.h});
-        for(let j=0;j<90*60&&state().phase===3;j++)tick();
+        patrol(()=>state().phase===3,.88);
         assert.equal(state().phase,2);assert.equal(state().run.armor,3);
         assert.equal(JSON.stringify(state().e),before);
         reload();stats.reproofs++;loseProof=false;next=0;continue;

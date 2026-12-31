@@ -1,0 +1,87 @@
+{
+  "sha256": "7e63aabee97e531cb5882242a2b1ceef4280603941a0420cf0819be7fbef87e3",
+  "scope": "Local HTTP mirror of input file. No live session. Fresh Chromium contexts.",
+  "cases": [
+    {
+      "lang": "en",
+      "shots": [
+        {
+          "i": 1,
+          "loops": 1,
+          "echo": false,
+          "net": "1295"
+        },
+        {
+          "i": 2,
+          "loops": 1,
+          "echo": true,
+          "net": "18205"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "file": "Infinite-Evolution-Arcade.html",
+      "download": "7e63aabee97e531cb5882242a2b1ceef4280603941a0420cf0819be7fbef87e3",
+      "pointer": {
+        "input": "mouse",
+        "points": 69,
+        "stars": 15,
+        "seeds": 1,
+        "net": "0"
+      },
+      "render": {
+        "renderer": "p5",
+        "count": 80,
+        "fps": 50,
+        "medianMs": 16.7,
+        "p95Ms": 33.4
+      },
+      "sharedText": "Infinite Evolution Arcade · Fictional $ and SOV, no cash value. ✦ 1 verified delivery · $1.3k simulated net value. Tiny lab · α × Ω = ∞\nhttps://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=en",
+      "totalMs": 16054,
+      "sameSky": true,
+      "damagedSaveWarning": true,
+      "pass": true
+    },
+    {
+      "lang": "fr",
+      "shots": [
+        {
+          "i": 1,
+          "loops": 1,
+          "echo": false,
+          "net": "1227"
+        },
+        {
+          "i": 2,
+          "loops": 1,
+          "echo": true,
+          "net": "21389"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "file": "Infinite-Evolution-Arcade.html",
+      "download": "7e63aabee97e531cb5882242a2b1ceef4280603941a0420cf0819be7fbef87e3",
+      "pointer": {
+        "input": "touch",
+        "points": 56,
+        "stars": 18,
+        "seeds": 1,
+        "net": "0"
+      },
+      "render": {
+        "renderer": "p5",
+        "count": 80,
+        "fps": 53.3,
+        "medianMs": 16.7,
+        "p95Ms": 16.8
+      },
+      "sharedText": "Évolution infinie Arcade · $ et SOV fictifs, sans valeur monétaire. ✦ 1 livraison vérifiée · 1,23k $ de bénéfice fictif. Mini-labo · α × Ω = ∞\nhttps://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=fr",
+      "totalMs": 13049,
+      "sameSky": true,
+      "damagedSaveWarning": true,
+      "pass": true
+    }
+  ],
+  "version": "143.0.7499.0"
+}

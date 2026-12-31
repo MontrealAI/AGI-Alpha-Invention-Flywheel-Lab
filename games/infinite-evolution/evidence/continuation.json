@@ -1,6 +1,6 @@
 {
-  "artifact": "Infinite-Evolution-Arcade-Nova.html",
-  "sha256": "d4d9ad92c0ae4cf8e036f33ea913c5e72e44cfc3361eded9f799bad4dac9a02b",
+  "artifact": "Infinite-Evolution-Arcade.html",
+  "sha256": "7e63aabee97e531cb5882242a2b1ceef4280603941a0420cf0819be7fbef87e3",
   "test": "Cancel every subsequent page animation callback at payment and throw on modal open. Use real inputs. Restore by ordinary reload.",
   "profiles": [
     {
@@ -15,11 +15,11 @@
       "flights": [
         {
           "round": 1,
-          "gen": "Gen 01   ✦   Tiny lab",
-          "pulses": 13,
-          "receipt": "3692738111-1",
-          "net": "1271",
-          "score": "1271",
+          "gen": "✦   First flight   ✦",
+          "pulses": 17,
+          "receipt": "2021756425-1",
+          "net": "1196",
+          "score": "1196",
           "trace": {
             "atPayment": {
               "goal": "Choose your upgrade",
@@ -28,19 +28,19 @@
                 {
                   "key": "compute",
                   "x": 705,
-                  "y": 673,
+                  "y": 686,
                   "usable": true
                 },
                 {
-                  "key": "shield",
+                  "key": "energy",
                   "x": 967,
-                  "y": 673,
+                  "y": 686,
                   "usable": true
                 },
                 {
-                  "key": "tools",
+                  "key": "mind",
                   "x": 1229,
-                  "y": 673,
+                  "y": 686,
                   "usable": true
                 }
               ]
@@ -50,39 +50,39 @@
           },
           "input": "mouse",
           "picked": "compute",
-          "spent": "1005",
-          "cash": "266",
-          "capital": "1005",
+          "spent": "945",
+          "cash": "251",
+          "capital": "945",
           "reloaded": "Gen 02   ✦   Tiny lab"
         },
         {
           "round": 2,
           "gen": "Gen 02   ✦   Tiny lab",
           "pulses": 13,
-          "receipt": "3692738111-2",
-          "net": "13810",
-          "score": "15081",
+          "receipt": "2021756425-2",
+          "net": "12501",
+          "score": "13697",
           "trace": {
             "atPayment": {
               "goal": "Choose your upgrade",
               "modal": false,
               "buttons": [
                 {
-                  "key": "shield",
+                  "key": "compute",
                   "x": 705,
-                  "y": 673,
+                  "y": 686,
                   "usable": true
                 },
                 {
-                  "key": "mind",
+                  "key": "relay",
                   "x": 967,
-                  "y": 673,
+                  "y": 686,
                   "usable": true
                 },
                 {
                   "key": "tools",
                   "x": 1229,
-                  "y": 673,
+                  "y": 686,
                   "usable": true
                 }
               ]
@@ -91,10 +91,10 @@
             "modalAttempts": 0
           },
           "input": "key 2",
-          "picked": "mind",
-          "spent": "10072",
-          "cash": "4004",
-          "capital": "11077",
+          "picked": "relay",
+          "spent": "8752",
+          "cash": "4000",
+          "capital": "9697",
           "reloaded": "Gen 03   ✦   Tiny lab"
         }
       ],
@@ -113,11 +113,11 @@
       "flights": [
         {
           "round": 1,
-          "gen": "Gén. 01   ✦   Mini-labo",
-          "pulses": 14,
-          "receipt": "2783687194-1",
-          "net": "995",
-          "score": "995",
+          "gen": "✦   Premier vol   ✦",
+          "pulses": 18,
+          "receipt": "3674467223-1",
+          "net": "1046",
+          "score": "1046",
           "trace": {
             "atPayment": {
               "goal": "Choisis ton amélioration",
@@ -126,19 +126,19 @@
                 {
                   "key": "tools",
                   "x": 195,
-                  "y": 408,
+                  "y": 406,
                   "usable": true
                 },
                 {
                   "key": "compute",
                   "x": 195,
-                  "y": 483,
+                  "y": 492,
                   "usable": true
                 },
                 {
                   "key": "mind",
                   "x": 195,
-                  "y": 559,
+                  "y": 578,
                   "usable": true
                 }
               ]
@@ -148,39 +148,39 @@
           },
           "input": "tap",
           "picked": "tools",
-          "spent": "767",
-          "cash": "228",
-          "capital": "767",
+          "spent": "806",
+          "cash": "240",
+          "capital": "806",
           "reloaded": "Gén. 02   ✦   Mini-labo"
         },
         {
           "round": 2,
           "gen": "Gén. 02   ✦   Mini-labo",
-          "pulses": 16,
-          "receipt": "2783687194-2",
-          "net": "8183",
-          "score": "9178",
+          "pulses": 14,
+          "receipt": "3674467223-2",
+          "net": "9856",
+          "score": "10902",
           "trace": {
             "atPayment": {
               "goal": "Choisis ton amélioration",
               "modal": false,
               "buttons": [
                 {
-                  "key": "relay",
+                  "key": "mind",
                   "x": 195,
-                  "y": 408,
+                  "y": 406,
                   "usable": true
                 },
                 {
                   "key": "energy",
                   "x": 195,
-                  "y": 483,
+                  "y": 492,
                   "usable": true
                 },
                 {
-                  "key": "compute",
+                  "key": "tools",
                   "x": 195,
-                  "y": 559,
+                  "y": 578,
                   "usable": true
                 }
               ]
@@ -190,9 +190,9 @@
           },
           "input": "key 2",
           "picked": "energy",
-          "spent": "6120",
-          "cash": "2291",
-          "capital": "6887",
+          "spent": "7337",
+          "cash": "2759",
+          "capital": "8143",
           "reloaded": "Gén. 03   ✦   Mini-labo"
         }
       ],

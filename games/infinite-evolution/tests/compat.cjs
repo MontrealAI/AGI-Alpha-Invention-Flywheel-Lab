@@ -16,6 +16,31 @@ function install(fault){
     window.requestAnimationFrame=cb=>setTimeout(()=>{trace.frames++;if(fault==='throttle')trace.hits++;cb(performance.now())},fault==='throttle'?224:64);
     window.cancelAnimationFrame=id=>clearTimeout(id)
   }
+  if(fault==='noOptional'){
+    // The game never has to request a readable bitmap.
+    const denied=()=>{throw new DOMException('Pixel access denied','SecurityError')};
+    CanvasRenderingContext2D.prototype.getImageData=denied;
+    HTMLCanvasElement.prototype.toDataURL=denied;
+    HTMLCanvasElement.prototype.toBlob=denied;
+    window.matchMedia=()=>{trace.hits++;throw Error('media blocked')};
+    window.AudioContext=window.webkitAudioContext=()=>{throw Error('audio blocked')};
+    Object.defineProperty(window,'localStorage',{get(){trace.hits++;throw Error('storage denied')}});
+    Element.prototype.setPointerCapture=()=>{trace.hits++;throw Error('no capture')};
+    const orig=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(k,...args){
+      if(k.includes('webgl')){trace.hits++;return null}
+      return orig.call(this,k,...args)
+    };
+    window.addEventListener('load',()=>{window.p5=window.THREE=undefined;trace.hits++})
+  }
+  if(fault==='delayed'){
+    const desc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+    Object.defineProperty(HTMLImageElement.prototype,'src',{...desc,set(src){trace.hits++;setTimeout(()=>desc.set.call(this,src),4000)}});
+  }
+  if(fault==='lostFrame'){
+    const raf=window.requestAnimationFrame;let drop=true;
+    window.requestAnimationFrame=cb=>{if(drop){drop=false;trace.hits++;return 77}return raf(cb)}
+  }
   if(fault==='no2d')HTMLCanvasElement.prototype.getContext=function(){trace.hits++;return null};
   if(fault==='capture')Element.prototype.setPointerCapture=()=>{trace.hits++;throw new DOMException('Injected capture loss','NotFoundError')};
   if(['nullGL','throwGL'].includes(fault)){
@@ -61,12 +86,13 @@ async function scenario(browser,fault,lang){
         t:clock,storageOK,choices:bs.filter(b=>{const a=b.getBoundingClientRect();return !b.disabled&&b.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2))}).length}
     });
     const tap=async sel=>{
+      await p.locator(sel).first().evaluate(el=>el.scrollIntoView({block:'nearest',behavior:'instant'}));
       const b=await p.locator(sel).first().boundingBox();assert(b,sel);
       const x=b.x+b.width/2,y=b.y+b.height/2;
       if(fr)await p.touchscreen.tap(x,y);else await p.mouse.click(x,y)
     };
     const advance=async ms=>{await clock.runFor(ms);return state()};
-    const unavailable=['deny','quota'].includes(fault);
+    const unavailable=['deny','quota','noOptional'].includes(fault);
     await p.goto(u.href+'?lang='+lang);await p.evaluate(()=>document.fonts.ready);
     const s=row.start=await advance(256);
     assert.equal(s.lang,fr?'fr-CA':'en');assert.equal(s.orders,0);
@@ -75,7 +101,7 @@ async function scenario(browser,fault,lang){
     assert.match(await p.locator('#sheet').innerText(),/no offer|aucune offre|ne constitue ni/i);row.notice=true;
     await tap('#sheet button.close');
     await tap('.target[data-id="idea0"]');
-    let v=row.firstInput=await advance(fault==='throttle'?3000:1152);
+    let v=row.firstInput=await advance(['throttle','lostFrame'].includes(fault)?3000:1152);
     assert(v.t>0&&v.done>0,'pointer did not fly and bloom');
     if(fault==='reduce')assert(s.low);
     if(!['reduce','default'].includes(fault))assert(v.trace.hits>0,'fault not exercised');
@@ -103,11 +129,15 @@ async function scenario(browser,fault,lang){
   console.error(fault,lang,row.pass,row.failure||'',row.errors.join(' '));
 }
 (async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-compositing','--disable-accelerated-2d-canvas','--disable-dev-shm-usage']});
- report.version=b.version();
+ const launch=()=>chromium.launch({executablePath:process.env.CHROMIUM,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-compositing','--disable-accelerated-2d-canvas','--disable-dev-shm-usage']});
+ let b;
  const write=()=>{report.passed=report.runs.filter(r=>r.pass).length;report.pass=report.passed===report.runs.length&&report.runs.length===cases.length*2;
  if(output)fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n')};
- try{for(const k of cases)for(const lang of ['en','fr']){await scenario(b,k,lang);write()}}
- finally{await b.close();write();if(!output)console.log(JSON.stringify(report,null,2))}
+ try{for(const k of cases){
+   b=await launch();report.version=b.version();
+   for(const lang of ['en','fr']){await scenario(b,k,lang);write()}
+   await b.close();b=null
+ }}
+ finally{if(b)await b.close();write();if(!output)console.log(JSON.stringify(report,null,2))}
  if(!report.pass)process.exitCode=1
 })().catch(e=>{console.error(e);process.exitCode=1});

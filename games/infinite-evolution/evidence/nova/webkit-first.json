@@ -1,0 +1,122 @@
+{
+  "artifact": "Nova-Compatibility.html",
+  "sha256": "57297c007d125ae7ee02fc581fd9f8f14be5fcacba28e70065a40a36d3bffba7",
+  "profiles": {
+    "desktop": {
+      "width": 1024,
+      "height": 720,
+      "lang": "en",
+      "touch": false,
+      "reduce": false,
+      "rounds": 2,
+      "pass": false,
+      "errors": [],
+      "requests": [],
+      "controls": [
+        "game notice",
+        "language",
+        "pause/resume",
+        "ArrowRight",
+        "click seed"
+      ],
+      "flights": [
+        {
+          "wave": 1,
+          "gen": "Gen 01   ✦   Tiny lab",
+          "pulses": 25,
+          "goals": [
+            "Bloom three seeds 1/3",
+            "Bloom three seeds 2/3",
+            "Wake the lab",
+            "Verify at the crystal",
+            "Deliver at the Ω gate",
+            "Choose your upgrade"
+          ],
+          "pendingWaitMs": 0,
+          "flightMs": 6095,
+          "power": 44,
+          "crown": 0,
+          "loops": 0,
+          "hits": 0,
+          "parries": 0,
+          "receipt": "1269220216-1",
+          "units": "1",
+          "revenue": "1679",
+          "cost": "496",
+          "net": "1183",
+          "score": "1183",
+          "displayed": "$1.18k",
+          "menu": [
+            "compute",
+            "mind",
+            "relay"
+          ]
+        }
+      ],
+      "images": [],
+      "renderer": "p5+three",
+      "seed": 1269220216,
+      "last": null,
+      "failure": "page.reload: Page crashed\nCall log:\n\u001b[2m  - waiting for navigation until \"load\"\u001b[22m\n\u001b[2m    - navigated to \"file:///offline/Nova-Compatibility.html?lang=en\"\u001b[22m\n\n    at run (tests/arcade.cjs:211:19)\n    at async tests/arcade.cjs:259:9"
+    },
+    "phone": {
+      "width": 390,
+      "height": 844,
+      "lang": "fr-CA",
+      "touch": true,
+      "reduce": true,
+      "rounds": 2,
+      "pass": false,
+      "errors": [],
+      "requests": [],
+      "controls": [
+        "game notice",
+        "language",
+        "pause/resume",
+        "ArrowRight",
+        "tap seed"
+      ],
+      "flights": [
+        {
+          "wave": 1,
+          "gen": "Gén. 01   ✦   Mini-labo",
+          "pulses": 21,
+          "goals": [
+            "Fais éclore 3 graines 1/3",
+            "Fais éclore 3 graines 2/3",
+            "Réveille le labo",
+            "Fais vérifier ton invention",
+            "Livre au portail Ω",
+            "Choisis ton amélioration"
+          ],
+          "pendingWaitMs": 0,
+          "flightMs": 5476,
+          "power": 44,
+          "crown": 0,
+          "loops": 0,
+          "hits": 0,
+          "parries": 1,
+          "receipt": "4240251694-1",
+          "units": "1",
+          "revenue": "1770",
+          "cost": "484",
+          "net": "1286",
+          "score": "1286",
+          "displayed": "1,29k $",
+          "menu": [
+            "tools",
+            "mind",
+            "shield"
+          ],
+          "restoredWaitMs": 17
+        }
+      ],
+      "images": [],
+      "renderer": "p5+three",
+      "seed": 4240251694,
+      "last": null,
+      "failure": "locator.tap: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - waiting for locator('#fork:not([hidden]) button[data-pick]').nth(1)\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"chosen\" data-pick=\"mind\">…</button>\u001b[22m\n\u001b[2m  - attempting tap action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\n    at press (tests/arcade.cjs:61:63)\n    at run (tests/arcade.cjs:220:17)\n    at async tests/arcade.cjs:259:9"
+    }
+  },
+  "webkit": "26.5"
+}

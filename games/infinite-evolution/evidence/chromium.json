@@ -1,0 +1,205 @@
+{
+  "artifact": "Infinite-Evolution-Arcade.html",
+  "sha256": "7e63aabee97e531cb5882242a2b1ceef4280603941a0420cf0819be7fbef87e3",
+  "profiles": {
+    "desktop": {
+      "width": 1366,
+      "height": 768,
+      "lang": "en",
+      "touch": false,
+      "reduce": false,
+      "rounds": 2,
+      "pass": true,
+      "errors": [],
+      "requests": [],
+      "controls": [
+        "game notice",
+        "language",
+        "pause/resume",
+        "ArrowRight",
+        "click seed"
+      ],
+      "flights": [
+        {
+          "wave": 1,
+          "gen": "✦   First flight   ✦",
+          "pulses": 22,
+          "goals": [
+            "Circle the stars",
+            "Close the loop!",
+            "Loop caught!",
+            "One more seed!",
+            "Wake the lab",
+            "Prove it works",
+            "Deliver at Ω",
+            "Choose your upgrade"
+          ],
+          "pendingWaitMs": 0,
+          "flightMs": 7371,
+          "power": 57,
+          "crown": 0,
+          "loops": 1,
+          "hits": 0,
+          "parries": 0,
+          "receipt": "1949899420-1",
+          "units": "1",
+          "revenue": "1819",
+          "cost": "441",
+          "net": "1378",
+          "score": "1378",
+          "displayed": "$1.38k",
+          "menu": [
+            "mind",
+            "compute",
+            "tools"
+          ],
+          "restoredWaitMs": 7,
+          "input": "click",
+          "picked": "compute",
+          "invested": "1089",
+          "capital": "1089",
+          "cash": "289"
+        },
+        {
+          "wave": 2,
+          "gen": "Gen 02   ✦   Tiny lab",
+          "pulses": 17,
+          "goals": [
+            "Try your loop again!",
+            "Wake the lab",
+            "Verify at the crystal",
+            "Deliver at the Ω gate",
+            "Choose your upgrade"
+          ],
+          "pendingWaitMs": 0,
+          "flightMs": 4939,
+          "power": 69,
+          "crown": 0,
+          "loops": 0,
+          "hits": 0,
+          "parries": 2,
+          "receipt": "1949899420-2",
+          "units": "9",
+          "revenue": "15894",
+          "cost": "3654",
+          "net": "12240",
+          "score": "13618",
+          "displayed": "$13.6k",
+          "menu": [
+            "tools",
+            "compute",
+            "mind"
+          ],
+          "input": "1",
+          "picked": "tools",
+          "invested": "9714",
+          "capital": "10803",
+          "cash": "2815"
+        }
+      ],
+      "images": [],
+      "renderer": "p5+three",
+      "seed": 1949899420
+    },
+    "phone": {
+      "width": 390,
+      "height": 844,
+      "lang": "fr-CA",
+      "touch": true,
+      "reduce": true,
+      "rounds": 2,
+      "pass": true,
+      "errors": [],
+      "requests": [],
+      "controls": [
+        "game notice",
+        "language",
+        "pause/resume",
+        "ArrowRight",
+        "tap seed"
+      ],
+      "flights": [
+        {
+          "wave": 1,
+          "gen": "✦   Premier vol   ✦",
+          "pulses": 19,
+          "goals": [
+            "Encercle les étoiles",
+            "Ferme la boucle !",
+            "Boucle réussie !",
+            "Encore une graine !",
+            "Réveille le labo",
+            "Fais tes preuves",
+            "Livre au portail Ω",
+            "Choisis ton amélioration"
+          ],
+          "pendingWaitMs": 0,
+          "flightMs": 6449,
+          "power": 51,
+          "crown": 0,
+          "loops": 1,
+          "hits": 0,
+          "parries": 1,
+          "receipt": "938656940-1",
+          "units": "1",
+          "revenue": "1795",
+          "cost": "525",
+          "net": "1270",
+          "score": "1270",
+          "displayed": "1,27k $",
+          "menu": [
+            "energy",
+            "mind",
+            "compute"
+          ],
+          "restoredWaitMs": 13,
+          "input": "tap",
+          "picked": "mind",
+          "invested": "902",
+          "capital": "902",
+          "cash": "368"
+        },
+        {
+          "wave": 2,
+          "gen": "Gén. 02   ✦   Mini-labo",
+          "pulses": 17,
+          "goals": [
+            "Relance ta boucle !",
+            "Réveille le labo",
+            "Fais vérifier ton invention",
+            "Livre au portail Ω",
+            "Choisis ton amélioration"
+          ],
+          "pendingWaitMs": 0,
+          "flightMs": 4584,
+          "power": 56,
+          "crown": 0,
+          "loops": 3,
+          "hits": 1,
+          "parries": 1,
+          "receipt": "938656940-2",
+          "units": "7",
+          "revenue": "14413",
+          "cost": "3486",
+          "net": "10927",
+          "score": "12197",
+          "displayed": "12,2k $",
+          "menu": [
+            "relay",
+            "tools",
+            "energy"
+          ],
+          "input": "1",
+          "picked": "relay",
+          "invested": "7799",
+          "capital": "8701",
+          "cash": "3496"
+        }
+      ],
+      "images": [],
+      "renderer": "p5+three",
+      "seed": 938656940
+    }
+  },
+  "chromium": "143.0.7499.0"
+}

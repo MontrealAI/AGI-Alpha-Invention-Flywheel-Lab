@@ -12,7 +12,7 @@ function guideHTML(tab) {
     'Ces deux scénarios distincts restent hypothétiques. G signifie milliard, T billion, P billiard et E trillion.'));
   if(tab!=='book'){
     const link=(path,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+path+'">'+text+'</a>';
-    return (arcade?weaveGuide():'')+label(t('First flight','Premier vol'))+
+    return (arcade?weaveGuide()+stellarGuide():'')+label(t('First flight','Premier vol'))+
       para(t('<strong>Fly close to three golden seeds. Your field makes them bloom.</strong> Fly to the lab to invent, prove it at the sanctuary, then deliver at the gateway. Invest your earnings to help Luma grow.',
         '<strong>Approche-toi de trois graines dorées. Ton champ les fait éclore.</strong> Passe au labo pour inventer, fais vérifier ton invention au sanctuaire, puis livre-la au portail. Réinvestis tes gains pour aider Luma à évoluer.'))+
       para(t('Tap or click a destination, drag or swipe. You can also steer with the arrows or <kbd>WASD</kbd>. Press <kbd>Enter</kbd> to fly to the nearest free objective.',
@@ -72,7 +72,7 @@ function guideHTML(tab) {
   const reserve=t('Continuity reserve','Réserve de continuité'),agi=t('AGI · cumulative','IAG · cumul'),asi=t('ASI · latest year','Superintelligence · dernière année');
   const names=fr?['Curiosité','Calcul','Moteur solaire','Flotte de relais','Bouclier','Instruments']:['Curiosity','Compute','Solar drive','Relay fleet','Proof shield','Instruments'];
   const abilities=['mind','compute','energy','relay','shield','tools'].map((k,i)=>row(names[i],s.levels[k])).join('');
-  const replay=Econ.newGame(e.seed),history=[];
+  const replay=Econ.newGame(e.seed,e.ascend),history=[];
   for(const [flags,hits,key,field] of e.log){
     const m=Econ.market(replay,fr);
     const r=Econ.settle(replay,{id:m.id,proof:true,research:!!(flags&1),security:!!(flags&2),coop:!!(flags&4),hits,...(field?{field}:{})},fr);
@@ -99,7 +99,7 @@ function guideHTML(tab) {
       row(t('Net payment','Paiement net'),sov(r.sov))+purchase));
   }
   const last=history.pop();
-  return label(s.world)+row(t('Verified deliveries','Livraisons vérifiées'),s.count)+
+  return (arcade?act('atlas',t('Evolution atlas','Atlas de l’évolution'),'primary')+(model.insight?para(model.insight):''):'')+label(s.world)+row(t('Verified deliveries','Livraisons vérifiées'),s.count)+
     (e.orbit?row(t('Solar collectors','Capteurs solaires'),e.orbit.sectors+' / 12')+
       row(t('Continuous Type II flights','Vols successifs de type II'),e.orbit.streak)+
       row(t('Next service','Prochain entretien'),fieldName(e.orbit.need==='power'?1:2)):'')+
@@ -109,6 +109,7 @@ function guideHTML(tab) {
     (last?'<div id="receipts">'+title(receiptOffset?t('Delivery history','Historique'):t('Latest delivery','Dernière livraison'))+last+'</div>':
       para(t('Your first invention goes here. Bloom three seeds to begin.','Ta première invention apparaîtra ici. Fais éclore trois graines pour commencer.')))+
     fold(t('Exact balances','Soldes exacts'),
+      (arcade?row(t('Frontier share','Part de la frontière'),Econ.exactShare(e,fr)):'')+
       label(t('Lifetime · simulated USD','Cumul · dollars américains fictifs'))+
       row(sales,usd(s.revenue))+row(cost,usd(s.cost))+row(profit,usd(s.score))+row(cash,usd(s.cash))+row(capital,usd(s.capital))+
       row(agi,usd(e.agi))+(s.annual==='0'?'':label(asi)+row(t('Annual output','Production annuelle'),usd(s.annual))+row(profit,usd(s.annualNet)))+

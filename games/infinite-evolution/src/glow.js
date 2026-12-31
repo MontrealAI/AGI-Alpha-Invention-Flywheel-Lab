@@ -25,6 +25,16 @@ function halo(x,y,r,col,z,simple=false){
   const tile=corona(r,col),side=tile.width,extent=r*side/(side-13);
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.drawImage(tile,Math.round(x-extent),Math.round(y-extent),Math.round(2*extent),Math.round(2*extent));
+  if(!simple&&!low){
+    // Small counter-rotating arcs of brass and pale fire.
+    for(let j=0;j<4;j++){
+      const a=-z*.49+j*PI*.5;
+      const width=max(1.15,u*1.79);
+      const speed=j%2===0?'#ffe66ee0':'#a2fbffef';
+      circle(x,y,r+u*4,speed,width,a-.13,a+.29);
+      twinkle(x+cos(a-.13)*(r+u*4),y+sin(a-.13)*(r+u*4),u*4.2,speed)
+    }
+  }
   const n=simple?4:8;
   for(let j=0;j<n;j++){
     const a=z*.44+j*TAU/n+PI/8;
@@ -50,6 +60,18 @@ function gardenBack(z){
     ctx.fillStyle=fill;ctx.globalAlpha=.115+(inside?.09:0)+(low?0:safeFlare*.32);ctx.fill();
     ctx.globalAlpha=.68;ctx.strokeStyle='#85fff2';ctx.setLineDash([7*u,4*u]);ctx.lineDashOffset=-z*18;ctx.lineWidth=2*u;ctx.stroke();
     ctx.restore();
+    if(!low){
+      const n=inside?8:5;
+      ctx.save();ctx.globalAlpha=inside?.39:.18;
+      for(let i=0;i<3;i++){
+        const p=points[i],q=points[(i+1)%3],r=points[(i+2)%3];
+        for(let j=1;j<n;j++){
+          const k=j/n;
+          line(p.x+(q.x-p.x)*k,p.y+(q.y-p.y)*k,r.x+(q.x-r.x)*k,r.y+(q.y-r.y)*k,'#6de6fb',.65*u)
+        }
+      }
+      ctx.restore()
+    }
     for(let i=0;i<3;i++){
       const p=points[i],q=points[(i+1)%3],d=(z*.53+i*.29)%1;
       twinkle(p.x+(q.x-p.x)*d,p.y+(q.y-p.y)*d,5*u,'#bcfff7')
@@ -96,55 +118,122 @@ function plotArt(z){
     const col=fieldColors[b.kind],x=Math.round(a.x),y=Math.round(a.y+sin(z*2+i)*u*2);
     const r=(lit?43+rank*2:allowed?45:31)*u*(arcade?.82:1);
     const d=dist(a),hot=d<fieldReach()&&allowed;
-    ctx.save();ctx.globalAlpha=allowed||lit?1:.42;
+    ctx.save();ctx.globalAlpha=allowed&&Takeoff.first()&&(Takeoff.orbit()||nextTarget()!==a)?.38:allowed||lit?1:.42;
     if(!allowed&&!lit&&phase>=4){ctx.restore();continue}
     orb(x,y,1.66*r,lit?col:first?'#ffb129':col,hot?.83:.49);
     ctx.imageSmoothingEnabled=false;
     const size=Math.round(2*r);
     ctx.drawImage(bloomSprite(b.kind,rank,Math.floor(z*5+i)%4),x-Math.round(r),y-Math.round(r)+(allowed?Math.round(10*u):0),size,size);
+    if(retro)aqueduct(x,y,r,b,i,z);
     if(allowed){
       const k=first?27:19;
       const Y=y-(first?18:rank>1?33:23)*u+sin(z*3+i)*3*u;
-      if(first||retro)sprite('leaf',x,Y,k*u,z+i*.2);
+      if(first||retro){
+        sprite('leaf',x,Y,k*u,z+i*.2);
+        if(first&&done.length===0&&i===0){
+          const shine=low?1:.5+.5*sin(z*3);
+          orb(x,Y,k*u*1.4,'#ffe758',.12+.22*shine);
+          twinkle(x-k*u*.48,Y-k*u*.4,4*u*(1+shine),'#fffde9')
+        }
+      }
       else ginkgo(x,Y,k*u/24);
       twinkle(x+(k+5)*u*cos(z*2+i),Y+sin(z*2+i)*k*u,(first?6:4)*u,'#fff6b4');
       if(!first){
         const important=b.kind===model.fieldHint;
-        tag(x,y+r*1.18,(important?'★ ':'')+fieldName(b.kind),col,important||hot||casting,13)
+        tag(x,y+r*1.18,(arcade&&Econ.affinity(e)===b.kind&&!recipe()[b.kind]?'↑ ':'')+(important?'★ ':'')+fieldName(b.kind),col,important||hot||casting,13)
       }
       if(!first||b.juice>.12)charge(x,y+r*.8,r,b.juice,first?'#ffda70':col)
     }
     ctx.restore()
   }
 }
+// As each new garden is powered, a hanging aqueduct and its
+// attendant appear in the foreground. A relay carries a longer water column.
+function aqueduct(x,y,r,b,i,z){
+  const stage=model.stage;
+  if(!b.picked||!stage)return;
+  const side=i%2?-1:1;
+  const turn=z*1.6+i,scale=r/36;
+  const origin=y+.55*r;
+  if(stage>1){
+    ctx.save();
+    for(const dir of [-1,1]){
+      const x0=x+dir*r*.49;
+      const count=3+Number(b.kind===2),len=6+stage*2+(b.kind===2?7:0);
+      for(let col=0;col<count;col++){
+        const k=Math.round(x0+(col-1)*2*scale),l=len*(.73+.19*sin(col+turn));
+        ctx.fillStyle=['#48a1f973','#77f6ffad','#80a2ff91','#866ff579'][col];
+        ctx.fillRect(k,Math.round(origin),Math.ceil(2*scale),Math.ceil(1.6*l*scale));
+        ctx.fillStyle='#e4fffaac';
+        const a=low?.41:((z*1.32+.33*col+i)%1);
+        ctx.fillRect(k,Math.round(origin+a*l*1.6*scale),Math.ceil(2*scale),Math.ceil(3*scale))
+      }
+    }
+    ctx.restore()
+  }
+  const radius=max(8,11*u);
+  const xx=x+side*r*(.90+.11*cos(turn)),yy=y-.06*r+.24*r*sin(turn*1.31);
+  sprite(b.kind===0?'ally':b.kind===1?'happy':'echo',xx,yy,radius,z,-side)
+}
 function collectorRing(x,y,r,z){
   const sectors=e.orbit?.sectors||0;
-  ctx.save();ctx.translate(x,y);ctx.rotate(-.43);
-  const X=r*1.56,Y=r*.79;
-  ctx.beginPath();ctx.ellipse(0,0,X,Y,0,0,TAU);
-  ctx.lineWidth=max(1,r*.026);ctx.strokeStyle=sectors===12?'#ffd763':'#ffe4be80';ctx.stroke();
+  ctx.save();ctx.translate(x,y);ctx.rotate(-.38);
+  const X=r*1.48,Y=r*.69;
+  const s=max(.74,r/64);
+  // Twelve two-sided heliostats. Empty sockets stay in place during repairs.
+  for(const k of [-1,1]){
+    ctx.beginPath();ctx.ellipse(0,0,X+k*1.6*s,Y+k*1.6*s,0,0,TAU);
+    ctx.lineWidth=max(1,s*.57);ctx.strokeStyle=sectors===12?'#ffd763':'#ffe4beac';ctx.stroke()
+  }
   for(let i=0;i<12;i++){
     const angle=z*.12+TAU*i/12;
-    ctx.save();ctx.translate(X*cos(angle),Y*sin(angle));ctx.rotate(angle);
-    const d=max(1,Math.round(r/40));
-    const on=i<sectors;
-    if(on)orb(0,0,9*d,'#ffdc67',.7);
-    ctx.fillStyle=on?'#ffcb50':'#53457b';ctx.fillRect(-3*d,-5*d,6*d,10*d);
-    ctx.fillStyle=on?'#fff5b5':'#aa90c3';ctx.fillRect(-2*d,-4*d,4*d,3*d);ctx.fillRect(-2*d,d,4*d,3*d);
-    ctx.fillStyle=on?'#ffffff':'#251a4c';ctx.fillRect(-5*d,-d,10*d,2*d);ctx.restore()
+    ctx.save();ctx.translate(X*cos(angle),Y*sin(angle));ctx.rotate(Math.atan2(Y*sin(angle),X*cos(angle)));
+    const on=i<sectors,live=sectors===12;
+    const v=on?live?'#fff098':'#ffc75d':'#aa90c3';
+    if(on)orb(0,0,12*s,'#ffb74d',.74);
+    ctx.scale(s,s);
+    ctx.fillStyle='#321e57';ctx.fillRect(-5,-5,10,10);
+    for(const j of [-1,1]){
+      ctx.save();ctx.scale(1,j);
+      ctx.fillStyle=v;ctx.fillRect(-4,0,8,7);
+      ctx.fillStyle=on?live?'#ff9d1e':'#6543bf':'#422062';
+      ctx.fillRect(-3,1,6,5);
+      ctx.fillStyle=v;ctx.fillRect(-.4,1,.8,5);ctx.fillRect(-3,3,6,.64);
+      ctx.fillStyle=on?'#fff4c2':'#cbc1dd';ctx.fillRect(-3,6,6,.62);
+      ctx.restore()
+    }
+    ctx.fillStyle=on?'#fffdda':'#291c59';ctx.fillRect(-6,-1,12,2);
+    if(live)twinkle(0,0,3+2*sin(z*3+i),'#fffdff');
+    ctx.restore()
   }
   ctx.restore()
 }
 function nova(z){
   const D=e.orbit?.active?2.6:1.7,p=1-celebrate/D;
   if(p<0)return;
-  ctx.save();ctx.globalAlpha=clamp(0,sin(p*PI)*1.15,1);
-  const radius=unit*(.03+.83*p);
-  for(let i=0;i<64;i++){
-    const a=i*TAU/64+z*.2,dist=radius*(1-.15*(i%3));
+  const fade=clamp(0,sin(p*PI)*1.3,1),travel=1-(1-p)**3;
+  ctx.save();ctx.globalAlpha=fade;
+  const rx=w*(.045+.398*travel),ry=min(h*.34,unit*.40)*travel;
+  // Two bands of sparks draw opposing infinity signs. The arcs pass
+  // behind the pilot so the whole arena remains playable during ascent.
+  for(const dir of [-1,1]){
+    for(let i=0;i<37;i++){
+      const f=(i/37),a=PI*(p*1.64-f*.84);
+      if(a<0||a>PI*1.25)continue;
+      const X=w/2+dir*sin(a)*rx,Y=h*.47+dir*ry*sin(a*2);
+      const accent=dir>0?'#f9f8ab':'#91fff7';
+      ctx.globalAlpha=fade*(1-f);
+      if(i===0){
+        orb(X,Y,45*u,accent,.9);twinkle(X,Y,17*u,'#fffefc')
+      }else if(i%9===0)sprite('leaf',X,Y,15*u,z+i);
+      else twinkle(X,Y,(4+i%4)*u,accent)
+    }
+  }
+  for(let i=0;i<18;i++){
+    const a=i*TAU/18+z*.13,dist=unit*(.13+.84*p)*(1-.09*(i%3));
     const X=w/2+cos(a)*dist,Y=h*.45+sin(a)*dist*.69;
-    if(i%8===0)sprite('leaf',X,Y,u*19,z+i);
-    else twinkle(X,Y,(3+i%5)*u,i%2?'#ffed7a':'#b6fcff')
+    ctx.globalAlpha=fade*.68;
+    twinkle(X,Y,(3+i%5)*u,i%2?'#ffed7a':'#b6fcff')
   }
   ctx.restore()
 }

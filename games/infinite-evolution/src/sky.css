@@ -236,3 +236,83 @@ footer{bottom:max(22px,calc(env(safe-area-inset-bottom) + 19px))}
  .arcade #meter{top:52px}.arcade #controls{bottom:21px}
  #fork .tapnow{font-size:10px;margin:2px}
 }
+
+/* Stellar Ascension */
+.retro #scenery[data-era="1"]{--stellar-sky:1;background-image:url("data:image/webp;base64,@FILE:wisteria.webp@")}
+.retro #scenery[data-era="4"]{--stellar-sky:1;background-image:url("data:image/webp;base64,@FILE:halo.webp@")}
+#echo{background:linear-gradient(#7c267d,#361759);border:2px solid #ff9de1;border-radius:8px;color:#fff0fc;padding:9px 15px;box-shadow:inset 0 -4px #471740;min-height:52px;font:800 19px Pixel,Round}
+#echo:hover{background:#973ca0}
+#daymark{display:none;position:absolute;top:122px;left:24px;color:#ffd76a;font:800 12px Round;text-shadow:0 2px 3px #120825;pointer-events:none}
+.choosing #goal,.choosing #clue,.choosing #mission,.choosing #call{visibility:hidden}
+.choosing #sites{visibility:hidden}
+#fork{border-color:#c594fa;box-shadow:0 0 0 100vmax #08032985,0 0 54px #874eff8f,inset 0 0 0 5px #2d1954;touch-action:pan-y}
+#fork .fuelTip{margin:0 auto 10px;line-height:1.2;color:#eadbff;font-size:14px}
+#fork .bonusLine{font-size:13px;line-height:1.2}
+#fork button{min-width:0}
+#fork .income{letter-spacing:.04em}
+#sheet.atlas{width:min(625px,96vw)}
+#sheet .prefs button.atlasBtn,#sheet .prefs button.dayBtn{background:linear-gradient(#442778,#241259);color:#99fff2;border-color:#65e8eb}
+#sheet .prefs button.dayBtn{color:#ffe08d;border-color:#ffb974}
+#sheet .prefs button:hover{background-color:#41286f}
+#sheet .school .inline,.medals{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#sheet .school button{font-size:14px;padding:6px 10px}
+#sheet .school button[aria-pressed=true]{background:#3d2170;color:#84fff8;border-color:#85ffef}
+.school p{font-size:14px}
+.medal{font:800 13px Round;background:#170f42;padding:6px 10px;border-radius:6px;color:#d0bfd8}
+.won,.atlasHead{color:#ffe086}
+.eras{display:grid;grid-template-columns:1fr 1fr;gap:9px;text-align:left;margin:16px 0}
+.era{border:1px solid #9278d2;border-radius:9px;background:linear-gradient(120deg,#452773,#1a0e40);padding:12px;font-size:13px}
+.era b{display:block;color:#ffe593;font:800 18px/1.1 Pixel,Round}
+.era small{letter-spacing:.03em;margin:6px 0 8px}
+.era span{color:#dfceff}
+.era.later{background:#140d31;border-color:#665886;color:#bcaee0}
+.later b{color:#d6c1fb}
+.era.here{border-color:#96fff2;box-shadow:inset 0 -3px #5baaca,0 0 14px #5baaca52}
+.graph{margin:9px 0;padding:12px;background:#120c34;font-size:14px;border-radius:8px;overflow-wrap:anywhere}
+.bars{height:46px;margin:8px 0;display:flex;justify-content:start;gap:3px;align-items:end}
+.bars i{display:block;flex:1;max-width:48px;background:linear-gradient(#85fff0,#7a55ed)}
+.graph+.graph .bars i{background:linear-gradient(#ffda75,#ff6ea1)}
+#sheet .school{margin:12px 0;padding:1px 8px 10px;border-block:1px solid #978fcd5c}
+#sheet .school h3{color:#90f8ff}
+@media(max-width:1050px){#daymark{display:block;top:62px;left:2vw;font-size:10px}.arcade #book{gap:12px}.arcade #book .extra{display:none}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #daymark{top:53px}
+ #echo{padding:6px 9px;font:800 14px Round;min-height:42px;white-space:nowrap}
+ #fork .fuelTip{font-size:12px;margin-bottom:8px}
+ #fork .bonusLine{font-size:12px}
+ #fork .tapnow{margin-bottom:5px}
+ #fork .launches{gap:7px}
+ #fork .launches button{padding-block:10px;gap:3px}
+ #sheet .prefs{margin:10px 0}
+ .era{font-size:12px;padding:8px}
+ .era b{font-size:15px}
+ .era small{font-size:9px}
+}
+@media(max-width:480px){
+ .arcade footer{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
+ .arcade #book{padding:8px 9px;gap:6px}
+ #split,#echo,#dash{padding:7px 8px;font-size:14px}
+ #split,#echo{font-size:13px}#dash{gap:4px}
+ #dash svg{width:15px}
+ #echo,#split,#dash{min-height:46px}
+ #daymark{font-size:9px}
+}
+@media(max-width:368px){
+ #dash svg,#openbook{display:none}
+ .arcade #book{padding:6px;min-width:74px}
+ #points{font-size:8px}#score{font-size:15px}
+ #split,#echo,#dash{padding:6px 5px;font-size:12px}
+ #fork{max-height:84%}
+ #fork .launches button{gap:1px;padding-block:7px}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #echo{font-size:13px;padding:6px;min-height:38px}
+ #daymark{display:none}
+ #fork .fuelTip{font-size:11px;margin-bottom:4px}
+ #fork button{gap:3px}
+ #fork .bonusLine{font-size:10px}
+ #fork .footnote{margin-top:4px}
+ .arcade #book .extra{display:none}
+ .arcade #controls{max-width:32%;bottom:20px;left:43%}
+}
+@media(max-height:370px) and (orientation:landscape){#fork .launches svg,.arcade #controls{display:none}}

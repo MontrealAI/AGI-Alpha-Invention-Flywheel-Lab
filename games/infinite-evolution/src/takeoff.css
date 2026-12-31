@@ -1,0 +1,13 @@
+#flyNow[hidden],.takeoff #controls{display:none}
+#flyNow{position:absolute;bottom:max(85px,9%);left:50%;transform:translateX(-50%);z-index:3;min-height:46px;width:max-content;max-width:92%;padding:7px 22px;font:800 clamp(15px,1.19vw,21px) Round,system-ui;border-radius:12px;background:linear-gradient(#fffac9 0 7%,#ffe589 7% 70%,#ffc84b 70%);color:#321541;box-shadow:0 3px #ac562f,0 5px 0 2px #271339,0 0 26px #ffbb4277;border:2px solid #fff4b7;cursor:pointer;white-space:pre}
+#flyNow:before{content:"✦  "}
+#flyNow.rose{background:linear-gradient(#fff9fd 0 7%,#ffcaee 7% 70%,#f7a9db 70%);border-color:#fff4fe;box-shadow:0 3px #b044a4,0 5px 0 2px #271339,0 0 26px #ff5ddf7a}
+#flyNow:active{transform:translate(-50%,3px)}
+#flyNow:focus-visible{outline:3px solid #87f8ff;outline-offset:6px}
+.lessonEcho #echo{border:2px solid #fff4de;box-shadow:0 0 22px #ff8dde,inset 0 0 12px #ffadee88}
+.takeoff #clue{color:#fff7da}
+@media(orientation:portrait){#flyNow{bottom:max(75px,calc(68px + env(safe-area-inset-bottom)));padding:5px 15px;min-height:42px;font-size:15px}}
+@media(max-height:650px) and (orientation:portrait){#flyNow{bottom:66px;min-height:35px;padding:4px 13px;font-size:13px}}
+@media(max-height:580px) and (orientation:landscape){#flyNow{bottom:14px;max-width:41%;min-height:36px;padding:5px 8px;font-size:13px;white-space:normal}}
+#meter .seedCount{color:#92ffd9;white-space:nowrap}
+@media(max-width:410px){.arcade #meter{gap:4px}.arcade #meter span,.arcade #meter b{padding-inline:4px}}

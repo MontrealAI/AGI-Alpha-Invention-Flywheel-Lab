@@ -8,17 +8,29 @@ const starGoal=()=>min(33,12+2*(model.round-1)+model.stage);
 const chargeOK=()=>run.power>=starGoal();
 const charged=()=>chargeOK()&&run.crown<=0;
 function prepareRun(f){
-  const old=run,prev=old?.capture?.length?old.capture:old?.echo||[];
+  const old=run?.id===e.seed+'-'+(model.round-1)?run:null;
+  const prev=old?.capture?.length?old.capture:old?.echo||[];
   const pack=Foes.wave(e.seed,model.round,model.stage);
   const legacy=f&&!f.weave&&f.phase>1;
   run={id:model.id,pack,gone:[],power:legacy?starGoal():0,streak:0,record:0,last:-5,armor:3,comet:0,
     loops:0,crown:!legacy&&model.round%4===0?1+Number(model.round>=12):0,ban:{},justClosed:-1,
     route:[],capture:[],echo:model.round>1?prev:[],ghost:0,ghostDone:false,bestArea:0};
   const q=f?.weave,curve=a=>Array.isArray(a)&&a.length<440&&a.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&abs(p.x)<4&&abs(p.y)<4);
-  if(q&&q.id===model.id&&Array.isArray(q.pack)&&q.pack.length===pack.length&&
-    q.pack.every((a,i)=>a?.kind===pack[i].kind&&a.i===i&&a.x>=0&&a.x<=1&&a.y>=0&&a.y<=1&&Number.isFinite(a.phase))&&
-    Array.isArray(q.gone)&&q.gone.length<320&&q.gone.every(Number.isInteger)&&q.ban&&curve(q.route)&&curve(q.capture)&&curve(q.echo)&&
-    [q.power,q.loops,q.crown,q.armor,q.streak,q.record].every(n=>Number.isInteger(n)&&n>=0))run=q;
+  const fighter=(a,i)=>a?.kind===pack[i].kind&&a.i===i&&a.x>=0&&a.x<=1&&a.y>=0&&a.y<=1&&
+    [a.x,a.y,a.vx,a.vy,a.warning,a.tx,a.ty,a.phase,a.wait,a.rest].every(Number.isFinite)&&
+    (a.kind!=='mimic'||(Array.isArray(a.trail)&&a.trail.length<=7&&a.trail.every(b=>Array.isArray(b)&&b.length===2&&b.every(Number.isFinite))))&&
+    (!a.bow||curve(a.bow)&&a.bow.length<=12);
+  if(q&&q.id===model.id&&Array.isArray(q.pack)&&q.pack.length===pack.length&&q.pack.every(fighter)&&
+    Array.isArray(q.gone)&&q.gone.length<=110&&q.gone.every(i=>Number.isInteger(i)&&i>=0&&i<110)&&
+    new Set(q.gone).size===q.gone.length&&q.ban&&typeof q.ban==='object'&&Object.values(q.ban).every(Number.isFinite)&&
+    curve(q.route)&&curve(q.capture)&&curve(q.echo)&&q.armor>0&&q.armor<=3&&q.crown<=2&&
+    [q.power,q.loops,q.crown,q.armor,q.streak,q.record].every(n=>Number.isSafeInteger(n)&&n>=0)){
+      run=q;
+      // Older saves predate the three distinct crown patterns.
+      for(const a of run.pack)if(a.kind==='titan')a.mask=pack[a.i].mask
+    }
+  if(typeof FlightSchool!=='undefined')FlightSchool.init(old,q);
+  if(typeof Pupil!=='undefined')Pupil.restore(old,q);
   zaps=[];lastMeter='';autoBoss=false;historyPath=[];ghostPath=[];
 }
 function layTracks(first){
@@ -62,6 +74,7 @@ function layTracks(first){
     }
   }
   ghostPath=run.echo.map(foePixel);historyPath=run.route.map(foePixel);
+  if(run.memory?.mode==='off')run.ghostDone=true;
   autoBoss=false;
 }
 function nextCharge(){
@@ -86,8 +99,9 @@ function hitStar(a,link=false){
   }
 }
 function shiftImpact(a,p){
+  if((run.ban[a.i]||0)>clock)return;
   if(a.kind==='titan'){
-    if(!run.crown||(run.ban[a.i]||0)>clock)return;
+    if(!run.crown)return;
     run.crown--;run.ban[a.i]=clock+.7;immune=max(immune,1);autoBoss=false;
     float(p,run.crown?t('Strike again!','Encore !'):t('Crown broken!','Couronne brisée !'));
     if(!run.crown){burst(p.x,p.y,'#ffcd44',50);flash=.38;sync()}
@@ -104,7 +118,7 @@ function withinLoop(p,points){
 }
 function ignite(path,echo=false){
   const inside=a=>withinLoop(a,path);
-  const n=run.power;
+  const n=run.power,g=done.length,blocks=parries;
   for(const a of sparks)if(a.alive&&inside(a))hitStar(a,true);
   for(const a of run.pack){
     const p=foePixel(a);
@@ -115,12 +129,16 @@ function ignite(path,echo=false){
   if(!echo){
     run.loops++;run.justClosed=clock+.35;run.comet=max(run.comet,clock+.52);
     run.capture=path.map(fromField);
+    if(run.memory)FlightSchool.sample(path,run.power-n+6*(done.length-g)+4*(parries-blocks));
     if(phase===1&&charged()&&inside(towers[0]))collect(towers[0])
   }
   ping(echo?'echo':'loop',0,path[0].x/w);float(path[0],(echo?t('Echo','Écho'):t('Loop','Boucle'))+(run.power===n?' ✦':'  +'+(run.power-n)+' ★'));
   burst(path[0].x,path[0].y,'#92fcff',17);save()
 }
 function weaveTrail(){
+  // A guided lesson starts at the ring. The flight to its entry may cut across
+  // the demonstration circle. Freehand routes always keep their own history.
+  if(typeof Takeoff!=='undefined'&&Takeoff.launching()){historyPath=[];run.route=[];return}
   const end=lumaPt(),last=historyPath.at(-1),spacing=max(4,unit*.012);
   if(last&&dist(last)<spacing)return;
   const trim=2.05+.50*e.levels.mind/(e.levels.mind+2);
@@ -139,12 +157,15 @@ function weaveTrail(){
 function weaveStep(dt){
   if(phase>=4)return;
   const p=fromField(lumaPt()),R=arcBounds;
-  Foes.advance(run.pack,dt,clock,{...p,vx:vx/R.w,vy:vy/R.h},R.w/R.h,model.round,model.stage);
+  if(run.memory)FlightSchool.observe(p);
+  Foes.advance(run.pack,dt,clock,{...p,vx:vx/R.w,vy:vy/R.h},R.w/R.h,model.round,model.stage,run.memory?.heat,run.ban,run.crown);
   zaps=zaps.filter(a=>clock-a.t<.76);
   if(ghostPath.length&&!run.ghostDone){
     run.ghost+=dt*(.82+.25*e.levels.compute/(1+e.levels.compute));
     if(run.ghost>=1){run.ghostDone=true;ignite(ghostPath,true)}
   }
+  if(run.memory?.volley.length)FlightSchool.tick(dt);
+  if(run.rsi)Pupil.tick();
   weaveTrail();
   const sweep=fieldReach()*(rush>0?1.08:.61);
   for(const a of sparks)if(a.alive&&dist(a)<sweep)hitStar(a);
@@ -157,8 +178,10 @@ function weaveStep(dt){
       aim={...p};if(d<unit*.205&&cool<=0)dash()
     }
     if(d>(boss?54:38)*u)continue;
+    // In the teaching sky, give a stopped pilot time to read the next cue.
+    if(model.round===1&&!aim&&hypot(vx,vy)<.04*unit)continue;
     if(rush>0||run.comet>clock||(!boss&&e.orbit?.active)){shiftImpact(a,p);continue}
-    if(immune>0||sheltered(px,py)||e.orbit?.active&&!boss)continue;
+    if((run.ban[a.i]||-1)+.34>clock||immune>0||sheltered(px,py)||e.orbit?.active&&!boss)continue;
     hits++;hurt=.32;immune=1.55;streak=0;run.streak=0;run.ban[a.i]=clock+1.7;
     const shielded=hits<=e.levels.shield+(bonus==='security'?2:0);
     if(!shielded&&--run.armor===0){
@@ -188,7 +211,8 @@ function drawTracks(z){
     }
     tracks=layer
   }
-  ctx.save();ctx.globalAlpha=phase>=4?.16:phase>0?.59:.81;
+  const learning=typeof Takeoff!=="undefined"&&Takeoff.first()&&!phase;
+  ctx.save();ctx.globalAlpha=phase>=4?.16:phase>0?.59:learning?.38:.81;
   ctx.drawImage(tracks,0,0,w,h);ctx.restore();
   if(phase>=4)return;
   for(const path of rails){
@@ -198,7 +222,9 @@ function drawTracks(z){
     }
   }
   ctx.save();ctx.imageSmoothingEnabled=false;
+  const target=learning&&nextTarget();
   for(const a of sparks)if(a.alive){
+    if(learning)ctx.globalAlpha=Takeoff.lit(a,target)?1:.37;
     const pulse=(a.idx+Math.floor(z*10))%13===0;
     const rad=Math.round(max(a.special?10:4,u*(a.special?19:pulse?11:8)));
     if(a.special)orb(a.x,a.y,rad*2,'#69eaff',.93);
@@ -214,10 +240,12 @@ function drawTracks(z){
     ctx.setLineDash([5*u,7*u]);trace([lumaPt(),aim,...pen],'#fff6c2',max(2,3*u));ctx.setLineDash([]);
     const p=pen.at(-1);circle(p.x,p.y,11*u,'#ffe672',2*u)
   }
+  if(run.memory)FlightSchool.paint(z,trace);
+  if(run.rsi)Pupil.paint(z,trace);
   if(ghostPath.length&&!run.ghostDone){
     const n=Math.min(ghostPath.length-1,Math.floor(run.ghost*ghostPath.length));
     trace(ghostPath.slice(0,n+1),'#58fff5',max(2,u*4));
-    const p=ghostPath[n];if(p){ctx.globalAlpha=.72;sprite('luma',p.x,p.y,28*u,z);ctx.globalAlpha=1}
+    const p=ghostPath[n];if(p){ctx.globalAlpha=.85;sprite('echo',p.x,p.y,29*u,z);ctx.globalAlpha=1}
   }
   const fire=run.comet>clock,top=fire?'#ffff89':'#dbfffe';
   if(historyPath.length){
@@ -235,6 +263,9 @@ function drawTracks(z){
   }
   ctx.restore();
 }
+function bossName(){
+  return [t('Flare','Flamme'),'Halo',t('Prism','Prisme')][(model.round/4-1)%3]||t('Crown','Couronne')
+}
 function paintRivals(z){
   if(phase>=4)return;
   for(const a of run.pack){
@@ -243,14 +274,20 @@ function paintRivals(z){
     const p=foePixel(a),q=foePixel({x:a.tx,y:a.ty}),r=max(titan?21:13,(titan?55:32)*u);
     if(a.warning>0){
       ctx.save();ctx.setLineDash([8*u,5*u]);ctx.lineWidth=2*u;
-      line(p.x,p.y,q.x,q.y,'#ff8184',max(2,3*u));ctx.restore();
-      circle(q.x,q.y,16*u,'#ff877e',max(1,2*u));line(q.x-9*u,q.y,q.x+9*u,q.y,'#ff877e',2*u)
+      const danger=a.cut?'#ff86e4':a.mask===1?'#ffbe6d':'#ff8184';
+      ctx.beginPath();ctx.moveTo(p.x,p.y);
+      for(const k of a.bow||[]){const b=foePixel(k);ctx.lineTo(b.x,b.y)}
+      ctx.lineTo(q.x,q.y);ctx.lineWidth=max(2,3*u);ctx.strokeStyle=danger;ctx.stroke();ctx.restore();
+      circle(q.x,q.y,16*u,danger,max(1,2*u));line(q.x-9*u,q.y,q.x+9*u,q.y,danger,2*u);
+      circle(p.x,p.y,r+3*u,danger,max(2,4*u),-PI/2,-PI/2+TAU*a.warning);
+      if(a.cut&&!narrow)tag(q.x,q.y-21*u,t('Ambush','Embuscade'),danger,true,13)
     }
     if(a.charging)line(p.x,p.y,p.x-a.vx*arcBounds.w*.07,p.y-a.vy*arcBounds.h*.07,'#ff5333a8',16*u);
     orb(p.x,p.y,r*1.8,a.warning?'#ff2b16':'#d50658',.72);
     ctx.save();ctx.imageSmoothingEnabled=false;
     ctx.drawImage(rivalSprite(a.kind,Math.floor(z*8)%4),Math.round(p.x-r),Math.round(p.y-r),Math.round(r*2),Math.round(r*2));ctx.restore();
-    if(titan)tag(p.x,p.y+r,t('Dash','Élan')+' × '+run.crown,'#ffe762',true,15)
+    if((run.ban[a.i]||-1)+.34>clock)circle(p.x,p.y,r,'#aeffef',max(2,3*u));
+    if(titan)tag(p.x,p.y+r,bossName()+' × '+run.crown,'#ffe762',true,15)
   }
   if(run.comet>clock){
     const r=max(24,54*u);
@@ -270,21 +307,32 @@ function weaveGuide(){
   return '<h3>'+t('Draw a loop','Trace une boucle')+'</h3><p>'+
    t('Steer through the stars. Cross your own bright trail to sweep up everything inside. Enclose a garden to bloom it. A little copy of Luma retraces your last loop on the next flight.',
      'Vole parmi les étoiles. Recoupe ta traînée lumineuse pour attraper tout ce que tu entoures. Encercle un jardin pour le faire fleurir. Au prochain vol, un double de Luma retracera ta dernière boucle.')+'</p><p>'+
-   t('Collect enough stars to power the lab. Eighteen in a quick chain or a cyan bolt ignites a blaze that clears rivals. Every fourth flight, dash through the crowned machine or draw a loop around it. Watch the red line before it lunges. Three unshielded hits cost up to eight stars during charging or a second proof on the delivery leg.',
-   'Amasse assez d’étoiles pour alimenter le labo. Enchaîne 18 étoiles ou attrape un éclair turquoise pour repousser les adversaires. Tous les quatre vols, fonce sur la machine couronnée ou encercle-la. La ligne rouge annonce sa charge. Trois chocs sans bouclier te coûtent jusqu’à huit étoiles pendant la recharge ou une nouvelle vérification avant la livraison.')+'</p><p>'+
+   t('Collect enough stars to power the lab. Eighteen in a quick chain or a cyan bolt ignites a blaze that clears rivals. Every fourth flight, dash through the crowned machine or draw a loop around it. Watch the dashed line before it lunges. Three unshielded hits cost up to eight stars during charging or a second proof on the delivery leg.',
+   'Amasse assez d’étoiles pour alimenter le labo. Enchaîne 18 étoiles ou attrape un éclair turquoise pour repousser les adversaires. Tous les quatre vols, fonce sur la machine couronnée ou encercle-la. La ligne pointillée annonce sa charge. Trois chocs sans bouclier te coûtent jusqu’à huit étoiles pendant la recharge ou une nouvelle vérification avant la livraison.')+'</p><p>'+
+   t('Echo (E) adapts a loop to the pink target. After harvest, save it to catch a rival winding up a charge. The school records one loop per completed flight. Turn off echoes or change tactics in the atlas.',
+     'Écho (E) adapte une boucle à la cible rose. Après la récolte, tu peux t’en servir pour intercepter un rival qui se prépare à charger. L’école retient une boucle par vol terminé. Dans l’atlas, désactive les échos ou change de tactique.')+'</p><p>'+
+   t('Mimics and Prism learn your favourite crossings from past flights. Sidestep the marked path once it lights up. Flare lunges straight. Halo bends around you.',
+     'Les imitateurs et Prisme apprennent tes passages préférés au fil des vols. Dès que le trajet s’illumine, écarte-toi. Flamme fonce tout droit. Halo attaque en courbe.')+'</p><p>'+
    t('Spend each delivery with a tap or keys 1, 2 and 3. The next flight starts immediately. Full payment details stay in the book. Turn on your helper in Pause after flight five.',
    'Réinvestis après chaque livraison en touchant une option ou avec les touches 1, 2 et 3. Le vol suivant commence aussitôt. Les détails restent dans ton carnet. Active ton assistant dans Pause après cinq vols.')+'</p>'
 }
 function arcadeHud(){
+  try{updateArcadeHud()}finally{if(typeof Takeoff!=="undefined")Takeoff.hud();if(sprint)Sprint.title()}
+}
+function updateArcadeHud(){
   if(!run)return;
   const need=starGoal(),boss=run.crown>0;
-  $('meter').innerHTML=phase>=4?'':'<span>★ '+run.power+'/'+need+'</span> <span class="life">'+('♥'.repeat(run.armor))+'<i>'+('♡'.repeat(3-run.armor))+'</i></span>'+
+  if(run.memory)FlightSchool.hud();
+  const seeds=done.length===harvest?'✓':done.length+'/'+harvest;
+  const blooms=model.round<4?'<span class="seedCount">'+t('Seeds ','Graines ')+seeds+'</span>':'';
+  const charge=run.power>=need?'✓ '+run.power:run.power+'/'+need;
+  $('meter').innerHTML=phase>=4?'':blooms+'<span>★ '+charge+'</span> <span class="life">'+('♥'.repeat(run.armor))+'<i>'+('♡'.repeat(3-run.armor))+'</i></span>'+
     (clock-run.last<.32&&run.streak>3?' <b>×'+run.streak+'</b>':'');
   if(phase===5){showFork();return}
   if(phase===4)return;
   if(!phase&&!casting){
     $('goal').innerHTML=t('Bloom three seeds','Fais éclore 3 graines')+' <em>'+done.length+'/3</em>';
-    if(model.round===1)msg('clue',t('Fly through stars · Catch seeds in your trail','Attrape étoiles et graines dans ta traînée'));
+    if(model.round===1)msg('clue',!done.length?t('Fly to a seed or draw a loop around it','Vole vers une graine ou fais le tour'):t('Cross your trail to sweep up stars','Recoupe ta traînée pour cueillir les étoiles'));
   }else if(phase===1&&!charged()){
     msg('goal',chargeOK()?t('Dash through the crown','Fonce sur la couronne'):t('Gather stars','Attrape les étoiles')+' '+run.power+'/'+need);
     msg('clue',chargeOK()?t('Space or Dash · A loop works too','Espace ou Élan · Tu peux aussi tracer une boucle'):t('Light the lab with a loop','Alimente le labo avec une boucle'))
@@ -292,13 +340,14 @@ function arcadeHud(){
   if(casting)return;
   const touch=media('(pointer: coarse)')||narrow;
   if(!phase){
-    const tip=touch?t('Drag to fly · Cross your trail to close a loop','Glisse pour voler · Recoupe ta trace pour boucler'):
-      t('Arrows or drag to fly · Cross your trail to make a loop','Flèches ou souris pour voler · Recoupe ta trace pour boucler');
+    const tip=touch?t('Tap a seed or draw a loop','Touche une graine ou trace une boucle'):
+      t('Click a seed · Drag a loop · Arrows to fly · Space to dash','Clique sur une graine · Trace une boucle · Flèches pour voler · Espace pour foncer');
     msg('controls',model.round===1?tip:
       (e.orbit?.sectors>=8?t('Keep the star lit · ','Entretiens l’étoile · ')+fieldName(e.orbit.need==='power'?1:2):
+      run.memory&&FlightSchool.ready()&&model.round===2?t('Echo · Send your loop to the pink target','Écho · Envoie ta boucle sur la cible rose'):
       model.round===3?t('Split · Send one field ahead while you fly','Diviser · Envoie un champ devant toi'):
       run.echo.length&&!run.ghostDone?t('Your last loop flies with you','Ta dernière boucle vole avec toi'):
-      boss?t('Crown ahead · Dash or loop it','Couronne en vue · Élan ou boucle'):
+      boss?bossName()+t(' · Dash through or loop it',' · Fonce ou encercle la couronne'):
       model.round%2?t('Catch a blue bolt to blaze through rivals','Attrape un éclair bleu pour foncer sur tes rivaux'):
        t('Choose three · ★ marks buyer demand','Choisis trois graines · ★ indique la demande')))
   }else if(phase===1&&!charged())msg('controls',chargeOK()?t('Aim at the crown · Dash','Vise la couronne · Élan'):t('Close a loop to sweep up stars','Trace une boucle pour ramasser les étoiles'));
@@ -307,25 +356,27 @@ function arcadeHud(){
 let forkIndex=0,forkArmed=false;
 function showFork(){
   const panel=$('fork');if(!e.pending||phase!==5)return;
+  if(sprint&&Sprint.result())return;
   const key=e.last.id+(fr?'fr':'en');
   $('call').classList.remove('show');toast=0;
   msg('goal',t('Choose your upgrade','Choisis ton amélioration'));
-  msg('clue','+'+money(e.last.net)+' · '+Econ.receipt(e,fr).name);
+  msg('clue',run.rsi&&Pupil.caption()||'+'+money(e.last.net)+' · '+Econ.receipt(e,fr).name);
   msg('controls',t('Tap an upgrade or press 1, 2 or 3 to fly on','Touche une option ou appuie sur 1, 2 ou 3 pour continuer'));
   $('meter').textContent='';
-  if(!panel.hidden&&panel.dataset.for===key)return;
+  if(!panel.hidden&&panel.dataset.for===key&&panel.querySelectorAll('[data-pick]').length===3)return;
   const options=Econ.options(e,fr);forkArmed=false;forkIndex=max(0,options.findIndex(o=>o.priority));
-  const r=Econ.receipt(e,fr);
+  const r=Econ.receipt(e,fr),lesson=run.rsi&&Pupil.caption();
   panel.dataset.for=key;
   panel.innerHTML='<div class="income">'+(r.round%5===0?t('Original receipt restored','Reçu d’origine retrouvé'):t('Verified delivery','Livraison vérifiée'))+' · '+r.buyer+'</div>'+
-    '<strong>+'+money(r.net)+'</strong><div class="payout">'+r.name+' · '+Econ.sov(r.sov,fr)+' · '+(run.loops?t('Loops ','Boucles ')+run.loops:t('Stars ','Étoiles ')+run.power)+'</div>'+
+    '<strong>+'+money(r.net)+'</strong><div class="payout">'+r.name+' · '+Econ.sov(r.sov,fr)+' · '+(lesson?'<b class="lineage">'+lesson+'</b>':(run.loops?t('Loops ','Boucles ')+run.loops:t('Stars ','Étoiles ')+run.power))+'</div>'+
     '<h2>'+t('Reinvest & fly','Réinvestis et vole')+'  →</h2>'+
-    '<div class="tapnow">'+t('Choose one · Tap or press 1, 2 or 3','Fais ton choix · Touche une carte ou appuie sur 1, 2 ou 3')+'</div>'+
-    '<div class="launches">'+options.map((o,i)=>'<button data-pick="'+o.key+'"><span class="slot">'+(i+1)+'</span>'+icon(o.key)+'<b>'+o.name+(o.priority?' ✦':'')+'</b><span>'+o.desc+'</span><em>'+money(o.cost)+(o.orbit?' · ☀ '+o.orbit.sectors+'/12':'')+'</em></button>').join('')+'</div>'+
+    '<div class="tapnow">'+(typeof Takeoff==='undefined'?t('Choose one','Choisis une carte'):Takeoff.pick())+'</div>'+
+    (options[0].effect?'<div class="fuelTip">'+t('Next flight · Match the seed to activate the bonus','Prochain vol · La graine indiquée active le bonus')+'</div>':'')+
+    '<div class="launches">'+options.map((o,i)=>'<button data-pick="'+o.key+'" title="'+(o.risk||o.desc)+'"><span class="slot">'+(i+1)+'</span>'+icon(o.key)+'<b>'+o.name+(o.priority?' ✦':'')+'</b><span>'+o.desc+'</span>'+(o.effect?'<span class="bonusLine" style="color:'+fieldColors[o.fuel]+'">'+o.effect+' · '+o.capacity+'</span>':'')+'<em>'+money(o.cost)+(o.orbit?' · ☀ '+o.orbit.sectors+'/12':'')+'</em></button>').join('')+'</div>'+
     (model.round===8?challenge():'')+
     '<div class="footnote">'+t('Game only · Fictional dollars and SOV · No cash value','Jeu · Dollars et SOV fictifs · Aucune valeur monétaire')+'</div>';
   for(const b of panel.querySelectorAll('[data-pick]'))b.onclick=()=>{if(!page)buy(b.dataset.pick)};
-  panel.hidden=false;document.documentElement.classList.add('choosing');
+  panel.hidden=false;panel.scrollTop=0;document.documentElement.classList.add('choosing');
   canvas.focus({preventScroll:true});highlightFork();
 }
 function highlightFork(){
@@ -335,6 +386,7 @@ function hideFork(){
   $('fork').hidden=true;$('fork').textContent='';document.documentElement.classList.remove('choosing');
 }
 function forkKey(ev,k){
+  if(sprint&&Sprint.won())return Sprint.key(ev,k);
   if(ev.repeat){ev.preventDefault();return true}
   if(['p','escape','tab'].includes(k))return false;
   if(['arrowleft','a','arrowup','w','arrowright','d','arrowdown','s'].includes(k)){
@@ -346,4 +398,4 @@ function forkKey(ev,k){
   if(!Number(k)&&!forkArmed){forkArmed=true;el?.focus({preventScroll:true});return true}
   if(el)buy(el.dataset.pick);return true
 }
-function steerFork(){if($('fork').hidden||$('fork').querySelectorAll('[data-pick]').length!==3){$('fork').hidden=true;showFork()}}
+function steerFork(){if(sprint&&Sprint.result())return;if($('fork').hidden||$('fork').querySelectorAll('[data-pick]').length!==3){$('fork').hidden=true;showFork()}}

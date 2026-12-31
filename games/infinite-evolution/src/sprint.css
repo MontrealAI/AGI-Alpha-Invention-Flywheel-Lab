@@ -1,0 +1,48 @@
+/* The four-stop course uses a gold crown and mint checkpoints. */
+#sheet.pause .crownBadge,#sheet.guide .crownBadge,#sheet.share .crownBadge{
+  display:block;width:40px;height:36px;flex:none;stroke:none;filter:drop-shadow(0 3px #522451)
+}
+#sheet.pause button.sprintEntry{
+  display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;justify-items:start;
+  text-align:left;width:100%;gap:12px;padding:10px 14px;border:1px solid #ffce7b;color:#ffe89d;
+  background:radial-gradient(circle at 8% 42%,#ed8b4c42,transparent 22%),linear-gradient(110deg,#482345,#231945);
+  box-shadow:inset 0 -3px #220f35
+}
+#sheet.pause button.sprintEntry:hover{border-color:#fff5bc;box-shadow:inset 0 0 0 1px #fff5bc}
+#sheet.pause .sprintEntry svg{justify-self:center}
+#sheet.pause .sprintEntry b,#sheet.guide .raceHelp b{display:block;font:800 19px/1.2 Pixel,Round,sans-serif}
+#sheet.pause .sprintEntry span span{display:block;font-size:13px;color:#f9e8fa;line-height:1.32;margin-top:3px}
+#sheet.pause .sprintEntry i{font:800 21px Round,sans-serif}
+#sheet.pause .racePanel{
+  margin-top:13px;display:grid;grid-template-columns:auto 1fr auto;gap:11px;align-items:center;text-align:left;
+  background:#120d32;box-shadow:inset 0 0 0 1px #9376c299;padding:10px 14px;border-radius:10px;color:#ffdd84
+}
+#sheet.pause .racePanel span{display:block;margin-top:2px;font:800 12px Round,sans-serif;color:#dfd4f9}
+#sheet.pause .raceSteps{display:flex;gap:6px}
+#sheet.pause .raceSteps i{width:13px;height:13px;transform:skew(-18deg);background:#3a2f62;border:1px solid #957acc}
+#sheet.pause .raceSteps .lit{background:#67fbe2;border-color:#cbfff8;box-shadow:0 0 9px #6bffec60}
+#sheet.pause .raceSteps .lit:last-child{background:#ffcc53;border-color:#fff6a7}
+#sheet.pause .prefs.raceActions button.raceShare{border-color:#ffce7b;color:#ffeaac;background:#562d4c}
+#sheet.pause .prefs.raceActions button.raceReturn{border-color:#68dcc7;color:#a7ffed;background:#14384d}
+#sheet.guide .raceHelp{background:#1b1137;border:1px solid #9671cc;border-radius:12px;padding:14px}
+#sheet.guide .raceHelp svg{float:left;margin-right:12px}
+#sheet.guide .raceHelp b{line-height:36px;color:#ffdf8d}
+#sheet.share .shareCourse{display:flex;justify-content:center;align-items:center;gap:10px;color:#ffe398;margin:5px auto 15px}
+#sheet.share .shareCourse+textarea{font-size:15px;line-height:1.35;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#sheet.share .shareCourse~.primary{margin-top:8px}
+#sheet.share #copied{margin-top:10px;font-size:14px;color:#93fff2}
+@media(max-width:425px),(max-height:600px){
+  #sheet.pause button.sprintEntry{grid-template-columns:37px minmax(0,1fr) auto;gap:9px;padding:9px}
+  #sheet.pause .sprintEntry b{font-size:16px}
+  #sheet.pause .sprintEntry span span{font-size:12px}
+  #sheet.pause .sprintEntry i{font-size:16px}
+  #sheet.pause .crownBadge,#sheet.share .crownBadge{width:32px;height:30px}
+  #sheet.pause .racePanel{padding:9px;gap:8px;font-size:14px}
+  #sheet.pause .raceSteps i{width:10px;height:12px}
+  #sheet.share .shareCourse+textarea{font-size:14px}
+}
+@media(max-width:355px){
+  #sheet.pause button.sprintEntry{grid-template-columns:33px minmax(0,1fr)}
+  #sheet.pause .sprintEntry i{display:none}
+  #sheet.pause .raceSteps{gap:4px}
+}
