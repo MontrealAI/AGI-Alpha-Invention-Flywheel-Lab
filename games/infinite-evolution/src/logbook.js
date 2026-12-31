@@ -22,36 +22,48 @@ function hud(){
   const title=t('Infinite Evolution','Évolution infinie');
   document.title=title+' · α × Ω = ∞';document.querySelector('h1').textContent=title;
   msg('skip',t('Play','Jouer'));canvas.ariaLabel=t('Fly Luma','Pilote Luma');
-  msg('edition',t('α × Ω   ✦   FAST TAKEOFF','α × Ω   ✦   ESSOR FULGURANT'));
+  msg('edition',t('INTELLIGENCE FIELD Ω','CHAMP D’INTELLIGENCE Ω'));
   control('sound',icon(quiet?'mute':'sound'),quiet?t('Enable sounds','Activer les sons'):t('Mute','Couper le son'));
   control('lang',t('FR','EN'),t('Français','English'));control('guide',icon('guide'),t('How to play','Comment jouer'));
   control('pause',icon('pause'),t('Pause and settings','Pause et réglages'));
   control('art',retro?t('HD','HD'):'8BIT',retro?t('Painted world','Monde illustré'):t('Pixel world','Monde en pixels'));
   control('dash',icon('dash')+t('Dash','Élan'),t('Dash through storms · Space','Traverse les tempêtes · Espace'));
+  const left=fieldSlots()-garden.spent;
+  $('split').hidden=phase!==0||left<=0;
+  control('split',casting?t('Cancel','Annuler'):t('Split ','Diviser ')+left,t('Split field · F, then choose a seed','Diviser le champ · F, puis choisir une graine'));
+  $('split').setAttribute('aria-pressed',String(casting));
   msg('points',t('Net · game US$','Net · $ fictifs'));msg('score',money(e.score));msg('wallet',t('Cash','Liquidités'));
   msg('cash',money(e.cash));msg('equip',t('Capital','Capital'));msg('capital',money(e.capital));
   msg('market',t('Frontier','Frontière')+' · '+(fr?(stats.scenario==='AGI'?'IAG':'SIA'):stats.scenario));
   msg('share',Econ.percent(stats.share,fr));$('book').title=t('Open your flight log','Ouvrir le carnet de vol');$('openbook').innerHTML=icon('book');
-  msg('gen',t('Gen ','Gén. ')+String(model.round).padStart(2,'0')+'   ✦   '+model.world);
+  msg('gen',t('Gen ','Gén. ')+String(model.round).padStart(2,'0')+'   ✦   '+(e.orbit?.active?t('Type II · Star keeper','Type II · Gardien des étoiles'):model.world)+(e.orbit?' · ☀ '+e.orbit.sectors+'/12':''));
   $('goal').innerHTML=[
-    t('Collect the gold leaves','Ramasse les feuilles dorées')+' <em>'+done.length+'/'+leaves.length+'</em>',
-    t('Fly to the lab','Vole jusqu’au labo'),
+    (casting?t('Choose a seed','Choisis une graine'):model.round===1?t('Light up the seeds','Illumine les graines'):t('Choose three gardens','Choisis trois jardins'))+' <em>'+done.length+'/'+harvest+'</em>',
+    t('Wake the lab','Réveille le labo'),
     blocked?t('Find a witness','Trouve un témoin'):t('Verify at the crystal','Fais vérifier ton invention'),
     t('Deliver at the Ω gate','Livre au portail Ω'),
     t('Recover the receipt','Retrouve le reçu'),t('Delivered!','Livraison réussie !')
   ][phase];
+  const hint=phase===0&&model.round>1;
   msg('clue',phase===4?t('Already paid · recover only','Paiement confirmé · consulte les archives'):
-    phase===5?model.name:phase===0&&model.round>1?(bonus?model.event+' · '+bonusName(bonus)+' ✓':model.event+' · '+model.hint):model.name+'  ·  '+model.buyer);
+    phase===5?model.name:hint?model.event+' · '+(bonus?bonusName(bonus)+' ✓':model.hint):model.name+'  ·  '+model.buyer);
+  if(hint)$('clue').innerHTML=model.event+' · <span style="color:'+fieldColors[model.fieldHint]+'">★ '+fieldName(model.fieldHint)+'</span>'+(bonus?' · '+bonusName(bonus)+' ✓':'');
   const touch=matchMedia('(pointer: coarse)').matches||narrow;
-  $('controls').innerHTML=model.round===1
-    ?touch?t('Tap a leaf or slide to fly','Touche une feuille ou glisse pour voler'):
-    t('Click to fly &nbsp;·&nbsp; Steer with <kbd>← ↑ ↓ →</kbd> or <kbd>WASD</kbd>','Clique pour voler &nbsp;·&nbsp; Pilote avec <kbd>← ↑ ↓ →</kbd> ou <kbd>WASD</kbd>')
-    :phase===4?t('Follow the thread to the archive','Suis le fil jusqu’aux archives')
-    :!bonus&&phase===0?t('Choose one crystal if you like. Dash through red storms.','Choisis un cristal si tu veux. Traverse les tempêtes avec Élan.')
-    :t('Dash through red storms · 3 fast leaves grant a shield','Élan pour traverser les tempêtes · 3 feuilles de suite donnent un bouclier');
+  $('controls').innerHTML=casting?t('Tap a seed to grow it remotely · Enter for nearest','Touche une graine · Entrée pour la plus proche'):
+    phase===4?t('Follow the path to the archive','Suis le chemin vers les archives'):
+    model.round===1&&phase===0?(touch?t('Tap a seed or drag Luma','Touche une graine ou fais glisser Luma'):
+    t('Click a seed or fly with <kbd>← ↑ ↓ →</kbd> · <kbd>WASD</kbd> · <kbd>Enter</kbd>','Clique sur une graine ou utilise <kbd>← ↑ ↓ →</kbd> · <kbd>WASD</kbd> · <kbd>Entrée</kbd>')):
+    phase===1&&model.round>1&&!bonus?t('Safe inside your triangle · ','Dans le triangle, tu es à l’abri · ')+model.hint:
+    phase===1?t('Fly into the lab’s light','Vole vers la lumière du labo'):
+    phase!==0?t('Follow the light · Dash through storms','Suis la lumière · Élan pour dissiper les tempêtes'):
+    e.orbit?.sectors>=8?t('Keep the collectors running · ','Entretien des capteurs · ')+fieldName(e.orbit.need==='power'?1:2):
+    model.round>1&&model.round<=3?t('Match ★ for an edge · Dash clears red storms','Vise les ★ · Élan dissipe les tempêtes rouges'):
+    fieldSlots()>garden.spent?t('Split to grow two gardens at once','Divise ton champ pour cultiver deux jardins à la fois'):
+    t('Three quick blooms give a shield','Trois éclosions rapides donnent un bouclier')
 }
 const act=(id,label,cl='')=>'<button data-act="'+id+'" class="'+cl+'">'+label+'</button>';
 const closeBtn=()=>'<button class="close" data-act="close" aria-label="'+t('Close','Fermer')+'">'+icon('close')+'</button>';
+const recipeLine=mix=>mix.map((v,k)=>'<span style="color:'+fieldColors[k]+'">'+fieldName(k)+' × '+v+'</span>').join('   ');
 const label=(s)=>'<div class="eyebrow">'+s+'</div>';
 function purchases(){
   const r=Econ.receipt(e,fr),options=Econ.options(e,fr);
@@ -60,8 +72,9 @@ function purchases(){
   const left=t('capacity','capacité');
   return label(head)+'<h2 id="heading">+'+payout(r.net)+'</h2><div class="prize">'+r.name+' &nbsp;·&nbsp; '+Econ.sov(r.sov,fr)+'</div>'+
    '<p class="small">'+t('Sales ','Ventes ')+payout(r.revenue)+' − '+t('costs ','coûts ')+payout(r.cost)+'  ·  '+(hits?t('Storm hits ','Chocs ')+hits:t('Clean flights × ','Vols parfaits × ')+chain)+(parries?' · '+t('Storms cleared ','Tempêtes dissipées ')+parries:'')+'</p>'+
+   (r.field?'<div class="mix">'+recipeLine(r.field)+'</div>':'')+
    '<h3>'+t('Reinvest to evolve','Réinvestis pour évoluer')+'</h3>'+label(t('Next up · ','À venir · ')+options[0].event)+
-   '<div class="options">'+options.map((o,i)=>'<button data-buy="'+o.key+'"><span class="sigil">'+icon(o.key)+'</span><span class="optmain"><b>'+o.name+(o.priority?' ✦':'')+'</b><span>'+o.desc+'</span></span><span class="cost">'+money(o.cost)+'<small>'+num(o.units)+' '+t('lots','lots')+'</small></span></button>').join('')+'</div>'+
+   '<div class="options">'+options.map((o,i)=>'<button data-buy="'+o.key+'"><span class="sigil">'+icon(o.key)+'</span><span class="optmain"><b>'+o.name+(o.priority?' ✦':'')+'</b><span>'+o.desc+(o.orbit?' · ☀ '+o.orbit.sectors+'/12':'')+'</span></span><span class="cost">'+money(o.cost)+'<small>'+num(o.units)+' '+t('lots','lots')+'</small></span></button>').join('')+'</div>'+
    '<div class="small">'+t('✦ Fits the forecast · Lots show your next capacity','✦ Selon les prévisions · Capacité après l’achat, en lots')+'</div>'+
    (r.round>=5?act('delegate',delegate?t('Helper on · one leaf','Assistant actif · une feuille'):t('Delegate one leaf','Confier une feuille'),'linkBtn'):'')+
    '<div class="inline">'+act('book',t('Receipt','Reçu'),'linkBtn')+act('share',t('Share','Partager'),'linkBtn')+act('pause',t('Settings','Réglages'),'linkBtn')+'</div>'
@@ -98,7 +111,7 @@ function openPage(id){
   }
   sheet.className=id;sheet.innerHTML=html;
   if(id==='licenses')sheet.querySelector('pre').textContent=$('notices').content.textContent;
-  if(id==='share')sheet.querySelector('textarea').value=t('I flew with Luma in Infinite Evolution!','J’ai volé avec Luma dans Évolution infinie !')+' ✦ '+stats.count+(stats.count===1?t(' verified delivery · ',' livraison vérifiée · '):t(' verified deliveries · ',' livraisons vérifiées · '))+money(e.score)+t(' simulated net value.',' de bénéfice fictif.')+' '+stats.world+' · α × Ω = ∞\n'+HOME+(fr?'?lang=fr':'?lang=en');
+  if(id==='share')sheet.querySelector('textarea').value=t('I flew with Luma in Infinite Evolution!','J’ai volé avec Luma dans Évolution infinie !')+' ✦ '+stats.count+(stats.count===1?t(' verified delivery · ',' livraison vérifiée · '):t(' verified deliveries · ',' livraisons vérifiées · '))+money(e.score)+t(' simulated net value.',' de bénéfice fictif.')+' '+stats.world+(e.orbit?.active?' · Type II ☀':'')+' · α × Ω = ∞\n'+HOME+(fr?'?lang=fr':'?lang=en');
   if(!sheet.open)sheet.showModal();
   sheet.scrollTop=0;sheet.querySelector('button')?.focus({preventScroll:true})
 }
@@ -120,14 +133,15 @@ function editSetting(id){
   hud();save();if(page)openPage(page)
 }
 function buy(key){
-  const old=stats.stage,oldScenario=stats.scenario;
+  const old=stats.stage,oldScenario=stats.scenario,slots=fieldSlots(),built=e.orbit?.sectors||0;
   if(phase!==5||!Econ.invest(e,key))return;
   page='';sheet.close();newFlight();previous=0;canvas.focus({preventScroll:true});unlock();ping('level');
-  const evolved=old!==stats.stage;
-  const text=oldScenario!==stats.scenario?t('ASI · Each flight is one year','SIA · Un an par vol'):
+  const full=e.orbit?.active&&built<12;
+  const evolved=old!==stats.stage||full;
+  const text=full?t('Type II · A star for everyone','Type II · Une étoile pour tous'):fieldSlots()>slots?t('Parallel field unlocked!','Champ parallèle débloqué !'):oldScenario!==stats.scenario?t('ASI · Each flight is one year','SIA · Un an par vol'):
     evolved?('✦ '+stats.world+' ✦'):t('Capacity · ','Capacité · ')+num(stats.units)+' lots';
-  flash=.65;pop(text,1.3);burst(px,py,'#fff69b',54);
-  if(evolved){for(let i=1;i<=6;i++)burst(w*i/7,h*(.35+.28*(i%2)),i%2?'#ffcb61':'#fdb5ff',40)}
+  flash=.65;pop(text,evolved||fieldSlots()>slots?1.5:.82);burst(px,py,'#fff69b',54);
+  if(evolved){celebrate=full?2.6:1.7;for(let i=1;i<=6;i++)burst(w*i/7,h*(.35+.28*(i%2)),i%2?'#ffcb61':'#fdb5ff',40)}
 }
 function download(){
   if(location.protocol==='file:'){msg('call',t('This file works offline','Ce fichier fonctionne hors ligne'));closePage();pop($('call').textContent);return}
@@ -158,6 +172,7 @@ sheet.addEventListener('click',async ev=>{
 });
 for(const id of ['pause','guide','book'])$(id).onclick=()=>openPage(id);
 for(const id of ['lang','sound','art'])$(id).onclick=()=>{editSetting(id);canvas.focus({preventScroll:true})};
+$('split').onclick=()=>{switchCast();canvas.focus({preventScroll:true})};
 $('dash').onclick=()=>{unlock();dash();canvas.focus({preventScroll:true})};
 function launch(){
   layout(true);

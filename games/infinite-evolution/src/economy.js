@@ -53,7 +53,7 @@ const Econ = (() => {
     const bonus=bonuses[event];
     return {id:s.seed+'-'+(n+1),round:n+1,stage,world:pick(worlds[stage],fr),name:pick(projects[stage][p],fr),
       buyer:pick(buyers[p],fr),event:pick(events[event],fr),bonus,hint:pick(hints[bonus],fr),priority:keys[event],
-      units:String(u),scenario:s.closed?'ASI':'AGI'};
+      fieldHint:[0,0,1,2,2,1][event],units:String(u),scenario:s.closed?'ASI':'AGI'};
   }
   function stats(s,fr=false) {
     const m=market(s,fr),agiShare=pct(s.agi,AGI),asiShare=pct(s.annualNet,ASI);
@@ -66,16 +66,30 @@ const Econ = (() => {
   function receipt(s,fr=false) {
     if(!s.last)return null;
     const r=s.last;
-    return {...r,name:pick(projects[r.stage][r.project],fr),buyer:pick(buyers[r.project],fr)};
+    return {...r,...(r.field?{field:r.field.slice()}:{}),name:pick(projects[r.stage][r.project],fr),buyer:pick(buyers[r.project],fr)};
+  }
+  // Each bloom redirects the same finite effort. The first, second and third
+  // bloom in a branch add six, four and two units of effective input.
+  function fieldEffects(L,hint,field) {
+    const [i,p,l]=field.map(n=>[0,6,10,12][n]);
+    // Complementary capabilities matter when a single specialty would bottleneck.
+    return {
+      design:i*(9+gain(L.mind+L.tools,4)+(hint===0?13:0)),
+      throughput:Math.floor(p*(105+gain(L.compute,40)+(hint===1?104:0))/100)+(i&&p?1:0),
+      savings:p*(6+gain(L.energy,4)+(hint===1?12:0))+l*(2+gain(L.relay,3)+(hint===2?4:0)),
+      reach:l*(6+gain(L.relay+L.shield,4)+(hint===2?10:0))+(i&&l?9:0),
+      partners:Math.floor(l/2)+(p&&l?3:0)
+    };
   }
   // External buyers compare both alternative suppliers, then split a finite order.
-  function quote(s,m,flags,hits) {
+  function quote(s,m,flags,hits,field) {
     const L=s.levels,[a,b]=s.rivals,f=m.priority;
+    const mix=fieldEffects(L,m.fieldHint,field||[0,0,0]);
     const protectedHits=L.shield+(flags.security?2:0);
     const damage=Math.min(4,Math.max(0,hits-protectedHits)),care=4-damage;
     const focus=s.log.length?s.log[s.log.length-1][2]:'';
     const novelty=flags.research?(m.bonus==='research'?240:105):0;
-    const merit=gain(L.mind,320)+novelty+(focus==='mind'?(f==='mind'?155:62):0);
+    const merit=gain(L.mind,320)+novelty+(focus==='mind'?(f==='mind'?155:62):0)+mix.design;
     const costLeader=1960-a*6+draw(s,1,225),premium=2110-b*7+draw(s,2,250);
     const outside=Math.min(costLeader,premium);
     const price=B(Math.min(2460,outside-260+merit+55*care));
@@ -83,13 +97,13 @@ const Econ = (() => {
     const requested=max(1n,scale(B(s.demand),72+draw(s,3,57)));
     const budget=min(buyerCap,requested*2460n),lots=budget/2460n;
     const trust=gain(L.shield,66)+(flags.security?(m.bonus==='security'?78:21):0);
-    const attraction=64+gain(L.relay,55)+Math.floor(merit/6)+trust+9*care+
+    const attraction=64+gain(L.relay,55)+Math.floor(merit/6)+trust+9*care+mix.reach+
       (focus==='shield'?(f==='shield'?52:18):0)+(focus==='relay'?(f==='relay'?56:21):0)+
       (flags.coop&&m.bonus==='coop'?34:0);
     const quota=(lots*B(attraction)+B(attraction+a+b)-1n)/B(attraction+a+b);
     const capacity=B(m.units);
-    const trained=focus==='compute'?scale(capacity,f==='compute'?130:110):capacity;
-    const available=flags.coop?max(1n,scale(lots,m.bonus==='coop'?22:12)):0n;
+    const trained=scale(capacity,Math.min(130,(focus==='compute'?(f==='compute'?130:110):100)+mix.throughput));
+    const available=flags.coop?max(1n,scale(lots,(m.bonus==='coop'?22:12)+mix.partners)):0n;
     const hired=min(min(available,max(1n,scale(trained,50))),max(0n,quota-trained));
     const sold=min(quota,trained+hired);
     const revenue=sold*price;
@@ -98,19 +112,28 @@ const Econ = (() => {
       (f==='energy'&&focus!=='energy'?95:0)-(focus==='energy'?66:0)+
       (f==='shield'&&!flags.security?65:0)-(flags.security?(m.bonus==='security'?118:24):0)-
       (flags.coop?(m.bonus==='coop'?120:40):0);
-    const cost=sold*B(perUnit)+hired*B(270-gain(L.relay,135));
+    const cost=sold*B(Math.max(92,perUnit-mix.savings))+hired*B(270-gain(L.relay,135));
     const used=revenue+(lots-sold)*B(outside);
     return {revenue,cost,sold,price,used,lots,hired,budget,outside,damage,closed:s.closed||budget===buyerCap};
   }
   function settle(s,action,fr=false) {
     if(s.pending||!action||action.proof!==true)return null;
-    if(Object.keys(action).some(k=>!['id','proof','hits','research','security','coop'].includes(k)))return null;
+    if(Object.keys(action).some(k=>!['id','proof','hits','research','security','coop','field'].includes(k)))return null;
     const m=market(s);
     if(action.id!==m.id)return null;
     const {hits=0,research=false,security=false,coop=false}=action;
     if([research,security,coop].filter(Boolean).length>1)return null;
     if(!Number.isSafeInteger(hits)||hits<0||[research,security,coop].some(x=>typeof x!=='boolean'))return null;
-    const q=quote(s,m,{research,security,coop},hits);
+    // A collector cannot avoid its upkeep by omitting the service mix.
+    if(s.orbit&&action.field===undefined)return null;
+    let field=null;
+    if(action.field!==undefined){
+      const v=action.field;
+      if(m.round===1||!Array.isArray(v)||v.length!==3||Object.keys(v).length!==3)return null;
+      field=[v[0],v[1],v[2]];
+      if(field.some(x=>!Number.isInteger(x)||x<0||x>3)||field[0]+field[1]+field[2]!==3)return null;
+    }
+    const q=quote(s,m,{research,security,coop},hits,field);
     const {revenue,cost,sold,used,lots,hired,budget}=q,net=revenue-cost;
     if(sold<1n||net<=0n||used>budget)return null;
     // Purchase-specific token quote. SOV is a separate conserved settlement ledger.
@@ -122,6 +145,7 @@ const Econ = (() => {
       units:String(sold),net:String(net),revenue:String(revenue),cost:String(cost),price:String(q.price),
       sov:String(paid),grossSov:String(gross),reserve:String(held),hired:String(hired),
       alternative:String(q.outside),budget:String(budget),marketSpend:String(used),orders:String(lots)};
+    if(field)r.field=field.slice();
     if(s.closed){s.annual=String(revenue);s.annualNet=String(net)}
     else {s.agi=String(B(s.agi)+net);s.drawn=String(B(s.drawn)+used)}
     s.closed=q.closed;
@@ -138,7 +162,9 @@ const Econ = (() => {
       Math.min(96,Math.floor((s.rivals[1]*2+100-win+(hired?30:0))/3))];
     s.demand=String(min(ASI/1000n,max(4n,lots*B(7+draw(s,6,4)))));
     s.last=r;s.pending=true;
-    s.log.push([Number(research)+2*Number(security)+4*Number(coop),hits,null]);
+    const row=[Number(research)+2*Number(security)+4*Number(coop),hits,null];
+    if(field)row.push(field);
+    s.log.push(row);
     return receipt(s,fr);
   }
   function menu(s) {
@@ -150,6 +176,22 @@ const Econ = (() => {
     const j=draw(s,9,3);
     return list.slice(j).concat(list.slice(0,j));
   }
+  // A sector is an operating capability of the installed assets. It never
+  // credits another sale, reprices the assets or moves a second payment.
+  function collector(s,key,cost) {
+    const r=s.last;
+    if(r.stage<4||!r.field)return null;
+    const old=s.orbit||{sectors:0,streak:0,need:'power'};
+    const power=r.field[1]>0||key==='energy',links=r.field[2]>0||key==='relay';
+    const due=old.sectors>=8,served=old.need==='power'?power:links;
+    if(due&&!served)return {sectors:old.sectors-1,active:false,streak:0,need:old.need};
+    const build=Number(cost>=10n**15n)+Number(power&&cost>=50n*10n**18n)+
+      Number(power&&links&&cost>=65n*10n**18n);
+    const ceiling=r.stage===5&&r.scenario==='ASI'?12:11;
+    const sectors=Math.min(ceiling,old.sectors+build),active=sectors===12;
+    const need=due?(old.need==='power'?'links':'power'):old.need;
+    return {sectors,active,streak:active?old.streak+1:0,need};
+  }
   function plan(s,key) {
     const i=keys.indexOf(key),share=[71,79,72,68,65,77][i];
     const retained=scale(B(s.last.net),100-share);
@@ -159,13 +201,14 @@ const Econ = (() => {
     const unitCost=145-gain(L.tools,53)+(event==='tools'&&key!=='tools'?34:0)-(key==='tools'?8:0);
     const kits=B(s.kits)+cost/B(unitCost);
     const units=plant({levels:L,kits});
-    return {L,kits,cost,token,units,event};
+    return {L,kits,cost,token,units,event,orbit:collector(s,key,cost)};
   }
   function options(s,fr=false) {
     return menu(s).map(key=>{
       const a=plan(s,key);
       return {key,name:pick(skills[key][0],fr),desc:pick(skills[key][1],fr),cost:String(a.cost),
-        units:String(a.units),priority:key===a.event,event:pick(events[keys.indexOf(a.event)],fr)};
+        units:String(a.units),priority:key===a.event,event:pick(events[keys.indexOf(a.event)],fr),
+        ...(a.orbit?{orbit:a.orbit}:{})};
     });
   }
   function invest(s,key) {
@@ -179,6 +222,7 @@ const Econ = (() => {
     s.volume=String(B(s.volume)+a.token);
     s.kits=String(a.kits);s.levels=a.L;s.pending=false;
     s.log[s.log.length-1][2]=key;
+    if(a.orbit)s.orbit=a.orbit;
     return true;
   }
   // Canonical replay for local recovery. This is corruption detection, not a competitive attestation.
@@ -187,10 +231,10 @@ const Econ = (() => {
       if(!s||!Array.isArray(s.log)||!Number.isInteger(s.seed)||s.seed!==(s.seed>>>0))return false;
       const x=newGame(s.seed);
       for(const row of s.log){
-        if(!Array.isArray(row)||row.length!==3)return false;
-        const [b,hits,key]=row;
+        if(!Array.isArray(row)||(row.length!==3&&row.length!==4))return false;
+        const [b,hits,key,field]=row;
         if(!Number.isInteger(b)||b<0||b>7)return false;
-        if(!settle(x,{id:market(x).id,proof:true,research:!!(b&1),security:!!(b&2),coop:!!(b&4),hits}))return false;
+        if(!settle(x,{id:market(x).id,proof:true,research:!!(b&1),security:!!(b&2),coop:!!(b&4),hits,field}))return false;
         if(key!==null&&!invest(x,key))return false;
       }
       return JSON.stringify(x)===JSON.stringify(s);

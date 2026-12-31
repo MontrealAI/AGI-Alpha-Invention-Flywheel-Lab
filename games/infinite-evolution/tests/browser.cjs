@@ -13,7 +13,7 @@ const executablePath = process.env.CHROMIUM || (fs.existsSync('/usr/bin/chromium
 const rounds = Number(process.env.ROUNDS || 3);
 const profiles = {
   desktop: {width:1366,height:768,lang:'en',render:'p5+three',rounds},
-  phone:   {width:360,height:780,lang:'fr',render:'p5+three',touch:true,reduce:true,rounds:2},
+  phone:   {width:360,height:780,lang:'fr',render:'p5+three',touch:true,reduce:true,rounds:3},
   journey: {width:1180,height:720,lang:'en',render:'p5',rounds},
   webglOff:{width:1024,height:700,lang:'fr',render:'p5',rounds:1},
   bare:    {width:320,height:568,lang:'en',render:'canvas',touch:true,rounds:1}
@@ -36,7 +36,7 @@ async function run(name,opts,out){
     locale:lang==='fr'?'fr-CA':'en-CA',reducedMotion:reduce?'reduce':'no-preference',
     serviceWorkers:'block',offline:true,deviceScaleFactor:touch?2:1});
   const p=await context.newPage();
-  p.setDefaultTimeout(12000);
+  p.setDefaultTimeout(22000);
   const L=s=>p.locator(s), read=async s=>norm(await L(s).innerText());
   const open='#sheet[open]', buy=open+' [data-buy]', active='.target[data-active="true"]';
   const shot=async tag=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'-'+tag+'.png')})};
@@ -171,23 +171,33 @@ async function run(name,opts,out){
   async function cycle(i){
     const steps=[];
     let lost;
+    if(i===3||i===12){
+      const before=await save();
+      if(i===3&&!touch){await L('#flight').focus();await p.keyboard.press('f')}else await press('#split');
+      await L('#split[aria-pressed=true]').waitFor();await press(active+'[data-id=idea4]');
+      await L(active+'[data-id=idea4]').waitFor({state:'detached'});
+      assert.deepEqual((await save()).state,before.state,'Split paid before a sale');
+      out.steps.push('split an autonomous field '+i);
+    }
     for(let n=0;n<32;n++){
       if(await L(buy).count())break;
       await p.waitForFunction(({active,buy})=>document.querySelector(active)||document.querySelector(buy),{active,buy});
       if(await L(buy).count())break;
-      const ids=await L(active).evaluateAll(els=>els.map(e=>e.dataset.id));
+      // A bloom may finish between reading a label and looking up its position.
+      // Take a single snapshot, then send real input to that screen coordinate.
+      const points=await L(active).evaluateAll(els=>els.map(e=>{
+        const r=e.getBoundingClientRect();
+        return {id:e.dataset.id,x:r.x+r.width/2,y:r.y+r.height/2}
+      }));
+      const ids=points.map(x=>x.id);
+      if(!ids.length)continue;
       const crystal=['research','security','coop'][(i-2)%3];
       const id=(i>1&&ids.includes(crystal)?crystal:null) || ids.find(x=>x.startsWith('idea')) ||
         ['lab','proof','archive','gate'].find(x=>ids.includes(x));
       assert(id,'Unknown objective '+ids.join(','));
-      const target=L(active+'[data-id="'+id+'"]');
-      if(!await target.isVisible())continue;
       if(id==='archive')lost=(await save()).state;
       steps.push(id);
-      // Real screen coordinates. The rendered target may pulse or drift.
-      const r=await target.boundingBox();
-      if(!r)continue;
-      const x=r.x+r.width/2,y=r.y+r.height/2;
+      const {x,y}=points.find(p=>p.id===id);
       if(touch)await p.touchscreen.tap(x,y);else await p.mouse.click(x,y);
       try{
         await p.waitForFunction(({active,id,buy,x,y})=>{
@@ -213,12 +223,13 @@ async function run(name,opts,out){
       out.steps.push('single settlement after archive '+i);
     }
     const r=s.last;
+    if(i>1){assert.equal(r.field.reduce((v,b)=>v+b,0),3);assert.deepEqual(r.field,s.log.at(-1)[3])}
     assert.equal(BigInt(r.revenue)-BigInt(r.cost),BigInt(r.net));
     assert.equal(BigInt(s.capital)+BigInt(s.cash),BigInt(s.score));
     assert(BigInt(r.net)>0n);
     const score=await read('#score');
     assert(score.includes(norm(E.money(s.score,lang==='fr'))),'Displayed score '+score+' differs from saved net '+s.score);
-    out.receipts.push({i,steps,score,stage:r.stage,scenario:r.scenario,bonus:s.log.at(-1)[0],hits:s.log.at(-1)[1],net:r.net});
+    out.receipts.push({i,steps,score,stage:r.stage,scenario:r.scenario,bonus:s.log.at(-1)[0],hits:s.log.at(-1)[1],net:r.net,field:r.field});
     if(i===1){
       await layout('pending');
       await shot('pending');
@@ -240,6 +251,7 @@ async function run(name,opts,out){
     await L(active).first().waitFor();
     const after=(await save()).state;
     out.receipts.at(-1).upgrade=after.log.at(-1)[2];
+    out.receipts.at(-1).orbit=after.orbit;
     assert(!after.pending);assert.equal(after.log.length,i);
     assert(BigInt(after.capital)>BigInt(s.capital));
     assert.equal(after.score,s.score);
@@ -253,7 +265,7 @@ async function run(name,opts,out){
       assert.deepEqual((await save()).state,after,'Purchased upgrade changed on reload');
       out.steps.push('restored investment');
     }
-    await layout('round '+i);
+    await layout('round '+i);if(process.env.PROGRESS)console.error(name,i,after.orbit?.sectors||0);
     if([1,7,13,19,opts.rounds].includes(i))await shot('round-'+i);
   }
   try{
@@ -323,6 +335,11 @@ async function run(name,opts,out){
     await press(record.locator('summary').first());
     assert((await record.innerText()).includes(last.id),'Last receipt inaccessible');
     await layout('expanded receipt');
+    if(last.round>12){
+      await press(open+' [data-act=older]');assert(!await record.count());
+      await press(open+' [data-act=newer]');assert(await record.count());
+      out.steps.push('older and newer receipts');
+    }
     await shot('book');await resume();
     if(touch){
       await p.setViewportSize({width:height,height:width});

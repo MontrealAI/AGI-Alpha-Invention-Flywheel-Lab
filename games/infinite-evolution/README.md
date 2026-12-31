@@ -6,15 +6,20 @@
 
 ![Luma in the ginkgo gardens](assets/poster.webp)
 
-Tap three gold leaves. Visit the lab, the proof crystal and the Ω gate. A fast streak grants a shield. Dash into a red storm to clear it and immediately recharge. Read the next forecast before you pick an upgrade. Every fifth confirmation goes missing. Recover it without billing the buyer twice.
+## Intelligence Field Ω
 
-Touche trois feuilles dorées. Passe au labo, fais vérifier ton invention au cristal, puis livre-la au portail Ω. Ramasse les feuilles à toute vitesse pour obtenir un bouclier. Fonce dans une tempête avec Élan pour la dissiper et te recharger aussitôt. Consulte les prévisions avant de réinvestir. Toutes les cinq livraisons, retrouve le reçu aux archives sans facturer le client une deuxième fois.
+Fly close to a seed. Luma’s field wakes it up. Bloom three gardens to create a triangle of shelter, then power the lab, verify the invention and deliver at Ω. Press Split or F from your third flight to grow a distant garden while you fly elsewhere. Buy smarter tools. At the edge of the stellar gardens, twelve collector sectors wait for power and a working network.
+
+## Champ d’intelligence Ω
+
+Approche-toi d’une graine. Le champ de Luma la réveille. Fais fleurir trois jardins pour créer un triangle à l’abri des tempêtes, alimente le labo, fais vérifier ton invention et livre-la au portail Ω. Dès le troisième vol, appuie sur Diviser ou sur F pour cultiver un jardin au loin pendant que tu voles ailleurs. Réinvestis tes gains. Aux confins des jardins stellaires, douze secteurs de capteurs attendent leur source d’énergie et leur réseau.
 
 | Control | English | Français |
 | --- | --- | --- |
 | Tap, click, swipe, drag | Fly | Voler |
 | ↑ ↓ ← → · WASD | Steer | Piloter |
 | Enter | Fly to the nearest objective with the playfield in focus | Viser la cible la plus proche quand la zone de jeu a le focus |
+| F · Split | Choose a remote seed | Choisir une graine à distance |
 | Space | Dash | Élan |
 | Tab · Enter | Select and activate a control | Sélectionner et activer une commande |
 | P · Esc | Pause, then Esc to return | Pause, puis Échap pour revenir |
@@ -33,12 +38,17 @@ From this folder, use a modern Node.js runtime with BigInt and structuredClone. 
 ```sh
 node build.cjs index.html
 node tests/economy.cjs
+node tests/allocation.cjs
+node tests/spatial.cjs
+node tests/stellar.cjs
 node tests/routes.cjs
+node tests/resilience.cjs index.html
+node tests/engines.cjs index.html
 PROFILES=desktop,phone,webglOff,bare ROUNDS=3 node tests/browser.cjs index.html
-PROFILES=journey ROUNDS=22 node tests/browser.cjs index.html
+PROFILES=journey ROUNDS=32 node tests/browser.cjs index.html
 ```
 
-The browser suite needs Playwright and Chromium. Set CHROMIUM to an installed executable if required and SHOTS to an optional screenshot directory. Browser seeds vary. The seven-policy economic suite and the movement harness use fixed seeds. The latter replays actual movement and ledger logic with a simulated DOM. Results live in [evidence](evidence). The browser suite uses fresh offline contexts at desktop and emulated touch sizes. It also samples an actual WebGL crystal, exercises p5-only and plain Canvas fallback, corrupts saved totals and checks every observed receipt. Frame sampling describes the test machine only.
+The browser suite uses Playwright 1.62.1, Chromium, Firefox and WebKit. The engines test needs the Playwright Firefox and WebKit builds, or select one with ENGINES=firefox or ENGINES=webkit. Set CHROMIUM to an installed executable if required and SHOTS to an optional screenshot directory. Browser seeds vary. The seven-policy economic suite and the movement harness use fixed seeds. The latter replays actual movement and ledger logic with a simulated DOM. Results live in [evidence](evidence). The browser suite uses fresh offline contexts at desktop and emulated touch sizes. It also samples an actual WebGL crystal, exercises p5-only and plain Canvas fallback, corrupts saved totals and checks every observed receipt. Frame sampling describes the test machine only.
 
 To reproduce the checked-in publication from the repository root, run the following.
 
@@ -49,4 +59,4 @@ cmp games/infinite-evolution/assets/poster.webp docs/research/infinite-evolution
 python3 -m unittest discover -s tests -p test_research_site.py -k InfiniteEvolutionTests
 ```
 
-Only the HTML and poster are added to the Pages output. The original hand-drawn sprite frames live in src/pixel.js. The painted actors, scenery and promotional artwork were created with OpenAI image generation. See [software credits](licenses/0-Notices.txt), [pixel font](licenses/pixel-OFL.txt) and [all licences and p5 source](licenses/). No TEST or production configuration is used.
+Only the HTML and poster are added to the Pages output. The original hand-drawn sprite frames live in src/pixel.js and src/bloom.js. The simulation in src/field.js is separate from the lighting and collector rendering in src/glow.js. The painted actors, scenery and promotional artwork were created with OpenAI image generation. See [software credits](licenses/0-Notices.txt), [pixel font](licenses/pixel-OFL.txt) and [all licences and p5 source](licenses/). No TEST or production configuration is used.

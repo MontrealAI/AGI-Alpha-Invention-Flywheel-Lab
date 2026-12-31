@@ -1,37 +1,37 @@
 # α × Ω = ∞ · Infinite Evolution
 
-Three golden leaves. One tiny inventor. A city inside a drop of dew.
+A tiny inventor wakes in a garden of sleeping machines. Wherever Luma flies, a violet field stirs the seeds to life. Choose three gardens and the light between them will shelter you from storms.
 
-Fly with Luma. Build a lens for a thirsty garden, prove it works and put your first earnings back into the lab. How far can a single idea take you?
+Your first invention catches dew. Your last great challenge is to catch the light of a star.
 
 [Play in English](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=en) · No account or wallet. All amounts are fictional.
 
 ## Évolution infinie
 
-Trois feuilles d’or. Un petit génie. Une ville dans une goutte de rosée.
+Luma, un petit génie de l’invention, s’éveille dans un jardin de machines endormies. Sur son passage, un halo violet fait germer les graines. Choisis trois jardins. La lumière qui les relie te protégera des tempêtes.
 
-Prends ton envol avec Luma. Fabrique une lentille pour un jardin qui a soif, prouve qu’elle fonctionne et réinvestis tes premiers gains dans le labo. Jusqu’où te mènera cette idée ?
+Ta première invention capte la rosée. Ton plus grand défi sera de capter la lumière d’une étoile.
 
 [Jouer en français](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=fr) · Sans compte ni portefeuille. Tous les montants sont fictifs.
 
 ## X · English
 
-🌌 What if an AI could pay for its own next invention?
+🌌 Your first invention catches dew. Your next ones could catch a star.
 
-Catch 3 golden leaves. Build a dew lens. Reinvest your first sale. Keep going until your garden surrounds a star.
+Fly with Luma. Grow three gardens of light. Reinvest each sale to invent what comes next.
 
-Play INFINITE EVOLUTION ✨
+Play INFINITE EVOLUTION 👾
 https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=en
 
 α × Ω = ∞ · Simulated earnings
 
 ## X · Québec
 
-🌌 Et si une IA finançait sa prochaine invention ?
+🌌 Ta première invention capte la rosée. Et si tu captais la lumière d’une étoile ?
 
-Attrape 3 feuilles d’or. Fabrique une lentille à rosée. Réinvestis tes gains. Un jour, ton jardin entourera une étoile.
+Vole avec Luma. Fais fleurir trois jardins. Réinvestis tes gains pour inventer la suite.
 
-Joue à ÉVOLUTION INFINIE ✨
+Joue à ÉVOLUTION INFINIE 👾
 https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=fr
 
 α × Ω = ∞ · Gains fictifs

@@ -1,14 +1,14 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const src=['economy','flight','guide','logbook'].map(p=>fs.readFileSync(__dirname+'/../src/'+p+'.js','utf8')).join('\n');
+const src=['economy','flight','field','guide','logbook'].map(p=>fs.readFileSync(__dirname+'/../src/'+p+'.js','utf8')).join('\n');
 const mock=`
 let previous=0;const skyChange=()=>{},float=()=>{},burst=()=>{},paint=()=>{},frame=()=>{},requestAnimationFrame=()=>{};
 launch();
 return {
- state:()=>({e,phase,done,hits,bonus,w,h,clock,flightTime,cool,px,py,chain,fr,page,version,model,stats,storageOK,best,blocked,delegate,retro,win,goals:goals().map(g=>g.id),active}),
+ state:()=>({e,garden,phase,done,hits,bonus,w,h,clock,flightTime,cool,px,py,chain,fr,page,version,model,stats,storageOK,best,blocked,delegate,retro,win,goals:goals().map(g=>g.id),active}),
  options:()=>Econ.options(e,fr),
  enter:()=>document.listeners.keydown({key:'Enter',preventDefault(){},target:canvas}),
- step,save,buy,openPage,closePage,editSetting,valid:()=>Econ.valid(e),
+ directed,dispatchField,goals,step,save,buy,openPage,closePage,editSetting,valid:()=>Econ.valid(e),
  crystal:()=>{const a=boosts.find(b=>b.id===model.bonus);if(a)go(a)},
  proof:()=>go(towers[1]),
  html:()=>sheet.innerHTML
@@ -23,11 +23,11 @@ function storage(){return {record:null,getItem(){return this.record}, setItem(k,
 const B=BigInt,rounds=Number(process.env.COUNT||128);
 const report={codeSha:crypto.createHash('sha256').update(src).digest('hex'),exec:'UI transitions via original step, key handler, actions and campaign code. Stubbed DOM/storage. No rendering or network.',routes:[]};
 for(const [w,h,seed] of [[1440,900,53],[320,568,698],[568,320,87],[390,844,4232]]){
- const mem=storage();let ui=create(w,h,mem,seed),checks=0,archives=0,upgrades=0,paid=0,score=0n,stages=new Set(),pending=0,bookKB=0,steady=0;
+ const mem=storage();let ui=create(w,h,mem,seed),checks=0,archives=0,upgrades=0,paid=0,score=0n,firstFull=null,stages=new Set(),pending=0,bookKB=0,steady=0;
  ui.editSetting('sound');
  const reload=()=>{
    ui.save();const a=ui.state(),next=create(w,h,mem,seed),b=next.state();
-   for(const k of ['e','phase','done','bonus','hits','chain','best','fr','delegate','blocked'])assert.deepEqual(b[k],a[k],k);
+   for(const k of ['e','garden','phase','done','bonus','hits','chain','best','fr','delegate','blocked'])assert.deepEqual(b[k],a[k],k);
    assert(b.storageOK);ui=next;checks++;
  };
  for(let i=1;i<=rounds;i++){
@@ -35,11 +35,24 @@ for(const [w,h,seed] of [[1440,900,53],[320,568,698],[568,320,87],[390,844,4232]
   if(i%3===0)ui.editSetting('lang');
   if(i===6)ui.editSetting('delegate');
   let a=ui.state();assert.equal(a.phase,0);
+  if(i===3||i===12){
+    const available=ui.goals(),target=available.at(-1);
+    assert(ui.dispatchField(target));assert.equal(ui.dispatchField(target),false);
+    const start=ui.state(),energy=JSON.stringify(start.e),initial=start.garden.beds.map(b=>b.juice);
+    ui.step(.05);
+    const g=ui.state().garden;
+    assert(g.beds[4].juice-initial[4]>g.beds[0].juice-initial[0],'directed growth faster than natural growth');
+    assert(g.beds[0].juice>initial[0],'unattended garden advances');
+    assert.deepEqual(JSON.stringify(ui.state().e),energy);
+    reload();
+    if(i===12)assert(ui.dispatchField(ui.goals()[2]));
+  }
   assert.equal(a.stats.count,i-1);assert.equal(B(a.e.score),score);
-  if(i>1&&i%4===3){ui.crystal();for(let k=0;k<300&&!ui.state().bonus;k++)ui.step(1/60)}
+  
   for(let q=0;q<20&&ui.state().phase<5;q++){
    a=ui.state();const entry=JSON.stringify(a.e);
    assert(a.goals.length>0,'no reachable next goal');
+   if(a.phase===1&&!a.bonus&&i>1&&i%4===3){ui.crystal();for(let k=0;k<300&&!ui.state().bonus&&ui.state().phase===1;k++)ui.step(1/60);a=ui.state()}
    if(a.phase===4){assert(a.e.pending);assert.equal(a.e.log.length,i);reload();archives++}
    if(i<=14||i%32===0)reload();
    ui.enter();let k;
@@ -63,9 +76,10 @@ for(const [w,h,seed] of [[1440,900,53],[320,568,698],[568,320,87],[390,844,4232]
     assert.equal(ui.state().page,'buy');
   }
   const o=ui.options()[i%3];ui.buy(o.key);upgrades++;assert.equal(ui.state().stats.units,o.units);assert.equal(B(ui.state().e.score),score);
-  assert(!ui.state().page);assert.equal(ui.state().e.log.length,i);
+  assert(!ui.state().page);assert.equal(ui.state().e.log.length,i);if(ui.state().e.orbit?.active)firstFull??=i;
  }
  const different=create(w,h,mem,seed);ui.editSetting('lang');const old=mem.record;different.editSetting('motion');assert.equal(old,mem.record);assert(!different.state().storageOK);
- report.routes.push({w,h,seed,checks,archives,upgrades,paid,stages:[...stages],pendingReloads:pending,score:String(score),lastBookKB:Math.round(bookKB),savedBytes:mem.record.length,conflictPreserved:true});
+ if(rounds>=60)assert(firstFull);
+ report.routes.push({w,h,seed,firstFull,checks,archives,upgrades,paid,stages:[...stages],pendingReloads:pending,score:String(score),lastBookKB:Math.round(bookKB),savedBytes:mem.record.length,conflictPreserved:true});
 }
 console.log(JSON.stringify(report,null,2));

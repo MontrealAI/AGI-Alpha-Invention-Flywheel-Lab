@@ -36,16 +36,15 @@ function pixelWorld(z){
       const a1=z*1.45+j*PI/4;
       twinkle(x+cos(a1)*r*1.08,y+sin(a1)*r*1.08,6*u,a.col)
     }
-    ctx.save();ctx.globalAlpha=complete?.58:1;sprite(a.id,x,y,r,z);ctx.restore();
+    ctx.save();ctx.globalAlpha=complete?.45:lit?1:.71;
+    sprite(a.id,x,y,r,lit||complete?z:0);ctx.restore();
+    if(lit){
+      const q=garden.gear[i];
+      if(q>.04)charge(x,y+r*.86,r,q,a.col);
+      if(i===0)drawGem(x,y-13*u,r*.39,1);
+      if(ink&&!low)ctx.drawImage(ink.ring,x-r*1.5,y-r*1.5,3*r,3*r)
+    }
     tag(x,y+r+max(9,13*u),(complete?'✓ ':'')+(i===1&&blocked?t('Witness','Témoin'):a.label),a.col,lit,17)
   }
-  for(const [i,a] of leaves.entries()){
-    if(!relevant(a))continue;
-    const x=a.x,y=a.y+Math.round(sin(z*2.5+i)*5*u),r=(narrow?36:32)*u;
-    orb(x,y,r*1.8,'#ff9816',.42);
-    sprite('leaf',x,y,r,z+i*.3);
-    const angle=1.6*z+i;
-    twinkle(x+cos(angle)*r,y+sin(angle)*r,7*u,'#fff5a3');
-    twinkle(x-cos(angle)*r,y-sin(angle)*r,3.5*u,'#fffde9')
-  }
+  plotArt(z)
 }

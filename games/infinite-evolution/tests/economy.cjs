@@ -44,6 +44,24 @@ function checkInput(){
   assert(E.market(s,true).name!==E.market(s).name);
   same(E.receipt(s,true).name,'Lentille à rosée');
 }
+// Original engine fixture, seed 20261231. Keep old three-item rows and the exact
+// serialized state both before and after choosing upgrade 24.
+function legacy(){
+  const s=E.newGame(20261231);
+  const snapshot=()=>require('node:crypto').createHash('sha256').update(JSON.stringify(s)).digest('hex');
+  for(let n=1;n<=24;n++){
+    const m=E.market(s);
+    assert(E.settle(s,{id:m.id,proof:true,[m.bonus]:true,hits:n%3}));
+    same(s.log.at(-1).length,3);
+    if(n===24){
+      same(snapshot(),'ef5139cc6161bd999f71802c61989ca8250cf914b6c8ce898fa07cf1be6b6b9f');
+      assert(E.valid(JSON.parse(JSON.stringify(s))));
+    }
+    assert(E.invest(s,E.options(s)[n%3].key));
+  }
+  same(snapshot(),'b73f48a4b50a60cb15d4c0a85af205f691fabe621d33cd2c8d7940568282b35b');
+  assert(E.valid(JSON.parse(JSON.stringify(s))));
+}
 function command(s,style){
   const m=E.market(s);
   const cmd={id:m.id,proof:true,hits:style==='storm'?12:Number((m.round+s.seed)%5===0)};
@@ -120,6 +138,7 @@ function run(seed,style,rounds=years){
   same(visited.size,6);assert(stellar&&annual>0n);
   return {agi:pct(agi,A),frontier,stellar};
 }
+legacy();
 checkInput();
 for(const style of strategies){
   result[style]={agi:0,frontier:0,first:Infinity,last:0};wins[style]={agi:0,frontier:0};

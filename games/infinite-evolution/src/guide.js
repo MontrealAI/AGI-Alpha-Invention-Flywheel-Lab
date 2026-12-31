@@ -13,23 +13,30 @@ function guideHTML(tab) {
   if(tab!=='book'){
     const link=(path,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+path+'">'+text+'</a>';
     return label(t('First flight','Premier vol'))+
-      para(t('<strong>Collect the golden ginkgo leaves.</strong> Fly to the lab to invent, prove it at the sanctuary, then deliver at the gateway. Invest your earnings to help Luma grow.',
-        '<strong>Ramasse les feuilles de ginkgo dorées.</strong> Passe au labo pour inventer, fais vérifier ton invention au sanctuaire, puis livre-la au portail. Réinvestis tes gains pour aider Luma à évoluer.'))+
+      para(t('<strong>Fly close to three golden seeds. Your field makes them bloom.</strong> Fly to the lab to invent, prove it at the sanctuary, then deliver at the gateway. Invest your earnings to help Luma grow.',
+        '<strong>Approche-toi de trois graines dorées. Ton champ les fait éclore.</strong> Passe au labo pour inventer, fais vérifier ton invention au sanctuaire, puis livre-la au portail. Réinvestis tes gains pour aider Luma à évoluer.'))+
       para(t('Tap or click a destination, drag or swipe. You can also steer with the arrows or <kbd>WASD</kbd>. Press <kbd>Enter</kbd> to fly to the nearest objective.',
         'Touche une cible ou clique dessus. Tu peux aussi faire glisser ton doigt ou balayer l’écran. Au clavier, pilote avec les flèches ou <kbd>WASD</kbd>. Appuie sur <kbd>Entrée</kbd> pour voler vers la cible la plus proche.'))+
-      para(t('Dodge red storms or dash through them with <kbd>Space</kbd>. Burst through a storm to clear it and recharge instantly. Pick up three leaves in quick succession for a shield. A hit can lower the next payment.',
-        'Évite les tempêtes rouges ou traverse-les à toute vitesse avec la barre <kbd>Espace</kbd>. L’élan dissipe la tempête et se recharge aussitôt. Ramasse trois feuilles d’affilée, sans traîner, pour obtenir un bouclier. Un choc peut réduire le prochain paiement.'))+
+      para(t('Dodge red storms or dash through them with <kbd>Space</kbd>. Burst through a storm to clear it and recharge instantly. Bloom three seeds in quick succession for a shield. A hit can lower the next payment.',
+        'Évite les tempêtes rouges ou traverse-les à toute vitesse avec la barre <kbd>Espace</kbd>. L’élan dissipe la tempête et se recharge aussitôt. Fais éclore trois graines d’affilée, sans traîner, pour obtenir un bouclier. Un choc peut réduire le prochain paiement.'))+
+      fold(t('Intelligence Field Ω','Champ d’intelligence Ω'),
+        para(t('Choose three of five gardens after your first flight. Violet ideas improve the price, golden power runs more machines and cyan links reach more buyers. The star signals a market need. A mix can beat a narrow focus.',
+          'Dès le deuxième vol, fais fleurir trois jardins sur cinq. Le violet bonifie le prix, le doré alimente les machines et le turquoise élargit le marché. L’étoile indique un besoin. Parfois, la diversité rapporte plus.'))+
+        para(t('Gardens grow slowly on their own during flight. Sweep your field over a seed to finish it. A bloom sends a pulse to its neighbour. Return often to grow a city. Inside the triangle between three blooms, storms cannot harm you.',
+          'Les jardins poussent lentement pendant le vol. Fais passer ton champ sur une graine pour la faire éclore. Elle stimule sa voisine. Reviens souvent pour y faire naître une ville. Le triangle formé par trois jardins te protège des tempêtes.'))+
+        para(t('From flight three, press Split or F, then choose a seed. A second field tends it while you fly elsewhere. Compute can unlock another field early, relays spread each pulse and instruments speed up growth. Only verified deliveries pay.',
+          'Dès le troisième vol, appuie sur Diviser ou F, puis choisis une graine. Un champ s’en occupe pendant que tu voles ailleurs. Le calcul débloque plus tôt un autre champ, les relais propagent les impulsions et les instruments accélèrent la croissance. Seules les livraisons vérifiées rapportent.')))+
       fold(t('Choose a crystal','Choisir un cristal'),
-        para(t('After the first flight, pick one optional crystal before delivery. Read the market hint and weigh the detour.',
-          'Après ton premier vol, tu peux choisir un cristal avant la livraison. Consulte l’indice du marché et vois si le détour en vaut la peine.'))+
+        para(t('From flight two, the three blooms reveal optional crystals. Pick one before delivery. Read the market hint and weigh the detour.',
+          'Dès le deuxième vol, trois éclosions révèlent les cristaux. Tu peux en choisir un avant la livraison. Consulte l’indice du marché et vois si le détour en vaut la peine.'))+
         '<ul><li>'+t('<strong>Research</strong> improves your invention and can raise its price.','La <strong>recherche</strong> améliore ton invention et peut faire monter son prix.')+'</li><li>'+
         t('<strong>Security</strong> cushions two hits and earns buyer trust.','La <strong>sécurité</strong> amortit deux chocs et renforce la confiance du client.')+'</li><li>'+
         t('<strong>Cooperation</strong> brings in partners who can fill extra orders for a fee.','Une <strong>alliance</strong> permet à des partenaires de livrer des lots supplémentaires contre rémunération.')+'</li></ul>')+
       fold(t('A missing reply or a helping hand','Un reçu perdu ou un coup de main'),
         para(t('From generation 5, a reply may go missing. Fly to the archive to recover the original receipt. The buyer pays just once.',
            'À partir de la 5ᵉ génération, une confirmation peut se perdre. Vole jusqu’aux archives pour retrouver le reçu d’origine. Le client paie une seule fois.'))+
-        para(t('From generation 6, you can ask a helper to collect one leaf. You alone can spend the earnings.',
-           'Dès la 6ᵉ génération, tu peux confier la récolte d’une feuille à un assistant. C’est à toi de décider comment réinvestir tes gains.'))) +
+        para(t('From generation 6, a helper can tend one seed. Recall it at any time in Pause. You alone can spend the earnings.',
+           'Dès la 6ᵉ génération, tu peux confier une graine à un assistant. Rappelle-le à tout moment dans le menu Pause. C’est à toi de décider comment réinvestir tes gains.'))) +
       fold(t('How to earn more','Comment gagner plus'),
         para(t('Two rivals compete for each buyer’s limited budget. Proof wins trust, research improves bids and equipment lets you fill more orders. New experiments need enough power and delivery capacity.',
           'Deux entreprises rivales se disputent le budget limité de chaque client. La preuve inspire confiance, la recherche bonifie ton offre et l’équipement augmente ta production. Il faut aussi assez d’énergie et de moyens de livraison.'))+
@@ -38,6 +45,11 @@ function guideHTML(tab) {
         para(t('Each contract has its own SOV terms. A fixed pool of one billion game SOV circulates. A 2.5% hold funds continuity. Volume counts transfers, including expenses and purchases. No fixed exchange rate applies.',
           'Chaque contrat fixe son propre règlement en SOV. Un milliard de SOV circulent dans le jeu. Une retenue de 2,5 % finance la continuité du service. Le volume comprend les virements, les frais et les achats. Il n’y a aucun taux de change fixe.')))+
       fold(t('FAST TAKEOFF Ω · Two scales','FAST TAKEOFF Ω · Deux échelles'),scales)+
+      fold(t('A star for everyone','Une étoile pour tous'),
+        para(t('At the orbital city, your next purchase can build the first of twelve collector sectors. At eight, maintain them with the requested garden or the corresponding upgrade. Follow the sun symbol to compare choices. If upkeep falls short, one sector goes dark.',
+          'Dès la cité orbitale, tes achats peuvent alimenter le premier des douze secteurs de capteurs. À partir de huit, assure leur entretien grâce au jardin ou à l’amélioration demandée. Compare les choix marqués d’un soleil. Si l’entretien manque, un secteur s’éteint.'))+
+        para(t('Only the stellar gardens can complete the ring. All twelve sectors running together unlock Type II. Your field turns golden and disperses storms. Keep the ring alive. Star power never adds dollars to the score.',
+          'Seuls les jardins stellaires peuvent compléter l’anneau. Quand les douze secteurs fonctionnent ensemble, ta civilisation atteint le type II. Ton champ doré dissipe les tempêtes. Entretiens l’anneau. Capter la lumière ne rapporte aucun dollar en soi.')))+
       fold(t('From the lab to the game','Du labo au jeu'),
         para(link('https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab','ALPHA GENESIS FLYWHEEL Ω')+t(' asks what a new discovery makes possible. One experimental repair tool restored 138 missing file pairs. Direct retrieval used fewer bytes in every comparison. Recovery becomes useful when the source is out of reach.',
           ' étudie les possibilités qu’ouvre une découverte. Un outil expérimental a rétabli 138 paires de fichiers manquants. Le téléchargement direct a exigé moins d’octets dans chaque cas. La réparation prend tout son sens quand la source est inaccessible.'))+
@@ -58,9 +70,9 @@ function guideHTML(tab) {
   const names=fr?['Curiosité','Calcul','Moteur solaire','Flotte de relais','Bouclier','Instruments']:['Curiosity','Compute','Solar drive','Relay fleet','Proof shield','Instruments'];
   const abilities=['mind','compute','energy','relay','shield','tools'].map((k,i)=>row(names[i],s.levels[k])).join('');
   const replay=Econ.newGame(e.seed),history=[];
-  for(const [flags,hits,key] of e.log){
+  for(const [flags,hits,key,field] of e.log){
     const m=Econ.market(replay,fr);
-    const r=Econ.settle(replay,{id:m.id,proof:true,research:!!(flags&1),security:!!(flags&2),coop:!!(flags&4),hits},fr);
+    const r=Econ.settle(replay,{id:m.id,proof:true,research:!!(flags&1),security:!!(flags&2),coop:!!(flags&4),hits,...(field?{field}:{})},fr);
     if(!r)break;
     const visible=r.round<=s.count-receiptOffset&&r.round>s.count-receiptOffset-12;
     if(!visible){if(key!==null&&!Econ.invest(replay,key))break;continue}
@@ -74,7 +86,7 @@ function guideHTML(tab) {
     const bonus=flags===1?t('Research','Recherche'):flags===2?t('Security','Sécurité'):flags===4?t('Cooperation','Alliance'):t('None','Aucun');
     history.push(fold(r.round+' · '+r.name+' · +'+money(r.net),
       label(r.buyer+' · '+(r.scenario==='AGI'?agi:asi))+
-      row(t('Receipt','Reçu'),r.id)+row(t('Crystal','Cristal'),bonus)+row(t('Hits','Chocs'),hits)+
+      row(t('Receipt','Reçu'),r.id)+(field?'<p>'+recipeLine(field)+'</p>':'')+row(t('Crystal','Cristal'),bonus)+row(t('Hits','Chocs'),hits)+
       row(t('Lots delivered','Lots livrés'),integer(r.units))+row(t('By partners','Par des partenaires'),integer(r.hired))+
       row(t('Price per lot','Prix du lot'),usd(r.price))+row(t('Rival offer','Offre concurrente'),usd(r.alternative))+
       row(t('Buyer budget','Budget du client'),usd(r.budget))+
@@ -85,11 +97,14 @@ function guideHTML(tab) {
   }
   const last=history.pop();
   return label(s.world)+row(t('Verified deliveries','Livraisons vérifiées'),s.count)+
+    (e.orbit?row(t('Solar collectors','Capteurs solaires'),e.orbit.sectors+' / 12')+
+      row(t('Continuous Type II flights','Vols successifs de type II'),e.orbit.streak)+
+      row(t('Next service','Prochain entretien'),fieldName(e.orbit.need==='power'?1:2)):'')+
     row(t('Capacity in lots','Capacité en lots'),Econ.compact(s.units,fr))+
     row(cash,money(s.cash))+row(capital,money(s.capital))+
     row(agi,Econ.percent(s.agiShare,fr))+row(asi,s.annual==='0'?'—':Econ.percent(s.asiShare,fr))+
     (last?'<div id="receipts">'+title(receiptOffset?t('Delivery history','Historique'):t('Latest delivery','Dernière livraison'))+last+'</div>':
-      para(t('Your first invention goes here. Collect the golden leaves to begin.','Ta première invention apparaîtra ici. Ramasse les feuilles dorées pour commencer.')))+
+      para(t('Your first invention goes here. Bloom three seeds to begin.','Ta première invention apparaîtra ici. Fais éclore trois graines pour commencer.')))+
     fold(t('Exact balances','Soldes exacts'),
       label(t('Lifetime · simulated USD','Cumul · dollars américains fictifs'))+
       row(sales,usd(s.revenue))+row(cost,usd(s.cost))+row(profit,usd(s.score))+row(cash,usd(s.cash))+row(capital,usd(s.capital))+

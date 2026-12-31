@@ -36,11 +36,70 @@ Reinvesting deploys earlier liquid balances plus a share of the latest net recei
 
 One billion game SOV exist across the player, the continuity reserve and the counterparty pool. The pool includes customers, suppliers and service providers. A contract quotes 1–50 game SOV independently of the dollar totals. Operating expenses use the same expense fraction as the contract's dollar ledger, rounded down to a millionth. Purchases return tokens to counterparties. The previous funded hold passes to the service provider on the next settlement. If the game stops, the last hold remains funded. No conversion market, new issuance, identity rewards or player-selected payer exists.
 
-## Reproduce the accounting
+## Intelligence Field Ω • Choose three of five
+
+The first flight teaches delivery. On later flights five regions offer two units of one resource, two of another and one of the third. Their positions and the scarce resource rotate with the seed and season. Each completed region can contribute once. Three completed regions define an order's mix. Growing a field, crossing it or dispatching help earns no money.
+
+| Resource | Effect on this delivery | Skills that improve it | Favorable conditions |
+| --- | --- | --- | --- |
+| Ideas | Improve the offer's quality and price up to the buyer's ceiling | Curiosity and instruments | Design race or compute rush |
+| Power | Increase physical throughput and lower input costs | Compute and solar drive | Power squeeze or rare materials |
+| Links | Reach more buyers, reduce delivery costs and expand available partner service | Relays and shields | Remote orders or trust crisis |
+
+The first bloom in a resource contributes six units of effective input. The next contributes four. A third, reachable only in an engine stress case, contributes two. Combining ideas and power improves throughput. Combining ideas and links attracts more orders. Combining power and links opens additional partner capacity if cooperation was selected. In-house production stays within 130% of installed capacity, including specialized compute. Operating cost stays at least $92 per lot before partner fees. A brighter idea can raise the price while leaving the firm unable to fill an order. Energy can sit unused when too few buyers are within reach.
+
+À partir du deuxième vol, fais éclore trois régions sur cinq. Les idées bonifient ton offre. L’énergie te permet de produire davantage à moindre coût. Le réseau facilite la livraison et élargit ta clientèle. La première région d’un type apporte plus que la deuxième. Un bon choix dépend du marché et des capacités que tu as déjà développées. Seule une livraison vérifiée et acceptée rapporte un bénéfice.
+
+The engine accepts an optional three-integer vector in the order ideas, power, links. Counts must lie between zero and three and sum to three. The board determines which counts are reachable. The engine stores an independent copy in the receipt and a fourth entry in the action log. A missing fourth entry preserves the original calculation for older saves. Replaying an action does not credit a second payment.
+
+## Reproduce the field comparison
+
+Run `node tests/allocation.cjs`. Across 128 seeds, flights 2–24 supplied 2,944 matched markets. The test reads the game's actual region generator, checks all ten ways to pick three regions per market and compares the five distinct feasible mixes. It holds skills, budget, buyer, rivals, pickup and storm damage fixed within a market. Each next market starts from the balanced choice with a rotating upgrade. Every fourth seed skips pickups and the others use the indicated pickup. Two hits occur every fifth order, staggered by seed.
+
+| Ideas · power · links | Times available | Unique profit leads | Mean profit as % of the best available mix |
+| --- | ---: | ---: | ---: |
+| 1 · 1 · 1 | 2,944 | 900 | 97.634% |
+| 2 · 0 · 1 | 1,964 | 752 | 96.297% |
+| 1 · 0 · 2 | 1,963 | 731 | 95.605% |
+| 1 · 2 · 0 | 1,961 | 252 | 92.461% |
+| 2 · 1 · 0 | 1,964 | 226 | 93.898% |
+| 0 · 2 · 1 | 1,961 | 34 | 93.225% |
+| 0 · 1 · 2 | 1,963 | 9 | 93.770% |
+
+Each mix led at least once. Balanced play was competitive and lost in 2,044 cases. These figures measure immediate profit on a common trajectory. They do not rank long-run strategies. The tests examined 29,440 region selections and 14,720 feasible recipe comparisons. The 14,720 feasible comparisons belong to a larger set of 29,440 engine quotes covering all ten mathematical vectors per market, even those excluded by the board. In 993 of these markets an all-ideas stress case raised price but earned less than all-power. All 2,944 markets showed diminishing marginal price gains. The checks also rejected 2,971 invalid or duplicate commands and eight damaged saves, with 386 successful save round trips.
+
+## The stellar collector • Le collecteur stellaire
+
+Starting in the orbital city, an investment after a verified field delivery can bring sectors of a stellar collector online. Its twelve sectors are fictional infrastructure milestones. Type II means all twelve are operating together. The simulation does not measure stellar energy in watts. The collector is a capability of the equipment already purchased. It creates no additional asset valuation, operating income, payment or tokens.
+
+| Investment in a single turn | Service in the mix or upgrade | Sectors brought online |
+| --- | --- | ---: |
+| Below US$1 quadrillion | Any | 0 |
+| US$1 quadrillion or more | Any | 1 |
+| US$50 quintillion or more | Power | 2 |
+| US$65 quintillion or more | Both power and links | 3 |
+
+Apply the highest qualifying line once. A power region or the solar drive supplies power. A links region or the relay fleet supplies links. Sector 12 requires a delivery in the stellar gardens during ASI. From eight operating sectors onward, the collector needs service at every investment, starting with power and alternating with links after each successful service. A missed obligation takes one sector offline in place of expansion. The same service remains due. The first turn at full power starts a streak of one. Any interruption resets it. A later qualifying investment can restore full service.
+
+Each investment option previews its outcome. Nothing changes until the player makes the purchase. Older histories without field data retain their original balances and no collector. Once a collector exists the game requires the service mix for every new order. Neither waiting nor closing the browser consumes or supplies service.
+
+À partir de la cité orbitale, tes investissements peuvent mettre en service les douze secteurs d’un collecteur stellaire. Dès que huit secteurs fonctionnent, il faut fournir à tour de rôle de l’énergie et du réseau, en commençant par l’énergie. Une région du bon type ou l’amélioration correspondante suffit. Si le service manque, un secteur s’arrête et la série prend fin. Rétablis le service pour le remettre en marche. Le douzième secteur exige une livraison dans les jardins stellaires en phase de superintelligence. Le type II est un objectif fictif du jeu.
+
+Run `node tests/stellar.cjs` to reproduce the following first full-power turns. All three policies used seeds 1–128. Balanced rotated upgrades with one region of each type. Dispatch chose the forecast upgrade and the requested service under three hits per order without pickups. Specialize used power and links with the largest projected installed capacity. Balanced and specialize used the indicated pickup after the first flight.
+
+| Policy | Earliest | Latest | Mean |
+| --- | ---: | ---: | ---: |
+| Balanced | 21 | 24 | 22.313 |
+| Dispatch | 23 | 26 | 24.422 |
+| Specialize | 22 | 26 | 23.641 |
+
+The test checked 33,936 forecasts and 11,312 investments. Each of 384 runs interrupted service twice and recovered both times, for 768 losses and repairs. Separate boundary cases kept sector 12 offline when either required condition was absent. Checks rejected 6,327 attempts to omit service and 1,920 corrupted saves. All 1,921 valid save round trips passed. These are engine results under specified inputs. They do not establish how quickly a person will finish a run.
+
+## Reproduce the original accounting baseline
 
 From this directory with Node.js 22 or newer, run `node tests/economy.cjs`. No packages or network are required. The test independently reconstructs both ledgers from contract and upgrade records. It checks the budget including rival sales, proof requirements, stale and duplicate requests, invalid bonus combinations, depleted funds, supply, progression, localization and canonical save replay.
 
-Seven policies used the same 128 seeds, 32 contracts per seed. The first five pursued the signaled pickup. The last two used balanced investment without pickups. All but the storm control sustained one hit every fifth contract, staggered by seed. Storm sustained twelve per contract. AGI results average final AGI share. ASI results average the final eight annual shares across all seeds.
+This separate regression omits field inputs to preserve the original strategy comparison. Two saved-state digests check exact compatibility at contract 24 before and after investment. Seven policies used the same 128 seeds, 32 contracts per seed. The first five pursued the signaled pickup. The last two used balanced investment without pickups. All but the storm control sustained one hit every fifth contract, staggered by seed. Storm sustained twelve per contract. AGI results average final AGI share. ASI results average the final eight annual shares across all seeds.
 
 | Investment policy | AGI share | ASI share | First stellar contract |
 | --- | ---: | ---: | ---: |
@@ -57,3 +116,24 @@ The foresight benchmark plays all three choices on copies of the same state and 
 A separate 512-contract run brought totals to **29,184 accepted deliveries and investments**, **116,758 rejected actions**, **14 rejected save mutations** and **2,691 successful save round trips**. A deliberately inconsistent zero-balance receipt originally let a negative purchase through. The corrected engine checks both balances against the receipt and rejects nonpositive purchases. The regression remains in the test.
 
 These checks concern the local model. The game abstracts proof as a gameplay result. Replay detects inconsistent state, but a person who controls their browser can simulate actions or replace a personal score. No public leaderboard, identity assurance, independent chain, external payment, strategic collusion test among real people or real-world market calibration is implied. See [the research guide](Research.md) for the evidence behind the themes.
+
+## Where the player flies
+
+Every garden retains a harvest count and unfinished growth. Time advances while the flight runs. Unattended seeds can reach 59% through natural growth. An adjacent bloom can give them a further push, up to 94%. Finishing always requires a field. There is no income from idling. A harvested garden matures on later visits. After a flight, up to 56% charge carries over for an unharvested seed.
+
+Luma divides attention among seeds in range. A second field unlocks on flight three. A third arrives on flight eleven or as early as seven with two compute upgrades. Directing an extra field commits it for that flight. Relays extend the pulse from one neighbour to two. A helper can tend one plot with permission. It cannot invest or transfer funds. A player can recall it in the pause menu.
+
+Three blooms enclose a triangle. A point inside it is safe even when the player's short shield expires. Spreading the triangle across the board can shorten an exposed return trip, but it can also expose Luma to storms on the way out. Twelve maintained sectors cover the whole board. “Type II” here means the complete collector ring in the fictional scenario. No physical wattage, engineering feasibility or economic forecast is inferred.
+
+### Matched flight comparison
+
+Run `node tests/spatial.cjs`. The real movement controller, growth, contacts and transaction functions ran on simulated time in a stub browser interface. Each policy flew eight deliveries on the same 12 seeds and two screen sizes. All requested the indicated crystal and bought the forecast upgrade. No helper or dash was used. Figures below are per eight-flight run except total impacts and first-place counts.
+
+| Route | Mean seconds | Mean net US$ billions | Impacts in 24 runs | Highest net in 24 |
+| --- | ---: | ---: | ---: | ---: |
+| Nearest | 32.05 | 10.288 | 64 | 4 |
+| Market signal | 33.38 | 10.472 | 74 | 13 |
+| Widest triangle | 34.97 | 9.735 | 114 | 4 |
+| Send a parallel field to the far side | 29.58 | 9.899 | 49 | 3 |
+
+Parallel fields were fastest in all 24 comparisons. The widest triangles gave more time under shelter than the nearest route, yet the extra distance led to more impacts. Each strategy led on net earnings at least three times. Timings exclude menus and reflect scripted movement, not human reaction times. See the exact per-seed [results](evidence/spatial.json).

@@ -24,7 +24,7 @@ const paramPoint=(x,y)=>({x:x*w,y:y*h});
 function save(){
   try{
     if(BigInt(e.score)>BigInt(best))best=e.score;
-    const f={id:model.id,done,phase,hits,bonus,chain,flightTime,x:px/w,y:py/h,clock,cool,blocked,streak,lastLeaf,immune,parries,cleared};
+    const f={id:model.id,done,phase,hits,bonus,chain,flightTime,x:px/w,y:py/h,clock,cool,blocked,streak,lastLeaf,immune,parries,cleared,garden,rush,flip,casting};
     if(version!==localStorage.getItem(storeKey)){
       if(!conflict)pop(t('Another tab saved. Reload to use it.','Sauvegarde dans un autre onglet. Recharge la page.'),4);
       conflict=true;storageOK=false;return
@@ -71,24 +71,24 @@ function place(first){
   const y0=(narrow?max(h*.26,min(189,h*.255)):short?h*.255:max(125,h*.255))/h;
   const y1=narrow?(h<700?.712:.739):short?.688:min(.692,1-(147+55*u)/h);
   // A ring of possible islands, with the open middle reserved for riskier shortcuts.
-  const coords=narrow?[[.19,.55],[.18,.27],[.31,.025],[.68,.03],[.815,.32],[.78,.77],[.51,.99],[.185,.9],[.505,.56],[.82,.57],[.47,.28],[.35,.73]]:
-    [[.158,.51],[.306,.51],[.411,.12],[.572,.07],[.772,.24],[.805,.78],[.612,.96],[.37,.944],[.485,.562],[.19,.06],[.636,.45],[.193,.96]];
-  let refs=[0,1,2,3,4,6,7,9,8,5,11,10];
+  // Twelve sites. The five garden identities persist through seasons.
+  const coords=narrow?
+    [[.16,.57],[.165,.27],[.338,.035],[.69,.035],[.825,.30],[.823,.656],[.61,.954],[.185,.93],[.50,.315],[.487,.60],[.14,.021],[.34,.745]]:
+    [[.15,.5],[.309,.481],[.398,.074],[.598,.072],[.788,.203],[.819,.864],[.6,.948],[.37,.948],[.485,.51],[.177,.053],[.661,.53],[.16,.963]];
+  let refs=[0,1,2,3,4,6,7,5,8,9,10,11];
   if(m>1){
-    // Seed-dependent routes. Vary starting corner, circuit direction and crossing points.
-    let z=(e.seed^Math.imul(m,1274126177))>>>0;
-    function draw(n){z=(Math.imul(1664525,z)+1013904223)>>>0;return Math.floor(z/4294967296*n)}
-    const offset=draw(8),dir=draw(2)?1:-1;
-    refs=[0,1,2,3,4,6,7,5].map(i=>(i*dir+8+offset)%8).concat([8,9,10,11]);
-    if(m%3!==0)[refs[2],refs[7]]=[refs[7],refs[2]];
-    if(R>=1&&m%2===1)[refs[3],refs[6]]=[refs[6],refs[3]];
-    if(R>=2&&m%4<2)[refs[4],refs[5]]=[refs[5],refs[4]];
+    const n=((e.seed%3)+m)%3;
+    for(let i=0;i<3;i++)refs[4+i]=[4,6,7][(n+i)%3];
+    // Move to a new constellation when the production stage changes.
+    const f=[1,2,3,5,11],g=[1,2,3,7,11];
+    for(let i=0;i<5;i++)refs[g[i]]=f[(i+R*3)%5];
+    if((e.seed+m)%2)[refs[0],refs[9]]=[refs[9],refs[0]];
   }
   const point=i=>{const [x,y]=coords[refs[i]];return paramPoint(x,y0+(y1-y0)*y)};
   if(first){const s=point(0);px=s.x;py=s.y;flip=px>w*.5?-1:1}
-  const count=m===1?3:3+Number(R>=1&&m%3!==0)+Number(R>=3&&m%3===1);
+  const count=m===1?3:5;
   const obj=(slot,id,kind,label,col)=>({...point(slot),id,kind,label,col});
-  leaves=[1,2,3,7,11].slice(0,count).map((k,i)=>obj(k,'idea'+i,'idea',t('Golden leaf ','Feuille dorée ')+(i+1),'#ffce57'));
+  leaves=[1,2,3,7,11].slice(0,count).map((k,i)=>obj(k,'idea'+i,'idea',t('Seed ','Graine ')+(i+1)+(m===1?'':' · '+fieldName(garden.beds[i].kind)),m===1?'#ffce57':fieldColors[garden.beds[i].kind]));
   towers=['lab','proof','gate'].map((id,i)=>obj(i+4,id,id,[t('Invent','Inventer'),t('Verify','Vérifier'),t('Earn','Encaisser')][i],['#71fff4','#e3acff','#ffcf6b'][i]));
   boosts=m===1?[]:names.map((id,i)=>obj(8+(i+m)%3,id,'bonus',bonusName(id),colors[i]));
   archive=obj(2,'archive','archive',t('Archive','Archives'),'#7bfaff');
@@ -98,7 +98,7 @@ function place(first){
 function relevant(a){
   if(phase===4)return a===archive;
   if(phase>4)return false;
-  if(a.kind==='bonus')return !bonus;
+  if(a.kind==='bonus')return phase>0&&!bonus;
   if(!phase)return a.kind==='idea'&&!done.includes(a.id);
   return towers[phase-1]===a;
 }
@@ -111,30 +111,39 @@ function sync(){
   const nodes=$('sites');nodes.replaceChildren();
   for(const a of sites.filter(relevant)){
     const b=document.createElement('button');b.className='target';b.dataset.id=a.id;b.dataset.active='true';b.ariaLabel=a.label;
-    const d=max(42,(a.kind==='idea'?68:a.kind==='bonus'?49:114)*u);
+    const d=max(42,(a.kind==='idea'?86:a.kind==='bonus'?49:114)*u);
     b.style.cssText='left:'+a.x+'px;top:'+a.y+'px;width:'+d+'px;height:'+d+'px';
-    b.onclick=ev=>{if(!ev.detail)go(a)};nodes.append(b)
+    b.onclick=ev=>{if(!ev.detail)directed(a)};nodes.append(b)
   }
   if(focussed)(nodes.firstElementChild||canvas).focus({preventScroll:true});
   hud()
 }
 function newFlight(f){
   campaign();
+  garden=newGarden(model.round===1?null:garden);casting=false;inside=false;waves=[];safeFlare=0;
   cleared={};parries=0;phase=e.pending?(model.round%5===0?4:5):0;done=[];bonus='';hits=0;flightTime=clock=0;vx=vy=0;active=false;aim=swipe=helper=null;blocked=false;
   rush=cool=win=smile=hurt=streak=0;lastLeaf=-100;immune=1;held.clear();particles=[];tail=[];texts=[];storms=[];
   place(true);
   if(f&&f.id===model.id&&(f.phase!==4||model.round%5===0)&&(!f.bonus||model.round>1)&&Array.isArray(f.done)&&f.done.every(id=>leaves.some(a=>a.id===id))&&new Set(f.done).size===f.done.length&&
     Number.isInteger(f.phase)&&f.phase>=0&&f.phase<=5&&e.pending===(f.phase>=4)&&
-    (e.pending||(f.phase>0)===(f.done.length===leaves.length))&&
+    f.done.length<=harvest&&(e.pending||(f.phase>0)===(f.done.length===harvest))&&
     (!f.bonus||names.includes(f.bonus))&&Number.isSafeInteger(f.hits)&&f.hits>=0&&
     [f.x,f.y,f.clock,f.flightTime,f.cool].every(k=>Number.isFinite(k)&&k>=0)&&f.x<=1&&f.y<=1){
     phase=f.phase;done=f.done;bonus=f.bonus||'';hits=f.hits;flightTime=f.flightTime;clock=f.clock;cool=f.cool;
     chain=Number.isSafeInteger(f.chain)?f.chain:0;
     parries=Number.isSafeInteger(f.parries)?f.parries:0;
-    if(Number.isFinite(f.immune))immune=clamp(0,f.immune,1.25);
+    if(Number.isFinite(f.immune))immune=clamp(0,f.immune,1.4);
     if(Number.isInteger(f.streak)&&Number.isFinite(f.lastLeaf)){streak=f.streak;lastLeaf=f.lastLeaf}
     for(let i=0;i<5;i++)if(Number.isFinite(f.cleared?.[i]))cleared[i]=min(clock+3,f.cleared[i]);
     px=f.x*w;py=f.y*h;blocked=!!f.blocked&&phase===2;
+    if(validGarden(f.garden,done)&&f.garden.beds.every((b,i)=>b.kind===garden.beds[i].kind&&b.rate===garden.beds[i].rate)){
+      garden=f.garden;casting=!!f.casting&&!phase&&garden.spent<fieldSlots()
+    }else{
+      for(const a of done){const b=garden.beds[Number(a.slice(4))];b.picked=true;b.juice=1}
+    }
+    if(Number.isFinite(f.rush))rush=clamp(0,f.rush,.255);if(f.flip===1||f.flip===-1)flip=f.flip;
+    inside=sheltered(px,py)
+
   }
   skyChange();sync();save();if(phase===5)openPage('buy')
 }
@@ -148,21 +157,21 @@ function collect(a,assist=false){
   if(!relevant(a))return;
   burst(a.x,a.y,a.col,a.kind==='idea'?24:44);smile=.52;
   if(a.kind==='idea'){
-    done.push(a.id);streak=clock-lastLeaf<1.38?streak+1:1;lastLeaf=clock;
+    done.push(a.id);seedBloom(a);streak=clock-lastLeaf<1.38?streak+1:1;lastLeaf=clock;
     if(streak>=3){cool=0;immune=max(immune,1.25);float(a,t('Shield!','Bouclier !'))}
-    else float(a,assist?t('Helper +1','Relais +1'):'✦ '+done.length+'/'+leaves.length);
-    ping('leaf');if(done.length===leaves.length){phase=1;flash=.25}
+    else float(a,assist?t('Helper +1','Relais +1'):'✦ '+done.length+'/'+harvest);
+    ping('leaf');if(done.length===harvest){phase=1;flash=.25;helper=null}
   }else if(a.kind==='bonus'){
-    bonus=a.id;ping('spark');float(a,t('Boost · ','Atout · ')+a.label)
+    bonus=a.id;if(bonus==='security'&&blocked)blocked=false;ping('spark');float(a,t('Boost · ','Atout · ')+a.label)
   }else if(a.kind==='lab'){
     phase=2;ping('lab');float(a,model.name);
     blocked=model.round%4===0&&!e.levels.shield&&bonus!=='security';
     if(blocked)pop(t('Relay out · find a witness','Relais en panne · trouve un témoin'))
   }else if(a.kind==='proof'){
-    if(blocked){blocked=false;ping('spark');float(a,t('Witness online','Témoin en ligne'));return moveProof()}
+    if(blocked){garden.gear[1]=0;blocked=false;ping('spark');float(a,t('Witness online','Témoin en ligne'));return moveProof()}
     phase=3;ping('proof');float(a,t('Proof accepted','Preuve acceptée'));flash=.4;
   }else if(a.kind==='gate'){
-    const payment=Econ.settle(e,{id:model.id,proof:phase===3,hits,...(bonus?{[bonus]:true}:{})},fr);
+    const payment=Econ.settle(e,{id:model.id,proof:phase===3&&done.length===harvest,hits,...(model.round===1?{}:{field:recipe()}),...(bonus?{[bonus]:true}:{})},fr);
     if(!payment){pop(t('Payment held','Règlement suspendu'));return}
     chain=hits===0?chain+1:0;stats=Econ.stats(e,fr);ping('gate');flash=.48;
     aim=null;held.clear();vx=vy=0;
@@ -214,26 +223,16 @@ function step(dt){
     px=clamp(27*u,px+vx*dt,w-27*u);py=clamp(42*u,py+vy*dt,h-46*u)
   }
   if(abs(vx)>12)flip=vx>0?1:-1;
-  if(delegate&&model.round>=6&&phase===0){
-    if(!helper)helper={x:px,y:py,target:leaves.at(-1)};
-    const v=helper.target;
-    if(v&&relevant(v)){
-      const x=v.x-helper.x,y=v.y-helper.y,D=hypot(x,y);
-      if(D<24*u)collect(v,true);else{helper.x+=x/D*unit*dt*(.31+.35*L.relay/(2+L.relay));helper.y+=y/D*unit*dt*(.31+.35*L.relay/(2+L.relay))}
-    }
-  }
-  if(phase>=1)helper=null;
-  for(const a of sites){
-    const reach=a.kind==='idea'?(42+26*L.mind/(L.mind+3))*u:a.kind==='bonus'?24*u:52*u;
-    if(relevant(a)&&dist(a)<max(a.kind==='bonus'?14:23,reach))collect(a)
-  }
+  for(const a of boosts)if(relevant(a)&&dist(a)<max(14,24*u))collect(a);
+  fieldStep(dt);
   for(const a of storms){
     if(phase>=4||dist(a)>=a.r+u*16)continue;
+    if(e.orbit?.active&&rush<=0){cleared[a.i]=clock+2.6;burst(a.x,a.y,'#ffe978',28);ping('spark');continue}
     if(rush>0){
       cleared[a.i]=clock+2.6;parries++;cool=0;burst(a.x,a.y,'#87fff3',24);ping('spark');
       float({x:a.x,y:a.y,col:'#87fff3'},t('Dash ready!','Élan prêt !'));save();continue
     }
-    if(immune<=0){
+    if(immune<=0&&!inside&&!e.orbit?.active){
       hits++;hurt=.35;immune=1.4;streak=0;ping('hit');burst(px,py,'#ff6183',16);
       float({x:px,y:py,col:'#ffacc3'},hits<=L.shield+(bonus==='security'?2:0)?t('Shielded','Choc amorti'):t('Storm hit!','Collision !'));
       save();break
@@ -246,7 +245,8 @@ function pointer(ev){
   ev.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(ev.pointerId);
   const a=sites.find(x=>x.id===ev.target.dataset.id);
   swipe={x:ev.clientX,y:ev.clientY,start:performance.now(),hero:hypot(px-ev.clientX,py-ev.clientY)<80*u};
-  go(a||swipe)
+  if(casting&&a?.kind==='idea'){directed(a);swipe=null;return}
+  directed(a||swipe)
 }
 for(const el of [canvas,$('sites')])el.addEventListener('pointerdown',pointer);
 canvas.onpointermove=ev=>{if(swipe&&ev.isPrimary&&ev.buttons)go({x:ev.clientX,y:ev.clientY})};
@@ -265,11 +265,12 @@ canvas.onpointercancel=()=>{swipe=aim=null};
 document.addEventListener('keydown',ev=>{
   const k=ev.key.toLowerCase();
   if(ev.altKey||ev.ctrlKey||ev.metaKey||page)return;
+  if(k==='f'&&!ev.repeat){ev.preventDefault();switchCast();return}
   if(k==='p'||k==='escape'){ev.preventDefault();if(!ev.repeat)openPage('pause');return}
   if((k===' '||k==='enter')&&ev.target.closest('button,a'))return;
   if(k===' '||k==='enter'){
     ev.preventDefault();unlock();if(ev.repeat)return;
-    if(k===' ')dash();else {const a=closest(goals());if(a)go(a)}
+    if(k===' ')dash();else {const a=closest(goals().filter(x=>!casting||!garden.echoes.includes(plotIndex(x))));if(a)directed(a)}
   }
   if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){
     ev.preventDefault();unlock();aim=null;active=true;held.add(k);canvas.focus({preventScroll:true})

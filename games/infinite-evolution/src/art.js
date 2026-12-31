@@ -113,7 +113,8 @@ function aurora(z){
     const sun=ctx.createRadialGradient(x,y,0,x,y,radius*.51);
     sun.addColorStop(0,R===5?'#fffaad':'#e7e2ff');sun.addColorStop(.88,R===5?'#fb8721':'#9583ee');sun.addColorStop(1,'#ffdfc7');
     ball(x,y,radius*.5,sun);
-    for(let k=0;k<R-1;k++){
+    if(R>=4)collectorRing(x,y,radius,z);
+    for(let k=0;k<(R>=4?1:R-1);k++){
       ctx.save();ctx.translate(x,y);ctx.rotate(-.36+k*.35);
       ctx.strokeStyle='#fff0a5af';ctx.beginPath();ctx.ellipse(0,0,radius*(1.12+k*.2),radius*.44,0,0,TAU);ctx.stroke();
       for(let i=0;i<8;i++){
@@ -171,16 +172,7 @@ function props(z){
     if(lit){twinkle(x,y-r*.17,(11+5*sin(z*4))*u,'white');if(i===1)drawGem(x,y-r*.16,r*.34,1)}
     tag(x,y+r*.87,(complete?'✓ ':'')+(i===1&&blocked?t('Witness','Témoin'):a.label),a.col,lit,16)
   }
-  for(const [i,a] of leaves.entries()){
-    if(!relevant(a))continue;
-    const x=a.x,y=a.y+sin(z*2.55+i*1.4)*5*u,r=(narrow?35:32)*u;
-    orb(x,y,2.28*r,'#ffb108',.65);
-    if(ink)ctx.drawImage(ink.ring,x-1.7*r,y-1.7*r,3.4*r,3.4*r);
-    ball(x,y,r,'#71360396');circle(x,y,r,'#ffdf7a',2*u);circle(x,y,r-3*u,'#fff8b5ad',.8*u);
-    circle(x,y,r+5*u,'#fffcb7',1.6*u,z*2+i,z*2+i+1.76);
-    twinkle(x+cos(z*2+i)*r,y+sin(z*2+i)*r,7*u,'#fffbc4');
-    ginkgo(x,y,r/28,sin(z*2+i)*.22)
-  }
+  plotArt(z)
   }
   for(const [i,a] of boosts.entries()){
     if(!relevant(a))continue;
@@ -198,7 +190,7 @@ function paint(dt){
   const z=low?0:now;
   ctx.clearRect(0,0,w,h);
   if(three&&(glStamp<0||phase>=3||model.round>1&&!bonus||!retro))three.render(z);
-  aurora(z);props(z);
+  celebrate=max(0,celebrate-dt);aurora(z);gardenBack(z);props(z);
   for(const a of storms){
     if(retro){orb(a.x,a.y,a.r*2,'#ff0638');sprite('storm',a.x,a.y,a.r*1.48,z);continue}
     ctx.save();ctx.translate(a.x,a.y);ctx.rotate(z*2.3+a.i);
@@ -213,7 +205,7 @@ function paint(dt){
   tail=tail.filter(a=>(a.t-=dt)>0);
   for(const a of tail)ball(a.x,a.y,a.t*22*u,rush?'#95fffbc4':'#ffdd8359');
   if(helper&&retro)sprite('luma',helper.x,helper.y,29*u,z);else if(helper&&hero.naturalWidth)ctx.drawImage(hero,helper.x-24*u,helper.y-24*u,48*u,48*u);
-  if(immune>0&&active){circle(px,py,52*u,'#adfbffb0',1.6*u);orb(px,py,68*u,'#65eeff',.28)}
+  if((immune>0||inside)&&active){circle(px,py,52*u,'#adfbffb0',1.6*u);orb(px,py,68*u,'#65eeff',.28)}
   const r=(narrow?67:71)*u*(active?.78:model.round>1?.9:1.07)*(1+smile*.24);
   const bob=low?0:sin(z*2.85)*5*u;
   orb(px,py,1.4*r,'#ffc578',.32);
@@ -229,11 +221,11 @@ function paint(dt){
   }
   if(retro)sprite(hurt>0?'ouch':smile>0?'happy':'luma',px,py+bob,r*.89,z,flip);
   if(model.round===1&&!active&&phase===0&&!done.length)tag(px,py+r*1.18,t('You · Luma','Toi · Luma'),'#ffe5a2',true,14);
-  for(let j=0;j<done.length&&phase<3;j++) {
+  for(let j=0;j<done.length&&phase<2;j++) {
     const a=j*TAU/done.length+z*2.7;
     if(retro)sprite('leaf',px+r*cos(a),py+sin(a)*r*.86,14*u,z);else ginkgo(px+r*cos(a),py+sin(a)*r*.86,u*.38,a)
   }
-  if(phase===3||phase===4)drawGem(px+r*.73,py-r*.5,26*u,phase===3?1:0);
+  if(phase===2||phase===3||phase===4)drawGem(px+r*.73,py-r*.5,26*u,phase===3?1:0);
   for(const p of particles){
     p.t-=dt;p.x+=p.dx*dt;p.y+=p.dy*dt;p.dy+=dt*110;
     ctx.globalAlpha=clamp(0,p.t*2,1);twinkle(p.x,p.y,p.r,p.c);ctx.globalAlpha=1
@@ -241,6 +233,7 @@ function paint(dt){
   particles=particles.filter(a=>a.t>0);
   for(const a of texts){a.t-=dt;a.y-=low?0:dt*43*u;ctx.globalAlpha=clamp(0,a.t*3,1);tag(a.x,max(22,a.y),a.str,a.c,true,17);ctx.globalAlpha=1}
   texts=texts.filter(a=>a.t>0);
+  if(celebrate>0&&!low)nova(z);
   if(flash>0&&!low)circle(px,py,(.7-flash)*unit*1.1,'#ffdb8c7d',flash*7);
   $('dash').style.setProperty('--charge',clamp(0,1-cool/cooldown(),1))
 }
