@@ -1,5 +1,7 @@
 # Infinite Evolution Arcade · Évolution infinie Arcade
 
+[Browser compatibility and save transfers · Compatibilité et transfert des sauvegardes](Compatibility.md)
+
 **α × Ω = ∞** · ALPHA GENESIS FLYWHEEL Ω × SOVEREIGN Ω
 
 [Play](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=en) · [Jouer](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=fr) · [Research](Research.md) · [Economy](Economy.md) · [Launch copy](Launch.md) · [Game notice · Avis sur le jeu](NOTICE.md)

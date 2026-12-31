@@ -290,7 +290,7 @@ function arcadeHud(){
     msg('clue',chargeOK()?t('Space or Dash · A loop works too','Espace ou Élan · Tu peux aussi tracer une boucle'):t('Light the lab with a loop','Alimente le labo avec une boucle'))
   }
   if(casting)return;
-  const touch=matchMedia('(pointer: coarse)').matches||narrow;
+  const touch=media('(pointer: coarse)')||narrow;
   if(!phase){
     const tip=touch?t('Drag to fly · Cross your trail to close a loop','Glisse pour voler · Recoupe ta trace pour boucler'):
       t('Arrows or drag to fly · Cross your trail to make a loop','Flèches ou souris pour voler · Recoupe ta trace pour boucler');
@@ -346,4 +346,4 @@ function forkKey(ev,k){
   if(!Number(k)&&!forkArmed){forkArmed=true;el?.focus({preventScroll:true});return true}
   if(el)buy(el.dataset.pick);return true
 }
-function steerFork(){if($('fork').hidden)showFork()}
+function steerFork(){if($('fork').hidden||$('fork').querySelectorAll('[data-pick]').length!==3){$('fork').hidden=true;showFork()}}

@@ -1,6 +1,8 @@
 // Luma's flight. Logical coordinates survive changes in orientation and display density.
 const $=id=>document.getElementById(id), canvas=$('flight'), hero=$('hero'), sheet=$('sheet');
 const TAU=Math.PI*2, {sin,cos,hypot,min,max,abs,PI}=Math, clamp=(a,x,b)=>max(a,min(x,b));
+function media(query){try{return !!matchMedia(query).matches}catch{return false}}
+function skySeed(){try{return crypto.getRandomValues(new Uint32Array(1))[0]}catch{return Math.floor(Math.random()*4294967296)}}
 const MANUAL='https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/tree/main/games/infinite-evolution';
 const HOME='https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/';
 const storeKey='infinite-evolution-v1',param=new URLSearchParams(location.search),lang=param.get('lang');
@@ -8,7 +10,7 @@ const names=['research','security','coop'],colors=['#ff98d7','#82cdff','#72ffe0'
 const arcade=param.get('mode')!=='garden';
 let saved=null,storageOK=true,version=null,conflict=false;
 try{saved=JSON.parse(version=localStorage.getItem(storeKey))}catch{storageOK=false}
-const recovered=Econ.valid(saved?.e),seed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+const recovered=Econ.valid(saved?.e),seed=()=>skySeed();
 const unreadable=version!=null&&!recovered;
 let e=recovered?saved.e:Econ.newGame(seed());
 // Local records are for comparison only. They never become starting capital.
@@ -20,8 +22,8 @@ function finishEight(){
   if(BigInt(eight)>BigInt(skyBest))skyBest=eight;
   if(BigInt(eight)>BigInt(eightBest))eightBest=eight
 }
-let fr=lang?lang==='fr':(saved?.fr??navigator.language.startsWith('fr')),quiet=saved?.quiet??false;
-let low=saved?.low??matchMedia('(prefers-reduced-motion: reduce)').matches, delegate=!!saved?.delegate;
+let fr=lang?lang==='fr':(saved?.fr??(navigator.language||'en').startsWith('fr')),quiet=saved?.quiet??false;
+let low=saved?.low??media('(prefers-reduced-motion: reduce)'), delegate=!!saved?.delegate;
 let best=recovered&&/^\d+$/.test(saved.best)?saved.best:'0', chain=0;
 let w=0,h=0,u=1,unit=1,narrow=false,short=false,ratio=1,now=0,clock=0,active=false,phase=0,done=[],hits=0,bonus='',model,stats,sites=[],leaves=[],towers=[],boosts=[],archive,storms=[],sources=[],particles=[],tail=[],texts=[];
 let px=0,py=0,vx=0,vy=0,flip=1,aim=null,swipe=null,immune=0,rush=0,cool=0,flightTime=0,win=0,smile=0,hurt=0,flash=0,streak=0,lastLeaf=-100,helper=null,blocked=false;
@@ -57,7 +59,7 @@ function unlock(){
   if(quiet)return;
   try{
     const a=audioCtx??=new (window.AudioContext||window.webkitAudioContext)();
-    if(a.state!=='running')a.resume().catch(()=>{});
+    if(a.state!=='running')Promise.resolve(a.resume()).catch(()=>{});
     if(master)return;
     master=a.createGain();master.gain.value=.82;master.connect(a.destination);
     const raw=atob('@FILE:pulse.wav@');
@@ -128,7 +130,9 @@ function layout(first=false){
   const W=w,H=h;w=canvas.clientWidth;h=canvas.clientHeight;
   if(!w||!h)return;
   ratio=min(devicePixelRatio||1,1.75,Math.sqrt(2600000/w/h));canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
-  ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.setTransform(ratio,0,0,ratio,0,0);
+  try{ctx=canvas.getContext('2d',{willReadFrequently:true})}catch{ctx=null}
+  if(!ctx)try{ctx=canvas.getContext('2d')}catch{}
+  if(ctx)ctx.setTransform(ratio,0,0,ratio,0,0);else fallbackLayer();
   narrow=w<=h;short=h<581&&!narrow;
   u=clamp(.48,min(w/1140,h/735),1.68);if(narrow)u=clamp(.48,min(w/660,h/1110),1.28);
   unit=min(narrow?w*1.32:w*.72,h);
@@ -338,7 +342,7 @@ function step(dt){
 function stop(){pen.length=0;held.clear();aim=swipe=null;active=false;vx=vy=0}
 function pointer(ev){
   if(page||phase===5||!ev.isPrimary||ev.button!==0)return;
-  ev.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(ev.pointerId);
+  ev.preventDefault();canvas.focus({preventScroll:true});try{canvas.setPointerCapture(ev.pointerId)}catch{}
   const a=sites.find(x=>x.id===ev.target.dataset.id);
   swipe={x:ev.clientX,y:ev.clientY,travel:0,lastX:ev.clientX,lastY:ev.clientY,start:performance.now(),hero:hypot(px-ev.clientX,py-ev.clientY)<80*u};
   if(casting&&a?.kind==='idea'){directed(a);swipe=null;return}
@@ -358,6 +362,8 @@ function inkPoint(ev){
   pen.push(point)
 }
 canvas.onpointermove=ev=>{if(ev.buttons)inkPoint(ev)};
+$('sites').addEventListener('pointermove',ev=>{if(ev.buttons)inkPoint(ev)});
+$('sites').addEventListener('pointerup',ev=>canvas.onpointerup(ev));
 canvas.onpointerup=ev=>{
   if(swipe&&ev.isPrimary){
     if(arcade&&swipe.travel>0)inkPoint(ev);

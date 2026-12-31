@@ -1,7 +1,10 @@
 // The p5 studio builds a translucent flow field and a sunburst texture once.
 // The Three.js atelier renders spinning jewels into a small shared texture atlas.
-hero.src='data:image/webp;base64,@FILE:luma.webp@';
-const islands=new Image();islands.src='data:image/webp;base64,@FILE:isles.webp@';
+let islands={naturalWidth:0};
+try{
+  hero.src='data:image/webp;base64,@FILE:luma.webp@';
+  islands=new Image();islands.src='data:image/webp;base64,@FILE:isles.webp@'
+}catch{}
 const glyphs=['#ffe597','#b78eff','#ff8e91',...colors];
 function studio(){
   if(!window.p5)return;
@@ -36,7 +39,7 @@ function workshop(){
     const torus=new T.Mesh(new T.TorusGeometry(.84,.029,6,40),new T.MeshPhongMaterial({color:i===2?0xff3950:0xffbf5a,emissive:0x9f4b08,shininess:8}));
     group.add(torus);group.position.x=2*i-5;scene.add(group);return {gem,torus}
   });
-  C.addEventListener('webglcontextlost',()=>{three=null;canvas.dataset.renderer=ink?'p5':'canvas'});
+  C.addEventListener('webglcontextlost',()=>{three=null;rendererName()});
   return {C,resize(){glStamp=-1},render(time){
     if(glStamp>=0&&(low||time-glStamp<1/24))return;
     glStamp=time;stones.forEach(({gem,torus},i)=>{
@@ -85,7 +88,7 @@ function tag(x,y,label,c,active,sz=15){
   ctx.save();ctx.font='800 '+size+(retro?'px Pixel,Round':'px Round, sans-serif');
   const len=ctx.measureText(label).width+size*1.55;
   x=clamp(len/2+4,x,w-len/2-4);
-  ctx.beginPath();ctx.roundRect(x-len/2,y-size*.86,len,size*1.72,retro?3:15);
+  ctx.beginPath();(ctx.roundRect||ctx.rect).call(ctx,x-len/2,y-size*.86,len,size*1.72,retro?3:15);
   ctx.fillStyle=active?'#27183df7':'#170f2cde';ctx.fill();
   ctx.strokeStyle=active?c:'#f8d5a873';ctx.lineWidth=active?1.4:1;ctx.stroke();
   ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle=active?c:'#fff5dc';ctx.fillText(label,x,y+.7);ctx.restore()
@@ -198,7 +201,11 @@ function props(z){
 function paint(dt){
   const z=low?0:now;
   ctx.clearRect(0,0,w,h);
-  if(three&&(glStamp<0||phase>=3||model.round>1&&!bonus||!retro))three.render(z);
+  if(!retro&&((hero.complete&&!hero.naturalWidth)||(islands.complete&&!islands.naturalWidth)||!islands.src)){
+    retro=true;document.documentElement.classList.add('retro');
+    control('art','HD',t('Painted world','Monde illustré'))
+  }
+  if(three&&(glStamp<0||phase>=3||model.round>1&&!bonus||!retro))try{three.render(z)}catch{three=null;rendererName()}
   celebrate=max(0,celebrate-dt);aurora(z);if(arcade)drawTracks(z);gardenBack(z);props(z);
   if(arcade)paintRivals(z);
   for(const a of storms){
@@ -249,10 +256,10 @@ function paint(dt){
 }
 let previous=0;
 function frame(ms){
-  requestAnimationFrame(frame);
+  nextFrame();
   const dt=clamp(0,(ms-(previous||ms))/1000,.09);previous=ms;
   if(!page){
     for(let d=dt;d>0;d-=1/90)step(min(d,1/90));
-    paint(dt)
+    drawSafely(dt)
   }
 }
