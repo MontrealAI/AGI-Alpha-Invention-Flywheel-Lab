@@ -194,6 +194,12 @@ ASSETS += ECONOMIC_LAB_ASSETS
 ECONOMIC_LAB_FILES = ECONOMIC_LAB_PAGES + ECONOMIC_LAB_ASSETS
 PAGES += ('productive-economy/index.html', 'productive-economy/fr.html', 'productive-economy/Restore-H15.html')
 ASSETS += ('productive-economy/Productive-Economy-EN.pdf', 'productive-economy/Productive-Economy-FR.pdf', 'productive-economy/Evidence.zip', 'productive-economy/SHA256SUMS')
+PRODUCTIVE_II_FILES = (
+    'index.html', 'fr.html', 'cover.jpg', 'hero.jpg', 'new.jpg', 'proof.jpg',
+    'Economy-II-EN.pdf', 'Economy-II-FR.pdf', 'Proof-56.part0', 'Proof-56.part1',
+)
+PAGES += tuple('productive-economy-2/' + name for name in PRODUCTIVE_II_FILES[:2])
+ASSETS += tuple('productive-economy-2/' + name for name in (*PRODUCTIVE_II_FILES[2:], 'SHA256SUMS'))
 FILES = PAPERS + PAGES + ASSETS + ('publication-manifest.json',)
 PUBLIC_SITE = 'https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/'
 EXTERNAL_RESEARCH_REFERENCES = frozenset({
@@ -451,6 +457,19 @@ def render_conclave(page):
     return page
 
 
+def verify_productive_economy_ii(source):
+    folder = source / 'productive-economy-2'
+    manifest = (folder / 'SHA256SUMS').read_bytes()
+    if hashlib.sha256(manifest).hexdigest() != '84c8ef46e2019a0658e0aa86d98b5f5cf6d7bf383bf01bfe3b9ccdccb6e96c1a':
+        raise ValueError('Changed productive economy II inventory')
+    rows = [entry.split('  ') for entry in manifest.decode('ascii').splitlines()]
+    if sorted(name for _, name in rows) != sorted(PRODUCTIVE_II_FILES):
+        raise ValueError('Unexpected productive economy II coverage')
+    for digest, name in rows:
+        if hashlib.sha256((folder / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f'Changed productive economy II file {name}')
+
+
 def validate(source, *, staged=False):
     """Fail closed on changed PDFs, nonlocal files, or broken relative links."""
     source = Path(source)
@@ -466,6 +485,7 @@ def validate(source, *, staged=False):
         digest, name = entry.split('  ')
         if hashlib.sha256((economy / name).read_bytes()).hexdigest() != digest:
             raise ValueError(f'Changed productive economy file {name}')
+    verify_productive_economy_ii(source)
     three = 'frontier-omega-alpha/three-0.160.1.min.mjs'
     if hashlib.sha256((source / three).read_bytes()).hexdigest() != '3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6':
         raise ValueError('Pinned Three.js asset changed')
