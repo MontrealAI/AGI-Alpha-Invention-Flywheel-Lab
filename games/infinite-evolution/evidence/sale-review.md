@@ -13,3 +13,7 @@ The exact cause on the reported Mac remains unknown. This revision renders an in
 The default game now builds the three live buttons from the pending receipt during settlement itself. A load of a pending receipt restores the buttons. Keys 1 through 3 buy directly. An Enter press carried over from guidance must not spend a receipt. Keyboard players can also highlight a choice with arrows and confirm with Enter. In an intermediate build, repeated guidance input could buy before the player saw the panel. This occurred in both Chromium and WebKit. A separate Firefox capture crashed while taking a screenshot. Screenshots are optional in the engine tests.
 
 The [fault injection results](continuation.json) use the exact release file with Chromium, two input profiles, blocked animation callbacks at the sale and an exception if the checkout tries to open a modal. The test checks actual hit targets at settlement, exercises a purchase and reloads before flying again. See [tests/continuation.cjs](../tests/continuation.cjs) and [tests/arcade.cjs](../tests/arcade.cjs).
+
+## Feedback visibility
+
+A desktop and touch recording exposed floating notices with an empty background when a loop or rival supplied a plain coordinate with no palette. They now use explicit gold, cyan or pink foregrounds and try to avoid nearby notices. The [label regression](labels.json) renders five cues per language on the real canvas, checks the colour used by fillText and counts bright interior pixels. It complements the end-to-end mouse and touch exercises.

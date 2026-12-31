@@ -54,6 +54,7 @@ node tests/routes.cjs
 node tests/weave.cjs
 node tests/continuation.cjs index.html
 node tests/audio.cjs index.html
+node tests/labels.cjs index.html
 PROFILES=desktop,phone ROUNDS=5 WEBGL=1 node tests/arcade.cjs index.html
 ENGINE=firefox node tests/arcade.cjs index.html
 ENGINE=webkit node tests/arcade.cjs index.html

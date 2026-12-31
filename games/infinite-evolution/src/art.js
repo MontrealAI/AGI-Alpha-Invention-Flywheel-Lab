@@ -70,8 +70,17 @@ function burst(x,y,c,n){
   if(low)return;
   for(let i=0;i<n;i++){const a=Math.random()*TAU,v=(40+Math.random()*220)*u;particles.push({x,y,c,dx:cos(a)*v,dy:sin(a)*v,t:.4+.55*Math.random(),r:(1+Math.random()*4)*u})}
 }
-function float(a,str){texts.push({x:clamp(82,a.x,w-82),y:a.y-46*u,c:a.col,str,t:1.05})}
+// Trails and moving opponents carry coordinates, not a site palette.
+// Keep simultaneous cues legible when a sweep harvests a whole group.
+function float(a,str){
+  const x=clamp(82,a.x,w-82),gap=max(24,35*u),start=a.y-51*u;
+  const room=y=>y>max(52,short?52:100*u)&&y<h-79&&texts.every(b=>b.t<.21||abs(b.x-x)>135*u+34||abs(b.y-y)>=gap-.1);
+  const y=[start,start-gap,start+gap*3,start-gap*2,start+gap*4].find(room)??start;
+  const c=a.col||(/^(Echo|Écho)/.test(str)?'#8ffbff':/^(Hit|Choc|Reboot|Redémarrage)/.test(str)?'#ffb4c8':'#fff39b');
+  texts.push({x,y,c,str,t:1.05})
+}
 function tag(x,y,label,c,active,sz=15){
+  c=c||'#ffefad';
   const size=max(short?10:11,min(21,sz*u))+(retro?1:0);
   ctx.save();ctx.font='800 '+size+(retro?'px Pixel,Round':'px Round, sans-serif');
   const len=ctx.measureText(label).width+size*1.55;
