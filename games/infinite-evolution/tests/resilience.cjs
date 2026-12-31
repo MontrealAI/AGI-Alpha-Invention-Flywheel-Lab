@@ -3,6 +3,7 @@
 const {chromium}=require('playwright'),path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
 const file=path.resolve(process.argv[2]||'index.html');
 const url=require('node:url').pathToFileURL(file);
+url.searchParams.set('mode','garden');
 const result={htmlSha256:require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex'),tested:[],errors:[],requests:[]};
 const key='infinite-evolution-v1';
 (async()=>{

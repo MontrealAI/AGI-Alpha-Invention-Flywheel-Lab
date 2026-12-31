@@ -94,7 +94,7 @@ function plotArt(z){
     if(phase===2&&hypot(a.x-towers[1].x,a.y-towers[1].y)<48*u)continue;
     const rank=lit?min(5,2+Math.floor(b.life/2)):b.life?min(5,1+Math.floor(b.life/2)):b.juice<.21?0:1;
     const col=fieldColors[b.kind],x=Math.round(a.x),y=Math.round(a.y+sin(z*2+i)*u*2);
-    const r=(lit?43+rank*2:allowed?45:31)*u;
+    const r=(lit?43+rank*2:allowed?45:31)*u*(arcade?.82:1);
     const d=dist(a),hot=d<fieldReach()&&allowed;
     ctx.save();ctx.globalAlpha=allowed||lit?1:.42;
     if(!allowed&&!lit&&phase>=4){ctx.restore();continue}

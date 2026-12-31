@@ -125,7 +125,21 @@ Luma divides attention among seeds in range. A second field unlocks on flight th
 
 Three blooms enclose a triangle. A point inside it is safe even when the player's short shield expires. Spreading the triangle across the board can shorten an exposed return trip, but it can also expose Luma to storms on the way out. Twelve maintained sectors cover the whole board. “Type II” here means the complete collector ring in the fictional scenario. No physical wattage, engineering feasibility or economic forecast is inferred.
 
-### Matched flight comparison
+### Arcade • What a loop is worth
+
+A loop sweeps stars, clears rivals and grows enclosed seeds. The next flight can replay its geometry. The replay has to encounter something useful on the new board to matter. Nobody gets paid for collecting a star, completing a loop, reproducing it, clearing an enemy or reaching a milestone. Those actions affect access to a lab, exposure to hazards and the mix of resources available for the next delivery.
+
+The [arcade trials](evidence/weave.json) compare three assisted routes on the same six seeds at each of two sizes. Each trial uses eight deliveries, identical investment rules and the demand cue. Time is simulated flight time. Impacts are totals across 12 runs.
+
+| Approach | Mean seconds | Mean net game US$ billions | Impacts |
+| --- | ---: | ---: | ---: |
+| Fly directly | 28.097 | 10.961 | 53 |
+| Dispatch remote fields | 26.819 | 10.929 | 53 |
+| Start with a loop | 35.377 | 11.010 | 48 |
+
+Parallel attention saved time. Drawing a loop first gathered more stars and slightly improved mean net receipts at the cost of time. These are small samples of scripted strategies. The earnings spread is narrow and does not establish an optimum. Run `node tests/weave.cjs` to repeat the comparison and the additional long campaigns.
+
+### Garden ruleset • Matched flight comparison
 
 Run `node tests/spatial.cjs`. The real movement controller, growth, contacts and transaction functions ran on simulated time in a stub browser interface. Each policy flew eight deliveries on the same 12 seeds and two screen sizes. All requested the indicated crystal and bought the forecast upgrade. No helper or dash was used. Figures below are per eight-flight run except total impacts and first-place counts.
 

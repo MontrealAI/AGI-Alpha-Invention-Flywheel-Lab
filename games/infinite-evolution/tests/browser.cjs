@@ -276,7 +276,7 @@ async function run(name,opts,out){
   }
   try{
     const url=pathToFileURL(file);
-    url.searchParams.set('lang',lang);
+    url.searchParams.set('lang',lang);url.searchParams.set('mode','garden');
     await p.goto(url.href);
     await ready();await langIs(code);
     out.renderer=await L('#flight').getAttribute('data-renderer');

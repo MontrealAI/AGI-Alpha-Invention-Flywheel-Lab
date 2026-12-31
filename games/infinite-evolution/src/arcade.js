@@ -22,7 +22,7 @@ function pixelWorld(z){
   const next=nextTarget();
   if(next&&phase<5){
     trailLight({x:px,y:py},next,next.col,z);
-    if(phase===0&&model.round===1){
+    if(!arcade&&phase===0&&model.round===1){
       const a=goals();
       if(a[0]===next)for(let i=1;i<a.length;i++)trailLight(a[i-1],a[i],next.col,z)
     }
@@ -30,7 +30,7 @@ function pixelWorld(z){
   for(const [i,a] of towers.entries()){
     if(phase===4&&i===1&&hypot(a.x-archive.x,a.y-archive.y)<u*40)continue;
     const lit=relevant(a),complete=phase>i+1, x=a.x,y=a.y+Math.round(sin(z*2+i)*3*u);
-    const r=(narrow?56:62)*u*(lit?1.15:1)*(complete?.75:1);
+    const r=(arcade?(narrow?42:49):(narrow?56:62))*u*(lit?1.15:1)*(complete?.75:1);
     orb(x,y,r*1.55,a.col,lit?.64:.19);
     if(lit)for(let j=0;j<8;j++){
       const a1=z*1.45+j*PI/4;

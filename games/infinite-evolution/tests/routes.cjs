@@ -16,7 +16,7 @@ return {
 }
 `;
 const create=new Function('winWidth','winHeight','localStorage','seedValue','code',`
-const all=new Map(); const matchMedia=()=>({matches:false}),history={replaceState(){}},window={addEventListener(){}},addEventListener=()=>{},devicePixelRatio=1,crypto={getRandomValues:()=>[seedValue]},location={search:'',href:'https://example.org/'};
+const all=new Map(); const matchMedia=()=>({matches:false}),history={replaceState(){}},window={addEventListener(){}},addEventListener=()=>{},devicePixelRatio=1,crypto={getRandomValues:()=>[seedValue]},location={search:'?mode=garden',href:'https://example.org/'};
 function el(){return {clientWidth:winWidth,clientHeight:winHeight,classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{},dataset:{},getContext(){return {setTransform(){}}},addEventListener(){},append(){},setAttribute(){},replaceChildren(){},focus(){},querySelector(){return el()},showModal(){this.open=true},close(){this.open=false},closest(){return null}}}
 const document={getElementById(k){if(!all.has(k))all.set(k,el());return all.get(k)},querySelector:el,createElement:el,documentElement:el(),listeners:{},addEventListener(k,fn){this.listeners[k]=fn}};
 `+src+'\n'+mock);

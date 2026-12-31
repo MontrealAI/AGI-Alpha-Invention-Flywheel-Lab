@@ -5,7 +5,7 @@ const fieldName=k=>[t('Ideas','Idées'),t('Power','Énergie'),t('Links','Réseau
 const harvest=3;
 let garden=null,casting=false,inside=false,waves=[],safeFlare=0,celebrate=0;
 const fieldSlots=()=>model.round<3?0:model.round>=11||(model.round>=7&&e.levels.compute>=2)?2:1;
-const fieldReach=()=>max(43,min(1.3*unit*.20,u*(108+34*e.levels.mind/(e.levels.mind+2)+min(12,model.round*.85))));
+const fieldReach=()=>max(arcade?34:43,min(1.3*unit*.20,u*((arcade?87:108)+34*e.levels.mind/(e.levels.mind+2)+min(12,model.round*.85))));
 const progressKey=i=>'idea'+i;
 const plotIndex=a=>Number(a.id.slice(4));
 function newGarden(previous){
@@ -131,7 +131,7 @@ function fieldStep(dt){
     let q=garden.gear[i];
     if(q<.45)q=min(.45,q+dt*.039*(1+i*.36));
     if(d<radius){
-      const v=(rush>0?12:4.4)+science+L.compute/(L.compute+2);
+      const v=(rush>0?15:arcade?7.6:4.4)+science+L.compute/(L.compute+2);
       q=max(q,min(direct?1:.76,q+dt*v*(1.25-.45*d/radius)))
     }
     garden.gear[i]=q;

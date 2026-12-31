@@ -1,0 +1,204 @@
+{
+  "artifact": "Infinite-Evolution-Arcade-Nova.html",
+  "sha256": "5eeceffd05c627af2c9fbe3b0aa63d3f6a39d6c1796a57316ae8079d129fb39c",
+  "test": "Cancel every subsequent page animation callback at payment and throw on modal open. Use real inputs. Restore by ordinary reload.",
+  "profiles": [
+    {
+      "viewport": {
+        "width": 1934,
+        "height": 1170
+      },
+      "locale": "en-CA",
+      "touch": false,
+      "errors": [],
+      "requests": [],
+      "flights": [
+        {
+          "round": 1,
+          "gen": "Gen 01   ✦   Tiny lab",
+          "pulses": 12,
+          "receipt": "3688676550-1",
+          "net": "1345",
+          "score": "1345",
+          "trace": {
+            "atPayment": {
+              "goal": "Choose your upgrade",
+              "modal": false,
+              "buttons": [
+                {
+                  "key": "tools",
+                  "x": 705,
+                  "y": 673,
+                  "usable": true
+                },
+                {
+                  "key": "mind",
+                  "x": 967,
+                  "y": 673,
+                  "usable": true
+                },
+                {
+                  "key": "relay",
+                  "x": 1229,
+                  "y": 673,
+                  "usable": true
+                }
+              ]
+            },
+            "cancelled": 1,
+            "modalAttempts": 0
+          },
+          "input": "mouse",
+          "picked": "tools",
+          "spent": "1036",
+          "cash": "309",
+          "capital": "1036",
+          "reloaded": "Gen 02   ✦   Tiny lab"
+        },
+        {
+          "round": 2,
+          "gen": "Gen 02   ✦   Tiny lab",
+          "pulses": 16,
+          "receipt": "3688676550-2",
+          "net": "11745",
+          "score": "13090",
+          "trace": {
+            "atPayment": {
+              "goal": "Choose your upgrade",
+              "modal": false,
+              "buttons": [
+                {
+                  "key": "energy",
+                  "x": 705,
+                  "y": 673,
+                  "usable": true
+                },
+                {
+                  "key": "shield",
+                  "x": 967,
+                  "y": 673,
+                  "usable": true
+                },
+                {
+                  "key": "tools",
+                  "x": 1229,
+                  "y": 673,
+                  "usable": true
+                }
+              ]
+            },
+            "cancelled": 1,
+            "modalAttempts": 0
+          },
+          "input": "key 2",
+          "picked": "shield",
+          "spent": "7944",
+          "cash": "4110",
+          "capital": "8980",
+          "reloaded": "Gen 03   ✦   Tiny lab"
+        }
+      ],
+      "pass": true,
+      "renderer": "p5"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "locale": "fr-CA",
+      "touch": true,
+      "errors": [],
+      "requests": [],
+      "flights": [
+        {
+          "round": 1,
+          "gen": "Gén. 01   ✦   Mini-labo",
+          "pulses": 13,
+          "receipt": "1151566531-1",
+          "net": "1226",
+          "score": "1226",
+          "trace": {
+            "atPayment": {
+              "goal": "Choisis ton amélioration",
+              "modal": false,
+              "buttons": [
+                {
+                  "key": "relay",
+                  "x": 195,
+                  "y": 408,
+                  "usable": true
+                },
+                {
+                  "key": "mind",
+                  "x": 195,
+                  "y": 483,
+                  "usable": true
+                },
+                {
+                  "key": "tools",
+                  "x": 195,
+                  "y": 559,
+                  "usable": true
+                }
+              ]
+            },
+            "cancelled": 1,
+            "modalAttempts": 0
+          },
+          "input": "tap",
+          "picked": "relay",
+          "spent": "834",
+          "cash": "392",
+          "capital": "834",
+          "reloaded": "Gén. 02   ✦   Mini-labo"
+        },
+        {
+          "round": 2,
+          "gen": "Gén. 02   ✦   Mini-labo",
+          "pulses": 15,
+          "receipt": "1151566531-2",
+          "net": "7164",
+          "score": "8390",
+          "trace": {
+            "atPayment": {
+              "goal": "Choisis ton amélioration",
+              "modal": false,
+              "buttons": [
+                {
+                  "key": "relay",
+                  "x": 195,
+                  "y": 408,
+                  "usable": true
+                },
+                {
+                  "key": "shield",
+                  "x": 195,
+                  "y": 483,
+                  "usable": true
+                },
+                {
+                  "key": "mind",
+                  "x": 195,
+                  "y": 559,
+                  "usable": true
+                }
+              ]
+            },
+            "cancelled": 1,
+            "modalAttempts": 0
+          },
+          "input": "key 2",
+          "picked": "shield",
+          "spent": "5049",
+          "cash": "2507",
+          "capital": "5883",
+          "reloaded": "Gén. 03   ✦   Mini-labo"
+        }
+      ],
+      "pass": true,
+      "renderer": "p5"
+    }
+  ],
+  "chromium": "143.0.7499.0"
+}

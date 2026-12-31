@@ -19,7 +19,9 @@ const msg=(id,s)=>$(id).textContent=s;
 function hud(){
   document.documentElement.lang=fr?'fr-CA':'en';
   document.documentElement.classList.toggle('retro',retro);document.documentElement.classList.toggle('low',low);
-  const title=t('Infinite Evolution','Évolution infinie');
+  const title=t('Infinite Evolution Arcade','Évolution infinie Arcade');
+  document.documentElement.classList.toggle('arcade',arcade);
+  msg('fiction',t('GAME ONLY · Fictional US$ and SOV · No cash value','JEU · $ US et SOV fictifs · Aucune valeur monétaire'));
   document.title=title+' · α × Ω = ∞';document.querySelector('h1').textContent=title;
   msg('skip',t('Play','Jouer'));canvas.ariaLabel=t('Fly Luma','Pilote Luma');
   msg('edition',t('INTELLIGENCE FIELD Ω','CHAMP D’INTELLIGENCE Ω'));
@@ -59,7 +61,8 @@ function hud(){
     e.orbit?.sectors>=8?t('Keep the collectors running · ','Entretien des capteurs · ')+fieldName(e.orbit.need==='power'?1:2):
     model.round>1&&model.round<=3?t('Match ★ for an edge · Dash clears red storms','Vise les ★ · Élan dissipe les tempêtes rouges'):
     fieldSlots()>garden.spent?t('Split to grow two gardens at once','Divise ton champ pour cultiver deux jardins à la fois'):
-    t('Three quick blooms give a shield','Trois éclosions rapides donnent un bouclier')
+    t('Three quick blooms give a shield','Trois éclosions rapides donnent un bouclier');
+  if(arcade)arcadeHud()
 }
 const act=(id,label,cl='')=>'<button data-act="'+id+'" class="'+cl+'">'+label+'</button>';
 const closeBtn=()=>'<button class="close" data-act="close" aria-label="'+t('Close','Fermer')+'">'+icon('close')+'</button>';
@@ -86,7 +89,7 @@ function purchases(){
    (r.round===8?challenge():'')+
    '<h3>'+t('Reinvest to evolve','Réinvestis pour évoluer')+'</h3>'+label(t('Next up · ','À venir · ')+options[0].event)+
    '<div class="options">'+options.map((o,i)=>'<button data-buy="'+o.key+'"><span class="sigil">'+icon(o.key)+'</span><span class="optmain"><b>'+o.name+(o.priority?' ✦':'')+'</b><span>'+o.desc+(o.orbit?' · ☀ '+o.orbit.sectors+'/12':'')+'</span></span><span class="cost">'+money(o.cost)+'<small>'+num(o.units)+' '+t('lots','lots')+'</small></span></button>').join('')+'</div>'+
-   '<div class="small">'+t('✦ Fits the forecast · Lots show your next capacity','✦ Selon les prévisions · Capacité après l’achat, en lots')+'</div>'+
+   '<div class="small">'+t('Game only · Fictional $ and SOV · No cash value','Jeu · $ et SOV fictifs · Aucune valeur monétaire')+'</div>'+
    (r.round>=5?act('delegate',delegate?t('Helper on · one leaf','Assistant actif · une feuille'):t('Delegate one leaf','Confier une feuille'),'linkBtn'):'')+
    '<div class="inline">'+act('book',t('Receipt','Reçu'),'linkBtn')+act('share',t('Share','Partager'),'linkBtn')+act('pause',t('Settings','Réglages'),'linkBtn')+'</div>'
 }
@@ -96,7 +99,7 @@ function openPage(id){
   if(id!=='book'||page!=='book')receiptOffset=0;
   page=id;
   const heading={guide:t('How to fly','Comment voler'),book:t('Flight log','Carnet de vol'),pause:t('Paused','Pause'),
-    restart:t('New flight?','Recommencer ?'),licenses:t('Credits & licences','Crédits et licences'),share:t('Share your flight','Partage ton vol')};
+    notice:t('Game notice','Avis sur le jeu'),restart:t('New flight?','Recommencer ?'),licenses:t('Credits & licences','Crédits et licences'),share:t('Share your flight','Partage ton vol')};
   let html=id==='buy'?purchases():closeBtn()+label('α × Ω = ∞')+'<h2 id="heading">'+heading[id]+'</h2>';
   if(id==='pause'){
     html+='<p>'+model.world+' · '+money(e.score)+'<br>'+t('Personal best','Record personnel')+' · '+money(best)+'</p>'+
@@ -107,7 +110,8 @@ function openPage(id){
      act('sound',quiet?t('Enable sounds','Activer les sons'):t('Mute','Couper le son'))+act('restart',t('Start over','Recommencer'))+'</div>'+
      (model.round>=6?act('delegate',delegate?t('Recall helper','Rappeler l’assistant'):t('Delegate one leaf','Confier une feuille'),'linkBtn'):'')+
      '<p class="small">'+(storageOK?t('Saved in this browser','Sauvegardé dans ce navigateur'):t('Storage unavailable · session only','Stockage inaccessible · partie temporaire'))+'</p>'+
-     '<div class="inline">'+act('download',t('Offline copy','Copie hors ligne'),'linkBtn')+act('licenses',t('Credits','Crédits'),'linkBtn')+'</div>';
+     '<p class="small">'+t('Game only. Fictional US dollars and SOV have no cash value.','Jeu seulement. Les dollars et les SOV fictifs sont sans valeur monétaire.')+'</p>'+
+     '<div class="inline">'+act('notice',t('Game notice','Avis sur le jeu'))+act('download',t('Offline copy','Copie hors ligne'),'linkBtn')+act('licenses',t('Credits','Crédits'),'linkBtn')+'</div>';
   }else if(id==='restart'){
     html+='<p>'+t('Start from the first leaf. Your current flight and receipts will be cleared. Your personal best stays.',
       'Repars de la première feuille. Tu effaceras ce vol et ses reçus, mais tu garderas ton record.')+'</p>'+
@@ -117,6 +121,8 @@ function openPage(id){
   }else if(id==='guide'||id==='book'){
     html+='<div class="read">'+(id==='book'?'<p>'+money(e.score)+' · '+t('Personal best ','Record ')+money(best)+'</p>':'')+guideHTML(id)+'</div>'+
       '<div class="inline">'+act('resume',t('Back','Retour'),'primary')+act(id==='book'?'share':'book',id==='book'?t('Share','Partager'):t('My flight','Mon vol'))+'</div>';
+  }else if(id==='notice'){
+    html+='<div class="read">'+noticeText()+'</div>'+act('close',t('Back to play','Retour au jeu'),'primary')
   }else if(id==='licenses'){
     html+='<p>ALPHA GENESIS FLYWHEEL Ω × SOVEREIGN Ω</p><p>'+t('An original game for MONTREAL.AI and QUÉBEC.AI. Art created with OpenAI image generation.','Un jeu original pour MONTREAL.AI et QUÉBEC.AI. Illustrations créées avec le générateur d’images d’OpenAI.')+'</p><a href="'+MANUAL+'" target="_blank" rel="noopener">'+t('Source, research and licences','Code, recherche et licences')+'</a><pre></pre>'
   }else if(id==='share'){
@@ -124,12 +130,12 @@ function openPage(id){
   }
   sheet.className=id;sheet.innerHTML=html;
   if(id==='licenses')sheet.querySelector('pre').textContent=$('notices').content.textContent;
-  if(id==='share')sheet.querySelector('textarea').value=t('I flew with Luma in Infinite Evolution!','J’ai volé avec Luma dans Évolution infinie !')+' ✦ '+stats.count+(stats.count===1?t(' verified delivery · ',' livraison vérifiée · '):t(' verified deliveries · ',' livraisons vérifiées · '))+money(e.score)+t(' simulated net value.',' de bénéfice fictif.')+' '+stats.world+(e.orbit?.active?' · Type II ☀':'')+(eight!=='0'?t(' · First eight flights ',' · Huit premiers vols ')+money(eight):'')+' · α × Ω = ∞\n'+HOME+(fr?'?lang=fr':'?lang=en');
+  if(id==='share')sheet.querySelector('textarea').value=t('Infinite Evolution Arcade · Fictional $ and SOV, no cash value.','Évolution infinie Arcade · $ et SOV fictifs, sans valeur monétaire.')+' ✦ '+stats.count+(stats.count===1?t(' verified delivery · ',' livraison vérifiée · '):t(' verified deliveries · ',' livraisons vérifiées · '))+money(e.score)+t(' simulated net value.',' de bénéfice fictif.')+' '+stats.world+(e.orbit?.active?' · Type II ☀':'')+(eight!=='0'?t(' · First eight flights ',' · Huit premiers vols ')+money(eight):'')+' · α × Ω = ∞\n'+HOME+(fr?'?lang=fr':'?lang=en');
   if(!sheet.open)sheet.showModal();
   sheet.scrollTop=0;sheet.querySelector('button')?.focus({preventScroll:true})
 }
 function closePage(){
-  if(phase===5&&e.pending){openPage('buy');return}
+  if(phase===5&&e.pending&&!arcade){openPage('buy');return}
   sheet.close();page='';previous=0;canvas.focus({preventScroll:true})
 }
 function language(){
@@ -141,16 +147,18 @@ function editSetting(id){
   if(id==='lang')language();
   if(id==='motion'){low=!low;glStamp=-1}
   if(id==='art'){retro=!retro;skyChange();tail=[]}
-  if(id==='sound'){quiet=!quiet;if(!quiet){unlock();ping('spark')}}
+  if(id==='sound'){quiet=!quiet;if(quiet)hush();else{unlock();if(master)master.gain.setTargetAtTime(.82,audioCtx.currentTime,.003);ping('proof')}}
   if(id==='delegate'){delegate=!delegate;helper=null}
   hud();save();if(page)openPage(page)
 }
 function buy(key){
   const old=stats.stage,oldScenario=stats.scenario,slots=fieldSlots(),built=e.orbit?.sectors||0;
   if(phase!==5||!Econ.invest(e,key))return;
-  page='';sheet.close();newFlight();previous=0;canvas.focus({preventScroll:true});unlock();ping('level');
+  if(arcade)hideFork();
+  page='';if(sheet.open)sheet.close();newFlight();previous=0;canvas.focus({preventScroll:true});unlock();
   const full=e.orbit?.active&&built<12;
   const evolved=old!==stats.stage||full;
+  ping(evolved?'nova':'level');
   const text=full?t('Type II · A star for everyone','Type II · Une étoile pour tous'):fieldSlots()>slots?t('Parallel field unlocked!','Champ parallèle débloqué !'):oldScenario!==stats.scenario?t('ASI · Each flight is one year','SIA · Un an par vol'):
     evolved?('✦ '+stats.world+' ✦'):t('Capacity · ','Capacité · ')+num(stats.units)+' lots';
   flash=.65;pop(text,evolved||fieldSlots()>slots?1.5:.82);burst(px,py,'#fff69b',54);
@@ -158,7 +166,7 @@ function buy(key){
 }
 function download(){
   if(location.protocol==='file:'){msg('call',t('This file works offline','Ce fichier fonctionne hors ligne'));closePage();pop($('call').textContent);return}
-  const a=document.createElement('a');a.href=new URL('index.html',location.href).href;a.download='Infinite-Evolution.html';a.click()
+  const a=document.createElement('a');a.href=new URL('index.html',location.href).href;a.download='Infinite-Evolution-Arcade.html';a.click()
 }
 sheet.addEventListener('keydown',ev=>{if(ev.repeat&&['Enter',' '].includes(ev.key))ev.preventDefault()});
 sheet.addEventListener('cancel',ev=>{ev.preventDefault();closePage()});
@@ -168,6 +176,7 @@ sheet.addEventListener('click',async ev=>{
   if(btn.dataset.buy)return buy(btn.dataset.buy);
   if(id==="resume"||id==="close")return closePage();
   if(id==='confirm'||id==='same'){
+    if(arcade){hideFork();run=null}
     stop();e=Econ.newGame(id==='same'?e.seed:seed());
     eight='0';if(id==='confirm')skyBest='0';
     chain=0;delegate=false;sheet.close();page='';newFlight();canvas.focus();return

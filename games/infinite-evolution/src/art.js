@@ -151,7 +151,7 @@ function props(z){
   const next=nextTarget();
   if(next&&phase<5){
     ribbon({x:px,y:py},next,next.col,z);
-    if(!phase&&model.round===1) {
+    if(!arcade&&!phase&&model.round===1) {
       const a=goals().slice().sort((b,c)=>b.x-c.x);
       if(next===a[0])for(let j=1;j<a.length;j++)ribbon(a[j-1],a[j],next.col,z)
     }
@@ -190,7 +190,8 @@ function paint(dt){
   const z=low?0:now;
   ctx.clearRect(0,0,w,h);
   if(three&&(glStamp<0||phase>=3||model.round>1&&!bonus||!retro))three.render(z);
-  celebrate=max(0,celebrate-dt);aurora(z);gardenBack(z);props(z);
+  celebrate=max(0,celebrate-dt);aurora(z);if(arcade)drawTracks(z);gardenBack(z);props(z);
+  if(arcade)paintRivals(z);
   for(const a of storms){
     if(retro){orb(a.x,a.y,a.r*2,'#ff0638');sprite('storm',a.x,a.y,a.r*1.48,z);continue}
     ctx.save();ctx.translate(a.x,a.y);ctx.rotate(z*2.3+a.i);
@@ -206,7 +207,7 @@ function paint(dt){
   for(const a of tail)ball(a.x,a.y,a.t*22*u,rush?'#95fffbc4':'#ffdd8359');
   if(helper&&retro)sprite('luma',helper.x,helper.y,29*u,z);else if(helper&&hero.naturalWidth)ctx.drawImage(hero,helper.x-24*u,helper.y-24*u,48*u,48*u);
   if((immune>0||inside)&&active){circle(px,py,52*u,'#adfbffb0',1.6*u);orb(px,py,68*u,'#65eeff',.28)}
-  const r=(narrow?67:71)*u*(active?.78:model.round>1?.9:1.07)*(1+smile*.24);
+  const r=(arcade?(narrow?51:55):(narrow?67:71))*u*(active?.78:model.round>1?.9:1.07)*(1+smile*.24);
   const bob=low?0:sin(z*2.85)*5*u;
   orb(px,py,1.4*r,'#ffc578',.32);
   hero.style.width=2*r+'px';hero.style.transform='translate3d('+(px-r)+'px,'+(py-r+bob)+'px,0) rotate('+(low?0:clamp(-.26,vx/unit*.24,.26)+sin(z*2.5)*.045+hurt*.75)+'rad) scaleX('+flip+')';
@@ -239,10 +240,10 @@ function paint(dt){
 }
 let previous=0;
 function frame(ms){
+  requestAnimationFrame(frame);
   const dt=clamp(0,(ms-(previous||ms))/1000,.09);previous=ms;
   if(!page){
     for(let d=dt;d>0;d-=1/90)step(min(d,1/90));
     paint(dt)
   }
-  requestAnimationFrame(frame)
 }

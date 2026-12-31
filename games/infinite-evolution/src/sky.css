@@ -152,3 +152,87 @@ footer{bottom:5px}#dash,#book{font-size:13px;padding:6px 12px;min-height:40px;ga
 @media(max-width:760px),(max-height:580px){.abilities{gap:5px}#split{padding:5px 10px;font-size:14px;min-height:42px}.mix{font-size:12px}}
 @media(max-width:390px){#book{padding:8px;gap:5px}#split{padding:4px 6px;font-size:13px}#dash{padding:6px 9px;gap:4px}#dash svg{width:15px}#openbook svg{width:17px}#score{font-size:18px}}
 @media(max-height:580px) and (orientation:landscape){#split{padding:4px 7px;font-size:13px;min-height:38px}#controls,.retro #controls{max-width:36%}}
+#fiction{position:absolute;z-index:3;bottom:max(2px,env(safe-area-inset-bottom));left:50%;width:100%;text-align:center;transform:translateX(-50%);color:#f5eafa;text-shadow:0 1px 2px #000;font:800 11px/15px Round,sans-serif;pointer-events:none;background:linear-gradient(90deg,transparent,#0b062cdb 20%,#0b062cdb 80%,transparent)}
+footer{bottom:max(22px,calc(env(safe-area-inset-bottom) + 19px))}
+#meter{display:none}
+.arcade #meter{display:flex;position:absolute;top:max(110px,14%);left:50%;transform:translateX(-50%);gap:12px;align-items:center;font:800 clamp(15px,1.36vw,24px)/1.1 Pixel,Round;color:#ffdb60;pointer-events:none;text-shadow:0 2px #110523}
+#meter span,#meter b{background:#12093bef;padding:4px 11px;border-radius:4px;border:1px solid #a18cea8a}
+#meter b{color:#73fffa}
+#meter .life{font-family:system-ui;color:#ff638a;letter-spacing:.15em;line-height:1}
+#meter i{font-style:normal;opacity:.65}
+.arcade #scenery{transition:none}
+.arcade #haze{background:radial-gradient(ellipse at 50% 51%,#0d07326e 35%,transparent 83%),linear-gradient(transparent 63%,#0d063345 78%,#17033281)}
+.arcade #mission{top:14px}
+.arcade #goal{font-size:clamp(23px,2.23vw,37px)}
+.arcade #controls{bottom:max(99px,calc(9.5% + 18px));font-size:clamp(13px,1.15vw,17px)}
+.arcade .brand{max-width:min(27vw,350px)}
+.arcade h1{font-size:clamp(15px,1.33vw,24px)}
+.arcade #call{top:42%}
+#fork[hidden]{display:none}
+#fork{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(825px,96%);text-align:center;z-index:5;isolation:isolate;max-height:86%;overflow:auto;background:linear-gradient(165deg,#271351f7,#0e0636fa 62%,#211046f7);border:2px solid #ffc561;border-radius:16px;box-shadow:0 0 0 4px #371668,0 5px 0 5px #0a0425,0 10px 75px #030126,0 0 0 200vmax #0802267a;padding:20px 25px;touch-action:pan-y}
+#fork .income{font:800 15px Round,sans-serif;color:#7affee}
+#fork>strong{font:800 clamp(34px,5vw,65px)/1.25 Pixel,Round;color:#ffe476;text-shadow:0 .08em #b54818,0 0 26px #ff883070}
+#fork h2{font:800 26px/1.15 Pixel,Round;margin:14px 0}
+#fork .launches{display:flex;gap:14px}
+#fork button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:9px;padding:16px 8px;border:2px solid #9f7cf6;border-radius:9px;background:linear-gradient(#47277a,#29144f);box-shadow:inset 0 -5px #180944;min-width:0}
+#fork button:hover,#fork button:focus-visible,#fork button.chosen{border-color:#ffdf65;background:linear-gradient(#633db2,#372576);box-shadow:inset 0 -5px #210956,0 0 15px #ffb23842}
+#fork svg{height:38px;width:38px;color:#9bfcff}
+#fork b{color:#fff4ce;font:800 22px/1.1 Pixel,Round}
+#fork span{font-size:14px}
+#fork em{color:#ffdc7e;font:800 18px Pixel,Round}
+#fork .slot{position:absolute;left:8px;top:8px;font:800 17px Pixel,Round;color:#ffe47c}
+#fork .footnote{font-size:13px;color:#ddd0f3;margin-top:15px}
+#fork #eight{margin-top:10px;font-size:13px}
+.choosing #controls,.choosing #meter,.choosing .abilities{visibility:hidden}
+@media(max-width:1050px){.arcade #edition{display:none}.arcade #mission{width:46%}.arcade #meter{top:97px}.arcade .brand{max-width:24vw}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .arcade #mission{top:64px;width:98%}.arcade #goal{font-size:clamp(18px,5.1vw,24px)}
+ .arcade .brand{max-width:35vw}.arcade h1{font-size:clamp(12px,3vw,16px)}
+ .arcade #meter{top:135px;font-size:14px;gap:7px}.arcade #meter span{padding:3px 7px}
+ .arcade #controls{bottom:max(82px,calc(env(safe-area-inset-bottom) + 78px));font-size:12px}
+ .arcade #clue{font-size:12px}
+ #fiction{font-size:clamp(9px,2.5vw,11px)}
+ #fork{padding:16px 10px;max-height:77%;width:min(470px,94%)}
+ #fork .launches{flex-direction:column;gap:9px}
+ #fork button{padding:12px 8px 12px 48px;display:grid;grid-template-columns:1fr auto;gap:4px;text-align:left}
+ #fork .slot{display:none}#fork svg{position:absolute;width:26px;height:26px;left:10px;top:calc(50% - 13px)}
+ #fork b{font-size:17px}
+ #fork span{grid-column:1/3;font-size:12px}#fork em{grid-column:2;grid-row:1;font-size:14px}
+ #fork h2{font-size:21px;margin:9px 0}
+ #fork .payout,#fork .income{font-size:13px}
+ #fork .footnote{margin-top:9px;font-size:11px}
+}
+@media(max-height:720px) and (orientation:portrait){
+ .arcade #mission{top:59px}.arcade #meter{top:114px;font-size:12px}.arcade #goal{font-size:17px}
+ .arcade #clue{font-size:11px}.arcade h1{font-size:12px}.arcade .brand{padding:6px}
+ #fork{padding:9px}#fork button{padding-top:8px;padding-bottom:9px}#fork>strong{font-size:28px}
+ .arcade #controls{bottom:77px;font-size:11px}
+}
+@media(max-height:580px) and (orientation:landscape){
+ .arcade #mission{top:3px;width:45%}.arcade #goal{font-size:16px;margin-top:0}.arcade #clue{font-size:10px}
+ .arcade #meter{top:52px;font-size:11px}.arcade #meter span{padding:2px 5px}
+ .arcade #controls{bottom:21px;font-size:10px;max-width:36%}
+ .arcade footer{bottom:18px}
+ #fork{max-height:96%;padding:5px 10px;width:min(645px,96%)}#fork .launches{flex-direction:row;gap:7px}
+ #fork button{display:flex;flex-direction:column;gap:5px;padding:8px 2px 10px}
+ #fork svg{position:static;width:22px;height:22px}#fork .payout,#fork span,#fork .footnote{font-size:11px}
+ #fork b,#fork em{font-size:14px}#fork h2{font-size:16px;margin:4px}#fork>strong{font-size:23px}#fork .income{font-size:12px}
+}
+
+#fork .tapnow{font:800 14px Round,sans-serif;color:#a6f6ff;margin:-6px 0 15px}
+#fiction{font-size:clamp(11px,.85vw,15px);color:white}
+.arcade #controls{bottom:max(98px,calc(10% + 12px))}
+.arcade #meter{top:max(93px,13.8%)}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .arcade #controls{bottom:max(82px,calc(env(safe-area-inset-bottom) + 78px))}
+ .arcade #meter{top:128px}
+ #fork .tapnow{font-size:12px;margin:0 0 10px}
+ #fiction{font-size:clamp(9px,2.5vw,11px)}
+}
+@media(max-height:720px) and (orientation:portrait){
+ .arcade #meter{top:114px}.arcade #controls{bottom:77px}
+}
+@media(max-height:580px) and (orientation:landscape){
+ .arcade #meter{top:52px}.arcade #controls{bottom:21px}
+ #fork .tapnow{font-size:10px;margin:2px}
+}

@@ -47,7 +47,7 @@ async function check(engine,lang){
       await p.evaluate(async()=>{await document.fonts.ready});
       assert.equal(await sel('html').getAttribute('lang'),fr?'fr-CA':'en');
     };
-    const url=new URL(file);url.searchParams.set('lang',lang);
+    const url=new URL(file);url.searchParams.set('lang',lang);url.searchParams.set('mode','garden');
     async function open(){
       await p?.close();
       p=await context.newPage();p.setDefaultTimeout(18000);

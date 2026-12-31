@@ -1,37 +1,39 @@
-# α × Ω = ∞ · Infinite Evolution
+# 🌌♾️ α × Ω = ∞ · Infinite Evolution Arcade
 
-A tiny inventor wakes in a garden of sleeping machines. Wherever Luma flies, a violet field stirs the seeds to life. Choose three gardens and the light between them will shelter you from storms.
+Draw a loop around a handful of stars. On your next flight, a tiny blue Luma traces the very loop you taught her. Where will you fly together?
 
-Your first invention catches dew. Your last great challenge is to catch the light of a star.
+Your first invention catches dew. Your greatest one could catch the light of a star.
 
-[Play in English](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=en) · No account or wallet. All amounts are fictional.
+[Play in English](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=en) · No account or wallet. All dollars and SOV are fictional and have no cash value.
 
-## Évolution infinie
+## Évolution infinie Arcade
 
-Luma, un petit génie de l’invention, s’éveille dans un jardin de machines endormies. Sur son passage, un halo violet fait germer les graines. Choisis trois jardins. La lumière qui les relie te protégera des tempêtes.
+Trace une boucle autour d’une poignée d’étoiles. Au prochain vol, un petit double bleu de Luma retracera ta boucle. Où irez-vous ensemble ?
 
-Ta première invention capte la rosée. Ton plus grand défi sera de capter la lumière d’une étoile.
+Ta première invention capte la rosée. La plus grande pourrait capter toute la lumière d’une étoile.
 
-[Jouer en français](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=fr) · Sans compte ni portefeuille. Tous les montants sont fictifs.
+[Jouer en français](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=fr) · Sans compte ni portefeuille. Les dollars et les SOV du jeu sont fictifs et n’ont aucune valeur monétaire.
 
 ## X · English
 
-🌌 Your first invention catches dew. Your next ones could catch a star.
+🌌 Draw a loop around the stars. On your next flight, Luma remembers it and flies it with you.
 
-Fly with Luma. Grow three gardens of light. Reinvest each sale to invent what comes next.
+From a drop of dew to the power of a star.
 
-Play INFINITE EVOLUTION 👾
+👾 INFINITE EVOLUTION ARCADE
 https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=en
 
-α × Ω = ∞ · Simulated earnings
+Fictional dollars and SOV. No cash value.
+α × Ω = ∞
 
 ## X · Québec
 
-🌌 Ta première invention capte la rosée. Et si tu captais la lumière d’une étoile ?
+🌌 Trace une boucle autour des étoiles. Au prochain vol, un double de Luma la retrace avec toi.
 
-Vole avec Luma. Fais fleurir trois jardins. Réinvestis tes gains pour inventer la suite.
+D’une goutte de rosée à l’énergie d’une étoile.
 
-Joue à ÉVOLUTION INFINIE 👾
+👾 ÉVOLUTION INFINIE ARCADE
 https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=fr
 
-α × Ω = ∞ · Gains fictifs
+Dollars et SOV fictifs. Aucune valeur monétaire.
+α × Ω = ∞

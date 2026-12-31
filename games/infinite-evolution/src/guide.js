@@ -12,7 +12,7 @@ function guideHTML(tab) {
     'Ces deux scénarios distincts restent hypothétiques. G signifie milliard, T billion, P billiard et E trillion.'));
   if(tab!=='book'){
     const link=(path,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+path+'">'+text+'</a>';
-    return label(t('First flight','Premier vol'))+
+    return (arcade?weaveGuide():'')+label(t('First flight','Premier vol'))+
       para(t('<strong>Fly close to three golden seeds. Your field makes them bloom.</strong> Fly to the lab to invent, prove it at the sanctuary, then deliver at the gateway. Invest your earnings to help Luma grow.',
         '<strong>Approche-toi de trois graines dorées. Ton champ les fait éclore.</strong> Passe au labo pour inventer, fais vérifier ton invention au sanctuaire, puis livre-la au portail. Réinvestis tes gains pour aider Luma à évoluer.'))+
       para(t('Tap or click a destination, drag or swipe. You can also steer with the arrows or <kbd>WASD</kbd>. Press <kbd>Enter</kbd> to fly to the nearest free objective.',
