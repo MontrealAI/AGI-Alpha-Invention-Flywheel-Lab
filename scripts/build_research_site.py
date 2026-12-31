@@ -192,7 +192,7 @@ ECONOMIC_LAB_ASSETS = tuple('frontier-omega-alpha/economic-lab/' + name for name
 PAGES += ECONOMIC_LAB_PAGES
 ASSETS += ECONOMIC_LAB_ASSETS
 ECONOMIC_LAB_FILES = ECONOMIC_LAB_PAGES + ECONOMIC_LAB_ASSETS
-PAGES += ('productive-economy/index.html', 'productive-economy/fr.html')
+PAGES += ('productive-economy/index.html', 'productive-economy/fr.html', 'productive-economy/Restore-H15.html')
 ASSETS += ('productive-economy/Productive-Economy-EN.pdf', 'productive-economy/Productive-Economy-FR.pdf', 'productive-economy/Evidence.zip', 'productive-economy/SHA256SUMS')
 FILES = PAPERS + PAGES + ASSETS + ('publication-manifest.json',)
 PUBLIC_SITE = 'https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/'
@@ -460,7 +460,7 @@ def validate(source, *, staged=False):
             raise ValueError(f'Not a regular publication file: {name}')
     economy = source / 'productive-economy'
     inventory = (economy / 'SHA256SUMS').read_bytes()
-    if hashlib.sha256(inventory).hexdigest() != 'eb5748ae924285891f65d2560f1f91f036eae08920e983d7cb6364cdf869ab5f':
+    if hashlib.sha256(inventory).hexdigest() != '5dbb0c1f11d4cd1fcdc934dbde3e9e94fe060d3483bffea1a83ef269e6f0afd7':
         raise ValueError('Changed productive economy inventory')
     for entry in inventory.decode('ascii').splitlines():
         digest, name = entry.split('  ')

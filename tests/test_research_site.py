@@ -271,12 +271,30 @@ class ResearchSiteTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'outside publication'):
             site.validate(self.source)
 
+    def test_productive_economy_integrity_and_fallbacks(self):
+        for page in ('index.html', 'fr.html'):
+            text = (self.source / 'productive-economy' / page).read_text()
+            self.assertIn('href="#main"', text)
+            self.assertIn('<main id="main" tabindex="-1">', text)
+            self.assertNotIn('<script src=', text)
+            for target in ('Productive-Economy-EN.pdf', 'Productive-Economy-FR.pdf', 'Evidence.zip', 'SHA256SUMS'):
+                self.assertIn(f'href="{target}" download>', text)
+        evidence = self.source / 'productive-economy/Evidence.zip'
+        with evidence.open('ab') as stream:
+            stream.write(b'altered')
+        with self.assertRaisesRegex(ValueError, 'Changed productive economy file Evidence.zip'):
+            site.validate(self.source)
+
     def test_out_collection_links_every_reader_and_original(self):
         slugs = ('learn', 'think', 'design', 'strategise', 'execute', 'evolve')
         collection = (self.source / 'out-series.html').read_text()
         homepage = (self.source / 'index.html').read_text()
         self.assertEqual(len(site.PAPERS), 29)
-        self.assertEqual(len(site.PAGES), 54)
+        self.assertEqual(len(site.PAGES), 57)
+        prefix = 'productive-economy/'
+        self.assertEqual({p[len(prefix):] for p in site.PAGES if p.startswith(prefix)}, {'index.html', 'fr.html', 'Restore-H15.html'})
+        self.assertEqual({p[len(prefix):] for p in site.ASSETS if p.startswith(prefix)},
+                         {'Productive-Economy-EN.pdf', 'Productive-Economy-FR.pdf', 'Evidence.zip', 'SHA256SUMS'})
         self.assertTrue({'alpha-genesis-live.html', 'alpha-genesis-live-studio.html'}.issubset(site.PAGES))
         self.assertIn('out-series.html', homepage)
         for slug in slugs:
@@ -593,6 +611,15 @@ class ResearchSiteTests(unittest.TestCase):
         for name in site.PAGES:
             text = (self.source / name).read_text()
             self.assertIn('name="viewport"', text)
+            if name == 'productive-economy/Restore-H15.html':
+                # Local file recovery has no PDF. Require offline operation and accessible controls.
+                for marker in ('Skip to content', 'Aller au contenu', 'prefers-reduced-motion',
+                               '@media(max-width:', "connect-src 'none'", 'crypto.subtle.digest',
+                               'aria-live', 'download', 'type=file'):
+                    self.assertIn(marker, text)
+                self.assertNotIn('<script src=', text)
+                self.assertNotIn('↗', text)
+                continue
             if name in site.ECONOMIC_LAB_PAGES:
                 # Standalone applications use their own navigation and styles,
                 # rather than the paper readers' PDF controls and icon policy.
@@ -603,7 +630,7 @@ class ResearchSiteTests(unittest.TestCase):
                 self.assertIn('prefers-reduced-motion', styles)
                 self.assertIn('@media(max-width:', styles.replace('@media (', '@media('))
                 continue
-            french = name in ('continuity-omega-fr.html', 'continuity-omega-media-fr.html', 'frontier-omega-alpha/fr.html',
+            french = name in ('productive-economy/fr.html', 'continuity-omega-fr.html', 'continuity-omega-media-fr.html', 'frontier-omega-alpha/fr.html',
                               'frontier-omega-alpha/connect-intelligence-fr.html', site.STELLAR_CASE + 'index.fr.html')
             self.assertIn('Aller au contenu' if french else 'Skip to content', text)
             styles = text
