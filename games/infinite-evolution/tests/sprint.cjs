@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {pathToFileURL}=require('node:url'),{createHash}=require('node:crypto');
 const {chromium}=(()=>{try{return require('playwright')}catch{return require('playwright-core')}})();
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const campaign='infinite-evolution-stellar',date='2026-12-31',dated=campaign+'-'+date;
+const campaign='infinite-evolution-living',date='2026-12-31',dated=campaign+'-'+date;
 const cards='#fork:not([hidden]) button[data-pick]';
 const report={passed:false,profiles:[],scope:'Offline Chromium. Seed 123. English desktop and French phone emulation. Enter to steer, 1 to invest, mouse or touch to preview sharing and rematch. Timings are active flight milliseconds and observed wall milliseconds including the first pause/reload. No external posting, gameplay injection or time manipulation.'};
 function reconcile(e){

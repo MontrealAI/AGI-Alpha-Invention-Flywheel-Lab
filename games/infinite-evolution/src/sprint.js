@@ -69,7 +69,7 @@ const Sprint=(()=>{
     if(!won())return false;
     if(!finished){finish();save()}
     const panel=$('fork'),key=e.last.id+(fr?'fr':'en');
-    const goal=t('Crown captured!','Couronne conquise !'),proof=run?.rsi?.full?Pupil.caption():t('Four verified deliveries','Quatre livraisons vérifiées');
+    const goal=t('Crown captured!','Couronne conquise !'),proof=run?.life?.grand?t('A pupil taught a pupil!','Un élève a formé son élève !'):t('Four verified deliveries','Quatre livraisons vérifiées');
     if($('goal').textContent!==goal)msg('goal',goal);
     if($('clue').textContent!==proof)msg('clue',proof);
     if($('controls').textContent)msg('controls','');

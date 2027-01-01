@@ -46,6 +46,7 @@ function pixelWorld(z){
       if(a[0]===next)for(let i=1;i<a.length;i++)trailLight(a[i-1],a[i],next.col,z)
     }
   }
+  if(arcade&&(Living.dawn()||Takeoff.orbit()))return;
   for(const [i,a] of towers.entries()){
     if(phase===4&&i===1&&hypot(a.x-archive.x,a.y-archive.y)<u*40)continue;
     const lit=relevant(a),complete=phase>i+1, x=a.x,y=a.y+Math.round(sin(z*2+i)*3*u);

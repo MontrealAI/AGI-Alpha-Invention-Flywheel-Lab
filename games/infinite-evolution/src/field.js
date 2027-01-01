@@ -58,6 +58,7 @@ function dispatchField(a){
   waves.push({from:-1,to:i,t:0,span:.32});burst(a.x,a.y,a.col,16);hud();save();return true
 }
 function directed(a){
+  if(arcade&&a?.kind==='heart'){Living.orbit();return}
   if(casting&&!phase){
     if(a.kind==='idea'&&dispatchField(a))return;
     casting=false;hud()

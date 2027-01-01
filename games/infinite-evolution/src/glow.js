@@ -109,8 +109,10 @@ function charge(x,y,r,q,col){
   if(q>.18){ctx.fillStyle='#fff9cc';ctx.fillRect(X+Math.round(q*L)-2,Y,2,d)}
 }
 function plotArt(z){
+  if(arcade&&Living.dawn())return;
   const first=model.round===1;
   for(const [i,a] of leaves.entries()){
+    if(arcade&&Takeoff.orbit()&&!done.includes(a.id))continue;
     const b=garden.beds[i],allowed=relevant(a),lit=b.picked;
     if(phase===4&&hypot(a.x-archive.x,a.y-archive.y)<48*u)continue;
     if(phase===2&&hypot(a.x-towers[1].x,a.y-towers[1].y)<48*u)continue;

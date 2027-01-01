@@ -142,4 +142,169 @@ if(!quick){
     assert(Object.values(wins).filter(s=>s[k]>0).length>=2,'a single policy swept '+k)
   }
 }
+
+// Additional matched study runs only the actual ledger, with the options and
+// recipes offered by the game. No substitution of its price or cost formulas.
+function responseStudy(){
+  const policies=['ideas','power','links','service','learned','greedy','twoSales'];
+  const train=24,test=32,trainingBase=0xa4f70000,testBase=0x5c990000;
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const impacts=(seed,n)=>(n+seed)%7===0?3:(n+seed)%3===0?1:0;
+  const copyPending=s=>{
+    const x=fork(s);
+    x.log[x.log.length-1]=x.log.at(-1).slice();
+    return x
+  };
+  function quotes(s){
+    const m=E.market(s),a={id:m.id,proof:true,hits:impacts(s.seed,m.round)};
+    const cmds=m.round===1?[a]:sets(m,s).flatMap(field=>['research','security','coop','none']
+      .map(k=>({...a,field,...(k==='none'?{}:{[k]:true})})));
+    return cmds.map(cmd=>{
+      const next=fork(s),r=E.settle(next,cmd);
+      assert(r&&B(r.marketSpend)<=B(r.budget));
+      return {cmd,next,net:B(r.net),flag:['research','security','coop'].find(k=>cmd[k])||'none'}
+    })
+  }
+  function nextBest(pending){
+    return maxBy(E.options(pending).map(o=>{
+      const state=copyPending(pending);
+      assert(E.invest(state,o.key));
+      return {key:o.key,net:maxBy(quotes(state),q=>q.net).net}
+    }),v=>v.net)
+  }
+  const due=s=>s.orbit?.sectors>=8?s.orbit.need==='power'?1:2:-1;
+  const same=(a,b)=>String(a)===String(b);
+  const specialist=['ideas','power','links'];
+  const boosts=['research','coop','security'];
+  const ranks=[['mind','tools','compute','energy','relay','shield'],
+    ['compute','energy','tools','relay','mind','shield'],['relay','shield','energy','compute','mind','tools']];
+  // Train an empirical response table on separate seeds, using only visible
+  // market terms as its lookup key. Fall back to less detailed contexts.
+  const learned=new Map();
+  function keys(s,m,q){
+    const f=q.cmd.field.join(''),match=Number(same(q.cmd.field,m.copied));
+    const root=[q.flag,f].join('/');
+    const event=root+'/'+m.priority+'/'+match;
+    return [root,event,event+'/'+Number(s.closed),event+'/'+Number(s.closed)+'/'+E.affinity(s)]
+  }
+  function infer(s,m,q){
+    let prediction=.8;
+    for(const k of keys(s,m,q)){
+      const a=learned.get(k);
+      if(a)prediction=(a[0]+prediction*3)/(a[1]+3)
+    }
+    return prediction-.15*Number(due(s)>=0&&!q.cmd.field[due(s)])
+  }
+  function publicChoice(s,m,options,name){
+    if(m.round===1)return options[0];
+    const k=specialist.indexOf(name);
+    if(k>=0)return maxBy(options,q=>20*Number(q.flag===boosts[k])+4*q.cmd.field[k]+q.cmd.field[[1,2,1][k]]);
+    if(name==='learned')return maxBy(options,q=>infer(s,m,q));
+    return maxBy(options,q=>{
+      const f=q.cmd.field;
+      return 100*Number(q.flag===m.bonus)-40*Number(due(s)>=0&&!f[due(s)])-
+        14*Number(same(f,m.copied))+4*Number(f[m.fieldHint]>0)+3*f.filter(Boolean).length+2*f[0]+f[2]
+    })
+  }
+  function publicUpgrade(s,name){
+    const k=specialist.indexOf(name);
+    return maxBy(E.options(s),o=>k>=0?-ranks[k].indexOf(o.key):
+      -s.levels[o.key]+2*Number(o.priority)+5*Number(!!o.orbit?.active)+
+      4*Number(o.orbit?.sectors>(s.orbit?.sectors||0))).key
+  }
+  const fresh=seed=>{const s=E.newGame(seed);E.ascend(s);return s};
+  for(let i=0;i<train;i++){
+    let s=fresh(trainingBase+65537*i);
+    const name=policies[i%4];
+    for(let n=1;n<=M;n++){
+      const m=E.market(s),choices=quotes(s);
+      if(n>1){
+        const high=maxBy(choices,q=>q.net).net;
+        for(const q of choices)for(const k of keys(s,m,q)){
+          const a=learned.get(k)||[0,0];
+          a[0]+=Number(q.net)/Number(high);a[1]++;
+          learned.set(k,a)
+        }
+      }
+      s=publicChoice(s,m,choices,name).next;
+      assert(E.invest(s,publicUpgrade(s,name)))
+    }
+    assert(E.valid(s))
+  }
+  const responses={};
+  const histories=Object.fromEntries(policies.map(name=>[name,[]]));
+  for(let i=0;i<test;i++){
+    const seed=testBase+65537*i,conditions=[];
+    for(const name of policies){
+      let s=fresh(seed),active=0,copied=0,regret=0,exact=0,annual=0,early=0;
+      for(let n=1;n<=M;n++){
+        const m=E.market(s),choices=quotes(s),best=maxBy(choices,q=>q.net);
+        const signature=[m.priority,choices[0].cmd.hits,choices.map(q=>q.cmd.field),E.options(best.next).map(o=>o.key)];
+        if(name===policies[0])conditions.push(signature);
+        else assert.deepEqual(signature,conditions[n-1]);
+        const long=name==='twoSales'&&n<M;
+        let pick,key;
+        if(long){
+          // Exhaustive maximum over current quote × upgrade × next quote.
+          // Commit one sale and its investment, then replan at the next state.
+          const plan=maxBy(choices.map(q=>{
+            const other=nextBest(q.next);
+            return {q,key:other.key,total:q.net+other.net}
+          }),v=>v.total);
+          pick=plan.q;key=plan.key
+        }else if(name==='greedy'||name==='twoSales'){
+          pick=best;
+          key=n<M?nextBest(pick.next).key:publicUpgrade(pick.next,'service')
+        }else{
+          pick=publicChoice(s,m,choices,name);
+          key=publicUpgrade(pick.next,name)
+        }
+        if(n>1){
+          regret+=100*Number(best.net-pick.net)/Number(best.net);
+          exact+=Number(best.net===pick.net);
+          if(name==='service'){
+            const event=responses[m.priority]??={states:0,flags:{},fields:{},copyFeasible:0,copyOptimal:0};
+            event.states++;
+            if(m.copied){
+              event.copyFeasible++;
+              event.copyOptimal+=Number(choices.some(q=>q.net===best.net&&same(q.cmd.field,m.copied)))
+            }
+            const ties=choices.filter(q=>q.net===best.net);
+            for(const q of ties)for(const [bucket,label] of [[event.flags,q.flag],[event.fields,q.cmd.field.join('')]])
+              bucket[label]=(bucket[label]||0)+1/ties.length
+          }
+        }
+        // Replay the chosen transition on the pristine ledger, not its fork.
+        const sale=E.settle(s,pick.cmd);
+        assert.equal(B(sale.net),pick.net);
+        assert(E.invest(s,key));
+        copied+=Number(!!sale.undercut);active+=Number(!!s.orbit?.active);
+        if(n===8)early=Number(s.score)/1e9;
+        if(n>M-8){assert.equal(sale.scenario,'ASI');annual+=E.stats(s).asiShare/8}
+      }
+      assert(E.valid(s));
+      assert.equal(B(s.capital)+B(s.cash),B(s.score));
+      histories[name].push({earlyB:early,agi:E.stats(s).agiShare,annual,active,copied,
+        localRegretPct:regret/(M-1),exactBestPct:100*exact/(M-1)})
+    }
+  }
+  for(const e of Object.values(responses))for(const row of [e.flags,e.fields])
+    for(const k of Object.keys(row))row[k]=round(row[k]);
+  const summary={};
+  for(const [name,rows] of Object.entries(histories)){
+    const out=summary[name]={};
+    for(const k of Object.keys(rows[0]))out[k]=round(mean(rows.map(r=>r[k])));
+    const differences=rows.map((r,i)=>r.annual-histories.learned[i].annual);
+    out.minusLearned=round(mean(differences));
+    out.pairedSE=round(Math.sqrt(mean(differences.map(d=>(d-mean(differences))**2))/(test-1)));
+    out.beatsLearned=differences.filter(v=>v>0).length;
+    out.tiesLearned=differences.filter(v=>v===0).length;
+    out.annualGapToBestTested=round(mean(rows.map((r,i)=>Math.max(...policies.map(k=>histories[k][i].annual))-r.annual)))
+  }
+  return {trainingBase,train,testBase,test,rounds:M,seedStride:65537,summary,responses,
+    design:'Exact shipped ledger, matched seed, event, damage, offered keys and garden choices. Fixed specialists prefer one input, boost and upgrade family. Service uses public terms. Learned uses normalized quote results on separate training seeds and the Service investment rule. Greedy and twoSales have privileged exact prices and future damage. Greedy takes the best current quote and picks an upgrade for next net. twoSales maximizes two-sale total and replans. Unequal computation. No piloting, no universal optimum.',
+    units:'earlyB = game billions at sale 8. AGI cumulative %, annual = mean ASI % at sales 25–32. active and copied in flights. localRegretPct = mean % of current best feasible net forgone at the same state, sales 2–32. exactBestPct includes ties. Paired comparisons and gap to best tested on each seed use annual percentage points.',
+    responseKey:'On Service states only, best current quote counts by public event. Ties split. Fields are counts of Ideas, Power, Links. copyOptimal counts states with any tied best repeat. Rival behavior is endogenous. No strategic equilibrium claim.'}
+}
+if(!quick)study.responses=responseStudy();
 console.log(JSON.stringify(study,null,2));

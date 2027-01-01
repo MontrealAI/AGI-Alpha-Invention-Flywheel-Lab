@@ -1,0 +1,20 @@
+# Premier contact en français sur mobile
+
+Une partie à l’aveugle, par un agent, dans Chromium hors ligne, écran tactile émulé de 390 × 844. Lecture de captures successives et pressions sur le jeu visible uniquement. Aucun accès au code, à la mémoire ou aux données de sauvegarde. Environ 3 min 42 s entre le signal reçu et la fermeture du navigateur, temps des outils inclus. Cette mesure ne représente ni le temps de jeu humain ni une mesure des performances d’animation. Captures conservées dans pilottest/intro.png et pilottest/now.png.
+
+## Parcours observé
+
+- J’ai touché l’étoile désignée par « Touche-moi », puis « Faire un demi-tour » et la cible rose opposée. L’alternance entre raccourci et cible a marché du premier coup. Malgré un choc, la première livraison a rapporté 1,82 k$ fictifs. J’ai choisi le bouclier.
+- J’ai effectué la deuxième livraison sans aide, directement sur les graines et les bâtiments. Le résultat signalait les 17 étoiles captées par les élèves. « Ma lignée » m’a permis de retrouver le premier tracé.
+- Au troisième vol, j’ai essayé « Boucle » et « Écho » avant de consulter « ? ». Au quatrième, j’ai aperçu « L’élève de ton élève a gagné ! 83 > 47 ». La lignée présentait alors cinq tracés avec #1 → #2 → #5 et deux autres tracés. J’ai choisi le #4, « Protéger », pour mener le vol suivant. L’interface a confirmé le choix.
+- L’icône de livre près du montant net donnait accès au carnet puis à l’atlas. Le carnet distinguait bien les 153 k$ de liquidités des 591 k$ de capital, ce qui expliquait le net de 744 k$ après réinvestissement. J’ai choisi « Plus rapide » dans l’atlas.
+- Au cinquième vol, le paiement a été confirmé mais la réponse perdue. La flèche vers « Archives » et un toucher ont suffi pour récupérer le reçu d’origine de 8,08 M$ fictifs. Au sixième, les élèves ont rapporté 46 étoiles. Le septième affichait « Entreprise d’IA » et « Écho duo ». Au huitième, j’ai touché Écho duo et les trois graines du haut, vu « Couronne brisée ! », puis effectué la livraison « Lanterne de preuve ». Le bilan des huit vols indiquait 8 220 978 939 $ fictifs, record de ce ciel et de la partie.
+
+## Retours par ordre de priorité
+
+1. La réussite est très accessible. Aux vols 6 à 8, les mêmes pressions sur les graines de gauche, du haut et de droite, puis sur les trois bâtiments suivant leur étiquette, ont suffi. J’ai parfois aussi utilisé Diviser ou Écho. Je n’ai jamais eu besoin de dessiner une boucle à la main. Les incitations à varier les graines et le choix de l’élève sont plus difficiles à évaluer que les instructions de déplacement. Montrer l’effet attendu sur le gain avant le dernier choix de graine aiderait à prendre une décision éclairée. Aucun échec observé pendant cette unique partie.
+2. En début de partie, quand le multiplicateur apparaît, le compteur d’étoiles peut se répartir sur trois lignes (étoile, coche, nombre). Son bord inférieur frôle alors la fleur du haut et certains messages la recouvrent brièvement. Une seule ligne pour le compteur et les cœurs améliorerait la lisibilité. Les étiquettes de cible restent utiles même quand de nombreux objets se superposent.
+3. L’objectif et les boutons en français sont clairs. « Réponse perdue ! » ressemble d’abord à une panne du jeu. « Reçu égaré ! Retrouve-le aux archives. » exprimerait directement la mission. Le sens de SOV reste obscur au moment du premier paiement. Dans l’aide sur mobile, « Écho (E) » renvoie au clavier. Le carnet et surtout l’atlas sont riches mais je les ai trouvés en explorant le montant net par curiosité. « Net » n’explique pas d’emblée pourquoi l’achat d’une amélioration ne réduit pas le nombre visible.
+4. Le premier intérêt de « Ma lignée » est devenu évident au quatrième vol, quand une descendance était visible. L’activation de « Revoir » n’a pas produit de différence perceptible sur ma capture fixe après 0,6 s si l’on exclut le contour jaune du bouton. Impossible de conclure au sujet de l’animation à partir de cette seule observation.
+
+La partie n’a pas testé le son, la fluidité réelle sur téléphone, le glissement manuel, le partage, la persistance après rechargement ou la reproductibilité du score.

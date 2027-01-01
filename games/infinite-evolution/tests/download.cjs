@@ -35,7 +35,7 @@ const server=http.createServer((req,res)=>{
    const file=await got;c.file=file.suggestedFilename();
    const body=fs.readFileSync(await file.path());c.download=digest(body);assert(bytes.equals(body));
    await p.keyboard.press('Escape');
-   const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('infinite-evolution-stellar')));
+   const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('infinite-evolution-living')));
    const key=k=>p.keyboard.press(k);
    const picks='#fork:not([hidden]) [data-pick]';
    const sx=fr?390:1280;
@@ -55,7 +55,7 @@ const server=http.createServer((req,res)=>{
    await move(Math.PI,'touchStart');
    for(let j=1;j<=29;j++){await move(Math.PI+Math.PI*j/13,'touchMove');await p.waitForTimeout(18)}
    await move(0,'touchEnd');if(fr)await events.detach();
-   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('infinite-evolution-stellar')).f.weave.loops>0);
+   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('infinite-evolution-living')).f.weave.loops>0);
    const ring=await read();
    assert(ring.f.weave.capture.length>2 && ring.e.score==='0');
    c.pointer={input:fr?'touch':'mouse',points:ring.f.weave.capture.length,stars:ring.f.weave.power,seeds:ring.f.done.length,net:ring.e.score};
@@ -99,7 +99,7 @@ const server=http.createServer((req,res)=>{
    const reset=await read();assert.equal(reset.e.seed,before.e.seed);assert.equal(reset.e.score,'0');
    assert.equal(reset.best,before.best);assert.equal(reset.e.log.length,0);
    c.sameSky=true;
-   await p.addInitScript(()=>localStorage.setItem('infinite-evolution-stellar','{broken'));
+   await p.addInitScript(()=>localStorage.setItem('infinite-evolution-living','{broken'));
    await p.reload();await L('.target').first().waitFor();
    assert.match(await L('#call').innerText(),fr?/Sauvegarde illisible/:/Save unreadable/);c.damagedSaveWarning=true;
    assert.deepEqual(c.errors,[]);assert.deepEqual(c.external,[]);c.pass=true;

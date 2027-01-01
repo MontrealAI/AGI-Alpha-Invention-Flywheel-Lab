@@ -43,7 +43,7 @@ const Takeoff=(()=>{
     canvas.focus({preventScroll:true});unlock();
     if(flying&&aim)return true;
     if(orbit()){
-      if(half&&(!perch||dist(perch)>unit*.075))reset();
+      if(half&&!perch)reset();
       const q=trail(),leg=half?q.slice(25):q.slice(0,25);
       go(leg[0]);pen.push(...leg.slice(1));
       perch=leg.at(-1);flying=true;hud();return true
@@ -85,14 +85,37 @@ const Takeoff=(()=>{
     if(flying||half)reset();
     return false
   }
+  // A free half-turn counts too. Match actual flight points, including arcs
+  // drawn away from the guide. The closing leg lands on the real entry.
+  function traced(){
+    if(!journey||historyPath.length<5||flying||half)return;
+    const c=foePixel({x:.5,y:.5}),r=designRadius();
+    if(hypot(px-c.x,py-c.y)<r*.56||hypot(px-c.x,py-c.y)>r*1.63)return;
+    let a=Math.atan2(py-c.y,px-c.x),sweep=0;
+    for(let j=historyPath.length-1;j>=0;j--){
+      const p=historyPath[j],x=p.x-c.x,y=p.y-c.y,d=hypot(x,y);
+      if(d<r*.38||d>r*1.58)break;
+      const b=Math.atan2(y,x),turn=Math.atan2(sin(a-b),cos(a-b));
+      sweep+=turn;a=b;
+      if(abs(sweep)<2.68)continue;
+      const from=Math.atan2(py-c.y,px-c.x),remaining=Math.sign(sweep)*TAU-sweep;
+      for(let i=0;i<=24;i++){
+        const f=i/24,k=from+remaining*f,z=r+(d-r)*f;
+        journey[24+i]={x:c.x+z*cos(k),y:c.y+z*sin(k)}
+      }
+      journey[0]={x:p.x,y:p.y};perch={x:px,y:py};half=true;
+      smile=.5;ping('awake');burst(px,py,'#ff98e5',10);return
+    }
+  }
   function step(){
     if(!first()||phase>=4)return;
     if(orbit()){
+      traced();
       if(flying&&!aim){
         if(!half&&perch&&dist(perch)<unit*.035){
           half=true;flying=false;smile=.4;ping('awake');burst(px,py,'#ff98e5',10)
         }else reset()
-      }else if(half&&!flying&&perch&&dist(perch)>.075*unit)reset()
+      }else if(half&&!flying&&perch&&dist(perch)>.075*unit&&dist(trail()[0])>designRadius()*1.85)reset()
     }else if(journey)reset();
     const key=phase+'/'+done.length+'/'+run.loops+'/'+run.armor+'/'+(hurt>0)+'/'+half+'/'+flying+'/'+charged();
     if(key!==oldKey){oldKey=key;hud()}
@@ -127,16 +150,16 @@ const Takeoff=(()=>{
       goal=half?t('Close the loop!','Ferme la boucle !'):t('Circle the stars','Encercle les étoiles');
             clue=half?t('Cross your trail to catch them all.','Recoupe ta traînée pour tout attraper.'):
         select?t('Follow the pink arc.','Suis l’arc rose.'):t('Trace the pink ring or use the button.','Trace le cercle rose ou utilise le bouton.');
-      if(half&&!flying&&!select)clue=t('Slide to bend the arc. Tap to fly.','Glisse pour courber l’arc. Touche pour partir.');
-      label=goTo(half?'Close my loop':'Fly a half circle',half?'Fermer ma boucle':'Faire un demi-tour');
+      if(half&&!flying&&!select)clue=t('Follow the pink arc back or tap Close my loop.','Reviens par l’arc rose ou touche Fermer ma boucle.');
+      label=goTo(half?'Close my loop':'Fly a half circle',half?'Fermer ma boucle':'Tracer un demi-cercle');
       if(flying){label=t('Watch my trail…','Suis ma traînée…');clue=t('Every star inside will power the lab.','Chaque étoile à l’intérieur alimente le labo.')}
     }else if(!phase){
-      goal=firstLeg?t('Fly to the gold seed','Vole vers la graine dorée'):run.loops&&done.length===1?t('Loop caught!','Boucle réussie !'):t('One more seed!','Encore une graine !');
-      clue=firstLeg?touch()?t('Tap the glowing seed to fly.','Touche la graine qui brille pour voler.'):
+      goal=firstLeg?t('Catch the star!','Attrape l’étoile !'):run.loops&&done.length===1?t('Loop caught!','Boucle réussie !'):t('One more seed!','Encore une graine !');
+      clue=firstLeg?touch()?t('Tap the glowing star to fly.','Touche l’étoile qui brille pour voler.'):
         keys()?t('Steer with arrows or press Enter.','Utilise les flèches ou appuie sur Entrée.'):
         pad()?t('Left stick to fly · A to follow','Manche gauche pour voler · A pour suivre'):
-        t('Click the glowing seed or use the arrows.','Clique sur la graine qui brille ou utilise les flèches.'):
-        (run.loops&&done.length===1?t('Deliver to teach Luma that loop.','Livre ton invention pour lui apprendre la boucle.'):t('Three blooms wake the lab.','Trois fleurs réveillent le labo.'));
+        t('Click the glowing star or use the arrows.','Clique sur l’étoile qui brille ou utilise les flèches.'):
+        (run.loops&&done.length===1?t('Fly to two more seeds to wake the lab.','Fais éclore deux autres graines pour réveiller le labo.'):t('Three blooms wake the lab.','Trois fleurs réveillent le labo.'));
       label=firstLeg?goTo('Fly with Luma','Voler avec Luma'):goTo('Catch seed '+(done.length+1)+'/3','Cueillir la graine '+(done.length+1)+'/3')
     }else if(phase===1&&!charged()){
       goal=t('Power the lab','Alimente le labo');

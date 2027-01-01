@@ -17,7 +17,7 @@ function drawFlat(){
   const mark=(x,y,r,col)=>'<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="'+col+'" stroke="#fff4be" stroke-width="2"/>';
   const word=(x,y,str,col='#fff')=>'<text x="'+f(x)+'" y="'+f(y)+'" text-anchor="middle" font-size="'+s+'" font-family="Pixel,system-ui" font-weight="bold" fill="'+col+'" stroke="#120837" stroke-width="4" paint-order="stroke">'+str+'</text>';
   let html='';
-  if(arcade&&phase<4){
+  if(arcade&&phase<4&&!Living.dawn()){
     for(const a of rails)html+=path(a,'#8065c9',5);
     for(const a of sparks)if(a.alive){
       const r=a.special?10:max(3,5*u);
@@ -25,7 +25,13 @@ function drawFlat(){
     }
     if(!run.ghostDone)html+=path(ghostPath.slice(0,f(run.ghost*ghostPath.length)),'#71ffff');
     for(const v of run.memory?.volley||[])html+=path(v.path.map(foePixel),'#ff9ee8');
-    html+=path(historyPath,'#88fff7',4);
+    html+=path(historyPath,'#ffdd68',4);
+    for(const a of run.life.wings)if(clock<a.end+1&&run.memory?.mode!=='off'){
+      const k=Math.ceil(clamp(0,(clock-a.start)/(a.end-a.start),1)*16),points=a.path.slice(0,k).map(foePixel);
+      if(points.length){const p=points.at(-1);html+=path(points,'#75fff2',4)+mark(p.x,p.y,9,'#75fff2')}
+    }
+    if(Living.needs()){const a=Living.heart();html+=mark(a.x,a.y,14,'#ffd35d')+word(a.x,a.y+5,'✦','#451852')}
+    if(phase<2&&model.round>=3)for(const b of Living.bridges())if(!b.gap)html+=path([b.a,b.b],'#ff7286',6)
   }
   const next=nextTarget();
   if(next)html+=path([{x:px,y:py},next],'#ffefb0',1);

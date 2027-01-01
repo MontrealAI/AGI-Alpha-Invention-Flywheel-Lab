@@ -9,7 +9,7 @@ const {chromium}=(()=>{try{return require('playwright')}catch{return require('pl
 const report={passed:false,scope:'Offline Chromium, real clock, keyboard only. No save injection. Each requested number differs from the focused card.',profiles:[]};
 const picks='#fork:not([hidden]) button[data-pick]';
 async function test(browser,file,seed,lang){
-  const query='?sprint='+seed+'&lang='+lang,key='infinite-evolution-stellar-sprint-'+seed;
+  const query='?sprint='+seed+'&lang='+lang,key='infinite-evolution-living-sprint-'+seed;
   const row={query,passed:false,selections:[],errors:[],external:[]};report.profiles.push(row);
   const c=await browser.newContext({locale:lang+'-CA',offline:true,serviceWorkers:'block',
     viewport:{width:1120,height:700},reducedMotion:'reduce'});

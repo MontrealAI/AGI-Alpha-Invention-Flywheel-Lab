@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const src=['economy','flight','field','guide','logbook'].map(p=>fs.readFileSync(__dirname+'/../src/'+p+'.js','utf8')).join('\n');
+const src=['economy','flight','field','guide','genome','living','tree','logbook'].map(p=>fs.readFileSync(__dirname+'/../src/'+p+'.js','utf8')).join('\n');
 const mock=`
 let previous=0;const skyChange=()=>{},float=()=>{},burst=()=>{},paint=()=>{},frame=()=>{},requestAnimationFrame=()=>{};
 launch();

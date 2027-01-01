@@ -960,12 +960,18 @@ class InfiniteEvolutionTests(unittest.TestCase):
     def test_standalone_game_and_share_card(self):
         published = {name for name in site.FILES if name.startswith('infinite-evolution/')}
         self.assertEqual(published, {'infinite-evolution/index.html', 'infinite-evolution/poster.webp',
-                                     'infinite-evolution/nova/index.html', 'infinite-evolution/nova/poster.webp'})
+                                     'infinite-evolution/nova/index.html', 'infinite-evolution/nova/poster.webp',
+                                     'infinite-evolution/stellar/index.html', 'infinite-evolution/stellar/poster.webp'})
         nova = ROOT / 'docs/research/infinite-evolution/nova'
         self.assertEqual(hashlib.sha256((nova / 'index.html').read_bytes()).hexdigest(),
                          'd4d9ad92c0ae4cf8e036f33ea913c5e72e44cfc3361eded9f799bad4dac9a02b')
         self.assertEqual(hashlib.sha256((nova / 'poster.webp').read_bytes()).hexdigest(),
                          '9f29433d03758a4c0b441da22fa3eab9bced1a734e8b942784bddf79e3b1141d')
+        stellar = ROOT / 'docs/research/infinite-evolution/stellar'
+        self.assertEqual(hashlib.sha256((stellar / 'index.html').read_bytes()).hexdigest(),
+                         '00b3e05183f4fd42a7b05cf7ca87dcdf5e11b34390c077807a3f3327c3e54afb')
+        self.assertEqual(hashlib.sha256((stellar / 'poster.webp').read_bytes()).hexdigest(),
+                         '57bf7f77fb52b63bc28c585c76d8447d50f1037199b13b82b5bb46d13a85477e')
         source = ROOT / 'docs/research'
         html = (source / site.GAME_PAGE).read_text(encoding='utf-8')
         poster = (source / site.GAME_POSTER).read_bytes()
