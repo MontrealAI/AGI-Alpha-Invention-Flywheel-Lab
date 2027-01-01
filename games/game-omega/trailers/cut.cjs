@@ -129,9 +129,30 @@ function studio(assets,lang,res=1.5){
   rect(0,841,720,126,blend(0,841,0,958,'#15052a00','#160926','#10051e'));
   rect(0,962,720,318,blend(0,962,0,1280,'#10051e','#210b39'));
   for(let j=0;j<18;j++){const a=T*j/18+t*.12,p=pos(360,430,a,204+10*sin(j+2*t));star(p.x,p.y,2.5+sin(t*5+j)*2,pearl,a)}
+  const dt=t-21.3;
+  // Two comet trails converge on the same spark. The final gold orbit carries into frame one.
+  for(const dir of [-1,1]){
+   const p=D.list(67,i=>{
+    const a=dir*(dt*2.7+1.45+(i-66)*.022);
+    const r=146+15*sin(dt*4)+44*cos(a*2.0);
+    return {x:360+sin(a)*r,y:420-cos(a)*r*.85}
+   });
+   const col=dir>0?mint:gold;
+   canvas(()=>{b.globalAlpha=.72;trail(p,col,5)});
+   const h=p.at(-1);glow(h.x,h.y,42,col);star(h.x,h.y,14,pearl,t*4)
+  }
+  for(let i=0;i<17;i++){
+   const a=dt*1.31+i*3.75,py=1172-((dt*213+i*535)%960);
+   const px=(i%2?675:47)+36*cos(a)+20*sin(py*.04);
+   fan(px,py,.64+(i%4)*.22,a+i*1.25,i%5?gold:mint)
+  }
+  const tail=e((dt-2.19)/.55);
+  if(tail>0){
+   canvas(()=>{b.globalAlpha=tail;hook(0)})
+  }
   fire(t,21.28,360,736,.64);
-  words(t,21.26,L('CAN YOU BEAT','PEUX-TU BATTRE'),L('MY ECHO?','MON ÉCHO?'),gold,948);
-  tag(L('24 SECONDS  •  PLAY FREE','24 SECONDES  •  JEU GRATUIT'),1094);
+  canvas(()=>{b.globalAlpha=1-tail;words(t,21.26,L('CAN YOU BEAT','PEUX-TU BATTRE'),L('MY ECHO?','MON ÉCHO?'),gold,948);
+  tag(L('24 SECONDS  •  PLAY FREE','24 SECONDES  •  JEU GRATUIT'),1094) });
  }
  function render(t){
   b.setTransform(res,0,0,res,0,0);b.lineJoin='round';b.lineCap='round';b.globalAlpha=1;

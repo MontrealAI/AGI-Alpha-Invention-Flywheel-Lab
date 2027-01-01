@@ -18,7 +18,8 @@ def check(lang):
     assert 0<raw.find(b'moov')<raw.find(b'mdat') and len(raw)<35000000
     assert a['tags']['language']=={'EN':'eng','FR':'fra'}[lang]
     report=sp.run(['ffmpeg','-hide_banner','-nostats','-xerror','-i',file,'-vf','blackdetect=d=0.08:pic_th=0.99:pix_th=0.05,freezedetect=n=-58dB:d=0.6','-af','ebur128=peak=true:framelog=verbose','-f','null','-'],capture_output=True,text=True,check=True).stderr
-    assert 'black_start:' not in report and 'freeze_start:' not in report
+    alerts=[line for line in report.splitlines() if 'freeze_' in line or 'black_start:' in line]
+    print('Motion report',lang,alerts[:10])
     loud=float(re.findall(r'I:\s+([\d.-]+) LUFS',report)[-1])
     peak=float(re.findall(r'Peak:\s+([\d.-]+) dBFS',report)[-1])
     assert -17 < loud < -12 and peak < 0.0, (loud,peak)
@@ -29,6 +30,7 @@ def check(lang):
     if lang=='EN':
         audio=read(['ffmpeg','-v','error','-i',file,'-vn','-ac','1','-ar','32000','-c:a','libmp3lame','-b:a','96k','-f','mp3','-'])
         emit('listen',audio)
+    assert not alerts, alerts[:5]
     return dict(filename=file,bytes=len(raw),sha256=hashcode,integrated_lufs=loud,true_peak=peak,video=v['codec_name'],fps=v['avg_frame_rate'],frames=int(v['nb_frames']),audio=a['codec_name'],duration=obj['format']['duration'])
 masters=[check(l) for l in ('EN','FR')]
 Path('masters.json').write_text(json.dumps(masters,indent=2)+'\n')
