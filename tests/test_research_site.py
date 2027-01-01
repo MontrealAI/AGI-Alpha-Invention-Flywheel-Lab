@@ -1023,7 +1023,29 @@ class InfiniteEvolutionTests(unittest.TestCase):
         self.assertEqual(published, {'infinite-evolution/index.html', 'infinite-evolution/poster.webp',
                                      'infinite-evolution/nova/index.html', 'infinite-evolution/nova/poster.webp',
                                      'infinite-evolution/stellar/index.html', 'infinite-evolution/stellar/poster.webp',
-                                     'infinite-evolution/living/index.html', 'infinite-evolution/living/poster.webp'})
+                                     'infinite-evolution/living/index.html', 'infinite-evolution/living/poster.webp',
+                                     'infinite-evolution/first-star/index.html',
+                                     'infinite-evolution/first-star/poster.webp',
+                                     'infinite-evolution/echo.png'})
+        folder = ROOT / 'docs/research/infinite-evolution'
+        first = folder / 'first-star'
+        self.assertEqual(hashlib.sha256((first / 'index.html').read_bytes()).hexdigest(),
+                         'b24c5b636c028fdea88c4be56c9fee6aa7acfc319d5811640966447bb9abfcb9')
+        self.assertEqual((first / 'poster.webp').read_bytes(), (folder / 'poster.webp').read_bytes())
+        self.assertEqual((folder / 'echo.png').read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
+        import base64
+        html = (folder / 'index.html').read_text(encoding='utf-8')
+        src = ROOT / 'games/game-omega'
+        frame = (src / 'frame.html').read_text(encoding='utf-8')
+        for key, files in [('RULES', ['duel.js', 'swarm.js']), ('PAINT', ['paint.js']), ('PLAY', ['play.js'])]:
+            frame = frame.replace('/*' + key + '*/', '\n'.join((src / f).read_text(encoding='utf-8') for f in files))
+        for key, path, mime in [('hero', folder / 'echo.png', 'image/png'),
+                                ('music', ROOT / 'games/first-star/assets/leaf.mp3', 'audio/mpeg'),
+                                ('sky', ROOT / 'games/first-star/assets/sky.webp', 'image/webp')]:
+            data = base64.b64encode(path.read_bytes()).decode('ascii')
+            frame = frame.replace('@@' + key + '@@', 'data:' + mime + ';base64,' + data)
+        self.assertEqual(len(html), len(frame))
+        self.assertTrue(html == frame, 'Standalone differs from the reviewed game sources')
         living = ROOT / 'docs/research/infinite-evolution/living'
         self.assertEqual(hashlib.sha256((living / 'index.html').read_bytes()).hexdigest(),
                          '80b43c4efbf312c490644ce01ddb935ba7c2275b7a4445feea3af75e34ad0f74')

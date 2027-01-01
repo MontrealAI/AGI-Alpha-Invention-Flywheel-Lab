@@ -1,0 +1,39 @@
+// Interface exercise with a mock canvas, no image or browser assertions.
+const fs=require('node:fs'),path=require('node:path');
+function smoke(html,lang='en'){
+ const registry={},handlers={},no=()=>{},gradient={addColorStop:no};let raf;
+ const brush=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,drawImage:no},{get(x,k){return x[k]??no}});
+ class Element{
+  constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.style={};this.complete=true;this.naturalWidth=400;this.events={}}
+  set id(k){registry[k]=this} getContext(){return brush} append(a){this.children.push(a)}
+  addEventListener(k,f){this.events[k]=f}
+  getBoundingClientRect(){return {width:720,height:1120,left:0,top:0}}
+  setAttribute(k,v){this[k]=v} focus(){} setPointerCapture(){} close(){this.open=false} showModal(){this.open=true}
+  pause(){} play(){return Promise.resolve()} replaceChildren(){this.children=[]}
+ }
+ const document={getElementById:k=>registry[k]??(registry[k]=new Element(k)),createElement:k=>new Element(k),documentElement:{},addEventListener:(k,f)=>{handlers[k]=f}};
+ const window={addEventListener:(k,f)=>handlers[k]=f},location={hash:'',search:'?lang='+lang};
+ const testenv={document,window,location,Image:class extends Element{constructor(){super('img')}},navigator:{},matchMedia:()=>({matches:false}),requestAnimationFrame:f=>{raf=f},URLSearchParams:class{get(k){return lang}}};
+ let js=html.split('<script>')[1].split('</script>')[0].replace('buttons();paint();requestAnimationFrame(anim)','buttons();paint();requestAnimationFrame(anim);return {getS:()=>s,getU:()=>u,getMenu:()=>menu,back,panel,S,D,join,snapshot,shareURL,finish}').replace('(()=>{\n const D=Duel()', 'return (()=>{\n const D=Duel()');
+ const app=Function(...Object.keys(testenv),js)(...Object.values(testenv)),p=registry.stage.events;
+ const ok=(x,msg)=>{if(!x)throw Error(msg)};let ms=0;
+ const pump=n=>{for(let i=0;i<n;i++){ms+=1000/30;raf(ms)}};
+ const drag=points=>points.forEach((v,i)=>p[i===0?'pointerdown':i===points.length-1?'pointerup':'pointermove']({pointerId:1,clientX:v.x,clientY:v.y+154,preventDefault:no}));
+ const D=app.D,S=app.S;
+ pump(3);drag([{x:220,y:40},{x:235,y:34}]);ok(!app.getS(),'false hatch');
+ drag(D.list(36,i=>D.at(D.hatch,i*D.TAU/36,128)));
+ const s=app.getS();ok(s&&s.ai,'no hatch');pump(15);drag(D.list(35,i=>D.at(s.nodes[4],i*D.TAU/35,95)));ok(s.me>0,'no score');
+ handlers.blur();const t=s.t;pump(16);ok(t===s.t&&app.getMenu()==='pause','pause');app.back();
+ handlers.keydown({key:'ArrowLeft',preventDefault:no});pump(31);handlers.keydown({key:' ',preventDefault:no});pump(733);
+ ok(app.getMenu()==='result','result');
+ app.panel('share');ok(registry.outlink.value===app.shareURL(),'share');
+ app.join();pump(4);const u=app.getU();
+ for(let n=0;n<150&&!u.done;n++){
+  const jewel=S.sky(u).jewels[(n*5)%12];
+  drag(D.list(27,i=>D.at(S.C,jewel.a-.1+1.6*i/26,214)));pump(u.flight?46:14)
+ }
+ pump(120);ok(app.getMenu()==='star','star');app.panel('lineage');ok(app.getMenu()==='lineage','history');
+ return [lang,s.me,s.them,u.gen,u.built,registry.outlink.value]
+}
+const game=fs.readFileSync(path.join(__dirname,'../../docs/research/infinite-evolution/index.html'),'utf8');
+for(const language of ['en','fr']) console.log(smoke(game,language));
