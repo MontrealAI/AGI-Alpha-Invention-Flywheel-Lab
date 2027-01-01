@@ -423,7 +423,20 @@ $('sites').addEventListener('pointercancel',canvas.onpointercancel);
 document.addEventListener('keydown',ev=>{
   const k=ev.key.toLowerCase();
   if(ev.altKey||ev.ctrlKey||ev.metaKey||page)return;
-  if(arcade&&phase===5&&!ev.target.closest('button,a')&&forkKey(ev,k))return;
+  if(arcade&&phase===5){
+    // A guidance pulse can arm a card. Keep number shortcuts and navigation
+    // available there. Tab, links and unrelated controls retain native behavior.
+    const card=ev.target.closest('#fork [data-pick]');
+    if(card){
+      if(ev.repeat&&['enter',' '].includes(k)){ev.preventDefault();return}
+      if(/^[123]$/.test(k)&&forkKey(ev,k))return;
+      if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){
+        forkKey(ev,k);
+        $('fork').querySelectorAll('[data-pick]')[forkIndex]?.focus({preventScroll:true});
+        return
+      }
+    }else if(!ev.target.closest('button,a')&&forkKey(ev,k))return
+  }
   if(arcade&&k==='e'&&!ev.repeat&&phase<4){ev.preventDefault();unlock();sendEcho();return}
   if(k==='f'&&!ev.repeat){ev.preventDefault();switchCast();return}
   if(k==='p'||k==='escape'){ev.preventDefault();if(!ev.repeat)openPage('pause');return}

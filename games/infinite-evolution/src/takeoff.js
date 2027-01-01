@@ -127,7 +127,7 @@ const Takeoff=(()=>{
       goal=half?t('Close the loop!','Ferme la boucle !'):t('Circle the stars','Encercle les étoiles');
             clue=half?t('Cross your trail to catch them all.','Recoupe ta traînée pour tout attraper.'):
         select?t('Follow the pink arc.','Suis l’arc rose.'):t('Trace the pink ring or use the button.','Trace le cercle rose ou utilise le bouton.');
-      if(half&&!flying&&!select)clue=t('Slide the pink button sideways to bend the turn.','Glisse le bouton rose de côté pour courber le trajet.');
+      if(half&&!flying&&!select)clue=t('Slide to bend the arc. Tap to fly.','Glisse pour courber l’arc. Touche pour partir.');
       label=goTo(half?'Close my loop':'Fly a half circle',half?'Fermer ma boucle':'Faire un demi-tour');
       if(flying){label=t('Watch my trail…','Suis ma traînée…');clue=t('Every star inside will power the lab.','Chaque étoile à l’intérieur alimente le labo.')}
     }else if(!phase){
@@ -248,5 +248,5 @@ const Takeoff=(()=>{
       t('Click one card or press 1, 2 or 3','Clique sur une carte ou appuie sur 1, 2 ou 3')
   }
   const launching=()=>first()&&flying&&!half&&pen.length>=24;
-  return {first,pick,orbit,launching,lit,reset,guide,hit,step,input,hud,paint,svg}
+  return {first,pick,touch,orbit,launching,lit,reset,guide,hit,step,input,hud,paint,svg}
 })();

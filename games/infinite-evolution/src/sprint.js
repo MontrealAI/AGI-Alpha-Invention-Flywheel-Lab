@@ -80,7 +80,7 @@ const Sprint=(()=>{
     const targetLine=target&&eligible?'<p>'+t('Challenge','Défi')+' · '+time(target)+' · '+(elapsed()<target?t('Beaten!','Réussi !'):time(elapsed()-target)+t(' behind',' de retard'))+'</p>':'';
     panel.innerHTML='<div id="sprintResult"><svg class="raceMedal" viewBox="0 0 48 31" shape-rendering="crispEdges" aria-hidden="true"><path fill="#df7934" d="M2 5h5v4h5v4h4v-3h3V6h3V2h5v4h3v4h3v3h4V9h5V5h5v8h-3v7h-3v10H8V20H5v-7H2z"/><path fill="#ffdf63" d="M2 3h5v4h5v4h5v-3h3V4h2V0h5v4h2v4h3v3h5V7h5V3h5v6h-4v8h-3v5H9v-5H6V9H2zm7 21h31v4H9z"/><path fill="#fffcc0" d="M9 24h24v2H9zM2 3h5v4H2zm20-3h5v4h-5zm20 3h5v4h-5z"/><path fill="#832292" d="M22 8h5v4h3v4h-3v4h-5v-4h-3v-4h3z"/><path fill="#ffd6fc" d="M22 10h3v4h-3z"/></svg>'+
       '<h2>'+(faster?t('New personal best!','Nouveau record !'):name())+'</h2><strong>'+earned+'</strong>'+
-      (run?.rsi?.full?'<div class="lineage">'+Pupil.caption()+'</div>':'')+
+      (run?.rsi?.full?'<div class="lineage">'+Pupil.caption()+'<br><small>'+Pupil.lesson()+'</small></div>':'')+
       '<div>'+t('Best flight time','Meilleur temps de vol')+' · '+(bestRun?time(bestRun.ms):'—')+'</div>'+targetLine+
       '<p>'+t('Last delivery','Dernière livraison')+' +'+money(e.last.net)+'  ·  '+t('Net','Net')+' '+money(e.score)+'</p>'+
       '<button id="againSprint" class="primary">'+(hasGhost()?t('Race my ghost','Défier mon double'):t('Race again','Rejouer'))+'  ↻</button> <button id="shareSprint">'+t('Challenge a friend','Lancer un défi')+'</button>'+

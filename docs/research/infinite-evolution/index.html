@@ -2393,7 +2393,20 @@ $('sites').addEventListener('pointercancel',canvas.onpointercancel);
 document.addEventListener('keydown',ev=>{
   const k=ev.key.toLowerCase();
   if(ev.altKey||ev.ctrlKey||ev.metaKey||page)return;
-  if(arcade&&phase===5&&!ev.target.closest('button,a')&&forkKey(ev,k))return;
+  if(arcade&&phase===5){
+    // A guidance pulse can arm a card. Keep number shortcuts and navigation
+    // available there. Tab, links and unrelated controls retain native behavior.
+    const card=ev.target.closest('#fork [data-pick]');
+    if(card){
+      if(ev.repeat&&['enter',' '].includes(k)){ev.preventDefault();return}
+      if(/^[123]$/.test(k)&&forkKey(ev,k))return;
+      if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){
+        forkKey(ev,k);
+        $('fork').querySelectorAll('[data-pick]')[forkIndex]?.focus({preventScroll:true});
+        return
+      }
+    }else if(!ev.target.closest('button,a')&&forkKey(ev,k))return
+  }
   if(arcade&&k==='e'&&!ev.repeat&&phase<4){ev.preventDefault();unlock();sendEcho();return}
   if(k==='f'&&!ev.repeat){ev.preventDefault();switchCast();return}
   if(k==='p'||k==='escape'){ev.preventDefault();if(!ev.repeat)openPage('pause');return}
@@ -3766,7 +3779,7 @@ const FlightSchool=(()=>{
     if(b.dataset.school===id)return;
     b.dataset.school=id;
     b.hidden=!visible;
-    if(visible)control('echo',t('Echo','Écho')+(team?' ×2':''),
+    if(visible)control('echo',t('Echo','Écho')+(team?' duo':''),
       !phase?t('Echo · E · Loop the marked seed','Écho · E · Encercle la graine ciblée'):t('Echo · E · Intercept a rival','Écho · E · Intercepte un rival'))
   }
   function tune(k){
@@ -4092,6 +4105,7 @@ const Pupil=(()=>{
     const role=s.full?t('∞ Full RSI','∞ Autoamélioration complète'):s.depth?t('New pupil','Nouvel élève'):t('First pupil','Premier élève');
     return role+' · '+(s.last===null?t('In training','En formation'):'+'+s.last+' ★')
   }
+  const lesson=()=>t('Your pupil taught a better pilot.','Ton élève a formé un meilleur pilote.');
   function book(){
     if(!run?.rsi)return '';
     const s=run.rsi;
@@ -4108,7 +4122,7 @@ const Pupil=(()=>{
       '<p class="small">'+t('Each new shape has to outperform its parent in training and on unseen trials. Compute, instruments and research fund more tries. Trials pay nothing. Turn off echoes above to pause the school.',
       'Il faut battre le parent à l’entraînement et sur des parcours inédits pour le remplacer. Le calcul, les instruments et la recherche permettent plus d’essais. Les essais ne rapportent rien. Désactive les échos ci-dessus pour suspendre les leçons.')+'</p>'
   }
-  return {restore,tick,paint,caption,book}
+  return {restore,tick,paint,caption,lesson,book}
 })();
 
 // Infinite Evolution Arcade. Normalized tracks, foes and loop memory are saved with
@@ -4448,7 +4462,10 @@ function updateArcadeHud(){
     if(model.round===1)msg('clue',!done.length?t('Fly to a seed or draw a loop around it','Vole vers une graine ou fais le tour'):t('Cross your trail to sweep up stars','Recoupe ta traînée pour cueillir les étoiles'));
   }else if(phase===1&&!charged()){
     msg('goal',chargeOK()?t('Dash through the crown','Fonce sur la couronne'):t('Gather stars','Attrape les étoiles')+' '+run.power+'/'+need);
-    msg('clue',chargeOK()?t('Space or Dash · A loop works too','Espace ou Élan · Tu peux aussi tracer une boucle'):t('Light the lab with a loop','Alimente le labo avec une boucle'))
+    const crownTip=typeof Takeoff!=='undefined'&&Takeoff.touch()?
+      t('Aim at the crown and tap Dash','Vise la couronne et touche Élan'):
+      t('Space or Dash · A loop works too','Espace ou Élan · Tu peux aussi tracer une boucle');
+    msg('clue',chargeOK()?crownTip:t('Light the lab with a loop','Alimente le labo avec une boucle'))
   }
   if(casting)return;
   const touch=media('(pointer: coarse)')||narrow;
@@ -4459,6 +4476,7 @@ function updateArcadeHud(){
       (e.orbit?.sectors>=8?t('Keep the star lit · ','Entretiens l’étoile · ')+fieldName(e.orbit.need==='power'?1:2):
       run.memory&&FlightSchool.ready()&&model.round===2?t('Echo · Send your loop to the pink target','Écho · Envoie ta boucle sur la cible rose'):
       model.round===3?t('Split · Send one field ahead while you fly','Diviser · Envoie un champ devant toi'):
+      model.round>=6&&run.memory?.cards.length>1&&FlightSchool.ready()?t('Echo duo · One press sends both loops','Écho duo · Un appui lance deux boucles'):
       run.echo.length&&!run.ghostDone?t('Your last loop flies with you','Ta dernière boucle vole avec toi'):
       boss?bossName()+t(' · Dash through or loop it',' · Fonce ou encercle la couronne'):
       model.round%2?t('Catch a blue bolt to blaze through rivals','Attrape un éclair bleu pour foncer sur tes rivaux'):
@@ -4484,11 +4502,16 @@ function showFork(){
     '<strong>+'+money(r.net)+'</strong><div class="payout">'+r.name+' · '+Econ.sov(r.sov,fr)+' · '+(lesson?'<b class="lineage">'+lesson+'</b>':(run.loops?t('Loops ','Boucles ')+run.loops:t('Stars ','Étoiles ')+run.power))+'</div>'+
     '<h2>'+t('Reinvest & fly','Réinvestis et vole')+'  →</h2>'+
     '<div class="tapnow">'+(typeof Takeoff==='undefined'?t('Choose one','Choisis une carte'):Takeoff.pick())+'</div>'+
-    (options[0].effect?'<div class="fuelTip">'+t('Next flight · Match the seed to activate the bonus','Prochain vol · La graine indiquée active le bonus')+'</div>':'')+
+    (lesson&&run.rsi.full&&run.rsi.depth===2?'<div class="fuelTip">'+Pupil.lesson()+'</div>':
+      options[0].effect?'<div class="fuelTip">'+t('Next flight · Match the seed to activate the bonus','Prochain vol · La graine indiquée active le bonus')+'</div>':'')+
     '<div class="launches">'+options.map((o,i)=>'<button data-pick="'+o.key+'" title="'+(o.risk||o.desc)+'"><span class="slot">'+(i+1)+'</span>'+icon(o.key)+'<b>'+o.name+(o.priority?' ✦':'')+'</b><span>'+o.desc+'</span>'+(o.effect?'<span class="bonusLine" style="color:'+fieldColors[o.fuel]+'">'+o.effect+' · '+o.capacity+'</span>':'')+'<em>'+money(o.cost)+(o.orbit?' · ☀ '+o.orbit.sectors+'/12':'')+'</em></button>').join('')+'</div>'+
     (model.round===8?challenge():'')+
     '<div class="footnote">'+t('Game only · Fictional dollars and SOV · No cash value','Jeu · Dollars et SOV fictifs · Aucune valeur monétaire')+'</div>';
-  for(const b of panel.querySelectorAll('[data-pick]'))b.onclick=()=>{if(!page)buy(b.dataset.pick)};
+  for(const [i,b] of panel.querySelectorAll('[data-pick]').entries()){
+    b.setAttribute('aria-keyshortcuts',String(i+1));
+    b.onfocus=()=>{forkIndex=i;highlightFork()};
+    b.onclick=()=>{if(!page)buy(b.dataset.pick)}
+  }
   panel.hidden=false;panel.scrollTop=0;document.documentElement.classList.add('choosing');
   canvas.focus({preventScroll:true});highlightFork();
 }
@@ -5704,7 +5727,7 @@ const Takeoff=(()=>{
       goal=half?t('Close the loop!','Ferme la boucle !'):t('Circle the stars','Encercle les étoiles');
             clue=half?t('Cross your trail to catch them all.','Recoupe ta traînée pour tout attraper.'):
         select?t('Follow the pink arc.','Suis l’arc rose.'):t('Trace the pink ring or use the button.','Trace le cercle rose ou utilise le bouton.');
-      if(half&&!flying&&!select)clue=t('Slide the pink button sideways to bend the turn.','Glisse le bouton rose de côté pour courber le trajet.');
+      if(half&&!flying&&!select)clue=t('Slide to bend the arc. Tap to fly.','Glisse pour courber l’arc. Touche pour partir.');
       label=goTo(half?'Close my loop':'Fly a half circle',half?'Fermer ma boucle':'Faire un demi-tour');
       if(flying){label=t('Watch my trail…','Suis ma traînée…');clue=t('Every star inside will power the lab.','Chaque étoile à l’intérieur alimente le labo.')}
     }else if(!phase){
@@ -5825,7 +5848,7 @@ const Takeoff=(()=>{
       t('Click one card or press 1, 2 or 3','Clique sur une carte ou appuie sur 1, 2 ou 3')
   }
   const launching=()=>first()&&flying&&!half&&pen.length>=24;
-  return {first,pick,orbit,launching,lit,reset,guide,hit,step,input,hud,paint,svg}
+  return {first,pick,touch,orbit,launching,lit,reset,guide,hit,step,input,hud,paint,svg}
 })();
 
 // Local pace recording. A ghost is a drawing on the active course. No replay
@@ -6030,7 +6053,7 @@ const Sprint=(()=>{
     const targetLine=target&&eligible?'<p>'+t('Challenge','Défi')+' · '+time(target)+' · '+(elapsed()<target?t('Beaten!','Réussi !'):time(elapsed()-target)+t(' behind',' de retard'))+'</p>':'';
     panel.innerHTML='<div id="sprintResult"><svg class="raceMedal" viewBox="0 0 48 31" shape-rendering="crispEdges" aria-hidden="true"><path fill="#df7934" d="M2 5h5v4h5v4h4v-3h3V6h3V2h5v4h3v4h3v3h4V9h5V5h5v8h-3v7h-3v10H8V20H5v-7H2z"/><path fill="#ffdf63" d="M2 3h5v4h5v4h5v-3h3V4h2V0h5v4h2v4h3v3h5V7h5V3h5v6h-4v8h-3v5H9v-5H6V9H2zm7 21h31v4H9z"/><path fill="#fffcc0" d="M9 24h24v2H9zM2 3h5v4H2zm20-3h5v4h-5zm20 3h5v4h-5z"/><path fill="#832292" d="M22 8h5v4h3v4h-3v4h-5v-4h-3v-4h3z"/><path fill="#ffd6fc" d="M22 10h3v4h-3z"/></svg>'+
       '<h2>'+(faster?t('New personal best!','Nouveau record !'):name())+'</h2><strong>'+earned+'</strong>'+
-      (run?.rsi?.full?'<div class="lineage">'+Pupil.caption()+'</div>':'')+
+      (run?.rsi?.full?'<div class="lineage">'+Pupil.caption()+'<br><small>'+Pupil.lesson()+'</small></div>':'')+
       '<div>'+t('Best flight time','Meilleur temps de vol')+' · '+(bestRun?time(bestRun.ms):'—')+'</div>'+targetLine+
       '<p>'+t('Last delivery','Dernière livraison')+' +'+money(e.last.net)+'  ·  '+t('Net','Net')+' '+money(e.score)+'</p>'+
       '<button id="againSprint" class="primary">'+(hasGhost()?t('Race my ghost','Défier mon double'):t('Race again','Rejouer'))+'  ↻</button> <button id="shareSprint">'+t('Challenge a friend','Lancer un défi')+'</button>'+
