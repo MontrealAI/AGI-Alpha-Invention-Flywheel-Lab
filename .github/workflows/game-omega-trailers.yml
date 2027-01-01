@@ -27,12 +27,6 @@ jobs:
           set -euo pipefail
           node -v
           npm install --no-save --ignore-scripts --no-audit --no-fund @napi-rs/canvas@0.1.80
-          if ! command -v ffmpeg || ! command -v sox; then
-            sudo apt-get -qq update
-            sudo apt-get -qq install -y ffmpeg sox
-          fi
+          
           node -e "const D=require('../duel.js')(),S=require('../swarm.js')(D); console.log(require('../premiere.js')(D,S).summary);console.log(require('@napi-rs/canvas').GlobalFonts.families.slice(0,5))"
-          ffprobe -v error -show_entries format=duration ../../first-star/assets/leaf.mp3
-          fc-list : family | sort -u | head -n 30 || true
-          ffmpeg -hide_banner -i ../../first-star/assets/leaf.mp3 -filter:a ebur128 -f null - 2>&1 | tail -n 14
-          node stage.cjs
+          node cut.cjs proof

@@ -11,7 +11,10 @@ const sceneSource=text('premiere.js').split('if(typeof module')[0]
  .replace('if(i%2===0)','if(true)').replace('return {scene,duration','return {frames,orbits,solar,scene,duration');
 const reel=Function(sceneSource+'\nreturn Premier')()(D,S);
 assert.deepEqual(reel.summary,replay.summary);
-const painting=text('paint.js').replaceAll('1000 ', 'bold ').replaceAll('system-ui, sans-serif','"DejaVu Sans", sans-serif');
+// Keep live actors, HUD, trajectories and payouts. The trailer supplies its own footer.
+const painting=text('paint.js').replace(/  text\(notice,360,978.*$/m,'')
+ .replace(/  text\(cue,360,979.*$/m,'').replace(/  text\(L\('Forge ',.*$/m,'')
+ .replace('if(s.t<1.15||s.t>=11','if(s.t<1.15||s.t>=11').replaceAll('1000 ', 'bold ').replaceAll('system-ui, sans-serif','"DejaVu Sans", sans-serif');
 const {Illustrator,Atelier}=Function('Swarm',painting+'\nreturn {Illustrator,Atelier}')(require('../swarm'));
 const api={T:D.TAU,pt:D.at,list:D.list,rng:D.random};
 async function setup(){
