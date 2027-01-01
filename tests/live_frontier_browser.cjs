@@ -4562,6 +4562,44 @@ async function productiveEconomy(browser) {
   }
 }
 
+async function productiveEconomyII(browser) {
+  await economyInventory('productive-economy-2',
+    '84c8ef46e2019a0658e0aa86d98b5f5cf6d7bf383bf01bfe3b9ccdccb6e96c1a', 10,
+    '8cd20b08843f7cb860387dc6d88e6ebb0c00e59cf84277520c4e6dc305560fde');
+  for (const language of ['en', 'fr']) for (const width of [1440, 390]) {
+    const page = await browser.newPage({viewport:dimensions(width), reducedMotion:'reduce'});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+      const file = language === 'fr' ? 'fr.html' : 'index.html';
+      await economyPage(page, 'productive-economy-2/' + file, language);
+      await page.locator('#run').press('Enter');
+      await page.locator('#restored .good').waitFor();
+      assert.equal(await page.locator('#restored code').count(), 2);
+      for (const [origin, heights] of [['42',[5,16,29]], ['56',[10,29,56]]]) {
+        await page.locator('#origins button[data-key="' + origin + '"]').press('Space');
+        assert.equal(await page.locator('#origins :focus').getAttribute('data-key'), origin);
+        for (const [index, height] of heights.entries()) {
+          await page.locator('#batches button[data-key="' + index + '"]').press('Enter');
+          await page.locator('#verify').press('Enter');
+          assert.ok((await page.locator('#outcome.good').textContent()).includes('H' + height + ' '));
+          const id = await page.locator('#expected').inputValue();
+          await page.locator('#expected').fill('0' + id);
+          await page.locator('#verify').press('Enter');
+          await page.locator('#outcome.bad').waitFor();
+          await page.locator('#reset').press('Enter');
+          assert.equal(await page.locator('#expected').inputValue(), id);
+          assert.equal(await page.locator('#outcome').textContent(), '');
+        }
+      }
+      assert.deepEqual(errors, []);
+      checks.push({test:'two-file repair, six original receipts and six refusals', language, width});
+    } finally {
+      await page.close();
+    }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.FRONTIER_CHROME ?? '/usr/bin/google-chrome' });
   try {
@@ -4589,6 +4627,7 @@ async function productiveEconomy(browser) {
       await futureEconomySourceVersion(browser);
     } else for (const language of ['en', 'fr']) {
       if (language === 'en') await productiveEconomy(browser);
+      if (language === 'en') await productiveEconomyII(browser);
       await licenceDenominations(browser,language);
       for (const width of [1440,390]) {
         await publicAtlas(browser, language, width);

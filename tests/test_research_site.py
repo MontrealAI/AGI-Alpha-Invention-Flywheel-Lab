@@ -291,12 +291,40 @@ class ResearchSiteTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Changed productive economy file Evidence.zip'):
             site.validate(self.source)
 
+    def test_productive_economy_ii_publication(self):
+        prefix = 'productive-economy-2/'
+        self.assertEqual({p[len(prefix):] for p in site.PAGES if p.startswith(prefix)},
+                         {'index.html', 'fr.html'})
+        self.assertEqual({p[len(prefix):] for p in site.ASSETS if p.startswith(prefix)},
+                         {'cover.jpg', 'hero.jpg', 'new.jpg', 'proof.jpg', 'Economy-II-EN.pdf',
+                          'Economy-II-FR.pdf', 'Proof-56.part0', 'Proof-56.part1', 'SHA256SUMS'})
+        for page, locale, skip, edition in [('index.html', 'en', 'Skip to content', 'EN'),
+                                            ('fr.html', 'fr-CA', 'Aller au contenu', 'FR')]:
+            text = (self.source / prefix / page).read_text()
+            self.assertIn(f'<html lang="{locale}">', text)
+            self.assertIn(f'href="#main">{skip}</a>', text)
+            self.assertIn('<main id="main" tabindex="-1">', text)
+            self.assertIn(f'data="Economy-II-{edition}.pdf"', text)
+            self.assertIn(f'href="Economy-II-{edition}.pdf" download>', text)
+            self.assertIn('prefers-reduced-motion', text)
+            self.assertNotIn('<script src=', text)
+        site.verify_productive_economy_ii(self.source)
+        for name in ('Proof-56.part0', 'Proof-56.part1', 'Economy-II-FR.pdf', 'hero.jpg', 'index.html', 'SHA256SUMS'):
+            file = self.source / prefix / name
+            before = file.read_bytes()
+            try:
+                file.write_bytes(before + b'altered')
+                with self.assertRaisesRegex(ValueError, 'Changed productive economy II'):
+                    site.verify_productive_economy_ii(self.source)
+            finally:
+                file.write_bytes(before)
+
     def test_out_collection_links_every_reader_and_original(self):
         slugs = ('learn', 'think', 'design', 'strategise', 'execute', 'evolve')
         collection = (self.source / 'out-series.html').read_text()
         homepage = (self.source / 'index.html').read_text()
         self.assertEqual(len(site.PAPERS), 29)
-        self.assertEqual(len(site.PAGES), 57)
+        self.assertEqual(len(site.PAGES), 59)
         prefix = 'productive-economy/'
         self.assertEqual({p[len(prefix):] for p in site.PAGES if p.startswith(prefix)}, {'index.html', 'fr.html', 'Restore-H15.html'})
         self.assertEqual({p[len(prefix):] for p in site.ASSETS if p.startswith(prefix)},
@@ -636,7 +664,7 @@ class ResearchSiteTests(unittest.TestCase):
                 self.assertIn('prefers-reduced-motion', styles)
                 self.assertIn('@media(max-width:', styles.replace('@media (', '@media('))
                 continue
-            french = name in ('productive-economy/fr.html', 'continuity-omega-fr.html', 'continuity-omega-media-fr.html', 'frontier-omega-alpha/fr.html',
+            french = name in ('productive-economy/fr.html', 'productive-economy-2/fr.html', 'continuity-omega-fr.html', 'continuity-omega-media-fr.html', 'frontier-omega-alpha/fr.html',
                               'frontier-omega-alpha/connect-intelligence-fr.html', site.STELLAR_CASE + 'index.fr.html')
             self.assertIn('Aller au contenu' if french else 'Skip to content', text)
             styles = text
