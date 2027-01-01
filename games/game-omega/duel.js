@@ -92,8 +92,59 @@ function Duel(){
    return at(c,a,r*(.32+.68*((1-u)*g.r[q]+u*g.r[(q+1)%12])/16))
   })
  }
+ // On a rematch Echo borrows up to three of the last player's actual successful strokes.
+ // Keep their full silhouettes and vertex order, testing a translation only if necessary.
+ function encore(s,visible,spots){
+  const card=s.encore?.[s.used||0];
+  if(!card||s.t<card.at)return null;
+  const centers=[card.c,...s.nodes,...visible.slice(0,4)];
+  let best=null;
+  for(const c of centers){
+   const p=card.p.map(v=>({x:v.x-card.c.x+c.x,y:v.y-card.c.y+c.y}));
+   if(p.some(v=>v.x<0||v.x>720||v.y<0||v.y>825))continue;
+   const test=inspect(p,visible,spots);
+   if(test.error)continue;
+   if(!best||test.hit.length>best.ids.length)best={p,c:{x:c.x,y:c.y},ids:test.hit.map(v=>v.id)};
+   if(c===card.c&&test.hit.length>=2)break
+  }
+  if(!best)return null;
+  s.used=(s.used||0)+1;
+  return {...best,start:s.t,end:s.t+(s.t<1?3:2.35),borrowed:true}
+ }
+ // Session best is a reference split. It never enters either account.
+ function pace(s){
+  if(s.best&&s.best.score>=s.me)return s.best;
+  let earned=0;
+  return {score:s.me,splits:s.lessons.map(v=>({t:v.t,sum:earned+=v.points}))}
+ }
+ function memories(s){
+  const ranked=(s.catches||[]).slice().sort((a,b)=>b.points-a.points||a.time-b.time);
+  const out=[];
+  for(const z of ranked){
+   if(out.length===3)break;
+   if(out.some(v=>dist(v.c,z.c)<124))continue;
+   out.push({...z,at:[0,7,15][out.length]})
+  }
+  // A decisive win teaches a second voice. Read one move ahead for two beats,
+  // rest for the third. Keep the same sparring partner until the player beats it.
+  if(s.me>(s.encore?.shadow?1:2)*s.them&&s.catches?.length>=9){
+   const rhythm=s.rhythm||s.catches;
+   const past=s.encore?.book||[],beats=[];
+   for(let i=0;i<rhythm.length;i++){
+    if(i%3===2)continue;
+    const q=rhythm[(i+1)%rhythm.length];
+    const time=max(rhythm[i].time,1.25+i*.22);
+    if(time<seconds)beats.push({time,c:q.c,p:q.p})
+   }
+   out.book=[{opening:rhythm.filter(q=>q.time<=2.75),beats},...past.slice(0,3)]
+  }else if(s.encore?.book)out.book=s.encore.book;
+  if(out.book)out.shadow=out.book[0].beats;
+  return out
+ }
  function plan(s,wing=false){
   const other=wing?s.ai:s.wing, g=wing?(s.mirror||s.learner):s.learner,visible=active(s).filter(v=>!other?.ids.includes(v.id)),spots=thorns(s),rnd=random(s.seed+991*s.turn);
+  const borrow=!wing&&s.encore&&encore(s,visible,spots);
+  if(borrow)return borrow;
   const target=65+g.reach*2.25;
   let best=null,trialCount=0;
   const candidates=s.nodes.slice();
@@ -131,28 +182,91 @@ function Duel(){
  function stroke(s,p,time){
   if(s.over||s.t<s.ready)return {error:'rest'};
   const z=inspect(p,active(s),thorns(s));
+  // A rival can see even a valid loop that missed its stars.
+  if(!z.error||z.error==='empty'){
+   const c={x:p.reduce((n,v)=>n+v.x,0)/p.length,y:p.reduce((n,v)=>n+v.y,0)/p.length};
+   if(!s.rhythm)s.rhythm=[];
+   s.rhythm.push({time:s.t,c,p:p.map(v=>({x:v.x,y:v.y}))})
+  }
   if(z.error){
    s.miss++;s.streak=0;s.ready=s.t+(z.mine?.48:.13);
    post(s,z.error,z.mine||p.at(-1)||hatch,0,p);return z
   }
   const center={x:z.hit.reduce((a,b)=>a+b.x,0)/z.hit.length,y:z.hit.reduce((a,b)=>a+b.y,0)/z.hit.length};
+  const approach=[s.ai,s.wing].find(a=>a&&a.end-s.t>.6&&z.hit.some(v=>a.ids.includes(v.id)));
   const target=[s.ai,s.wing].find(a=>a&&a.end-s.t<=.6&&z.hit.some(v=>a.ids.includes(v.id)));
   const steal=!!target;
+  // One mint interception can turn the whole borrowed path. Every added target must still
+  // be present, unclaimed, inside the live outline and free of thorns. Pay each star once.
+  const flip=target?.borrowed&&!thorns(s).some(v=>has(target.p,v));
+  const extra=flip?active(s).filter(v=>target.ids.includes(v.id)&&!z.hit.includes(v)&&has(target.p,v)):[];
+  const collected=z.hit.concat(extra);
+  if(!steal&&approach)s.early=Math.min(s.early??Infinity,approach.end-s.t-.6);
   s.streak=(s.t-s.last<2.7?s.streak:0)+1;s.peak=max(s.peak,s.streak);s.last=s.t;
   s.genes=teach(s.genes,imprint(p,z.hit,time,steal));
   // A visitor faces the transmitted pupil. New learning still trains the next challenger.
   if(!s.visitor)s.learner=s.genes;
-  const points=(take(s,z.hit)+min(s.streak-1,4)*3+(steal?20:0))*(s.t>=18?2:1);
-  s.moves++;s.claimed+=z.hit.length;s.me+=points;s.previous=center;s.ready=s.t+.21;
+  const points=(take(s,collected)+min(s.streak-1,4)*3+(steal?20:0))*(s.t>=18?2:1);
+  s.moves++;s.claimed+=collected.length;
+  if(flip){s.turned=(s.turned||0)+1;s.extra=(s.extra||0)+extra.length}
+  if(!s.catches)s.catches=[];
+  s.catches.push({c:center,p:s.rhythm.at(-1).p,points,time:s.t,steal});s.me+=points;s.previous=center;s.ready=s.t+.21;
   if(steal){s.flips++;if(target===s.ai){s.ai=null;s.freeze=s.t+.25}else{s.wing=null;s.waitWing=s.t+.25}}
+  // In a rematch a completely emptied pink target prompts a visible reroute.
+  // A properly timed interception still cancels the move, including its remaining flight.
+  const cleared=s.encore&&!steal&&approach&&!approach.ids.some(id=>active(s).some(v=>v.id===id));
+  const repeated=cleared&&s.t-(s.lastRush??-10)<4.1;
+  if(cleared)s.lastRush=s.t;
+  if(repeated){
+   const wing=approach===s.wing,key=wing?'wing':'ai';
+   s.turn++;
+   const replacement=plan(s,wing);
+   if(replacement){
+    replacement.end=s.t+1.65;
+    s[key]=replacement;s.reroutes=(s.reroutes||0)+1;
+    post(s,'redirect',approach.c);
+   }
+  }
   s.lessons.push({t:round(s.t*100),code:code(s.seed,s.genes),points,steal});
+  if(flip)post(s,'turn',target.c,0,target.p);
   post(s,steal?'steal':z.hit.some(v=>v.crown)?'crown':'score',center,points,p);
-  return {...z,points,steal}
+  return {...z,points,steal,extra:extra.length,flip:!!flip}
  }
  function tick(s,dt){
   if(s.over)return;
   s.t=min(seconds,s.t+dt);updateSky(s);
-  if(s.t>=11&&!s.mirror){
+  // This replaces the second AI. Play only legal loops on live stars.
+  // No claim for an empty outline or a thorn. Never award the old score.
+  if(s.encore?.shadow){
+   // Compare the opening once. Never withdraw a cue the player could already see.
+   if(!s.checked&&s.t>=2.75){
+    s.checked=true;
+    const cues=s.rhythm||[],book=s.encore.book;
+    if(cues.length>=2&&book?.length>1){
+     const cost=trace=>cues.reduce((n,v,i)=>{
+      const q=trace.opening[i];return n+(q?min(350,dist(q.c,v.c)+125*abs(q.time-v.time)):350)
+     },0)/cues.length;
+     let best=book[0];
+     for(const b of book)if(cost(b)+45<cost(best))best=b;
+     if(best!==book[0]&&cost(best)<85){
+      const lock=s.t+1.25;
+      s.reply=s.encore.shadow.filter(q=>q.time<lock).concat(best.beats.filter(q=>q.time>=lock));
+      s.readAt=s.t
+     }
+    }
+   }
+   const route=(s.reply||s.encore.shadow)[s.cursor||0];
+   if(route&&s.t+1e-6>=route.time){
+    s.cursor=(s.cursor||0)+1;
+    const z=inspect(route.p,active(s),thorns(s));
+    if(!z.error){
+     s.pulse=s.t-s.catchAt<2.7?s.pulse+1:1;s.catchAt=s.t;
+     const points=(take(s,z.hit)+min(4,s.pulse-1)*3)*(s.t>=18?2:1);
+     s.them+=points;s.traceScore=(s.traceScore||0)+points;
+     post(s,'shade',route.c,points,route.p)
+    }else s.pulse=0
+   }
+  }else if(s.t>=11&&!s.mirror){
    const g=s.learner;
    s.mirror={...g,side:30-g.side,r:g.r.slice(3).concat(g.r.slice(0,3)),hand:-g.hand};
    s.waitWing=s.t+.24;post(s,'twin',{x:360,y:405})
@@ -172,6 +286,6 @@ function Duel(){
   if(s.mirror&&!s.wing&&s.t>=s.waitWing){s.turn++;s.wing=plan(s,true);if(!s.wing)s.waitWing=s.t+.24}
  }
  function tier(g){return g.cut>=9?3:g.crown>=10?2:g.reach>=20?1:0}
- return {TAU,at,dist,list,bound,random,has,winding,inspect,outline,imprint,teach,active,thorns,code,parse,arena,tick,stroke,plan,limit,seconds,intro,hatch,tier}
+ return {TAU,pace,memories,at,dist,list,bound,random,has,winding,inspect,outline,imprint,teach,active,thorns,code,parse,arena,tick,stroke,plan,limit,seconds,intro,hatch,tier}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=Duel;

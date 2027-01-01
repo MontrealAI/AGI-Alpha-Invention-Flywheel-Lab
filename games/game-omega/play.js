@@ -1,3 +1,32 @@
+// One opportunity per playtest page. No persistence, fingerprinting, uploads or identity.
+function ReplayTrial(arm){
+ const enabled=['plain','echo'].includes(arm);
+ const r={arm:enabled?arm:null,eligible:false,firstOutcome:null,choice:null,latencyMs:null,secondActive:false,secondComplete:false,reason:null,interrupted:false};
+ let phase=0,shown=0,firstValid=null;
+ function present(s,ms){
+  if(!enabled)return;
+  if(!phase&&s.over){
+   phase=1;shown=ms;
+   r.eligible=s.moves>0;r.firstOutcome=!s.moves?'no catch':s.me>s.them?'win':s.me===s.them?'tie':'loss'
+  }else if(phase===2&&s.over){r.secondComplete=true;phase=3}
+ }
+ function choose(action,ms){
+  if(!enabled||phase!==1)return;
+  r.choice=action;r.latencyMs=r.interrupted?null:Math.max(0,Math.round(ms-shown));
+  phase=['repeat','fresh'].includes(action)?2:3
+ }
+ function catchAt(time){
+  if(phase!==2)return;
+  if(firstValid===null)firstValid=time;
+  if(time-firstValid>=1)r.secondActive=true
+ }
+ function interrupt(){if(phase===1)r.interrupted=true}
+ function answer(reason){if(r.choice&&r.reason===null&&['own','asked','unsure'].includes(reason))r.reason=reason}
+ function summary(){return {...r,unprompted:r.eligible&&r.secondActive&&r.reason==='own',
+  immediate:r.eligible&&r.secondActive&&r.reason==='own'&&r.latencyMs!==null&&r.latencyMs<=5000}}
+ return {enabled,present,choose,catchAt,interrupt,answer,summary}
+}
+
 (()=>{
  const D=Duel(),S=Swarm(D),$=id=>document.getElementById(id),stage=$('stage'),sheet=$('sheet'),song=$('song'),wall=$('wall'),sky=new Image();
  const home='https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/';
@@ -20,7 +49,7 @@
   $('pause').innerHTML=u?'Ω':'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
   label($('pause'),u?L('Civilization and lineage','Civilisation et lignée'):L('Pause','Pause'));
   label(stage,u?L('Draw an arc through stars around the sun','Trace un arc autour du soleil'):s?L('Loop stars and avoid crosses','Entoure les étoiles et évite les croix'):L('Draw around the stars or press Space','Entoure les étoiles ou appuie sur Espace'));
-  $('status').textContent=u?L('Your civilization','Ta civilisation'):s?L('Steal the mint ring','Vole l’anneau vert'):rival?names(rival):'GAME Ω v8.8.8 ∞'
+  $('status').textContent=u?L('Your civilization','Ta civilisation'):s?L('Outscore Echo','Bats Écho'):rival?names(rival):'GAME Ω v8.8.8 ∞'
  }
  function music(){
   if(on&&!menu&&!document.hidden){try{song.play().catch(()=>{})}catch{}}else song.pause()
@@ -42,14 +71,30 @@
  const cancel=()=>{drag=null;hand=null};
  function dispose(){capturing++;if(url){URL.revokeObjectURL(url);url=null}}
  function back(){dispose();menu='';if(sheet.open)sheet.close();stamp=0;bank=0;stage.focus({preventScroll:true});music();buttons()}
+ const clock=()=>typeof performance==='undefined'?Date.now():performance.now();
+ const trial=ReplayTrial(args.get('trial')),echoMode=args.get('trial')!=='plain';
+ function againNow(fresh){
+  if(!s?.over||menu!=='result')return;
+  trial.choose(fresh?'fresh':'repeat',clock());
+  const before=s;
+  if(fresh){seed=(Math.imul(seed,1664525)+1013904223)>>>0;rival=null;
+   try{history.replaceState(null,'',location.pathname+'?lang='+L('en','fr')+(trial.enabled?'&trial='+trial.summary().arm:''))}catch{}}
+  const g=before.first;
+  s=D.arena(seed,g,rival);s.first=g;
+  if(!fresh){s.best=D.pace(before);if(echoMode)s.encore=D.memories(before)}
+  s.returning=true;D.tick(s,0);
+  cancel();focus=null;pick=-1;tip='';endAt=0;tape=[];u=null;back();
+  say(s.encore?.shadow?L('Your shadow knows the route. Beat it to the stars.','Ton ombre connaît la route. Devance-la.'):s.ai?.borrowed?L('Your loop is back. Steal on mint.','Ta boucle revient. Vole au vert.'):L('New duel. Circle stars.','Nouveau duel. Entoure les étoiles.'));
+  ping(340,1170,.22);paint()
+ }
  function restart(fresh=false){
   if(fresh){seed=Math.random()*4294967296>>>0;rival=null;try{history.replaceState(null,'',location.pathname+'?lang='+L('en','fr'))}catch{}}
-  cancel();s=null;u=null;focus=null;pick=-1;tip='';endAt=0;tape=[];back()
+  say('');cancel();s=null;u=null;focus=null;pick=-1;tip='';endAt=0;tape=[];back()
  }
  function join(world=1){
   const parent=u?.genome;
   const past=u?[...(u.past||[]),{world:u.world,origin:u.origin,rounds:u.rounds,earned:u.earned,spent:u.spent}]:[];
-  u=S.begin(s,world,parent);u.past=past;cancel();focus=null;pick=-1;tip='';endAt=0;back();ping(274,878,.47)
+  u=S.begin(s,world,parent);u.past=past;say('0 / 4096');cancel();focus=null;pick=-1;tip='';endAt=0;back();ping(274,878,.47)
  }
  function finish(p,seconds){
   if(!p.length||menu)return;
@@ -68,7 +113,7 @@
   const result=D.stroke(s,p,seconds);
   focus={...p.at(-1),at:s.t,ok:!result.error};
   if(result.error){if(result.error!=='rest'){ping(242,87);hint(({empty:L('Get a star inside','Entoure une étoile'),trap:L('Leave the red × outside','Évite les × rouges'),long:L('Try a tighter loop','Essaie une petite boucle'),short:L('Circle a star','Entoure une étoile')})[result.error],.88)}}
-  else{tip='';ping(result.steal?620:350,result.steal?1710:720+40*s.streak,result.steal?.29:.15);say((result.steal?L('Steal! ','Vol! '):'')+s.me+' / '+s.them)}
+  else{trial.catchAt(s.t);tip='';if(result.flip){hint(L('You turned your loop!','Boucle récupérée!'),.86);ping(457,1500,.39)}ping(result.steal?620:350,result.steal?1710:720+40*s.streak,result.steal?.29:.15);say((result.steal?L('Steal! ','Vol! '):'')+s.me+' / '+s.them)}
  }
  function pos(e){
   const r=stage.getBoundingClientRect();
@@ -119,10 +164,12 @@
     say(u.built+' / '+u.capacity);if(u.done){endAt=now+(low?1:3.3)}
    }
   }else if(s&&!s.over){
-   const n=s.them;D.tick(s,1/30);
+   const n=s.them,read=s.readAt;D.tick(s,1/30);
+   if(!read&&s.readAt){ping(1220,530,.19);say(L('Your shadow knows this opening. Change course.','Ton ombre reconnaît ce début. Change de cap.'))}
    if(s.them>n)ping(395,192,.18);
+   if(s.ai?.borrowed&&s.ai.end-s.t<=.6&&s.signal!==s.ai.start){s.signal=s.ai.start;ping(730,1050,.12)}
    if(Math.floor(s.t*15)>tape.length&&tape.length<360)tape.push(snapshot());
-   if(s.over){cancel();endAt=now+.43;ping(400,s.me>s.them?1300:172,.4)}
+   if(s.over){say(L('Final score ','Score final ')+s.me+' / '+s.them);cancel();endAt=now+.28;ping(400,s.me>s.them?1300:172,.4)}
   }
  }
  function paint(){
@@ -194,14 +241,15 @@
  function closePanel(){
   if(menu==='help'&&u?.done||menu==='lineage'&&u?.done){panel('star');return}
   if(menu==='share'||menu==='media'||menu==='image'){panel(u?.done?'star':'result');return}
-  if(menu==='result'){panel('pause');return}
+  if(menu==='done'){panel('result');return}
+  if(menu==='result'){trial.choose('stop',clock());panel('done');return}
   if(menu==='star'){back();return}
   back()
  }
  function panel(page){
   dispose();cancel();menu=page;music();
   const root=$('content');root.replaceChildren();
-  if(['star','result','share'].includes(page)){
+  if(['star','share'].includes(page)){
    const img=write('img','',null,root);img.alt='';img.id='cover';img.src=wall.src;
    if(page==='star'&&location.protocol==='https:'){img.style.objectPosition='50% 78%';img.src='city.png'}
   }
@@ -214,14 +262,64 @@
   const again=L('Rematch','Revanche'),share=L('Challenge a friend','Défier un ami');
   const backLabel=L('Back','Retour');
   if(page==='result'){
-   const win=s.me>s.them,draw=s.me===s.them;
-   head(names(s.learner)+'   ·   24 s',draw?L('Perfect tie.','Égalité parfaite.'):win?L('You beat the Echo!','Écho est battu!'):rival?L('Their Echo won.','Son Écho a gagné.'):L('Your pupil won.','Ton élève a gagné.'));
+   const moves=D.memories(s),shadow=echoMode&&moves.shadow;
+   const win=s.me>s.them,draw=s.me===s.them,best=moves[0],n=Math.abs(s.me-s.them);
+   const atRisk=best&&echoMode,delta=s.best?s.me-s.best.score:null;
+   const verdict=draw?L('A tie!','Égalité!'):win?L('You win by ','Tu gagnes de ')+n:L('Echo wins by ','Écho gagne de ')+n;
+   head(names(s.learner)+'   ·   24 s',verdict);
    const score=el('div',s.me+'   /   ','score');el('b',s.them,'',score);
-   el('small',L('You   /   Echo','Toi   /   Écho')+'    ·    '+s.flips+L(' steals',' vols')+'    ·    '+s.peak+L(' in a row',' de suite'));
-   el('p',L('You were fighting over stars. Together you can power a whole civilization.','Vous vous disputiez les étoiles. Ensemble, vous pouvez alimenter toute une civilisation.'));
-   btn(L('Power a city together','Alimenter une cité à deux'),()=>join(),'primary');
-   const a=row();btn(again,()=>restart(),' ',a);btn(share,()=>panel('share'),'alt',a);
-   const r=row();btn(L('New sky','Autre ciel'),()=>restart(true),'',r);btn(L('Best moment','Moment fort'),()=>panel('media'),'',r)
+   el('small',L('You  /  Echo','Toi  /  Écho')+'   ·   '+s.flips+L(' steals',' vols')+'   ·   '+(delta===null?s.peak+L(' in a row',' de suite'):delta>0?L('New best +','Nouveau record +')+delta:delta===0?L('Best tied','Record égalé'):delta+L(' vs best',' du record')));
+   if(best){
+    const strip=el('canvas',null,'strokeCard');strip.width=660;strip.height=142;
+    const z=strip.getContext('2d'),a=Atelier(z,{T:D.TAU,pt:D.at,list:D.list,rng:D.random});
+    const R=Math.max(24,...best.p.map(v=>D.dist(v,best.c)));
+    const path=best.p.map(v=>({x:90+57*(v.x-best.c.x)/R,y:72+57*(v.y-best.c.y)/R}));
+    a.glow(90,71,94,'#823cdf');a.line(path,'#ffc64577',12,true);a.line(path,'#ffdc6b',5,true);
+    a.bot(90,78,24,1.1,false,true,.17);
+    a.bot(575,82,45,.4,true,false,-.12);
+    z.textAlign='center';z.textBaseline='middle';z.font='850 24px system-ui';
+    z.fillStyle='#ffdf78';z.fillText(L('BEST LOOP','MEILLEURE BOUCLE'),326,37,286);
+    z.font='950 53px system-ui';z.fillStyle='#fff9df';z.fillText('+'+best.points,328,91);
+    label(strip,L('Best loop, ','Meilleure boucle, ')+best.points+L(' points',' points'));
+   }
+   const insight=!s.moves?L('Circle one gold star. Lift to score.','Entoure une étoile dorée. Relâche pour marquer.'):
+    s.early>0&&s.early<.33?L('One catch was ','Une prise était ')+(s.early.toFixed(2).replace('.',L('.',',')))+L(' s early. Lift on mint to steal.',' s trop tôt. Relâche au vert pour voler.'):
+    !s.flips?L('Lift as pink turns mint for a 20-point steal.','Relâche quand le rose vire au vert pour voler 20 points.'):
+    s.extra?L('Your old loop caught ','Ton ancienne boucle a capté ')+s.extra+L(' extra stars.',' étoiles de plus.'):
+    L('Your fastest chain reached ','Ta meilleure série compte ')+s.peak+L(' catches.',' prises.');
+   const pathHint=L('Echo will fly your best loop. Catch one star on mint to take the rest.','Écho reprend ta meilleure boucle. Au vert, vole une étoile pour toutes les prendre.');
+   const rivalHint=s.readAt?L('Your shadow spotted that opening. Try a feint, then switch direction.','Ton ombre a reconnu ton départ. Fais une feinte, puis change de cap.'):
+    s.encore?.book?.length>1?L('Your shadow knows more than one route. Can you fool it?','Ton ombre connaît plusieurs trajets. Sauras-tu la déjouer?'):
+    s.encore?.shadow&&!win?
+    L('Your shadow knows the route. Try flying it backwards.','Ton ombre connaît le trajet. Essaie le sens inverse.'):
+    L('Your shadow learned your route. Beat the violet trail to the stars.','Ton ombre a appris ton trajet. Prends les étoiles avant le tracé violet.');
+   el('p',shadow?rivalHint:atRisk?pathHint:insight,'cue');
+   const choices=row();
+   btn(L('Rematch','Revanche'),()=>againNow(false),'alt',choices);
+   btn(L('New sky','Autre ciel'),()=>againNow(true),'',choices);
+   btn(L('Done','Terminer'),()=>{trial.choose('stop',clock());panel('done')},'',choices);
+   btn(L('Power a city together','Alimenter une cité à deux'),()=>{trial.choose('sun',clock());join()},'solar',row());
+   const opt=row();btn(share,()=>{trial.choose('share',clock());panel('share')},'',opt);btn(L('Best moment','Moment fort'),()=>{trial.choose('clip',clock());panel('media')},'',opt);
+   if(s.encore?.shadow)el('small',L('Your shadow scored ','Ton ombre a marqué ')+(s.traceScore||0)+L(' of Echo’s ',' des ')+s.them+L(' points.',' points d’Écho.'),'under');
+   else if(atRisk)el('small',insight,'under');
+   trial.present(s,clock());
+  }else if(page==='done'){
+   head('GAME Ω v8.8.8 ∞',L('Round complete','Partie terminée'));
+   el('p',L('Your sky is at rest. You can close this tab.','Ton ciel se repose. Tu peux fermer cet onglet.'));
+   if(trial.enabled){
+    const show=()=>{
+     const data=trial.summary();
+     const box=el('p',JSON.stringify(data),'receipt');box.tabIndex=0;
+     el('small',L('Test notes stay in this tab. Nothing is sent.','Ces notes restent dans cet onglet. Aucun envoi.'));
+    };
+    if(!trial.summary().reason){
+     el('p',L('Optional · What led to your first choice after the duel?','Facultatif · Pourquoi ton premier choix après le duel?'));
+     for(const [key,en,f] of [['own','I chose for myself','Mon propre choix'],['asked','Someone asked me','On me l’a demandé'],['unsure','Other / skip','Autre / passer']]){
+      btn(L(en,f),()=>{trial.answer(key);panel('done')},'',row())
+     }
+    }else show()
+   }
+   btn(L('Back to score','Retour au score'),()=>panel('result'),'',row())
   }else if(page==='star'){
    head('GAME Ω v8.8.8 ∞   ·   TYPE II',L('From one little loop.','Tout a commencé par une boucle.'));
    const skyart=el('canvas',null);skyart.id='clip';skyart.width=720;skyart.height=1120;skyart.style.maxHeight='26vh';
@@ -277,15 +375,19 @@
     }else{
      rule('⟲','Draw around stars and lift. Your loop shapes the rival.','Entoure les étoiles et relâche. Ta boucle façonne ton rival.');
      rule('★','Gold earns 10. Mint earns 30. Chain loops. Keep red crosses out.','Or, 10 points. Vert, 30. Enchaîne les boucles. Évite les croix rouges.');
+     if(s?.best)rule('±','The gap compares your score with your best run at the same instant.','L’écart compare ta marque à celle de ta meilleure partie au même instant.');
      rule('◎','When pink turns mint, capture one of its targets to steal 20 extra points. The last six seconds count double.','Quand le rose vire au vert, vole une cible pour 20 points de plus. Les six dernières secondes comptent double.');
+     if(echoMode)rule('↺','On a rematch, Echo flies your best loops. When a gold outline turns mint, catch one target to take the other stars still inside. A red cross blocks the bonus.','En revanche, Écho reprend tes meilleures boucles. Quand le tracé doré vire au vert, attrape une cible pour prendre les autres encore dedans. Une croix bloque ce bonus.');
+     if(echoMode)rule('»','Over twice Echo’s score with nine catches unlocks a violet shadow on a rematch. It plays your next move early, resting every third beat. It can recognize a familiar start. Change course when it does. New sky clears the routes.','Plus du double des points d’Écho et neuf prises font apparaître ton ombre violette à la revanche. Elle anticipe ton prochain coup et saute un temps sur trois. Si elle reconnaît ton départ, change de cap. Autre ciel efface les trajets.');
      rule('☀','After the duel, build a civilization with the rival you trained.','Après le duel, bâtis une civilisation avec le rival que tu as formé.')
     }
     el('small',L('Keyboard · Arrows select. Space draws. P pauses.','Clavier · Flèches pour choisir. Espace pour tracer. P pour la pause.'))
    }
    btn(u?.done?L('Star complete','Étoile achevée'):L('Play','Jouer'),()=>{if(u?.done)panel('star');else if(!u&&s?.over)panel('result');else back()},'primary');
    if(u)btn(L('Ω  Lineage & economy','Ω  Lignée et économie'),()=>panel('lineage'),'alt',row());
-   if(s)btn(L('Duel again','Rejouer le duel'),()=>restart(),'',row());
+   if((s&&!s.over)||u)btn(L('Duel again','Rejouer le duel'),()=>restart(),'',row());
    if(page==='help'){
+    link(row(),L('Original duel · 8.8.8','Duel original · 8.8.8'),home+'echo-888/?lang='+L('en','fr'));
     const filmLink=location.href.split('#')[0].split('?')[0]+'?film=1&lang='+L('en','fr');
     link(row(),L('Watch 36 seconds of play','Regarder 36 secondes de jeu'),filmLink);
     el('h2',L('Earlier editions','Éditions précédentes'));
@@ -295,12 +397,13 @@
     const a=row();link(a,L('Source','Code'),'https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/tree/main/games/game-omega');link(a,'SOVEREIGN Ω','https://github.com/MontrealAI/CRYPTOGENESIS')
    }
   }
-  if(!sheet.open)sheet.showModal();sheet.scrollTop=0
+  if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
+  if(page==='result'||page==='done'){$('heading').tabIndex=-1;$('heading').focus({preventScroll:true})}
  }
  $('pause').onclick=()=>panel(u?'lineage':s?.over?'result':'pause');
  $('help').onclick=()=>panel('help');
  sheet.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
- function suspend(){cancel();if(!menu&&s&&(u?!u.done:!s.over))panel('pause');else if(document.hidden)song.pause()}
+ function suspend(){trial.interrupt();cancel();if(!menu&&s&&(u?!u.done:!s.over))panel('pause');else if(document.hidden)song.pause()}
  window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else music()});
  buttons();paint();requestAnimationFrame(anim)
 })();

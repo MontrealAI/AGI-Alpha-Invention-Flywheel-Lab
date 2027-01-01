@@ -1026,8 +1026,13 @@ class InfiniteEvolutionTests(unittest.TestCase):
                                      'infinite-evolution/living/index.html', 'infinite-evolution/living/poster.webp',
                                      'infinite-evolution/first-star/index.html',
                                      'infinite-evolution/first-star/poster.webp',
+                                     'infinite-evolution/echo-888/index.html', 'infinite-evolution/echo-888/city.png',
                                      'infinite-evolution/echo.png', 'infinite-evolution/city.png'})
         folder = ROOT / 'docs/research/infinite-evolution'
+        original = (folder / 'echo-888' / 'index.html').read_bytes()
+        header = ('blob %d' % len(original)).encode('ascii') + bytes([0])
+        self.assertEqual(hashlib.sha1(header + original).hexdigest(), '38576eaf2e25ad74a59cc3f24d8db192ac3adf06')
+        self.assertEqual((folder / 'echo-888/city.png').read_bytes(), (folder / 'city.png').read_bytes())
         first = folder / 'first-star'
         self.assertEqual(hashlib.sha256((first / 'index.html').read_bytes()).hexdigest(),
                          'b24c5b636c028fdea88c4be56c9fee6aa7acfc319d5811640966447bb9abfcb9')

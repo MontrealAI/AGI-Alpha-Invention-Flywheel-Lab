@@ -4,6 +4,8 @@
 
 ![A single star contested by two small pilots](../../docs/research/infinite-evolution/echo.png)
 
+[One more round · Encore une partie](ONE-MORE-ROUND.md) · [Original 8.8.8](../../docs/research/infinite-evolution/echo-888/index.html)
+
 ## One stroke becomes two minds
 
 Circle a star. Lift to close. Your first loop creates an opponent. Grab stars inside its outline as it turns mint. After 11 seconds it splits. The last six seconds count double. Win or lose, put both minds to work. Sweep through stars on one side of the sun and lift. Your old rival has to get home safely. Gold starts a construction order. Mint invests in alternative routes. On a blocked return, try changing where the handoff happens. See the first orbit, the parents of a discovery and the energy ledger under Ω.
