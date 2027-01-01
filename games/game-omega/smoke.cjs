@@ -29,6 +29,16 @@ function smoke(html,lang='en'){
  const findButton=(text,n=registry.content)=>{if(n.textContent===text)return n;for(const c of n.children){const a=findButton(text,c);if(a)return a}};
  const tap=text=>{const button=findButton(text);if(!button?.onclick)throw Error('missing '+text);button.onclick()};
  const L=(en,fr)=>lang==='fr'?fr:en;
+ // Reuse the real result sheet. Presenting it again cannot start a new trial.
+ const saved={flips:s.flips,extra:s.extra,peak:s.peak,early:s.early};
+ const card=()=>registry.content.children[0].children.map(c=>c.textContent).join('|');
+ for(const [flips,en,fr] of [[0,'No steals','Aucun vol'],[1,'1 steal','1 vol'],[3,'3 steals','3 vols']]){
+  Object.assign(s,{flips,extra:0,peak:1,early:0});app.panel('result');
+  ok(card().includes('·   '+L(en,fr)+'   ·'),'steal count '+flips);
+  if(flips)ok(card().includes(L('1 catch.','1 prise.')),'single catch')
+ }
+ s.extra=1;app.panel('result');ok(card().includes(L('1 extra star.','1 étoile de plus.')),'one extra star');
+ Object.assign(s,saved);app.panel('result');
  const firstId=s.seed;
  const rematch=L('Rematch','Revanche'),stop=L('Done','Terminer');
  tap(rematch);

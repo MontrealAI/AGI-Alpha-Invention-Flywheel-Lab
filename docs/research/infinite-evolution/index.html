@@ -1279,8 +1279,10 @@ function ReplayTrial(arm){
    const atRisk=best&&echoMode,delta=s.best?s.me-s.best.score:null;
    const verdict=draw?L('A tie!','Égalité!'):win?L('You win by ','Tu gagnes de ')+n:L('Echo wins by ','Écho gagne de ')+n;
    head(names(s.learner)+'   ·   24 s',verdict);
+   const steals=s.flips===0?L('No steals','Aucun vol'):
+    s.flips===1?L('1 steal','1 vol'):s.flips+L(' steals',' vols');
    const score=el('div',s.me+'   /   ','score');el('b',s.them,'',score);
-   el('small',L('You  /  Echo','Toi  /  Écho')+'   ·   '+s.flips+L(' steals',' vols')+'   ·   '+(delta===null?s.peak+L(' in a row',' de suite'):delta>0?L('New best +','Nouveau record +')+delta:delta===0?L('Best tied','Record égalé'):delta+L(' vs best',' du record')));
+   el('small',L('You  /  Echo','Toi  /  Écho')+'   ·   '+steals+'   ·   '+(delta===null?s.peak+L(' in a row',' de suite'):delta>0?L('New best +','Nouveau record +')+delta:delta===0?L('Best tied','Record égalé'):delta+L(' vs best',' du record')));
    if(best){
     const strip=el('canvas',null,'strokeCard');strip.width=660;strip.height=142;
     const z=strip.getContext('2d'),a=Atelier(z,{T:D.TAU,pt:D.at,list:D.list,rng:D.random});
@@ -1297,8 +1299,8 @@ function ReplayTrial(arm){
    const insight=!s.moves?L('Circle one gold star. Lift to score.','Entoure une étoile dorée. Relâche pour marquer.'):
     s.early>0&&s.early<.33?L('One catch was ','Une prise était ')+(s.early.toFixed(2).replace('.',L('.',',')))+L(' s early. Lift on mint to steal.',' s trop tôt. Relâche au vert pour voler.'):
     !s.flips?L('Lift as pink turns mint for a 20-point steal.','Relâche quand le rose vire au vert pour voler 20 points.'):
-    s.extra?L('Your old loop caught ','Ton ancienne boucle a capté ')+s.extra+L(' extra stars.',' étoiles de plus.'):
-    L('Your fastest chain reached ','Ta meilleure série compte ')+s.peak+L(' catches.',' prises.');
+    s.extra?L('Your old loop caught ','Ton ancienne boucle a capté ')+s.extra+(s.extra===1?L(' extra star.',' étoile de plus.'):L(' extra stars.',' étoiles de plus.')):
+    L('Your longest chain was ','Ta meilleure série compte ')+s.peak+(s.peak===1?L(' catch.',' prise.'):L(' catches.',' prises.'));
    const pathHint=L('Echo will fly your best loop. Catch one star on mint to take the rest.','Écho reprend ta meilleure boucle. Au vert, vole une étoile pour toutes les prendre.');
    const rivalHint=s.readAt?L('Your shadow spotted that opening. Try a feint, then switch direction.','Ton ombre a reconnu ton départ. Fais une feinte, puis change de cap.'):
     s.encore?.book?.length>1?L('Your shadow knows more than one route. Can you fool it?','Ton ombre connaît plusieurs trajets. Sauras-tu la déjouer?'):
@@ -1389,8 +1391,8 @@ function ReplayTrial(arm){
      rule('★','Gold earns 10. Mint earns 30. Chain loops. Keep red crosses out.','Or, 10 points. Vert, 30. Enchaîne les boucles. Évite les croix rouges.');
      if(s?.best)rule('±','The gap compares your score with your best run at the same instant.','L’écart compare ta marque à celle de ta meilleure partie au même instant.');
      rule('◎','When pink turns mint, capture one of its targets to steal 20 extra points. The last six seconds count double.','Quand le rose vire au vert, vole une cible pour 20 points de plus. Les six dernières secondes comptent double.');
-     if(echoMode)rule('↺','On a rematch, Echo flies your best loops. When a gold outline turns mint, catch one target to take the other stars still inside. A red cross blocks the bonus.','En revanche, Écho reprend tes meilleures boucles. Quand le tracé doré vire au vert, attrape une cible pour prendre les autres encore dedans. Une croix bloque ce bonus.');
-     if(echoMode)rule('»','Over twice Echo’s score with nine catches unlocks a violet shadow on a rematch. It plays your next move early, resting every third beat. It can recognize a familiar start. Change course when it does. New sky clears the routes.','Plus du double des points d’Écho et neuf prises font apparaître ton ombre violette à la revanche. Elle anticipe ton prochain coup et saute un temps sur trois. Si elle reconnaît ton départ, change de cap. Autre ciel efface les trajets.');
+     if(echoMode)rule('↺','On a rematch, Echo flies your best loops. When a gold outline turns mint, catch one target to take the other stars still inside. A red cross blocks the bonus.','Lors d’une revanche, Écho reprend tes meilleures boucles. Quand le tracé doré vire au vert, attrape une cible pour prendre les autres encore dedans. Une croix bloque ce bonus.');
+     if(echoMode)rule('»','Score more than twice Echo’s total with at least nine catches to face your violet shadow. It plays your next move early, resting every third beat. It can recognize a familiar start. Change course when it does. New sky clears the routes.','Marque plus du double des points d’Écho en au moins neuf prises pour défier ton ombre violette. Elle anticipe ton prochain coup et saute un temps sur trois. Si elle reconnaît ton départ, change de cap. Autre ciel efface les trajets.');
      rule('☀','After the duel, build a civilization with the rival you trained.','Après le duel, bâtis une civilisation avec le rival que tu as formé.')
     }
     el('small',L('Keyboard · Arrows select. Space draws. P pauses.','Clavier · Flèches pour choisir. Espace pour tracer. P pour la pause.'))
