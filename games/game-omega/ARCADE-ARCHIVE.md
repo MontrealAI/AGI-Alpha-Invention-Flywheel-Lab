@@ -6,6 +6,8 @@ Edition VII lives only at `/infinite-evolution/singularity/index.html` with the 
 
 Edition VIII lives at `/infinite-evolution/star-thief/index.html` with the same language queries. Append `&film=1` for the playable turning point. Sibling `EN.mp4` and `FR.mp4` are the two gameplay cuts.
 
+Edition IX lives at `/infinite-evolution/first-spark/index.html` with the same language queries. Append `&film=1` to take the last shot on star 426452. The standalone file embeds all gameplay assets. The films and covers are sibling EN/FR MP4 and WebP files.
+
 Every archived edition is an exact, standalone snapshot, playable with `?lang=en` or `?lang=fr`. Registry: `docs/research/infinite-evolution/arcade/editions.json`. SHA-256 values are checked by the Pages builder and research-site tests. Future editions must **append** a fresh version-specific route, preserve every archived HTML verbatim, extend the registry and checks, and update both galleries together. Do not overwrite old edition routes or replace old saves. Use existing GitHub Pages infrastructure, no new paid dependencies.
 
 All scores and currencies are fictional. No real financial rights or payments.

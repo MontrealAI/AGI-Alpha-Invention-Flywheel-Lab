@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090419">
+<title>The First Spark · GAME Ω IX</title>
+<meta name="description" content="One spark. Six hearts. A pilot is born with every pair of lights.">
+<meta property="og:title" content="GAME Ω IX · The First Spark / La première étincelle">
+<meta property="og:image" content="https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/first-spark/EN.webp">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0a051a;color:#fff8ec;font:500 16px/1.48 system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+body{--sun:#ffda68;--ice:#8bfff3;--fade:#d2bcea;background:radial-gradient(ellipse at 34% 40%,#34107482,transparent 62%),radial-gradient(ellipse at 75% 77%,#2312578c,transparent 54%),#070318}
+main{height:100%;height:100dvh;display:flex;gap:clamp(26px,5vw,90px);align-items:center;justify-content:center;max-width:1500px;margin:auto;padding:14px}
+aside{width:min(39vw,520px);display:grid;gap:22px}
+header{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.name{text-transform:uppercase;letter-spacing:.19em;font-size:14px;color:var(--sun);font-weight:900}
+#logo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:19px;box-shadow:0 14px 60px #04010d88}
+#mini{display:none}
+#rule{font-size:clamp(20px,2.35vw,32px);line-height:1.25;letter-spacing:-.027em;font-weight:780;max-width:20em}
+#rule span{display:block;color:var(--fade);font-weight:500;font-size:.78em;margin-top:.45em;letter-spacing:-.01em}
+b,strong{color:var(--sun)}
+nav,.line,.rail{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button,a{padding:10px 15px;border:1px solid #e3bcff54;border-radius:15px;font:inherit;font-size:14px;line-height:1.32;font-weight:760;text-decoration:none;min-height:44px;display:inline-flex;justify-content:center;align-items:center;text-align:center;color:#f8edff;background:#1e1137ef;cursor:pointer;touch-action:manipulation}
+button:hover,a:hover{filter:brightness(1.25)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.rail{border-top:1px solid #decaff36;padding-top:11px}
+.rail button,.rail a{background:none;border:0;color:var(--fade);padding:6px}
+#arena{position:relative;flex-shrink:0;aspect-ratio:720/1220;height:min(calc(100dvh - 36px),88vw);max-height:100%;max-width:100%;background:#11092a;overflow:hidden;border-radius:32px;box-shadow:0 0 0 1px #dca9ff52,0 12px 70px #01010da6}
+canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;width:100%;height:100%}canvas:focus-visible{outline-offset:-4px}
+#actions{position:absolute;bottom:1.6%;left:2%;width:96%;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;pointer-events:none}
+#actions button{pointer-events:auto;padding:9px 12px;font-size:clamp(13px,1.35vw,17px);border-radius:18px;box-shadow:0 4px 9px #070318a8}
+#actions.duo button{width:46%}
+#actions.duo{bottom:1.1%}
+#actions:empty{display:none}
+button.primary,a.primary{background:linear-gradient(135deg,#fff4b3,#ffca36 78%);border-color:#fff1b2;color:#21112d;font-weight:850;box-shadow:0 3px 0 #d07818}
+button.ice{color:var(--ice);border-color:#78ceca99}
+dialog{padding:0;color:#fff8ee;width:min(94vw,450px);max-height:91dvh;overflow:auto;background:linear-gradient(146deg,#281548,#10081ffb);border:1px solid #cfa7ff91;border-radius:25px;box-shadow:0 25px 80px #090215a6;overscroll-behavior:contain}dialog::backdrop{background:#0b031b9c;backdrop-filter:blur(4px)}
+#page{padding:24px;display:grid;gap:13px}
+.line>*{flex:1}#page button{min-height:47px}
+.kicker{text-transform:uppercase;letter-spacing:.13em;font-weight:850;color:var(--sun);font-size:12px}
+h2,p{margin:0}h2{font-size:clamp(25px,5vw,32px);line-height:1.12;letter-spacing:-.04em}
+small{font-size:14px;color:#d8c4ed}
+input,textarea{width:100%;min-width:0;padding:12px;color:var(--ice);font:inherit;background:#0b061a;border:1px solid #b398e588;border-radius:12px}
+textarea{height:7em;font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#notice{position:absolute;top:12%;left:50%;transform:translateX(-50%);pointer-events:none;white-space:nowrap;background:#130924ed;border-radius:19px;padding:6px 13px;font-weight:700;color:var(--sun);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:850px),(max-height:600px){
+ main{flex-direction:column;gap:5px;padding:max(2px,env(safe-area-inset-top)) 0 max(2px,env(safe-area-inset-bottom))}
+ aside{width:min(99%,610px);padding:0 5px}
+ #logo,.name,.rail,#rule{display:none}
+ nav{gap:4px;flex-wrap:nowrap}nav button{padding:7px 11px;font-size:13px}
+ #mini{display:block;font-weight:950;text-transform:uppercase;letter-spacing:-.03em;color:var(--sun);font-size:clamp(13px,4.6vw,19px);line-height:1.07;font-style:italic}
+ #arena{height:min(calc(100dvh - 59px - env(safe-area-inset-bottom) - env(safe-area-inset-top)),169.44vw);border-radius:16px}
+ #actions button{font-size:clamp(12px,3.3vw,16px);min-height:42px;padding:7px 10px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ main{flex-direction:row;gap:15px}aside{width:min(40%,240px)}header{flex-direction:column}
+ #arena{height:98dvh}#actions.duo button{min-height:33px;font-size:11px;padding:5px}#actions.duo{gap:4px}
+}
+@media(max-width:360px){nav button{font-size:12px;padding:7px}#actions button{font-size:12px;padding:7px;min-height:36px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+summary{cursor:pointer;padding:7px 0;color:var(--ice);font-weight:650;font-size:14px}
+@media(max-height:620px){#actions button{min-height:34px;padding:5px 6px;font-size:12px}}
+@media(orientation:landscape) and (max-height:490px){#arena{overflow:visible}#actions{width:100%;left:-105%;bottom:3%;gap:3px}#actions.duo button{width:90%}main{align-items:flex-start}aside{padding-top:3dvh}}
+@media(min-width:851px) and (max-height:725px){aside{gap:10px}#rule{margin:0}#logo{max-height:38vh;object-fit:contain}}
+</style></head>
+<body>
+<main>
+<aside>
+<header><div class="name">GAME Ω IX</div><div id="mini"></div><nav><button id="help">?</button><button id="sound" aria-pressed="false">♫</button><button id="lang">FR</button></nav></header>
+<img id="logo" alt="The First Spark">
+<p id="rule"></p>
+<div class="rail"><button id="challenge"></button><a id="arcade" href="../arcade/index.html">Arcade ↗</a><button id="notes">Ω</button></div>
+</aside>
+<section id="arena"><canvas id="field" tabindex="0" width="720" height="1220" aria-describedby="rules" role="application"></canvas>
+<div class="sr" id="rules"></div><div class="sr" role="status" id="status"></div><div id="notice" hidden></div><div id="actions"></div>
+</section></main><dialog id="panel" aria-labelledby="heading"><div id="page"></div></dialog>
+<script>
+/*__CODE__*/
+</script></body></html>

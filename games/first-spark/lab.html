@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>First Spark • control studies</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+ body{margin:0;text-align:center;background:#09041a;color:#ffdd65;font:16px system-ui}button{margin:3px;border:1px solid #875ac6;background:#2c1244;color:white;padding:10px;border-radius:14px}button[aria-pressed=true]{color:#170b23;background:gold}canvas{touch-action:none;display:block;width:min(100vw,49vh);margin:auto}
+</style>
+<nav><button>Ray</button><button>Bank</button><button>Gravity</button><button>Ripple</button><button>Restart</button><button>Next sky</button></nav>
+<canvas width="720" height="1220" aria-label="Aim or place a wave by dragging. Release to fly."></canvas>
+<script src="spark.js"></script><script src="lab-extra.js"></script><script src="bloom.js"></script>
+<script>
+const G=Spark(),R=Ripple(G),cv=document.querySelector('canvas'),buttons=[...document.querySelectorAll('button')];
+const art=Bloom(cv.getContext('2d'),G,(width,height)=>Object.assign(document.createElement('canvas'),{width,height}),'en');
+let k=0,seed=426452,s,t,last,p,down;
+function init(i){
+ if(i<4)k=i;if(i===5)seed+=317;
+ s=G.garden(seed,k===3?2:k);t=0;p=s.cells[5];down=false;
+ buttons.slice(0,4).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)))
+}
+buttons.forEach((b,i)=>b.onclick=()=>init(i));init(0);
+function point(e){
+ const a=cv.getBoundingClientRect();p={x:720*(e.clientX-a.left)/a.width,y:1220*(e.clientY-a.top)/a.height}
+}
+function ready(){return s.moves.length<2&&s.hearts<6&&t>=s.time}
+cv.onpointerdown=e=>{if(!ready())return;point(e);cv.setPointerCapture(e.pointerId);down=true};
+cv.onpointermove=e=>{if(down)point(e)};
+cv.onpointercancel=()=>down=false;
+cv.onpointerup=e=>{
+ if(!down||!ready())return;point(e);down=false;
+ if(k===3)R.cast(s,p);else G.shoot(s,G.steer(s,p))
+};
+function draw(ms){
+ t=Math.min(s.time,t+Math.max(0,Math.min(5,(ms-(last||ms))*.06)));last=ms;
+ const aim=ready()?(k===3?R.pulse(s,p):G.preview(s,G.steer(s,p))):null;
+ art.scene(s,t,{aim,idle:ready(),now:ms/1000,remaining:2-s.moves.length,label:buttons[k].textContent+'  /  '+seed,
+ sub:ready()?(k===3?'Place a wave':'Release to launch'):t<s.time?'In flight':'Restart or switch rule'});
+ requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+</script></html>
