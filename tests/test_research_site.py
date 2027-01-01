@@ -1018,6 +1018,26 @@ console.log('11 wallet qualification checks and both workspace open/lock fixture
 
 
 class InfiniteEvolutionTests(unittest.TestCase):
+    def test_arcade_bilingual_permanent_editions(self):
+        import json
+        source = ROOT / 'docs/research'
+        registry = json.loads((source / site.GAME_ARCADE_REGISTRY).read_text())
+        self.assertEqual([row['generation'] for row in registry['editions']], [6, 5, 4, 3, 2, 1])
+        self.assertEqual(len(site.GAME_ARCHIVE_HASHES), 6)
+        for page, locale in zip(site.GAME_ARCADE_PAGES, ('en', 'fr')):
+            html = (source / page).read_text()
+            self.assertIn(f'<html lang="{locale}">', html)
+            self.assertIn('INFINITE EVOLUTION GAME Ω ARCADE', html)
+            self.assertIn('prefers-reduced-motion', html)
+            parser = site.Links()
+            parser.feed(html)
+            for row in registry['editions']:
+                archive = source / 'infinite-evolution' / row['slug'] / 'index.html'
+                self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), row['sha256'])
+                for lang in ('en', 'fr'):
+                    self.assertIn(row[lang], parser.links)
+            self.assertIn(f'../index.html?lang={locale}', parser.links)
+
     def test_standalone_game_and_share_card(self):
         published = {name for name in site.FILES if name.startswith('infinite-evolution/')}
         self.assertEqual(published, {'infinite-evolution/index.html', 'infinite-evolution/poster.webp',
@@ -1027,7 +1047,10 @@ class InfiniteEvolutionTests(unittest.TestCase):
                                      'infinite-evolution/first-star/index.html',
                                      'infinite-evolution/first-star/poster.webp',
                                      'infinite-evolution/echo-888/index.html', 'infinite-evolution/echo-888/city.png',
-                                     'infinite-evolution/echo.png', 'infinite-evolution/city.png'})
+                                     'infinite-evolution/echo.png', 'infinite-evolution/city.png',
+                                     'infinite-evolution/one-more-round/index.html',
+                                     'infinite-evolution/arcade/index.html', 'infinite-evolution/arcade/fr.html',
+                                     'infinite-evolution/arcade/editions.json'})
         folder = ROOT / 'docs/research/infinite-evolution'
         original = (folder / 'echo-888' / 'index.html').read_bytes()
         header = ('blob %d' % len(original)).encode('ascii') + bytes([0])
