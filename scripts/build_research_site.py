@@ -227,7 +227,9 @@ GAME_ARCADE_PAGES = ('infinite-evolution/arcade/index.html', 'infinite-evolution
 GAME_ARCADE_REGISTRY = 'infinite-evolution/arcade/editions.json'
 # Version-specific routes are append-only. A future edition must never overwrite these bytes.
 GAME_SINGULARITY = 'infinite-evolution/singularity/index.html'
+GAME_THIEF = 'infinite-evolution/star-thief/index.html'
 GAME_ARCHIVE_HASHES = {
+    GAME_THIEF: '4b7628afd160d0c8a34623c67bd2150b4d047e9765f6809db7b9a5eff96c2be5',
     GAME_SINGULARITY: 'f86e7398e34a39c39572f088578d0dd1cd482cd7707563b6ca63d2f6a1cca9d0',
     'infinite-evolution/one-more-round/index.html': '1092afd0ff6fb8766a65069ab0bc99ccb1d72edb8be105b8454f2d200e3d16cb',
     'infinite-evolution/echo-888/index.html': '67fa73b4cb91c2e0b4b6039710221aae833f10d9e36b2643365487019098bbb2',
@@ -242,6 +244,9 @@ FILES += (GAME_PAGE, GAME_POSTER, GAME_ARCHIVE, 'infinite-evolution/nova/poster.
           GAME_FIRST, 'infinite-evolution/first-star/poster.webp',
           GAME_ECHO, 'infinite-evolution/echo-888/city.png',
           'infinite-evolution/echo.png', 'infinite-evolution/city.png',
+          GAME_THIEF, 'infinite-evolution/star-thief/EN.webp',
+          'infinite-evolution/star-thief/FR.webp', 'infinite-evolution/star-thief/EN.mp4',
+          'infinite-evolution/star-thief/FR.mp4',
           GAME_SINGULARITY, 'infinite-evolution/singularity/EN.webp',
           'infinite-evolution/singularity/FR.webp',
           GAME_ONE_MORE, *GAME_ARCADE_PAGES, GAME_ARCADE_REGISTRY)
