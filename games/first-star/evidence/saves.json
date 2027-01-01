@@ -1,0 +1,73 @@
+{
+  "cases": [
+    {
+      "kind": "fresh",
+      "ok": true,
+      "reason": "",
+      "order": [
+        "first-star-omega-v1"
+      ]
+    },
+    {
+      "kind": "mixed",
+      "ok": true,
+      "reason": "",
+      "order": [
+        "first-star-omega-v1",
+        "infinite-evolution-living-preserved-a44bcc45"
+      ]
+    },
+    {
+      "kind": "truncated",
+      "ok": true,
+      "reason": "",
+      "order": [
+        "first-star-omega-v1-preserved-ce4aec55",
+        "first-star-omega-v1"
+      ]
+    },
+    {
+      "kind": "quota",
+      "ok": false,
+      "reason": "storage",
+      "order": [
+        "first-star-omega-v1-preserved-ce4aec55"
+      ]
+    },
+    {
+      "kind": "denied",
+      "ok": false,
+      "reason": "storage",
+      "order": []
+    },
+    {
+      "kind": "conflict",
+      "ok": false,
+      "reason": "conflict",
+      "order": []
+    },
+    {
+      "kind": "interrupted",
+      "ok": false,
+      "reason": "storage",
+      "order": [
+        "first-star-omega-v1-preserved-ce4aec55",
+        "first-star-omega-v1"
+      ]
+    },
+    {
+      "kind": "afterWrite",
+      "ok": false,
+      "reason": "storage",
+      "order": [
+        "first-star-omega-v1-preserved-ce4aec55",
+        "first-star-omega-v1"
+      ]
+    }
+  ],
+  "living": {
+    "score": "1191",
+    "cash": "1191",
+    "sov": "19550663"
+  }
+}
