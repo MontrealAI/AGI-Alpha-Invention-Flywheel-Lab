@@ -256,7 +256,11 @@ const Living=(()=>{
     if(model.round<3||phase>1)return;
     const s=state(),r=foePixel(s.rival);
     if(clock<s.beat||s.stolen.length>=28)return;
+    // Rotation and language changes replace the mote objects. Resolve by
+    // stable ID on the current board before checking ownership or moving.
+    if(harp)harp=sparks[harp.idx];
     if(!harp?.alive){
+      harp=null;
       let best=-Infinity;
       for(const a of sparks)if(a.alive){
         const d=hypot(r.x-a.x,r.y-a.y)/unit;

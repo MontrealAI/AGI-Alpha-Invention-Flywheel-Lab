@@ -63,3 +63,22 @@ node tests/grand-film.cjs index.html ./captures fr
 ```
 
 The garden mode, earlier films, test cases and their dated manifests are retained for comparison. For Stellar's historical pupil transfer use tests/pupil-transfer.cjs with the archived Stellar HTML. Use tests/living-transfer.cjs for the new edition. Tests of storage denial and unavailable graphics are fault injection. The synthetic Gamepad API is not physical controller evidence.
+
+## Keeping your family tree · Protéger ta lignée
+
+During release review, a second tester found that the ruby thief could claim a star twice. Resizing the board or switching languages replaced all the star objects while the thief was chasing one. On sky 51237, flight three, star 44 appeared twice in its cargo. On reload the game correctly rejected the duplicate but then discarded two learned pilots. The deployed predecessor has no ruby thief.
+
+The thief now looks up the current star by its number before moving. It drops a dead target even when the board is empty. Across three seeds, two teaching strokes and nine layout schedules, **30 of 54** cases failed before the repair. **All 54** retained the exact tree afterward. The first and last runs are in [resize-before.json](evidence/field/resize-before.json) and [resize-after.json](evidence/field/resize-after.json). This deliberately stressed set does not estimate how often players would encounter the bug.
+
+A separate safeguard copies an unreadable local save into the same slot name with the suffix `-unreadable` before a new game can replace it. If the backup cannot be written or would displace a different backup, the old slot remains and play continues in memory. Pause and export your current flight before leaving. A preserved copy does not guarantee that damaged data can be reconstructed.
+
+Le voleur rouge pouvait ramasser deux fois la même étoile quand on tournait l’écran ou qu’on changeait de langue. Au rechargement, la lignée pouvait alors disparaître. Le voleur retrouve maintenant sa cible par son numéro. Les 54 essais ont conservé la lignée au complet. Si le jeu ne peut pas mettre une sauvegarde illisible à l’abri, ta nouvelle partie reste en mémoire. Mets le jeu sur pause et exporte ta partie avant de quitter.
+
+```sh
+node tests/relayout.cjs
+node tests/unreadable.cjs index.html
+ROTATE=1 node tests/living-play.cjs index.html duet en 4
+ROTATE=1 node tests/living-play.cjs index.html duet fr 4
+```
+
+The first candidate (commit c6a55201d87584e62b4d557ff572db69832814a6) has digest `ab267891aeef64816a80ec60e62f8ed5a73acd12bfdbddde65c3572faaebf475`. Its earlier field runs remain for comparison. The corrected build has digest `80b43c4efbf312c490644ce01ddb935ba7c2275b7a4445feea3af75e34ad0f74`. The four films and the rotation and unreadable-save browser checks here use this corrected file.

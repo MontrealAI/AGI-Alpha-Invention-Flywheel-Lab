@@ -25,6 +25,7 @@ try{
 }catch{storageOK=false}
 const recovered=Econ.valid(saved?.e)&&(!sprint||(saved.e.seed===sprintSeed&&(saved.e.log.length<4||saved.e.log.length===4&&saved.e.pending)))&&(!practice||saved.e.seed===51237)&&(!daily||saved.e.seed===dailySeed()),seed=()=>sprint?sprintSeed:practice?51237:daily?dailySeed():skySeed();
 const unreadable=version!=null&&!recovered;
+let preserveUnreadable=unreadable;
 let e=recovered?saved.e:Econ.newGame(seed());
 // Local records are for comparison only. They never become starting capital.
 const mark=v=>recovered&&typeof v==='string'&&/^\d{1,30}$/.test(v)?v:'0';
@@ -57,6 +58,14 @@ function save(){
       conflict=true;storageOK=false;return
     }
     const record=JSON.stringify({...(sprint?{race:Sprint.state()}:{}),fr,quiet,low,retro,delegate,best,skyBest,eightBest,eight,e,f});
+    // Never discard the sole copy of an unreadable save on startup.
+    // If there is no room for a backup, continue as a session-only game.
+    if(preserveUnreadable){
+      const key=storeKey+'-unreadable',prior=localStorage.getItem(key);
+      if(prior===null)localStorage.setItem(key,version);
+      if(localStorage.getItem(key)!==version||localStorage.getItem(storeKey)!==version){storageOK=false;return}
+      preserveUnreadable=false
+    }
     localStorage.setItem(storeKey,record);version=record;
     storageOK=true;
   }catch{storageOK=false}

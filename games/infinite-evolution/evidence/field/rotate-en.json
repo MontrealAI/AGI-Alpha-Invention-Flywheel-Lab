@@ -1,0 +1,233 @@
+{
+  "arm": "duet",
+  "lang": "en",
+  "seed": 51237,
+  "sha256": "80b43c4efbf312c490644ce01ddb935ba7c2275b7a4445feea3af75e34ad0f74",
+  "fileSHA": "80b43c4efbf312c490644ce01ddb935ba7c2275b7a4445feea3af75e34ad0f74",
+  "pass": true,
+  "flights": [
+    {
+      "round": 1,
+      "order": "51237-1",
+      "actions": 23,
+      "seen": [
+        "Catch the star!",
+        "Circle the stars",
+        "Close the loop!",
+        "Loop caught!",
+        "One more seed!",
+        "Wake the lab",
+        "Prove it works",
+        "Deliver at Ω",
+        "Choose your upgrade"
+      ],
+      "score": "1141",
+      "net": "1141",
+      "activeMs": 5821,
+      "loops": 1,
+      "newborn": 1,
+      "stolen": 0,
+      "duets": 0,
+      "grand": 0,
+      "branches": 1,
+      "rejects": 0,
+      "wings": [],
+      "investment": "compute"
+    },
+    {
+      "round": 2,
+      "order": "51237-2",
+      "actions": 14,
+      "seen": [
+        "Bloom three seeds  2/3",
+        "Wake the lab",
+        "Verify at the crystal",
+        "Deliver at the Ω gate",
+        "Choose your upgrade"
+      ],
+      "score": "17125",
+      "net": "15984",
+      "activeMs": 6081,
+      "loops": 1,
+      "newborn": 2,
+      "stolen": 0,
+      "duets": 0,
+      "grand": 0,
+      "branches": 2,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 1,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 13,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": false
+          },
+          "paired": false,
+          "shape": "296f7eb4a5a8"
+        }
+      ],
+      "investment": "tools"
+    },
+    {
+      "round": 3,
+      "order": "51237-3",
+      "actions": 19,
+      "seen": [
+        "Loop the little sun!",
+        "Wake the lab",
+        "Verify at the crystal",
+        "Deliver at the Ω gate",
+        "Choose your upgrade"
+      ],
+      "score": "221877",
+      "net": "204752",
+      "activeMs": 5914,
+      "loops": 1,
+      "newborn": 4,
+      "stolen": 8,
+      "duets": 0,
+      "grand": 0,
+      "branches": 4,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 3,
+          "depth": 1,
+          "parent": 1,
+          "change": "shape",
+          "exam": [
+            171,
+            291
+          ],
+          "caught": {
+            "stars": 12,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": false
+          },
+          "paired": false,
+          "shape": "4e2cd4c570a6"
+        },
+        {
+          "id": 2,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 6,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": false
+          },
+          "paired": false,
+          "shape": "d53beb0a34f4"
+        }
+      ],
+      "investment": "mind"
+    },
+    {
+      "round": 4,
+      "order": "51237-4",
+      "actions": 22,
+      "seen": [
+        "Bloom three seeds 2/3",
+        "Dash through the crown",
+        "Wake the lab",
+        "Find a witness",
+        "Verify at the crystal",
+        "Deliver at the Ω gate",
+        "Crown captured!"
+      ],
+      "score": "2373822",
+      "net": "2151945",
+      "activeMs": 7221,
+      "loops": 2,
+      "newborn": 6,
+      "stolen": 8,
+      "duets": 1,
+      "grand": 5,
+      "branches": 6,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 5,
+          "depth": 2,
+          "parent": 3,
+          "change": "shape",
+          "exam": [
+            294,
+            324
+          ],
+          "caught": {
+            "stars": 19,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "f51eb27dd059"
+        },
+        {
+          "id": 4,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 5,
+            "seeds": 0,
+            "blocks": 0,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "c109ee2d8ba3"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "requests": [],
+  "engine": "143.0.7499.0",
+  "renderer": "p5",
+  "hatch": 2116,
+  "restored": {
+    "score": "17125",
+    "life": "0f705182ab932faa242776cb92366021b216cf5ca0d577fbfc71959bbdde321a",
+    "receiptUnchanged": true
+  },
+  "card": {
+    "bytes": 1186181,
+    "sha256": "a2c8816835def8dc5bc4e3804639e85d62366ed875c05edbd41d5e0653cd1b3a"
+  },
+  "rotation": {
+    "viewportChanges": 4,
+    "toggles": 2,
+    "prior": [
+      1,
+      2,
+      3
+    ],
+    "ids": [
+      1,
+      2,
+      3
+    ],
+    "savedScore": "17125"
+  }
+}

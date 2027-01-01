@@ -35,6 +35,23 @@ try{
    if(n>1){
      if(phone)await tap('#sites .target[data-id^=idea]');else await p.keyboard.press('Enter');
      await p.waitForTimeout(600);
+     if(n===3&&process.env.ROTATE==='1'){
+       const prior=await p.evaluate(()=>run.life.nodes.map(a=>a.id));
+       for(const [width,height] of [[844,390],[390,844],[920,520],phone?[390,844]:[1140,710]]){
+         await p.setViewportSize({width,height});await p.waitForTimeout(135)
+       }
+       await tap('#lang');await tap('#lang');
+       const saved=await load(),life=saved.f.weave.life;
+       assert(prior.length&&prior.every(id=>life.nodes.some(a=>a.id===id)));
+       assert.equal(new Set([...life.stolen,...saved.f.weave.gone]).size,life.stolen.length+saved.f.weave.gone.length);
+       await p.reload();await L('#flight[data-renderer]').waitFor();
+       const reloaded=await load();
+       assert.deepEqual(reloaded.e,saved.e);
+       const ids=reloaded.f.weave.life.nodes.map(a=>a.id);
+       assert(prior.every(id=>ids.includes(id)));
+       report.rotation={viewportChanges:4,toggles:2,prior,ids,savedScore:saved.e.score};
+       await L('#flight').focus()
+     }
      if(n===2||n===3)await snap('pupil'+n);
      if(n===2||n===4){
        if(phone)await tap('#makeLoop');else{await p.keyboard.down('q');await p.waitForTimeout(320);await p.keyboard.up('q')}
