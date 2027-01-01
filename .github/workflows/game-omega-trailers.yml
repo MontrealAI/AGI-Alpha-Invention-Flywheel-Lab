@@ -27,6 +27,34 @@ jobs:
           set -euo pipefail
           node -v
           npm install --no-save --ignore-scripts --no-audit --no-fund @napi-rs/canvas@0.1.80
-          
+          if ! command -v ffmpeg || ! command -v sox; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install -y ffmpeg sox
+          fi
           node -e "const D=require('../duel.js')(),S=require('../swarm.js')(D); console.log(require('../premiere.js')(D,S).summary);console.log(require('@napi-rs/canvas').GlobalFonts.families.slice(0,5))"
-          node cut.cjs proof
+          ffprobe -v error -show_entries format=duration ../../first-star/assets/leaf.mp3
+          fc-list : family | sort -u | head -n 30 || true
+          ffmpeg -hide_banner -i ../../first-star/assets/leaf.mp3 -filter:a ebur128 -f null - 2>&1 | tail -n 14
+      - name: Mix original score and arcade effects
+        working-directory: games/game-omega/trailers
+        run: |
+          node mix.cjs
+          ffmpeg -v error -y -f f32le -ar 48000 -ac 2 -i mixed.f32 -af 'highpass=f=34,loudnorm=I=-14:TP=-1.8:LRA=6,aresample=48000' -ac 2 -c:a pcm_s24le mix.wav
+      - name: Render bilingual cuts and verify actual exports
+        working-directory: games/game-omega/trailers
+        run: |
+          set -euo pipefail
+          node cut.cjs EN
+          node cut.cjs FR
+          python3 verify.py
+      - name: Collect masters
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: GAME-OMEGA-X-888
+          path: |
+            games/game-omega/trailers/GAME-OMEGA-X-EN.mp4
+            games/game-omega/trailers/GAME-OMEGA-X-FR.mp4
+            games/game-omega/trailers/masters.json
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error

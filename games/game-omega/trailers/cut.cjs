@@ -88,7 +88,7 @@ function studio(assets,lang,res=1.5){
   for(let i=0;i<54;i++){const p=pos(x,y,i*T/54,r);oval(p.x,p.y,3,3,'#ffdc96ab')}
   trail(q,gold,15);
   const h=q.at(-1);
-  const size=141-60*out(t/.41);
+  const size=135-60*out(t/.41);
   bot(h.x,h.y,size,t,false,false,.23*sin(m));
   if(bloom>0){const p=pos(x,y,m+PI,175*bloom);bot(p.x,p.y,116*bloom,t,true,false,-.25);burst(x,y,(t-.82)/.5,.81)}
   headline(L('I DREW','J’AI TRACÉ'),360,142,71,578,pearl);
@@ -144,9 +144,9 @@ function studio(assets,lang,res=1.5){
    words(t,1.3,L('IT FOUGHT','ELLE M’A'),L('BACK.','DÉFIÉ.'),pink);
    fire(t,2.15,351,575,1.05)
   }else if(t<6.5){
-   match(9.9+(t-3.4)*1.064,t,1,360,468);
+   const close=1-e((t-3.82)/.88);match(9.9+(t-3.4)*1.064,t,1+.56*close,360-136*close,468+287*close);
    matte();words(t,3.4,L('IT COPIED','ELLE A COPIÉ'),L('MY MOVE.','MON GESTE.'),mint);
-   fire(t,4.14,165,872,.54);
+   fire(t,4.14,205,697,.54);
   }else if(t<9.4){
    match(20.25+(t-6.5)*1.22,t,1,360,468);
    matte();words(t,6.50,L('I STOLE','J’AI VOLÉ'),L('ITS STARS.','SES ÉTOILES.'),gold);
