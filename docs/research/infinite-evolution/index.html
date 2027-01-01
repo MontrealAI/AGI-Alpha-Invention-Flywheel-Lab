@@ -206,14 +206,17 @@ function Duel(){
   // A decisive win teaches a second voice. Read one move ahead for two beats,
   // rest for the third. Keep the same sparring partner until the player beats it.
   if(s.me>(s.encore?.shadow?1:2)*s.them&&s.catches?.length>=9){
-   out.shadow=[];
-   for(let i=0;i<s.catches.length;i++){
+   const rhythm=s.rhythm||s.catches;
+   const past=s.encore?.book||[],beats=[];
+   for(let i=0;i<rhythm.length;i++){
     if(i%3===2)continue;
-    const q=s.catches[(i+1)%s.catches.length];
-    const time=max(s.catches[i].time,1.25+i*.22);
-    if(time<seconds)out.shadow.push({time,c:q.c,p:q.p})
+    const q=rhythm[(i+1)%rhythm.length];
+    const time=max(rhythm[i].time,1.25+i*.22);
+    if(time<seconds)beats.push({time,c:q.c,p:q.p})
    }
-  }else if(s.encore?.shadow)out.shadow=s.encore.shadow;
+   out.book=[{opening:rhythm.filter(q=>q.time<=2.75),beats},...past.slice(0,3)]
+  }else if(s.encore?.book)out.book=s.encore.book;
+  if(out.book)out.shadow=out.book[0].beats;
   return out
  }
  function plan(s,wing=false){
@@ -257,6 +260,12 @@ function Duel(){
  function stroke(s,p,time){
   if(s.over||s.t<s.ready)return {error:'rest'};
   const z=inspect(p,active(s),thorns(s));
+  // A rival can see even a valid loop that missed its stars.
+  if(!z.error||z.error==='empty'){
+   const c={x:p.reduce((n,v)=>n+v.x,0)/p.length,y:p.reduce((n,v)=>n+v.y,0)/p.length};
+   if(!s.rhythm)s.rhythm=[];
+   s.rhythm.push({time:s.t,c,p:p.map(v=>({x:v.x,y:v.y}))})
+  }
   if(z.error){
    s.miss++;s.streak=0;s.ready=s.t+(z.mine?.48:.13);
    post(s,z.error,z.mine||p.at(-1)||hatch,0,p);return z
@@ -279,7 +288,7 @@ function Duel(){
   s.moves++;s.claimed+=collected.length;
   if(flip){s.turned=(s.turned||0)+1;s.extra=(s.extra||0)+extra.length}
   if(!s.catches)s.catches=[];
-  s.catches.push({c:center,p:p.map(v=>({x:v.x,y:v.y})),points,time:s.t,steal});s.me+=points;s.previous=center;s.ready=s.t+.21;
+  s.catches.push({c:center,p:s.rhythm.at(-1).p,points,time:s.t,steal});s.me+=points;s.previous=center;s.ready=s.t+.21;
   if(steal){s.flips++;if(target===s.ai){s.ai=null;s.freeze=s.t+.25}else{s.wing=null;s.waitWing=s.t+.25}}
   // In a rematch a completely emptied pink target prompts a visible reroute.
   // A properly timed interception still cancels the move, including its remaining flight.
@@ -307,7 +316,24 @@ function Duel(){
   // This replaces the second AI. Play only legal loops on live stars.
   // No claim for an empty outline or a thorn. Never award the old score.
   if(s.encore?.shadow){
-   const route=s.encore.shadow[s.cursor||0];
+   // Compare the opening once. Never withdraw a cue the player could already see.
+   if(!s.checked&&s.t>=2.75){
+    s.checked=true;
+    const cues=s.rhythm||[],book=s.encore.book;
+    if(cues.length>=2&&book?.length>1){
+     const cost=trace=>cues.reduce((n,v,i)=>{
+      const q=trace.opening[i];return n+(q?min(350,dist(q.c,v.c)+125*abs(q.time-v.time)):350)
+     },0)/cues.length;
+     let best=book[0];
+     for(const b of book)if(cost(b)+45<cost(best))best=b;
+     if(best!==book[0]&&cost(best)<85){
+      const lock=s.t+1.25;
+      s.reply=s.encore.shadow.filter(q=>q.time<lock).concat(best.beats.filter(q=>q.time>=lock));
+      s.readAt=s.t
+     }
+    }
+   }
+   const route=(s.reply||s.encore.shadow)[s.cursor||0];
    if(route&&s.t+1e-6>=route.time){
     s.cursor=(s.cursor||0)+1;
     const z=inspect(route.p,active(s),thorns(s));
@@ -670,7 +696,7 @@ function Illustrator(b,D,hero,sky,L){
   b.save();b.translate(0,154);
   const p=v.drag,check=p&&D.inspect(p,s.visible,s.traps),cues=[];
   // The flat end of each violet crescent closes on a real, contested catch.
-  const shadow=s.encore?.shadow;
+  const shadow=s.reply||s.encore?.shadow;
   if(shadow){
    const index=s.cursor||0;
    for(let i=index+3;i>=index;i--){
@@ -738,13 +764,15 @@ function Illustrator(b,D,hero,sky,L){
    title(msg,360,559,56,445,s.t>=18?gold:mint)
   }
   const borrow=s.ai?.borrowed;
-  const notice=v.tip||(shadow&&s.t<2.2?L('Beat » to the stars. Change your route.','Devance le » violet. Change de route.'):borrow?L('Catch one on mint to turn your loop.','Au vert, récupère ta boucle en un coup.'):shadow&&!late?L('Race the violet » to its stars.','Prends les étoiles avant le » violet.'):late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop more stars than Echo. Avoid ×.','Prends plus d’étoiles qu’Écho. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
+  const recall=s.readAt&&s.t<s.readAt+1.5;
+  if(recall)ovalLabel(L('I KNOW THIS MOVE','JE CONNAIS CE COUP'),360,159,violet,282,36);
+  const notice=recall?L('Change direction to fool your shadow.','Change de sens pour tromper ton ombre.'):v.tip||(shadow&&s.t<2.2?L('Beat the violet trail to the stars.','Devance le tracé violet.'): borrow?L('Catch one on mint to turn your loop.','Au vert, récupère ta boucle en un coup.'):shadow&&!late?L('Beat the violet trail to the stars.','Prends les étoiles avant le tracé violet.'):late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop more stars than Echo. Avoid ×.','Prends plus d’étoiles qu’Écho. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
   text(notice,360,978,25,v.tip?rose:late?gold:light,656,0,5);
   if(s.best&&!p){
    let split=0;
    for(const a of s.best.splits){if(a.t>round(s.t*100))break;split=a.sum}
    const lead=s.me-split;
-   const lbl=L('Best  ','Record  ')+s.best.score+L('    ·    At this point  ','    ·    Écart à cet instant  ')+(lead>0?'+':'')+lead;
+   const lbl=L('Best  ','Record  ')+s.best.score+L('    ·    Pace gap  ','    ·    Écart à cet instant  ')+(lead>0?'+':'')+lead;
    text(lbl,360,1019,21,lead>0?mint:cream,572)
   }
   if(p){let q=bound(check.len/D.limit,0,1);line([{x:149,y:1010},{x:571,y:1010}],'#221233',9);line([{x:149,y:1010},{x:149+q*422,y:1010}],q>=1?hot:gold,7)}
@@ -1148,7 +1176,8 @@ function ReplayTrial(arm){
     say(u.built+' / '+u.capacity);if(u.done){endAt=now+(low?1:3.3)}
    }
   }else if(s&&!s.over){
-   const n=s.them;D.tick(s,1/30);
+   const n=s.them,read=s.readAt;D.tick(s,1/30);
+   if(!read&&s.readAt){ping(1220,530,.19);say(L('Your shadow knows this opening. Change course.','Ton ombre reconnaît ce début. Change de cap.'))}
    if(s.them>n)ping(395,192,.18);
    if(s.ai?.borrowed&&s.ai.end-s.t<=.6&&s.signal!==s.ai.start){s.signal=s.ai.start;ping(730,1050,.12)}
    if(Math.floor(s.t*15)>tape.length&&tape.length<360)tape.push(snapshot());
@@ -1251,7 +1280,7 @@ function ReplayTrial(arm){
    const verdict=draw?L('A tie!','Égalité!'):win?L('You win by ','Tu gagnes de ')+n:L('Echo wins by ','Écho gagne de ')+n;
    head(names(s.learner)+'   ·   24 s',verdict);
    const score=el('div',s.me+'   /   ','score');el('b',s.them,'',score);
-   el('small',L('You  /  Echo','Toi  /  Écho')+'   ·   '+s.flips+L(' steals',' vols')+'   ·   '+(delta===null?s.peak+L(' in a row',' de suite'):delta>0?L('New best +','Record +')+delta:delta===0?L('Best tied','Record égalé'):delta+L(' vs best',' du record')));
+   el('small',L('You  /  Echo','Toi  /  Écho')+'   ·   '+s.flips+L(' steals',' vols')+'   ·   '+(delta===null?s.peak+L(' in a row',' de suite'):delta>0?L('New best +','Nouveau record +')+delta:delta===0?L('Best tied','Record égalé'):delta+L(' vs best',' du record')));
    if(best){
     const strip=el('canvas',null,'strokeCard');strip.width=660;strip.height=142;
     const z=strip.getContext('2d'),a=Atelier(z,{T:D.TAU,pt:D.at,list:D.list,rng:D.random});
@@ -1271,7 +1300,9 @@ function ReplayTrial(arm){
     s.extra?L('Your old loop caught ','Ton ancienne boucle a capté ')+s.extra+L(' extra stars.',' étoiles de plus.'):
     L('Your fastest chain reached ','Ta meilleure série compte ')+s.peak+L(' catches.',' prises.');
    const pathHint=L('Echo will fly your best loop. Catch one star on mint to take the rest.','Écho reprend ta meilleure boucle. Au vert, vole une étoile pour toutes les prendre.');
-   const rivalHint=s.encore?.shadow&&!win?
+   const rivalHint=s.readAt?L('Your shadow spotted that opening. Try a feint, then switch direction.','Ton ombre a reconnu ton départ. Fais une feinte, puis change de cap.'):
+    s.encore?.book?.length>1?L('Your shadow knows more than one route. Can you fool it?','Ton ombre connaît plusieurs trajets. Sauras-tu la déjouer?'):
+    s.encore?.shadow&&!win?
     L('Your shadow knows the route. Try flying it backwards.','Ton ombre connaît le trajet. Essaie le sens inverse.'):
     L('Your shadow learned your route. Beat the violet trail to the stars.','Ton ombre a appris ton trajet. Prends les étoiles avant le tracé violet.');
    el('p',shadow?rivalHint:atRisk?pathHint:insight,'cue');
@@ -1359,7 +1390,7 @@ function ReplayTrial(arm){
      if(s?.best)rule('±','The gap compares your score with your best run at the same instant.','L’écart compare ta marque à celle de ta meilleure partie au même instant.');
      rule('◎','When pink turns mint, capture one of its targets to steal 20 extra points. The last six seconds count double.','Quand le rose vire au vert, vole une cible pour 20 points de plus. Les six dernières secondes comptent double.');
      if(echoMode)rule('↺','On a rematch, Echo flies your best loops. When a gold outline turns mint, catch one target to take the other stars still inside. A red cross blocks the bonus.','En revanche, Écho reprend tes meilleures boucles. Quand le tracé doré vire au vert, attrape une cible pour prendre les autres encore dedans. Une croix bloque ce bonus.');
-     if(echoMode)rule('»','Over twice Echo’s score with nine catches unlocks a violet shadow on a rematch. It plays your next move early, resting every third beat. Beat it to the stars. New sky clears the route.','Plus du double des points d’Écho et neuf prises font apparaître ton ombre violette à la revanche. Elle anticipe ton prochain coup et saute un temps sur trois. Devance-la. Autre ciel efface ce trajet.');
+     if(echoMode)rule('»','Over twice Echo’s score with nine catches unlocks a violet shadow on a rematch. It plays your next move early, resting every third beat. It can recognize a familiar start. Change course when it does. New sky clears the routes.','Plus du double des points d’Écho et neuf prises font apparaître ton ombre violette à la revanche. Elle anticipe ton prochain coup et saute un temps sur trois. Si elle reconnaît ton départ, change de cap. Autre ciel efface les trajets.');
      rule('☀','After the duel, build a civilization with the rival you trained.','Après le duel, bâtis une civilisation avec le rival que tu as formé.')
     }
     el('small',L('Keyboard · Arrows select. Space draws. P pauses.','Clavier · Flèches pour choisir. Espace pour tracer. P pour la pause.'))

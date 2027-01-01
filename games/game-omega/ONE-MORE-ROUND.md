@@ -8,9 +8,9 @@ Ta meilleure boucle devient un coup que ton rival peut jouer contre toi. Choisis
 
 ### Outrun your own shadow · Distance ton ombre
 
-Score **more than twice** Echo’s points with at least **nine catches**. If you choose a rematch, a violet trail races you to the stars. Change direction. It flies the next move from your actual sequence one beat early, then does it again, then rests for a beat. Its points come only from stars it catches in time. The rival still thinks up its own routes. The shadow replaces the second rival. Winning again with at least nine catches teaches it the new route. Losing keeps the challenge available. Pick a new sky to start clear. Your best pace compares this instant with the same instant in your personal best on this sky in this session.
+Score **more than twice** Echo’s points with at least **nine catches**. If you choose a rematch, a violet trail races you to the stars. Change direction. It flies the next move from your actual sequence one beat early, then does it again, then rests for a beat. Its points come only from stars it catches in time. The rival still thinks up its own routes. The shadow replaces the second rival. Winning again with at least nine catches teaches it the new route. It remembers up to four. When it says **I KNOW THIS MOVE**, reverse direction. The first 1.25 seconds of upcoming moves stay fixed. Losing keeps the challenge available. Pick a new sky to start clear. Your best pace compares this instant with the same instant in your personal best on this sky in this session.
 
-Marque **plus du double** des points d’Écho en **neuf prises ou plus**. À la revanche, une ombre violette essaie d’arriver avant toi. Change de direction. Elle joue tes coups avec un temps d’avance, deux fois de suite, puis elle saute un temps. Elle ne marque que si elle attrape de vraies étoiles. Elle remplace le deuxième rival. Une nouvelle victoire en neuf prises ou plus lui apprend ton nouveau trajet. Choisis **Autre ciel** pour repartir à zéro. L’écart indique où tu en es par rapport au même instant de ta meilleure partie sur ce ciel.
+Marque **plus du double** des points d’Écho en **neuf prises ou plus**. À la revanche, une ombre violette essaie d’arriver avant toi. Change de direction. Elle joue tes coups avec un temps d’avance, deux fois de suite, puis elle saute un temps. Elle ne marque que si elle attrape de vraies étoiles. Elle remplace le deuxième rival. Une nouvelle victoire en neuf prises ou plus lui apprend ton nouveau trajet. Elle peut en retenir quatre. Si elle annonce **JE CONNAIS CE COUP**, change de sens. Les 1,25 prochaines secondes du trajet restent fixes. Choisis **Autre ciel** pour repartir à zéro. L’écart indique où tu en es par rapport au même instant de ta meilleure partie sur ce ciel.
 
 ## What the game actually measures
 
@@ -33,7 +33,7 @@ Run `node replay.cjs`, `node smoke.cjs` and `node build.cjs --check` from this d
 
 Before adding a shadow, with no reroute, the rush control won 48/48 and the roaming one 22/48. Always retargeting an emptied early cluster brought these to 38 and 14. Retargeting only repeated clearances within 4.1 seconds kept rush at 38 and raised roaming to 18. The replacement route is telegraphed for 1.65 seconds. The holdout gave 42 and 20 wins. Patient interception won all 48 on both sets. It remains a strong tactic in these simulations. The fixed camper and large-loop sweep won none. These results measure reachable strategies and mechanical balance. They give no estimate of voluntary human replay or enjoyment.
 
-The final rerun with the shadow is under `withShadow`. On those same sets, rushing won 38 and 42, roaming won 17 and 19. Waiting won 48 on each. These seeds had already been examined. The evaluation below used a separate group of 32 skies.
+See `withShadow` for one route and `withRecall` for the final build. On those same sets, rushing won 38 and 42, roaming won 17 and 19. Waiting won 48 on each. These seeds had already been examined. The evaluation below used a separate group of 32 skies. These later became regression cases during the recall iteration.
 
 ## A critical playtest · Essai critique
 
@@ -45,16 +45,16 @@ All choices below were made by software. **No person was sampled and no replay r
 - **An expert needs a reason to improve an easy win.** The live comparison against the best run is matched by elapsed time. A new sky or a reload clears it. The expert search and accurate interception controls still beat the rival consistently. The first duel and a fresh sky remain susceptible to fast sweeps. A new route can itself become repetitive. These are open difficulty questions.
 - **An editor would cut an extra reward screen.** The original stroke, margin, and a hint about the next decision share the result screen. One tap restarts. A player can also end the session without losing any persistent reward. No attention or emotion metrics were collected.
 
-### Held-out comparison
+### Matched comparison
 
 | Simulated approach | First rematch before | First rematch now | Next rematch now |
 | --- | ---: | ---: | ---: |
 | 1 to 9 over and over | 32 | 0 | 0 |
 | Faster key cycling | 32 | 0 | 0 |
 | Fixed corners first | 32 | 0 | 0 |
-| Same speed, reverse 9 to 1 after duel one | 32 | 32 | 32 |
+| Same speed, reverse 9 to 1 after duel one | 32 | 32 | 0 |
 | Cautious circuit | 19 | 17 | 10 |
-| Late interception | 29 | 28 | 24 |
+| Late interception | 29 | 25 | 25 |
 | Accurate interception | 32 | 32 | 32 |
 | Imperfect circles aimed at the crown | 32 | 32 | 32 |
 | Value search over nine positions | 32 | 32 | 32 |
@@ -63,4 +63,24 @@ Wins out of 32 per column. The full 11 controls, including skipping positions an
 
 Run `node connoisseur.cjs` from this folder. The header explains how to reproduce the prior control. Compare both with `connoisseur.json`. For each round `w/d/l` count outcomes, `close` counts gaps at most 10% of combined score, `routs` counts at least double against a floor of one, `water` counts zero rival scores, `roll` counts the same score pair as last time, and `mirror` counts lead changes between second 18 and the finish. Other counters sum points, actions, missed attempts, time to first catch capped at 24 s, and mechanics used.
 
-Sur 32 ciels distincts, répéter le parcours de 1 à 9 a fait passer les victoires en revanche de 32 à 0. Inverser le parcours sans accélérer a donné 32 victoires. Les stratégies d’interception précise et de recherche de points restent très fortes. Ces parties simulées évaluent les règles. Seuls des volontaires peuvent nous dire si le plaisir de rejouer est au rendez-vous.
+Sur 32 ciels distincts, répéter le parcours de 1 à 9 a fait passer les victoires en revanche de 32 à 0. Inverser le parcours sans accélérer a donné 32 victoires. Répéter ensuite ce même trajet inversé a donné 0 victoire. Les stratégies d’interception précise et de recherche de points restent très fortes. Ces parties simulées évaluent les règles. Seuls des volontaires peuvent nous dire si le plaisir de rejouer est au rendez-vous.
+
+### Can I trick my own shadow? · Puis-je déjouer mon ombre?
+
+A single route allowed a blind alternation between 1→9 and 9→1 to win 144 of 144 scheduled duels over nine rounds on 16 additional skies. Four-route recall reduced this to 32, all in rounds one and two. The AI sees the centres and timings of valid gestures, including those around empty space, never future inputs. Once at 2.75 s it compares at least two observed moves against up to four prior winning routes. It selects an older opening only if the mean discrepancy is below 85 board units and improves the current match by more than 45 units. One second of offset costs 125 units. A change leaves the upcoming 1.25 s untouched. No extra move or score for recognition. New sky and reload forget the routes.
+
+A separate test used 32 new skies. The same sweep, reversal and return guaranteed that all 32 warnings appeared for each controller. Half a second after recognition the players could change strategy. All kept the same nominal 0.44 s input interval.
+
+| Response to the warning in the third duel | Wins / 32 | Close finishes / 32 |
+| --- | ---: | ---: |
+| Ignore it | 0 | 0 |
+| Reverse the order | 32 | 22 |
+| Follow the visible crown | 32 | 0 |
+| Visit corners first | 0 | 0 |
+| Shift by three positions | 32 | 8 |
+
+Even this stronger rival is fallible. Repeating the same feint can fail. Following the crown and rapid search remain very strong. The predictable loss for fixed orders could frustrate a player who misses the cue. Test that risk with people. A change in outcome measures tactical leverage, never desire to return.
+
+To reproduce, run `node connoisseur.cjs --long --single` with the pinned single-route reference named in the source, then `node connoisseur.cjs --long` and `node connoisseur.cjs --warning`. Fields `longSingle`, `long` and `warning` record 2,304 and 480 additional scheduled runs respectively. The long test uses eight controllers. Two switch routes every duel or only after a loss. One attempts a two-position feint on recall. One switches to the corners after three rounds. The other four use the cautious, expert, accurate interception and imperfect crown controls. The `seen` counter records recognition, including a check against retroactive cue changes. No arm includes humans.
+
+Sur 32 autres ciels, l’ombre a reconnu la même ouverture. Au troisième duel, poursuivre ce trajet sans réagir a donné 0 victoire. Changer de sens une demi-seconde après le signal en a donné 32, dont 22 duels serrés. Le rythme des commandes est resté identique. La question pour les volontaires est simple. Le signal se voit-il assez tôt pour donner envie de tenter la feinte?

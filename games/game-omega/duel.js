@@ -128,14 +128,17 @@ function Duel(){
   // A decisive win teaches a second voice. Read one move ahead for two beats,
   // rest for the third. Keep the same sparring partner until the player beats it.
   if(s.me>(s.encore?.shadow?1:2)*s.them&&s.catches?.length>=9){
-   out.shadow=[];
-   for(let i=0;i<s.catches.length;i++){
+   const rhythm=s.rhythm||s.catches;
+   const past=s.encore?.book||[],beats=[];
+   for(let i=0;i<rhythm.length;i++){
     if(i%3===2)continue;
-    const q=s.catches[(i+1)%s.catches.length];
-    const time=max(s.catches[i].time,1.25+i*.22);
-    if(time<seconds)out.shadow.push({time,c:q.c,p:q.p})
+    const q=rhythm[(i+1)%rhythm.length];
+    const time=max(rhythm[i].time,1.25+i*.22);
+    if(time<seconds)beats.push({time,c:q.c,p:q.p})
    }
-  }else if(s.encore?.shadow)out.shadow=s.encore.shadow;
+   out.book=[{opening:rhythm.filter(q=>q.time<=2.75),beats},...past.slice(0,3)]
+  }else if(s.encore?.book)out.book=s.encore.book;
+  if(out.book)out.shadow=out.book[0].beats;
   return out
  }
  function plan(s,wing=false){
@@ -179,6 +182,12 @@ function Duel(){
  function stroke(s,p,time){
   if(s.over||s.t<s.ready)return {error:'rest'};
   const z=inspect(p,active(s),thorns(s));
+  // A rival can see even a valid loop that missed its stars.
+  if(!z.error||z.error==='empty'){
+   const c={x:p.reduce((n,v)=>n+v.x,0)/p.length,y:p.reduce((n,v)=>n+v.y,0)/p.length};
+   if(!s.rhythm)s.rhythm=[];
+   s.rhythm.push({time:s.t,c,p:p.map(v=>({x:v.x,y:v.y}))})
+  }
   if(z.error){
    s.miss++;s.streak=0;s.ready=s.t+(z.mine?.48:.13);
    post(s,z.error,z.mine||p.at(-1)||hatch,0,p);return z
@@ -201,7 +210,7 @@ function Duel(){
   s.moves++;s.claimed+=collected.length;
   if(flip){s.turned=(s.turned||0)+1;s.extra=(s.extra||0)+extra.length}
   if(!s.catches)s.catches=[];
-  s.catches.push({c:center,p:p.map(v=>({x:v.x,y:v.y})),points,time:s.t,steal});s.me+=points;s.previous=center;s.ready=s.t+.21;
+  s.catches.push({c:center,p:s.rhythm.at(-1).p,points,time:s.t,steal});s.me+=points;s.previous=center;s.ready=s.t+.21;
   if(steal){s.flips++;if(target===s.ai){s.ai=null;s.freeze=s.t+.25}else{s.wing=null;s.waitWing=s.t+.25}}
   // In a rematch a completely emptied pink target prompts a visible reroute.
   // A properly timed interception still cancels the move, including its remaining flight.
@@ -229,7 +238,24 @@ function Duel(){
   // This replaces the second AI. Play only legal loops on live stars.
   // No claim for an empty outline or a thorn. Never award the old score.
   if(s.encore?.shadow){
-   const route=s.encore.shadow[s.cursor||0];
+   // Compare the opening once. Never withdraw a cue the player could already see.
+   if(!s.checked&&s.t>=2.75){
+    s.checked=true;
+    const cues=s.rhythm||[],book=s.encore.book;
+    if(cues.length>=2&&book?.length>1){
+     const cost=trace=>cues.reduce((n,v,i)=>{
+      const q=trace.opening[i];return n+(q?min(350,dist(q.c,v.c)+125*abs(q.time-v.time)):350)
+     },0)/cues.length;
+     let best=book[0];
+     for(const b of book)if(cost(b)+45<cost(best))best=b;
+     if(best!==book[0]&&cost(best)<85){
+      const lock=s.t+1.25;
+      s.reply=s.encore.shadow.filter(q=>q.time<lock).concat(best.beats.filter(q=>q.time>=lock));
+      s.readAt=s.t
+     }
+    }
+   }
+   const route=(s.reply||s.encore.shadow)[s.cursor||0];
    if(route&&s.t+1e-6>=route.time){
     s.cursor=(s.cursor||0)+1;
     const z=inspect(route.p,active(s),thorns(s));

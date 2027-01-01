@@ -192,7 +192,7 @@ function Illustrator(b,D,hero,sky,L){
   b.save();b.translate(0,154);
   const p=v.drag,check=p&&D.inspect(p,s.visible,s.traps),cues=[];
   // The flat end of each violet crescent closes on a real, contested catch.
-  const shadow=s.encore?.shadow;
+  const shadow=s.reply||s.encore?.shadow;
   if(shadow){
    const index=s.cursor||0;
    for(let i=index+3;i>=index;i--){
@@ -260,13 +260,15 @@ function Illustrator(b,D,hero,sky,L){
    title(msg,360,559,56,445,s.t>=18?gold:mint)
   }
   const borrow=s.ai?.borrowed;
-  const notice=v.tip||(shadow&&s.t<2.2?L('Beat » to the stars. Change your route.','Devance le » violet. Change de route.'):borrow?L('Catch one on mint to turn your loop.','Au vert, récupère ta boucle en un coup.'):shadow&&!late?L('Race the violet » to its stars.','Prends les étoiles avant le » violet.'):late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop more stars than Echo. Avoid ×.','Prends plus d’étoiles qu’Écho. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
+  const recall=s.readAt&&s.t<s.readAt+1.5;
+  if(recall)ovalLabel(L('I KNOW THIS MOVE','JE CONNAIS CE COUP'),360,159,violet,282,36);
+  const notice=recall?L('Change direction to fool your shadow.','Change de sens pour tromper ton ombre.'):v.tip||(shadow&&s.t<2.2?L('Beat the violet trail to the stars.','Devance le tracé violet.'): borrow?L('Catch one on mint to turn your loop.','Au vert, récupère ta boucle en un coup.'):shadow&&!late?L('Beat the violet trail to the stars.','Prends les étoiles avant le tracé violet.'):late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop more stars than Echo. Avoid ×.','Prends plus d’étoiles qu’Écho. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
   text(notice,360,978,25,v.tip?rose:late?gold:light,656,0,5);
   if(s.best&&!p){
    let split=0;
    for(const a of s.best.splits){if(a.t>round(s.t*100))break;split=a.sum}
    const lead=s.me-split;
-   const lbl=L('Best  ','Record  ')+s.best.score+L('    ·    At this point  ','    ·    Écart à cet instant  ')+(lead>0?'+':'')+lead;
+   const lbl=L('Best  ','Record  ')+s.best.score+L('    ·    Pace gap  ','    ·    Écart à cet instant  ')+(lead>0?'+':'')+lead;
    text(lbl,360,1019,21,lead>0?mint:cream,572)
   }
   if(p){let q=bound(check.len/D.limit,0,1);line([{x:149,y:1010},{x:571,y:1010}],'#221233',9);line([{x:149,y:1010},{x:149+q*422,y:1010}],q>=1?hot:gold,7)}

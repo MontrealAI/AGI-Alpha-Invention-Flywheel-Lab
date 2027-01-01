@@ -13,7 +13,7 @@ function smoke(html,lang='en'){
  }
  const document={getElementById:k=>registry[k]??(registry[k]=new Element(k)),createElement:k=>new Element(k),documentElement:{},addEventListener:(k,f)=>{handlers[k]=f}};
  const window={addEventListener:(k,f)=>handlers[k]=f},location={hash:'',search:'?lang='+lang};
- const testenv={document,window,location,Image:class extends Element{constructor(){super('img')}},navigator:{},matchMedia:()=>({matches:false}),requestAnimationFrame:f=>{raf=f},URLSearchParams:class{get(k){return k==='trial'?'echo':lang}}};
+ const testenv={Math:Object.assign(Object.create(Math),{random:()=>.371}),document,window,location,Image:class extends Element{constructor(){super('img')}},navigator:{},matchMedia:()=>({matches:false}),requestAnimationFrame:f=>{raf=f},URLSearchParams:class{get(k){return k==='trial'?'echo':lang}}};
  let js=html.split('<script>')[1].split('</script>')[0].replace('buttons();paint();requestAnimationFrame(anim)','buttons();paint();requestAnimationFrame(anim);return {getS:()=>s,getU:()=>u,getMenu:()=>menu,back,panel,S,D,join,snapshot,shareURL,finish}').replace('(()=>{\n const D=Duel()', 'return (()=>{\n const D=Duel()');
  const app=Function(...Object.keys(testenv),js)(...Object.values(testenv)),p=registry.stage.events;
  const ok=(x,msg)=>{if(!x)throw Error(msg)};let ms=0;
@@ -49,10 +49,21 @@ function smoke(html,lang='en'){
  pump(65);ok(sweep.me>2*sweep.them&&sweep.moves>=9,'learn route');
  tap(rematch);const echo=app.getS();
  ok(echo.encore.shadow.length>0&&echo.best.score===sweep.me&&echo.me===0&&echo.them===0,'reference only');
- pump(120);
- ok(echo.cursor>0&&echo.traceScore>0&&!echo.mirror&&echo.me===0,'rival collected live stars');
- pump(622);
- ok(!echo.mirror&&echo.them>=echo.traceScore&&app.getMenu()==='result','only two rivals');
+ const lap=(backwards)=>{
+  pump(12);
+  for(let i=0;i<48;i++){
+   handlers.keydown({key:String(backwards?9-i%9:1+i%9),preventDefault:no});
+   handlers.keydown({key:' ',preventDefault:no});pump(14)
+  }
+  pump(65)
+ };
+ lap(true);
+ ok(echo.cursor>0&&echo.traceScore>0&&!echo.mirror&&echo.me>echo.them&&echo.them>=echo.traceScore,'change of course');
+ tap(rematch);
+ const third=app.getS();ok(third.encore.book.length===2,'two learned openings');
+ lap(false);
+ ok(third.reply&&third.readAt>=2.75&&!third.mirror&&app.getMenu()==='result','familiar opening');
+ ok(third.best.score===Math.max(sweep.me,echo.me),'best pace retained');
  tap(L('New sky','Autre ciel'));
  ok(!app.getS().best&&!app.getS().encore,'clear shadow');pump(742);
  app.panel('share');ok(registry.outlink.value===app.shareURL(),'share');
