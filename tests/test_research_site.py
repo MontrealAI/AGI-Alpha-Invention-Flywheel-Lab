@@ -1034,15 +1034,25 @@ class InfiniteEvolutionTests(unittest.TestCase):
         self.assertEqual((first / 'poster.webp').read_bytes(), (folder / 'poster.webp').read_bytes())
         self.assertEqual((folder / 'echo.png').read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
         import base64
+        self.assertEqual((folder / 'city.png').read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
         html = (folder / 'index.html').read_text(encoding='utf-8')
         src = ROOT / 'games/game-omega'
-        frame = (src / 'frame.html').read_text(encoding='utf-8')
+        import subprocess
+
+        def game_bytes(path):
+            if path.is_file():
+                return path.read_bytes()
+            # Pages uses sparse checkout. Read the same revision, never a moving branch.
+            relative = path.relative_to(ROOT).as_posix()
+            return subprocess.check_output(['git', 'cat-file', 'blob', 'HEAD:' + relative], cwd=ROOT)
+
+        frame = game_bytes(src / 'frame.html').decode('utf-8')
         for key, files in [('RULES', ['duel.js', 'swarm.js']), ('PAINT', ['paint.js']), ('PLAY', ['premiere.js', 'play.js'])]:
-            frame = frame.replace('/*' + key + '*/', '\n'.join((src / f).read_text(encoding='utf-8') for f in files))
+            frame = frame.replace('/*' + key + '*/', '\n'.join(game_bytes(src / f).decode('utf-8') for f in files))
         for key, path, mime in [('hero', folder / 'echo.png', 'image/png'),
                                 ('music', ROOT / 'games/first-star/assets/leaf.mp3', 'audio/mpeg'),
                                 ('sky', ROOT / 'games/first-star/assets/sky.webp', 'image/webp')]:
-            data = base64.b64encode(path.read_bytes()).decode('ascii')
+            data = base64.b64encode(game_bytes(path)).decode('ascii')
             frame = frame.replace('@@' + key + '@@', 'data:' + mime + ';base64,' + data)
         self.assertEqual(len(html), len(frame))
         self.assertTrue(html == frame, 'Standalone differs from the reviewed game sources')
