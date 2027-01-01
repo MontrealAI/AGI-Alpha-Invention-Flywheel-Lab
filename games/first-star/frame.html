@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10082c"><meta property="og:image" content="https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/poster.webp">
+<meta property="og:title" content="The First Star Ω · La première étoile Ω">
+<meta name="description" content="Fly a loop. Teach a pupil. Light a star. Trace une boucle. Éveille une étoile.">
+<title>The First Star Ω</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;overscroll-behavior:none;background:#10092c;color:#fff6da;font:16px/1.5 ui-rounded,'Avenir Next',system-ui,sans-serif}body{height:100dvh}#stage{position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 60%,#36166344,#09072d11),url(data:image/webp;base64,@sky.webp@) center/cover;touch-action:none;outline:none;user-select:none}
+@media(max-aspect-ratio:4/5){#stage{background-size:100% 100%,165% 100%}}
+nav,#foot,#notice,#age,#end{position:absolute;pointer-events:none}nav,#foot{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:7px}nav{top:max(13px,env(safe-area-inset-top))}#foot{bottom:max(12px,env(safe-area-inset-bottom))}#foot>button:last-child{margin-left:auto}
+button,.pill,select{font:600 15px/1.25 system-ui;color:#fff5d7;cursor:pointer;pointer-events:auto;min-height:44px;min-width:44px;border-radius:30px;background:#171038cb;border:1px solid #e9d5ff47;padding:10px 15px;box-shadow:inset 0 1px #fff1;touch-action:manipulation}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #90ffed;outline-offset:3px}button:hover{background:#4a3062}button svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.round{padding:11px;display:grid;place-items:center}#lens{font:24px Georgia;color:#ffdf91;padding:7px 11px}#age{top:max(24px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;text-shadow:0 2px 9px #120723}#age b{font:600 12px system-ui;letter-spacing:.2em;text-transform:uppercase}#age small{display:block;letter-spacing:.5em;color:#ffe899;font-size:11px}
+#notice{bottom:max(4.5%,23px);left:50%;width:max-content;max-width:calc(100% - 130px);transform:translateX(-50%);text-align:center;text-shadow:0 2px 4px #13071e,0 1px 12px #000;background:#110b30bb;border-radius:19px;padding:7px 17px;font-weight:600;font-size:clamp(14px,2vmin,18px)}#notice:empty,#age:empty,[hidden]{display:none!important}
+#end{bottom:6%;left:0;width:100%;text-align:center;background:radial-gradient(ellipse closest-side,#160a32dc,#170c33ab 61%,transparent);padding:11px 0;text-shadow:0 2px 10px #13071e}#end h1{margin:0;font:normal clamp(26px,4.8vmin,55px) Georgia}#end p{margin:.4em 0 .8em}
+.gold{background:#ffe092;color:#281038;border-color:#ffefa6}.gold:hover{background:#fff6ce}
+dialog{color:#fff4df;width:min(540px,95vw);max-height:88dvh;border-radius:24px;padding:20px;background:linear-gradient(160deg,#311d55,#120e30 55%);border:1px solid #c3a6ef66;overscroll-behavior:contain;box-shadow:0 22px 100px #08001499}dialog::backdrop{background:#0b052ec2}dialog h2,dialog h3{font:normal 29px Georgia;color:#ffdf91;margin:.7em 0 .35em}dialog h3{font-size:21px}dialog p{margin:.45em 0 .8em}dialog p,dialog li{color:#e8e0f6}dialog .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}dialog .row>*{flex:1}dialog a{color:#a9ffef}dialog small{color:#d5cbe8;font-size:14px}dialog strong{color:#99ffed}#resume{position:sticky;top:0;float:right;z-index:3}#pane{overflow-wrap:anywhere}hr{border:0;border-top:1px solid #fff2;margin:20px 0}.ancestor{border-top:1px solid #fff2;margin-top:9px;padding-top:10px;display:grid;grid-template-columns:70px 1fr;gap:10px}.ancestor svg{width:70px}textarea{background:#140d31;color:white;width:100%;border:1px solid #b5a0df;border-radius:10px;padding:12px;font:inherit}#status{color:#ffd985;font-size:13px}#end button{margin:3px}.quiet{opacity:.85}#goal{clip-path:inset(100%);position:absolute;width:1px;height:1px;overflow:hidden}
+@media(max-width:540px){#notice{bottom:12%;max-width:91%}#age{top:70px}#end{bottom:13%}#end p{font-size:14px}}@media(max-height:460px){#age{left:16%;top:22%}#end{bottom:2%}#end p{display:none}#notice{bottom:2%}#age b{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head>
+<body>
+<canvas id="stage" tabindex="0" role="application" aria-describedby="goal"></canvas>
+<nav><button id="help" class="round" aria-label="Help">?</button><div id="age"></div><span style="flex:1"></span><button id="sound" class="round"></button><button id="pause" class="round"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19"/></svg></button></nav>
+<div id="foot"><button id="lens" aria-label="Strategy">Ω</button><span id="status"></span><button id="lang"></button></div>
+<div id="notice" role="status"></div><div id="goal" aria-live="polite"></div>
+<div id="end" hidden><h1></h1><p></p><button id="tree"></button><button id="beyond" class="gold"></button></div>
+<dialog id="sheet"><button id="resume" class="gold"></button><section id="pane"></section></dialog>
+<audio id="score" preload="none" loop></audio>
+<script>
+'use strict';
+/*game*/
+</script>
+</body></html>

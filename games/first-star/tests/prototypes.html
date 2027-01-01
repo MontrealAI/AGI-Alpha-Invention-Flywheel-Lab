@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orbit studies</title><style>body{text-align:center;background:#130d2f;color:white;font:18px system-ui}canvas{display:block;width:min(75vh,95vw);margin:auto;touch-action:none}button{padding:10px;border:0;margin:4px;border-radius:1em}button.on{background:gold}</style><button class="on">Precision</button><button>Magnet</button><button>Relay</button><canvas width="800" height="800"></canvas><output>Circle the light</output>
+<script src="../../infinite-evolution/src/genome.js"></script><script src="../orbit.js"></script><script>
+const c={x:400,y:400,r:240},canvas=document.querySelector('canvas'),out=document.querySelector('output'),b=canvas.getContext('2d'),{pt,sense,angle,sweep,T}=Orbit;
+let p=[],m='strict',drag=false;
+function draw(a=[]){b.clearRect(0,0,800,800);b.lineWidth=11;b.lineCap='round';for(let [path,color] of [[sweep(c,0,T),'#403776'],[p,'#ffd951'],[a,'#88ffec']]){b.strokeStyle=color;b.beginPath();path.forEach(q=>b.lineTo(q.x,q.y));b.stroke()}b.fillStyle='gold';b.beginPath();b.arc(400,400,28,0,T);b.fill()}
+document.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{document.querySelector('.on').className='';el.className='on';m=['strict','magnet','relay'][i];p=[];draw()});
+function add(e){p.push({x:e.offsetX*800/canvas.clientWidth,y:e.offsetY*800/canvas.clientHeight});draw()}
+canvas.onpointerdown=e=>{p=[];drag=true;canvas.setPointerCapture(e.pointerId);add(e)};canvas.onpointermove=e=>drag&&add(e);canvas.onpointerup=e=>{drag=false;let a=sense(p,c,m);out.value=a.error?'Open':a.full?'Closed':'Shared';if(!a.error)draw(a.full?[p.at(-1),p[0]]:[p.at(-1),...sweep(c,angle(c,p.at(-1)),Math.sign(a.turn)*T-a.turn),p[0]])};draw()
+</script></html>

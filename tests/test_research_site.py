@@ -994,7 +994,13 @@ class InfiniteEvolutionTests(unittest.TestCase):
         published = {name for name in site.FILES if name.startswith('infinite-evolution/')}
         self.assertEqual(published, {'infinite-evolution/index.html', 'infinite-evolution/poster.webp',
                                      'infinite-evolution/nova/index.html', 'infinite-evolution/nova/poster.webp',
-                                     'infinite-evolution/stellar/index.html', 'infinite-evolution/stellar/poster.webp'})
+                                     'infinite-evolution/stellar/index.html', 'infinite-evolution/stellar/poster.webp',
+                                     'infinite-evolution/living/index.html', 'infinite-evolution/living/poster.webp'})
+        living = ROOT / 'docs/research/infinite-evolution/living'
+        self.assertEqual(hashlib.sha256((living / 'index.html').read_bytes()).hexdigest(),
+                         '80b43c4efbf312c490644ce01ddb935ba7c2275b7a4445feea3af75e34ad0f74')
+        self.assertEqual(hashlib.sha256((living / 'poster.webp').read_bytes()).hexdigest(),
+                         '02a8142f56d792cb082bb0bd83b9c2c5df378cf1c42992ef0192506161a97a3f')
         nova = ROOT / 'docs/research/infinite-evolution/nova'
         self.assertEqual(hashlib.sha256((nova / 'index.html').read_bytes()).hexdigest(),
                          'd4d9ad92c0ae4cf8e036f33ea913c5e72e44cfc3361eded9f799bad4dac9a02b')

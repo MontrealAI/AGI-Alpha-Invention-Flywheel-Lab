@@ -213,8 +213,10 @@ GAME_PAGE = 'infinite-evolution/index.html'
 GAME_POSTER = 'infinite-evolution/poster.webp'
 GAME_ARCHIVE = 'infinite-evolution/nova/index.html'
 GAME_STELLAR = 'infinite-evolution/stellar/index.html'
+GAME_LIVING = 'infinite-evolution/living/index.html'
 FILES += (GAME_PAGE, GAME_POSTER, GAME_ARCHIVE, 'infinite-evolution/nova/poster.webp',
-          GAME_STELLAR, 'infinite-evolution/stellar/poster.webp')
+          GAME_STELLAR, 'infinite-evolution/stellar/poster.webp',
+          GAME_LIVING, 'infinite-evolution/living/poster.webp')
 
 POSSIBILITY_INPUT = 'frontier-omega-alpha/possibility-shifts.json'
 POSSIBILITY_PAGES = frozenset({'frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html'})
@@ -488,7 +490,7 @@ def validate(source, *, staged=False):
             raise ValueError(f'PDF integrity mismatch: {item["file"]}')
     records = None if staged else read_possibilities(source)
     parsed = {}
-    for name in PAGES + (GAME_PAGE, GAME_ARCHIVE, GAME_STELLAR):
+    for name in PAGES + (GAME_PAGE, GAME_ARCHIVE, GAME_STELLAR, GAME_LIVING):
         parser = Links()
         page = (source / name).read_text()
         if name == CONCLAVE_PAGE:
