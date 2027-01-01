@@ -111,6 +111,12 @@ function Duel(){
   s.used=(s.used||0)+1;
   return {...best,start:s.t,end:s.t+(s.t<1?3:2.35),borrowed:true}
  }
+ // Session best is a reference split. It never enters either account.
+ function pace(s){
+  if(s.best&&s.best.score>=s.me)return s.best;
+  let earned=0;
+  return {score:s.me,splits:s.lessons.map(v=>({t:v.t,sum:earned+=v.points}))}
+ }
  function memories(s){
   const ranked=(s.catches||[]).slice().sort((a,b)=>b.points-a.points||a.time-b.time);
   const out=[];
@@ -119,6 +125,17 @@ function Duel(){
    if(out.some(v=>dist(v.c,z.c)<124))continue;
    out.push({...z,at:[0,7,15][out.length]})
   }
+  // A decisive win teaches a second voice. Read one move ahead for two beats,
+  // rest for the third. Keep the same sparring partner until the player beats it.
+  if(s.me>(s.encore?.shadow?1:2)*s.them&&s.catches?.length>=9){
+   out.shadow=[];
+   for(let i=0;i<s.catches.length;i++){
+    if(i%3===2)continue;
+    const q=s.catches[(i+1)%s.catches.length];
+    const time=max(s.catches[i].time,1.25+i*.22);
+    if(time<seconds)out.shadow.push({time,c:q.c,p:q.p})
+   }
+  }else if(s.encore?.shadow)out.shadow=s.encore.shadow;
   return out
  }
  function plan(s,wing=false){
@@ -209,7 +226,21 @@ function Duel(){
  function tick(s,dt){
   if(s.over)return;
   s.t=min(seconds,s.t+dt);updateSky(s);
-  if(s.t>=11&&!s.mirror){
+  // This replaces the second AI. Play only legal loops on live stars.
+  // No claim for an empty outline or a thorn. Never award the old score.
+  if(s.encore?.shadow){
+   const route=s.encore.shadow[s.cursor||0];
+   if(route&&s.t+1e-6>=route.time){
+    s.cursor=(s.cursor||0)+1;
+    const z=inspect(route.p,active(s),thorns(s));
+    if(!z.error){
+     s.pulse=s.t-s.catchAt<2.7?s.pulse+1:1;s.catchAt=s.t;
+     const points=(take(s,z.hit)+min(4,s.pulse-1)*3)*(s.t>=18?2:1);
+     s.them+=points;s.traceScore=(s.traceScore||0)+points;
+     post(s,'shade',route.c,points,route.p)
+    }else s.pulse=0
+   }
+  }else if(s.t>=11&&!s.mirror){
    const g=s.learner;
    s.mirror={...g,side:30-g.side,r:g.r.slice(3).concat(g.r.slice(0,3)),hand:-g.hand};
    s.waitWing=s.t+.24;post(s,'twin',{x:360,y:405})
@@ -229,6 +260,6 @@ function Duel(){
   if(s.mirror&&!s.wing&&s.t>=s.waitWing){s.turn++;s.wing=plan(s,true);if(!s.wing)s.waitWing=s.t+.24}
  }
  function tier(g){return g.cut>=9?3:g.crown>=10?2:g.reach>=20?1:0}
- return {TAU,memories,at,dist,list,bound,random,has,winding,inspect,outline,imprint,teach,active,thorns,code,parse,arena,tick,stroke,plan,limit,seconds,intro,hatch,tier}
+ return {TAU,pace,memories,at,dist,list,bound,random,has,winding,inspect,outline,imprint,teach,active,thorns,code,parse,arena,tick,stroke,plan,limit,seconds,intro,hatch,tier}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=Duel;

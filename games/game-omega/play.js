@@ -81,10 +81,10 @@ function ReplayTrial(arm){
    try{history.replaceState(null,'',location.pathname+'?lang='+L('en','fr')+(trial.enabled?'&trial='+trial.summary().arm:''))}catch{}}
   const g=before.first;
   s=D.arena(seed,g,rival);s.first=g;
-  if(!fresh){s.pace=before.me;if(echoMode)s.encore=D.memories(before)}
+  if(!fresh){s.best=D.pace(before);if(echoMode)s.encore=D.memories(before)}
   s.returning=true;D.tick(s,0);
   cancel();focus=null;pick=-1;tip='';endAt=0;tape=[];u=null;back();
-  say(s.ai?.borrowed?L('Your loop is back. Steal on mint.','Ta boucle revient. Vole au vert.'):L('New duel. Circle stars.','Nouveau duel. Entoure les étoiles.'));
+  say(s.encore?.shadow?L('Your shadow knows the route. Beat it to the stars.','Ton ombre connaît la route. Devance-la.'):s.ai?.borrowed?L('Your loop is back. Steal on mint.','Ta boucle revient. Vole au vert.'):L('New duel. Circle stars.','Nouveau duel. Entoure les étoiles.'));
   ping(340,1170,.22);paint()
  }
  function restart(fresh=false){
@@ -261,12 +261,13 @@ function ReplayTrial(arm){
   const again=L('Rematch','Revanche'),share=L('Challenge a friend','Défier un ami');
   const backLabel=L('Back','Retour');
   if(page==='result'){
-   const win=s.me>s.them,draw=s.me===s.them,best=D.memories(s)[0],n=Math.abs(s.me-s.them);
-   const atRisk=best&&echoMode,delta=s.pace===undefined?null:s.me-s.pace;
+   const moves=D.memories(s),shadow=echoMode&&moves.shadow;
+   const win=s.me>s.them,draw=s.me===s.them,best=moves[0],n=Math.abs(s.me-s.them);
+   const atRisk=best&&echoMode,delta=s.best?s.me-s.best.score:null;
    const verdict=draw?L('A tie!','Égalité!'):win?L('You win by ','Tu gagnes de ')+n:L('Echo wins by ','Écho gagne de ')+n;
    head(names(s.learner)+'   ·   24 s',verdict);
    const score=el('div',s.me+'   /   ','score');el('b',s.them,'',score);
-   el('small',L('You  /  Echo','Toi  /  Écho')+'   ·   '+s.flips+L(' steals',' vols')+'   ·   '+(delta===null?s.peak+L(' in a row',' de suite'):(delta>0?'+':'')+delta+L(' vs last',' vs avant')));
+   el('small',L('You  /  Echo','Toi  /  Écho')+'   ·   '+s.flips+L(' steals',' vols')+'   ·   '+(delta===null?s.peak+L(' in a row',' de suite'):delta>0?L('New best +','Record +')+delta:delta===0?L('Best tied','Record égalé'):delta+L(' vs best',' du record')));
    if(best){
     const strip=el('canvas',null,'strokeCard');strip.width=660;strip.height=142;
     const z=strip.getContext('2d'),a=Atelier(z,{T:D.TAU,pt:D.at,list:D.list,rng:D.random});
@@ -285,14 +286,19 @@ function ReplayTrial(arm){
     !s.flips?L('Lift as pink turns mint for a 20-point steal.','Relâche quand le rose vire au vert pour voler 20 points.'):
     s.extra?L('Your old loop caught ','Ton ancienne boucle a capté ')+s.extra+L(' extra stars.',' étoiles de plus.'):
     L('Your fastest chain reached ','Ta meilleure série compte ')+s.peak+L(' catches.',' prises.');
-   el('p',atRisk?L('Echo will fly your best loop. Steal one star on mint to take the rest.','Écho reprend ta meilleure boucle. Au vert, vole une étoile pour toutes les prendre.'):insight,'cue');
+   const pathHint=L('Echo will fly your best loop. Catch one star on mint to take the rest.','Écho reprend ta meilleure boucle. Au vert, vole une étoile pour toutes les prendre.');
+   const rivalHint=s.encore?.shadow&&!win?
+    L('Your shadow knows the route. Try flying it backwards.','Ton ombre connaît le trajet. Essaie le sens inverse.'):
+    L('Your shadow learned your route. Beat the violet trail to the stars.','Ton ombre a appris ton trajet. Prends les étoiles avant le tracé violet.');
+   el('p',shadow?rivalHint:atRisk?pathHint:insight,'cue');
    const choices=row();
    btn(L('Rematch','Revanche'),()=>againNow(false),'alt',choices);
    btn(L('New sky','Autre ciel'),()=>againNow(true),'',choices);
    btn(L('Done','Terminer'),()=>{trial.choose('stop',clock());panel('done')},'',choices);
    btn(L('Power a city together','Alimenter une cité à deux'),()=>{trial.choose('sun',clock());join()},'solar',row());
    const opt=row();btn(share,()=>{trial.choose('share',clock());panel('share')},'',opt);btn(L('Best moment','Moment fort'),()=>{trial.choose('clip',clock());panel('media')},'',opt);
-   if(atRisk)el('small',insight,'under');
+   if(s.encore?.shadow)el('small',L('Your shadow scored ','Ton ombre a marqué ')+(s.traceScore||0)+L(' of Echo’s ',' des ')+s.them+L(' points.',' points d’Écho.'),'under');
+   else if(atRisk)el('small',insight,'under');
    trial.present(s,clock());
   }else if(page==='done'){
    head('GAME Ω v8.8.8 ∞',L('Round complete','Partie terminée'));
@@ -366,8 +372,10 @@ function ReplayTrial(arm){
     }else{
      rule('⟲','Draw around stars and lift. Your loop shapes the rival.','Entoure les étoiles et relâche. Ta boucle façonne ton rival.');
      rule('★','Gold earns 10. Mint earns 30. Chain loops. Keep red crosses out.','Or, 10 points. Vert, 30. Enchaîne les boucles. Évite les croix rouges.');
+     if(s?.best)rule('±','The gap compares your score with your best run at the same instant.','L’écart compare ta marque à celle de ta meilleure partie au même instant.');
      rule('◎','When pink turns mint, capture one of its targets to steal 20 extra points. The last six seconds count double.','Quand le rose vire au vert, vole une cible pour 20 points de plus. Les six dernières secondes comptent double.');
      if(echoMode)rule('↺','On a rematch, Echo flies your best loops. When a gold outline turns mint, catch one target to take the other stars still inside. A red cross blocks the bonus.','En revanche, Écho reprend tes meilleures boucles. Quand le tracé doré vire au vert, attrape une cible pour prendre les autres encore dedans. Une croix bloque ce bonus.');
+     if(echoMode)rule('»','Over twice Echo’s score with nine catches unlocks a violet shadow on a rematch. It plays your next move early, resting every third beat. Beat it to the stars. New sky clears the route.','Plus du double des points d’Écho et neuf prises font apparaître ton ombre violette à la revanche. Elle anticipe ton prochain coup et saute un temps sur trois. Devance-la. Autre ciel efface ce trajet.');
      rule('☀','After the duel, build a civilization with the rival you trained.','Après le duel, bâtis une civilisation avec le rival que tu as formé.')
     }
     el('small',L('Keyboard · Arrows select. Space draws. P pauses.','Clavier · Flèches pour choisir. Espace pour tracer. P pour la pause.'))

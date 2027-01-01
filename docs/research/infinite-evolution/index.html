@@ -189,6 +189,12 @@ function Duel(){
   s.used=(s.used||0)+1;
   return {...best,start:s.t,end:s.t+(s.t<1?3:2.35),borrowed:true}
  }
+ // Session best is a reference split. It never enters either account.
+ function pace(s){
+  if(s.best&&s.best.score>=s.me)return s.best;
+  let earned=0;
+  return {score:s.me,splits:s.lessons.map(v=>({t:v.t,sum:earned+=v.points}))}
+ }
  function memories(s){
   const ranked=(s.catches||[]).slice().sort((a,b)=>b.points-a.points||a.time-b.time);
   const out=[];
@@ -197,6 +203,17 @@ function Duel(){
    if(out.some(v=>dist(v.c,z.c)<124))continue;
    out.push({...z,at:[0,7,15][out.length]})
   }
+  // A decisive win teaches a second voice. Read one move ahead for two beats,
+  // rest for the third. Keep the same sparring partner until the player beats it.
+  if(s.me>(s.encore?.shadow?1:2)*s.them&&s.catches?.length>=9){
+   out.shadow=[];
+   for(let i=0;i<s.catches.length;i++){
+    if(i%3===2)continue;
+    const q=s.catches[(i+1)%s.catches.length];
+    const time=max(s.catches[i].time,1.25+i*.22);
+    if(time<seconds)out.shadow.push({time,c:q.c,p:q.p})
+   }
+  }else if(s.encore?.shadow)out.shadow=s.encore.shadow;
   return out
  }
  function plan(s,wing=false){
@@ -287,7 +304,21 @@ function Duel(){
  function tick(s,dt){
   if(s.over)return;
   s.t=min(seconds,s.t+dt);updateSky(s);
-  if(s.t>=11&&!s.mirror){
+  // This replaces the second AI. Play only legal loops on live stars.
+  // No claim for an empty outline or a thorn. Never award the old score.
+  if(s.encore?.shadow){
+   const route=s.encore.shadow[s.cursor||0];
+   if(route&&s.t+1e-6>=route.time){
+    s.cursor=(s.cursor||0)+1;
+    const z=inspect(route.p,active(s),thorns(s));
+    if(!z.error){
+     s.pulse=s.t-s.catchAt<2.7?s.pulse+1:1;s.catchAt=s.t;
+     const points=(take(s,z.hit)+min(4,s.pulse-1)*3)*(s.t>=18?2:1);
+     s.them+=points;s.traceScore=(s.traceScore||0)+points;
+     post(s,'shade',route.c,points,route.p)
+    }else s.pulse=0
+   }
+  }else if(s.t>=11&&!s.mirror){
    const g=s.learner;
    s.mirror={...g,side:30-g.side,r:g.r.slice(3).concat(g.r.slice(0,3)),hand:-g.hand};
    s.waitWing=s.t+.24;post(s,'twin',{x:360,y:405})
@@ -307,7 +338,7 @@ function Duel(){
   if(s.mirror&&!s.wing&&s.t>=s.waitWing){s.turn++;s.wing=plan(s,true);if(!s.wing)s.waitWing=s.t+.24}
  }
  function tier(g){return g.cut>=9?3:g.crown>=10?2:g.reach>=20?1:0}
- return {TAU,memories,at,dist,list,bound,random,has,winding,inspect,outline,imprint,teach,active,thorns,code,parse,arena,tick,stroke,plan,limit,seconds,intro,hatch,tier}
+ return {TAU,pace,memories,at,dist,list,bound,random,has,winding,inspect,outline,imprint,teach,active,thorns,code,parse,arena,tick,stroke,plan,limit,seconds,intro,hatch,tier}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=Duel;
 
@@ -638,6 +669,27 @@ function Illustrator(b,D,hero,sky,L){
   back(m,late,low);header(s,m);
   b.save();b.translate(0,154);
   const p=v.drag,check=p&&D.inspect(p,s.visible,s.traps),cues=[];
+  // The flat end of each violet crescent closes on a real, contested catch.
+  const shadow=s.encore?.shadow;
+  if(shadow){
+   const index=s.cursor||0;
+   for(let i=index+3;i>=index;i--){
+    const cue=shadow[i];if(!cue)continue;
+    const dt=cue.time-s.t;
+    if(dt>1.25||dt<0)continue;
+    const f=bound(1-dt/1.25,0,1),front=i===index;
+    b.save();b.globalAlpha=front?1:.25+f*.33;
+    if(front){
+     dash(cue.p,'#f1baff',4,4,10,true);
+     const piece=cue.p.slice(0,1+floor(f*(cue.p.length-1)));
+     streak(piece,'#bb83ff',6,low)
+    }
+    const c=cue.c;
+    b.beginPath();b.arc(c.x,c.y,45,-PI/2,-PI/2+T*f);
+    b.strokeStyle='#edb3ff';b.lineWidth=6;b.stroke();
+    text('»',c.x,c.y-1,38,'#f1c6ff',52,0,5);b.restore()
+   }
+  }
   for(const a of [s.ai,s.wing]){
    if(!a)continue;
    const f=bound((s.t-a.start)/(a.end-a.start),0,1),k=f*(a.p.length-1),soon=a.end-s.t<=.6,c=soon?cyan:a.borrowed?gold:hot;
@@ -664,10 +716,10 @@ function Illustrator(b,D,hero,sky,L){
   }
   for(const e of s.events){
    let f=(s.t-e.t)/.82;if(f<0||f>1)continue;
-   const bad=!e.points,enemy=e.k==='echo',flash=e.k==='steal',color=e.k==='turn'?cyan:enemy?rose:bad?hot:flash?cyan:gold;
+   const bad=!e.points,enemy=e.k==='echo',flash=e.k==='steal',color=e.k==='shade'?violet:e.k==='turn'?cyan:enemy?rose:bad?hot:flash?cyan:gold;
    b.save();b.globalAlpha=bound(1.47-f*1.53,0,1);
    if(e.path&&f<.40){b.globalAlpha=1-f*2.5;streak(e.path.concat(e.path[0]),color,7,low);b.globalAlpha=1}
-   if(e.points&&!low){
+   if(e.points&&!low&&e.k!=='shade'){
     for(let i=0;i<16;i++){
      const a=i*2.4,r=(i%5*21+42)*Math.sqrt(f),q=at(e,a,r);star(q.x,q.y+f*f*26,(1-f)*9,i%2?cream:color,t+i)
     }
@@ -681,14 +733,20 @@ function Illustrator(b,D,hero,sky,L){
   if(p)drawPath(p,check,m,low);
   else if(v.focus&&s.t-v.focus.at<.9){const q=v.focus;bot(q.x,q.y,34,m,false,q.ok,.17)}
   b.restore();
-  if((!s.returning&&s.t<1.15)||s.t>=11&&s.t<12||s.t>=18&&s.t<18.88){
+  if((!s.returning&&s.t<1.15)||!shadow&&s.t>=11&&s.t<12||s.t>=18&&s.t<18.88){
    const msg=s.t<1.15?L('IT’S ALIVE!','IL EST VIVANT!'):s.t<12?L('IT SPLIT!','DEUX ÉCHOS!'):L('DOUBLE!','LE DOUBLE!');
    title(msg,360,559,56,445,s.t>=18?gold:mint)
   }
   const borrow=s.ai?.borrowed;
-  const notice=v.tip||(borrow?L('Catch one on mint to turn your loop.','Au vert, récupère ta boucle en un coup.'):late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop more stars than Echo. Avoid ×.','Prends plus d’étoiles qu’Écho. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
+  const notice=v.tip||(shadow&&s.t<2.2?L('Beat » to the stars. Change your route.','Devance le » violet. Change de route.'):borrow?L('Catch one on mint to turn your loop.','Au vert, récupère ta boucle en un coup.'):shadow&&!late?L('Race the violet » to its stars.','Prends les étoiles avant le » violet.'):late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop more stars than Echo. Avoid ×.','Prends plus d’étoiles qu’Écho. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
   text(notice,360,978,25,v.tip?rose:late?gold:light,656,0,5);
-  if(s.pace!==undefined&&!p)text(L('Last round  ','Dernier duel  ')+s.pace,360,1019,20,cream,520);
+  if(s.best&&!p){
+   let split=0;
+   for(const a of s.best.splits){if(a.t>round(s.t*100))break;split=a.sum}
+   const lead=s.me-split;
+   const lbl=L('Best  ','Record  ')+s.best.score+L('    ·    At this point  ','    ·    Écart à cet instant  ')+(lead>0?'+':'')+lead;
+   text(lbl,360,1019,21,lead>0?mint:cream,572)
+  }
   if(p){let q=bound(check.len/D.limit,0,1);line([{x:149,y:1010},{x:571,y:1010}],'#221233',9);line([{x:149,y:1010},{x:149+q*422,y:1010}],q>=1?hot:gold,7)}
  }
  function failure(k){return ({short:L('Keep going','Continue'),empty:L('Miss','Raté'),long:L('Too wide','Trop large'),trap:L('Ouch!','Aïe!')})[k]||''}
@@ -1007,10 +1065,10 @@ function ReplayTrial(arm){
    try{history.replaceState(null,'',location.pathname+'?lang='+L('en','fr')+(trial.enabled?'&trial='+trial.summary().arm:''))}catch{}}
   const g=before.first;
   s=D.arena(seed,g,rival);s.first=g;
-  if(!fresh){s.pace=before.me;if(echoMode)s.encore=D.memories(before)}
+  if(!fresh){s.best=D.pace(before);if(echoMode)s.encore=D.memories(before)}
   s.returning=true;D.tick(s,0);
   cancel();focus=null;pick=-1;tip='';endAt=0;tape=[];u=null;back();
-  say(s.ai?.borrowed?L('Your loop is back. Steal on mint.','Ta boucle revient. Vole au vert.'):L('New duel. Circle stars.','Nouveau duel. Entoure les étoiles.'));
+  say(s.encore?.shadow?L('Your shadow knows the route. Beat it to the stars.','Ton ombre connaît la route. Devance-la.'):s.ai?.borrowed?L('Your loop is back. Steal on mint.','Ta boucle revient. Vole au vert.'):L('New duel. Circle stars.','Nouveau duel. Entoure les étoiles.'));
   ping(340,1170,.22);paint()
  }
  function restart(fresh=false){
@@ -1187,12 +1245,13 @@ function ReplayTrial(arm){
   const again=L('Rematch','Revanche'),share=L('Challenge a friend','Défier un ami');
   const backLabel=L('Back','Retour');
   if(page==='result'){
-   const win=s.me>s.them,draw=s.me===s.them,best=D.memories(s)[0],n=Math.abs(s.me-s.them);
-   const atRisk=best&&echoMode,delta=s.pace===undefined?null:s.me-s.pace;
+   const moves=D.memories(s),shadow=echoMode&&moves.shadow;
+   const win=s.me>s.them,draw=s.me===s.them,best=moves[0],n=Math.abs(s.me-s.them);
+   const atRisk=best&&echoMode,delta=s.best?s.me-s.best.score:null;
    const verdict=draw?L('A tie!','Égalité!'):win?L('You win by ','Tu gagnes de ')+n:L('Echo wins by ','Écho gagne de ')+n;
    head(names(s.learner)+'   ·   24 s',verdict);
    const score=el('div',s.me+'   /   ','score');el('b',s.them,'',score);
-   el('small',L('You  /  Echo','Toi  /  Écho')+'   ·   '+s.flips+L(' steals',' vols')+'   ·   '+(delta===null?s.peak+L(' in a row',' de suite'):(delta>0?'+':'')+delta+L(' vs last',' vs avant')));
+   el('small',L('You  /  Echo','Toi  /  Écho')+'   ·   '+s.flips+L(' steals',' vols')+'   ·   '+(delta===null?s.peak+L(' in a row',' de suite'):delta>0?L('New best +','Record +')+delta:delta===0?L('Best tied','Record égalé'):delta+L(' vs best',' du record')));
    if(best){
     const strip=el('canvas',null,'strokeCard');strip.width=660;strip.height=142;
     const z=strip.getContext('2d'),a=Atelier(z,{T:D.TAU,pt:D.at,list:D.list,rng:D.random});
@@ -1211,14 +1270,19 @@ function ReplayTrial(arm){
     !s.flips?L('Lift as pink turns mint for a 20-point steal.','Relâche quand le rose vire au vert pour voler 20 points.'):
     s.extra?L('Your old loop caught ','Ton ancienne boucle a capté ')+s.extra+L(' extra stars.',' étoiles de plus.'):
     L('Your fastest chain reached ','Ta meilleure série compte ')+s.peak+L(' catches.',' prises.');
-   el('p',atRisk?L('Echo will fly your best loop. Steal one star on mint to take the rest.','Écho reprend ta meilleure boucle. Au vert, vole une étoile pour toutes les prendre.'):insight,'cue');
+   const pathHint=L('Echo will fly your best loop. Catch one star on mint to take the rest.','Écho reprend ta meilleure boucle. Au vert, vole une étoile pour toutes les prendre.');
+   const rivalHint=s.encore?.shadow&&!win?
+    L('Your shadow knows the route. Try flying it backwards.','Ton ombre connaît le trajet. Essaie le sens inverse.'):
+    L('Your shadow learned your route. Beat the violet trail to the stars.','Ton ombre a appris ton trajet. Prends les étoiles avant le tracé violet.');
+   el('p',shadow?rivalHint:atRisk?pathHint:insight,'cue');
    const choices=row();
    btn(L('Rematch','Revanche'),()=>againNow(false),'alt',choices);
    btn(L('New sky','Autre ciel'),()=>againNow(true),'',choices);
    btn(L('Done','Terminer'),()=>{trial.choose('stop',clock());panel('done')},'',choices);
    btn(L('Power a city together','Alimenter une cité à deux'),()=>{trial.choose('sun',clock());join()},'solar',row());
    const opt=row();btn(share,()=>{trial.choose('share',clock());panel('share')},'',opt);btn(L('Best moment','Moment fort'),()=>{trial.choose('clip',clock());panel('media')},'',opt);
-   if(atRisk)el('small',insight,'under');
+   if(s.encore?.shadow)el('small',L('Your shadow scored ','Ton ombre a marqué ')+(s.traceScore||0)+L(' of Echo’s ',' des ')+s.them+L(' points.',' points d’Écho.'),'under');
+   else if(atRisk)el('small',insight,'under');
    trial.present(s,clock());
   }else if(page==='done'){
    head('GAME Ω v8.8.8 ∞',L('Round complete','Partie terminée'));
@@ -1292,8 +1356,10 @@ function ReplayTrial(arm){
     }else{
      rule('⟲','Draw around stars and lift. Your loop shapes the rival.','Entoure les étoiles et relâche. Ta boucle façonne ton rival.');
      rule('★','Gold earns 10. Mint earns 30. Chain loops. Keep red crosses out.','Or, 10 points. Vert, 30. Enchaîne les boucles. Évite les croix rouges.');
+     if(s?.best)rule('±','The gap compares your score with your best run at the same instant.','L’écart compare ta marque à celle de ta meilleure partie au même instant.');
      rule('◎','When pink turns mint, capture one of its targets to steal 20 extra points. The last six seconds count double.','Quand le rose vire au vert, vole une cible pour 20 points de plus. Les six dernières secondes comptent double.');
      if(echoMode)rule('↺','On a rematch, Echo flies your best loops. When a gold outline turns mint, catch one target to take the other stars still inside. A red cross blocks the bonus.','En revanche, Écho reprend tes meilleures boucles. Quand le tracé doré vire au vert, attrape une cible pour prendre les autres encore dedans. Une croix bloque ce bonus.');
+     if(echoMode)rule('»','Over twice Echo’s score with nine catches unlocks a violet shadow on a rematch. It plays your next move early, resting every third beat. Beat it to the stars. New sky clears the route.','Plus du double des points d’Écho et neuf prises font apparaître ton ombre violette à la revanche. Elle anticipe ton prochain coup et saute un temps sur trois. Devance-la. Autre ciel efface ce trajet.');
      rule('☀','After the duel, build a civilization with the rival you trained.','Après le duel, bâtis une civilisation avec le rival que tu as formé.')
     }
     el('small',L('Keyboard · Arrows select. Space draws. P pauses.','Clavier · Flèches pour choisir. Espace pour tracer. P pour la pause.'))

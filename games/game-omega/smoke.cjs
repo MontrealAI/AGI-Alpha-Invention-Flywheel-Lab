@@ -41,7 +41,20 @@ function smoke(html,lang='en'){
  tap(L('Back to score','Retour au score'));
  tap(L('New sky','Autre ciel'));
  ok(app.getS().seed!==firstId&&app.getS().t===0&&!app.getS().encore,'new sky');
- pump(742);
+ // A fixed keyboard sweep should teach a real counter. Its points must be earned.
+ const sweep=app.getS();pump(12);
+ for(let i=0;i<48;i++){
+  handlers.keydown({key:String(1+i%9),preventDefault:no});handlers.keydown({key:' ',preventDefault:no});pump(14)
+ }
+ pump(65);ok(sweep.me>2*sweep.them&&sweep.moves>=9,'learn route');
+ tap(rematch);const echo=app.getS();
+ ok(echo.encore.shadow.length>0&&echo.best.score===sweep.me&&echo.me===0&&echo.them===0,'reference only');
+ pump(120);
+ ok(echo.cursor>0&&echo.traceScore>0&&!echo.mirror&&echo.me===0,'rival collected live stars');
+ pump(622);
+ ok(!echo.mirror&&echo.them>=echo.traceScore&&app.getMenu()==='result','only two rivals');
+ tap(L('New sky','Autre ciel'));
+ ok(!app.getS().best&&!app.getS().encore,'clear shadow');pump(742);
  app.panel('share');ok(registry.outlink.value===app.shareURL(),'share');
  app.join();pump(4);const u=app.getU();
  for(let n=0;n<150&&!u.done;n++){

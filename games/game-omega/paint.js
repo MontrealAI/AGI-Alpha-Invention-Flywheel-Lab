@@ -191,6 +191,27 @@ function Illustrator(b,D,hero,sky,L){
   back(m,late,low);header(s,m);
   b.save();b.translate(0,154);
   const p=v.drag,check=p&&D.inspect(p,s.visible,s.traps),cues=[];
+  // The flat end of each violet crescent closes on a real, contested catch.
+  const shadow=s.encore?.shadow;
+  if(shadow){
+   const index=s.cursor||0;
+   for(let i=index+3;i>=index;i--){
+    const cue=shadow[i];if(!cue)continue;
+    const dt=cue.time-s.t;
+    if(dt>1.25||dt<0)continue;
+    const f=bound(1-dt/1.25,0,1),front=i===index;
+    b.save();b.globalAlpha=front?1:.25+f*.33;
+    if(front){
+     dash(cue.p,'#f1baff',4,4,10,true);
+     const piece=cue.p.slice(0,1+floor(f*(cue.p.length-1)));
+     streak(piece,'#bb83ff',6,low)
+    }
+    const c=cue.c;
+    b.beginPath();b.arc(c.x,c.y,45,-PI/2,-PI/2+T*f);
+    b.strokeStyle='#edb3ff';b.lineWidth=6;b.stroke();
+    text('»',c.x,c.y-1,38,'#f1c6ff',52,0,5);b.restore()
+   }
+  }
   for(const a of [s.ai,s.wing]){
    if(!a)continue;
    const f=bound((s.t-a.start)/(a.end-a.start),0,1),k=f*(a.p.length-1),soon=a.end-s.t<=.6,c=soon?cyan:a.borrowed?gold:hot;
@@ -217,10 +238,10 @@ function Illustrator(b,D,hero,sky,L){
   }
   for(const e of s.events){
    let f=(s.t-e.t)/.82;if(f<0||f>1)continue;
-   const bad=!e.points,enemy=e.k==='echo',flash=e.k==='steal',color=e.k==='turn'?cyan:enemy?rose:bad?hot:flash?cyan:gold;
+   const bad=!e.points,enemy=e.k==='echo',flash=e.k==='steal',color=e.k==='shade'?violet:e.k==='turn'?cyan:enemy?rose:bad?hot:flash?cyan:gold;
    b.save();b.globalAlpha=bound(1.47-f*1.53,0,1);
    if(e.path&&f<.40){b.globalAlpha=1-f*2.5;streak(e.path.concat(e.path[0]),color,7,low);b.globalAlpha=1}
-   if(e.points&&!low){
+   if(e.points&&!low&&e.k!=='shade'){
     for(let i=0;i<16;i++){
      const a=i*2.4,r=(i%5*21+42)*Math.sqrt(f),q=at(e,a,r);star(q.x,q.y+f*f*26,(1-f)*9,i%2?cream:color,t+i)
     }
@@ -234,14 +255,20 @@ function Illustrator(b,D,hero,sky,L){
   if(p)drawPath(p,check,m,low);
   else if(v.focus&&s.t-v.focus.at<.9){const q=v.focus;bot(q.x,q.y,34,m,false,q.ok,.17)}
   b.restore();
-  if((!s.returning&&s.t<1.15)||s.t>=11&&s.t<12||s.t>=18&&s.t<18.88){
+  if((!s.returning&&s.t<1.15)||!shadow&&s.t>=11&&s.t<12||s.t>=18&&s.t<18.88){
    const msg=s.t<1.15?L('IT’S ALIVE!','IL EST VIVANT!'):s.t<12?L('IT SPLIT!','DEUX ÉCHOS!'):L('DOUBLE!','LE DOUBLE!');
    title(msg,360,559,56,445,s.t>=18?gold:mint)
   }
   const borrow=s.ai?.borrowed;
-  const notice=v.tip||(borrow?L('Catch one on mint to turn your loop.','Au vert, récupère ta boucle en un coup.'):late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop more stars than Echo. Avoid ×.','Prends plus d’étoiles qu’Écho. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
+  const notice=v.tip||(shadow&&s.t<2.2?L('Beat » to the stars. Change your route.','Devance le » violet. Change de route.'):borrow?L('Catch one on mint to turn your loop.','Au vert, récupère ta boucle en un coup.'):shadow&&!late?L('Race the violet » to its stars.','Prends les étoiles avant le » violet.'):late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop more stars than Echo. Avoid ×.','Prends plus d’étoiles qu’Écho. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
   text(notice,360,978,25,v.tip?rose:late?gold:light,656,0,5);
-  if(s.pace!==undefined&&!p)text(L('Last round  ','Dernier duel  ')+s.pace,360,1019,20,cream,520);
+  if(s.best&&!p){
+   let split=0;
+   for(const a of s.best.splits){if(a.t>round(s.t*100))break;split=a.sum}
+   const lead=s.me-split;
+   const lbl=L('Best  ','Record  ')+s.best.score+L('    ·    At this point  ','    ·    Écart à cet instant  ')+(lead>0?'+':'')+lead;
+   text(lbl,360,1019,21,lead>0?mint:cream,572)
+  }
   if(p){let q=bound(check.len/D.limit,0,1);line([{x:149,y:1010},{x:571,y:1010}],'#221233',9);line([{x:149,y:1010},{x:149+q*422,y:1010}],q>=1?hot:gold,7)}
  }
  function failure(k){return ({short:L('Keep going','Continue'),empty:L('Miss','Raté'),long:L('Too wide','Trop large'),trap:L('Ouch!','Aïe!')})[k]||''}
