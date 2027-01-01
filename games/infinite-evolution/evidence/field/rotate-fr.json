@@ -1,0 +1,234 @@
+{
+  "arm": "duet",
+  "lang": "fr",
+  "seed": 51237,
+  "sha256": "80b43c4efbf312c490644ce01ddb935ba7c2275b7a4445feea3af75e34ad0f74",
+  "fileSHA": "80b43c4efbf312c490644ce01ddb935ba7c2275b7a4445feea3af75e34ad0f74",
+  "pass": true,
+  "flights": [
+    {
+      "round": 1,
+      "order": "51237-1",
+      "actions": 22,
+      "seen": [
+        "Attrape l’étoile !",
+        "Encercle les étoiles",
+        "Ferme la boucle !",
+        "Boucle réussie !",
+        "Encore une graine !",
+        "Réveille le labo",
+        "Fais tes preuves",
+        "Livre au portail Ω",
+        "Choisis ton amélioration"
+      ],
+      "score": "1216",
+      "net": "1216",
+      "activeMs": 5776,
+      "loops": 2,
+      "newborn": 1,
+      "stolen": 0,
+      "duets": 0,
+      "grand": 0,
+      "branches": 1,
+      "rejects": 0,
+      "wings": [],
+      "investment": "compute"
+    },
+    {
+      "round": 2,
+      "order": "51237-2",
+      "actions": 13,
+      "seen": [
+        "Vole avec ton élève !",
+        "Fais éclore 3 graines  2/3",
+        "Réveille le labo",
+        "Fais vérifier ton invention",
+        "Livre au portail Ω",
+        "Choisis ton amélioration"
+      ],
+      "score": "10722",
+      "net": "9506",
+      "activeMs": 5265,
+      "loops": 2,
+      "newborn": 2,
+      "stolen": 0,
+      "duets": 0,
+      "grand": 0,
+      "branches": 2,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 1,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 4,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": false
+          },
+          "paired": false,
+          "shape": "5c02756faeb7"
+        }
+      ],
+      "investment": "tools"
+    },
+    {
+      "round": 3,
+      "order": "51237-3",
+      "actions": 14,
+      "seen": [
+        "Fais éclore 3 graines 2/3",
+        "Encercle le petit soleil !",
+        "Réveille le labo",
+        "Fais vérifier ton invention",
+        "Livre au portail Ω",
+        "Choisis ton amélioration"
+      ],
+      "score": "132270",
+      "net": "121548",
+      "activeMs": 5120,
+      "loops": 1,
+      "newborn": 4,
+      "stolen": 8,
+      "duets": 1,
+      "grand": 0,
+      "branches": 4,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 3,
+          "depth": 1,
+          "parent": 1,
+          "change": "shape",
+          "exam": [
+            129,
+            262
+          ],
+          "caught": {
+            "stars": 9,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "42bc4d529720"
+        },
+        {
+          "id": 2,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 5,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "065eb297bc25"
+        }
+      ],
+      "investment": "mind"
+    },
+    {
+      "round": 4,
+      "order": "51237-4",
+      "actions": 17,
+      "seen": [
+        "Fais éclore 3 graines 2/3",
+        "Réveille le labo",
+        "Trouve un témoin",
+        "Fais vérifier ton invention",
+        "Livre au portail Ω",
+        "Couronne conquise !"
+      ],
+      "score": "1465170",
+      "net": "1332900",
+      "activeMs": 5884,
+      "loops": 2,
+      "newborn": 6,
+      "stolen": 9,
+      "duets": 2,
+      "grand": 5,
+      "branches": 7,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 5,
+          "depth": 2,
+          "parent": 3,
+          "change": "shape",
+          "exam": [
+            233,
+            243
+          ],
+          "caught": {
+            "stars": 8,
+            "seeds": 1,
+            "blocks": 1,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "fe5f6793919c"
+        },
+        {
+          "id": 4,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 10,
+            "seeds": 0,
+            "blocks": 0,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "f0c13b891562"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "requests": [],
+  "engine": "143.0.7499.0",
+  "renderer": "p5",
+  "hatch": 2346,
+  "restored": {
+    "score": "10722",
+    "life": "41f92e4fead470e88fe4801b60be1c5937a5e79918a7bea8a1c00672736ce321",
+    "receiptUnchanged": true
+  },
+  "card": {
+    "bytes": 1187262,
+    "sha256": "47b1879d8053e15ec15d3d616d0ef24d30da35ac6cd9769badd40d1090a79768"
+  },
+  "rotation": {
+    "viewportChanges": 4,
+    "toggles": 2,
+    "prior": [
+      1,
+      2,
+      3
+    ],
+    "ids": [
+      1,
+      2,
+      3
+    ],
+    "savedScore": "10722"
+  }
+}

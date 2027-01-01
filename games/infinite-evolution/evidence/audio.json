@@ -1,0 +1,143 @@
+{
+  "artifact": "Infinite-Evolution-Arcade.html",
+  "sha256": "7e63aabee97e531cb5882242a2b1ceef4280603941a0420cf0819be7fbef87e3",
+  "measurement": "Peak absolute amplitude and largest window RMS at Web Audio destination, before device volume.",
+  "pass": true,
+  "errors": [],
+  "requests": [],
+  "toggles": [
+    {
+      "quiet": true,
+      "label": "Enable sounds"
+    },
+    {
+      "quiet": false,
+      "label": "Mute"
+    },
+    {
+      "quiet": true,
+      "label": "Enable sounds"
+    },
+    {
+      "quiet": false,
+      "label": "Mute"
+    }
+  ],
+  "windows": {
+    "beforeInput": {
+      "measurements": 39,
+      "peak": 0,
+      "rms": 0,
+      "bufferStarts": 0,
+      "longestBufferMs": 0,
+      "outputs": []
+    },
+    "enabled": {
+      "measurements": 15,
+      "peak": 0.11062707006931305,
+      "rms": 0.0484163672201884,
+      "bufferStarts": 2,
+      "longestBufferMs": 123,
+      "outputs": [
+        {
+          "sampleRate": 44100,
+          "state": "running"
+        }
+      ]
+    },
+    "mutedSeed": {
+      "measurements": 17,
+      "peak": 0,
+      "rms": 0,
+      "bufferStarts": 0,
+      "longestBufferMs": 0,
+      "outputs": [
+        {
+          "sampleRate": 44100,
+          "state": "running"
+        }
+      ]
+    },
+    "mutedReload": {
+      "measurements": 48,
+      "peak": 0,
+      "rms": 0,
+      "bufferStarts": 0,
+      "longestBufferMs": 0,
+      "outputs": []
+    },
+    "reEnabled": {
+      "measurements": 25,
+      "peak": 0.11062707006931305,
+      "rms": 0.050606072094762554,
+      "bufferStarts": 2,
+      "longestBufferMs": 123,
+      "outputs": [
+        {
+          "sampleRate": 44100,
+          "state": "running"
+        }
+      ]
+    },
+    "seedFlight": {
+      "measurements": 28,
+      "peak": 0.236880362033844,
+      "rms": 0.0930233838289353,
+      "bufferStarts": 5,
+      "longestBufferMs": 410,
+      "outputs": [
+        {
+          "sampleRate": 44100,
+          "state": "running"
+        }
+      ]
+    },
+    "delivered": {
+      "measurements": 25,
+      "peak": 0.3511136770248413,
+      "rms": 0.13421216647736386,
+      "bufferStarts": 1,
+      "longestBufferMs": 1266,
+      "outputs": [
+        {
+          "sampleRate": 44100,
+          "state": "running"
+        }
+      ]
+    }
+  },
+  "chromium": "143.0.7499.0",
+  "initial": {
+    "quiet": false,
+    "phase": 0,
+    "seeds": 0,
+    "pending": false,
+    "orders": 0,
+    "label": "Mute"
+  },
+  "restored": {
+    "quiet": true,
+    "phase": 0,
+    "seeds": 1,
+    "pending": false,
+    "orders": 0,
+    "label": "Enable sounds"
+  },
+  "delivery": {
+    "quiet": false,
+    "phase": 5,
+    "seeds": 3,
+    "pending": true,
+    "receipt": "2501193327-1",
+    "net": "1184",
+    "orders": 1,
+    "label": "Mute",
+    "cue": {
+      "ms": 12268.89999999851,
+      "offsetFrames": 91068,
+      "frames": 31818,
+      "durationMs": 1266,
+      "receipt": "2501193327-1"
+    }
+  }
+}

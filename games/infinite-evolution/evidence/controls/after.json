@@ -1,0 +1,178 @@
+{
+  "passed": true,
+  "scope": "Offline Chromium, real clock, keyboard only. No save injection. Each requested number differs from the focused card.",
+  "profiles": [
+    {
+      "query": "?sprint=51237&lang=en",
+      "passed": true,
+      "selections": [
+        {
+          "number": 1,
+          "passed": true,
+          "guideInputs": 26,
+          "generation": 1,
+          "receipt": "51237-1",
+          "net": "1216",
+          "score": "1216",
+          "options": [
+            "compute",
+            "mind",
+            "tools"
+          ],
+          "requested": "compute",
+          "reloadExact": true,
+          "extraEnterFocus": "mind",
+          "tabs": 0,
+          "focused": "mind",
+          "hint": "Press 1, 2 or 3 to fly again",
+          "pending": false,
+          "selected": "compute",
+          "panelVisible": false,
+          "focusAfter": "flight",
+          "elapsedMs": 6558,
+          "spent": "961"
+        },
+        {
+          "number": 2,
+          "passed": true,
+          "guideInputs": 23,
+          "generation": 2,
+          "receipt": "51237-2",
+          "net": "11840",
+          "score": "13056",
+          "options": [
+            "tools",
+            "energy",
+            "relay"
+          ],
+          "requested": "energy",
+          "reloadExact": true,
+          "tabs": 8,
+          "focused": "relay",
+          "hint": "Press 1, 2 or 3 to fly again",
+          "pending": false,
+          "selected": "energy",
+          "panelVisible": false,
+          "focusAfter": "flight",
+          "elapsedMs": 5826,
+          "spent": "8780"
+        },
+        {
+          "number": 3,
+          "passed": true,
+          "guideInputs": 19,
+          "generation": 3,
+          "receipt": "51237-3",
+          "net": "134980",
+          "score": "148036",
+          "options": [
+            "mind",
+            "energy",
+            "shield"
+          ],
+          "requested": "shield",
+          "reloadExact": true,
+          "extraEnterFocus": "shield",
+          "tabs": 10,
+          "focused": "mind",
+          "hint": "Press 1, 2 or 3 to fly again",
+          "pending": false,
+          "selected": "shield",
+          "panelVisible": false,
+          "focusAfter": "flight",
+          "elapsedMs": 4647,
+          "spent": "91052"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "query": "?sprint=51238&lang=fr",
+      "passed": true,
+      "selections": [
+        {
+          "number": 1,
+          "passed": true,
+          "guideInputs": 26,
+          "generation": 1,
+          "receipt": "51238-1",
+          "net": "1219",
+          "score": "1219",
+          "options": [
+            "relay",
+            "mind",
+            "shield"
+          ],
+          "requested": "relay",
+          "reloadExact": true,
+          "extraEnterFocus": "relay",
+          "tabs": 1,
+          "focused": "mind",
+          "hint": "Appuie sur 1, 2 ou 3 pour repartir",
+          "pending": false,
+          "selected": "relay",
+          "panelVisible": false,
+          "focusAfter": "flight",
+          "elapsedMs": 6390,
+          "spent": "829"
+        },
+        {
+          "number": 2,
+          "passed": true,
+          "guideInputs": 20,
+          "generation": 2,
+          "receipt": "51238-2",
+          "net": "9102",
+          "score": "10321",
+          "options": [
+            "energy",
+            "relay",
+            "compute"
+          ],
+          "requested": "relay",
+          "reloadExact": true,
+          "tabs": 8,
+          "focused": "compute",
+          "hint": "Appuie sur 1, 2 ou 3 pour repartir",
+          "pending": false,
+          "selected": "relay",
+          "panelVisible": false,
+          "focusAfter": "flight",
+          "elapsedMs": 5614,
+          "spent": "6580"
+        },
+        {
+          "number": 3,
+          "passed": true,
+          "guideInputs": 23,
+          "generation": 3,
+          "receipt": "51238-3",
+          "net": "71442",
+          "score": "81763",
+          "options": [
+            "compute",
+            "tools",
+            "mind"
+          ],
+          "requested": "mind",
+          "reloadExact": true,
+          "extraEnterFocus": "mind",
+          "tabs": 10,
+          "focused": "compute",
+          "hint": "Appuie sur 1, 2 ou 3 pour repartir",
+          "pending": false,
+          "selected": "mind",
+          "panelVisible": false,
+          "focusAfter": "flight",
+          "elapsedMs": 5627,
+          "spent": "53636"
+        }
+      ],
+      "errors": [],
+      "external": []
+    }
+  ],
+  "sha256": "00b3e05183f4fd42a7b05cf7ca87dcdf5e11b34390c077807a3f3327c3e54afb",
+  "browser": "143.0.7499.0"
+}

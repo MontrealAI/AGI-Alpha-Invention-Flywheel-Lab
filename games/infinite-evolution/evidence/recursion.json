@@ -1,0 +1,105 @@
+{
+  "generated": 64,
+  "twoPromotions": 64,
+  "accepted": 132,
+  "rejected": 94,
+  "reloads": 293,
+  "boards": [
+    {
+      "w": 1280,
+      "h": 720,
+      "matchedLandings": 88,
+      "starIntersections": [
+        766,
+        1026,
+        1264
+      ]
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "matchedLandings": 88,
+      "starIntersections": [
+        1122,
+        1470,
+        1776
+      ]
+    }
+  ],
+  "policyChangedSearch": true,
+  "liveFeedbackMatters": true,
+  "trace": [
+    {
+      "round": 3,
+      "before": 198,
+      "after": 250,
+      "wins": 12,
+      "losses": 0,
+      "method": "splice",
+      "accepted": true,
+      "depth": 1
+    },
+    {
+      "round": 4,
+      "before": 250,
+      "after": 296,
+      "wins": 12,
+      "losses": 0,
+      "method": "splice",
+      "accepted": true,
+      "depth": 2
+    },
+    {
+      "round": 5,
+      "before": 291,
+      "after": 294,
+      "wins": 4,
+      "losses": 1,
+      "method": "curl",
+      "accepted": false,
+      "depth": 2
+    },
+    {
+      "round": 6,
+      "before": 291,
+      "after": 284,
+      "wins": 1,
+      "losses": 6,
+      "method": "curl",
+      "accepted": false,
+      "depth": 2
+    },
+    {
+      "round": 7,
+      "before": 295,
+      "after": 291,
+      "wins": 1,
+      "losses": 4,
+      "method": "fan",
+      "accepted": false,
+      "depth": 2
+    },
+    {
+      "round": 8,
+      "before": 304,
+      "after": 301,
+      "wins": 3,
+      "losses": 4,
+      "method": "wings",
+      "accepted": false,
+      "depth": 2
+    },
+    {
+      "round": 9,
+      "before": 295,
+      "after": 298,
+      "wins": 2,
+      "losses": 1,
+      "method": "fan",
+      "accepted": false,
+      "depth": 2
+    }
+  ],
+  "bytesAt100": 2942,
+  "pass": true
+}

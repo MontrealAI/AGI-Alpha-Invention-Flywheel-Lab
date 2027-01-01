@@ -1,0 +1,65 @@
+{
+  "scope": "Local files, offline Chromium. Real elapsed time. Desktop mouse + Enter to mobile emulation with touch to fresh desktop. Native download and file chooser events. Denied localStorage on both ends, then persistent reload. No saved contents injected into game state.",
+  "runs": [
+    {
+      "file": "Infinite-Evolution-Arcade.html",
+      "pass": true,
+      "errors": [],
+      "requests": [],
+      "profiles": [
+        {
+          "lang": "en",
+          "denied": true,
+          "downloads": 1,
+          "choosers": 0,
+          "attempts": 2
+        },
+        {
+          "lang": "fr-CA",
+          "denied": true,
+          "downloads": 8,
+          "choosers": 5,
+          "attempts": 2,
+          "preview": "Remplacer cette partie ? Exporte-la d’abord pour la garder. Le fichier contient 1 livraisons · 1 132 $ US fictifs. Une amélioration est en attente.",
+          "exactLedger": true
+        },
+        {
+          "lang": "en",
+          "denied": false,
+          "downloads": 3,
+          "choosers": 1,
+          "preview": "Replace this run? Export first to keep it. File contains 1 deliveries · 1,132 fictional US$. An upgrade is waiting.",
+          "exactLedger": true
+        }
+      ],
+      "sha256": "7e63aabee97e531cb5882242a2b1ceef4280603941a0420cf0819be7fbef87e3",
+      "choices": [
+        "energy",
+        "shield",
+        "tools"
+      ],
+      "pending": {
+        "net": "1132",
+        "cash": "1132",
+        "capital": "0",
+        "sha256": "fd065cd359e35dd2415e9a02871ee9831819c2151792cb1eea6f9fc7d30ef1e0"
+      },
+      "cancelUnchanged": true,
+      "invalidLedgerRejected": true,
+      "invalidFlightRejected": true,
+      "upgrade": {
+        "key": "energy",
+        "net": "1132",
+        "cash": "316",
+        "capital": "816",
+        "sha256": "d17fde9d71302ccb32b842e7eafe57aa583d21ef0729fcada9e08d58617ff4cd"
+      },
+      "blockedReloadFresh": true,
+      "blockedReloadRestored": true,
+      "pendingPersisted": true,
+      "purchasePersisted": true
+    }
+  ],
+  "version": "143.0.7499.0",
+  "pass": true
+}

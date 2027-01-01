@@ -1,0 +1,186 @@
+{
+  "arm": "fixed",
+  "lang": "en",
+  "seed": 51237,
+  "sha256": "5ec7adfb75c578272909f7b54e4d7518a2058d21e17554c62f9c91599c7857a1",
+  "fileSHA": "98420099b80752aef8626802c441760bcfc03887949ebd84ee959938519783cf",
+  "pass": false,
+  "flights": [
+    {
+      "round": 1,
+      "order": "51237-1",
+      "actions": 23,
+      "seen": [
+        "Catch the star!",
+        "Circle the stars",
+        "Close the loop!",
+        "Loop caught!",
+        "One more seed!",
+        "Wake the lab",
+        "Prove it works",
+        "Deliver at Ω",
+        "Choose your upgrade"
+      ],
+      "score": "1141",
+      "net": "1141",
+      "activeMs": 5981,
+      "loops": 1,
+      "newborn": 1,
+      "stolen": 0,
+      "duets": 0,
+      "grand": 0,
+      "branches": 1,
+      "rejects": 0,
+      "wings": [],
+      "investment": "compute"
+    },
+    {
+      "round": 2,
+      "order": "51237-2",
+      "actions": 20,
+      "seen": [
+        "Bloom three seeds  1/3",
+        "Bloom three seeds  2/3",
+        "Wake the lab",
+        "Verify at the crystal",
+        "Deliver at the Ω gate",
+        "Choose your upgrade"
+      ],
+      "score": "12981",
+      "net": "11840",
+      "activeMs": 6621,
+      "loops": 1,
+      "newborn": 2,
+      "stolen": 0,
+      "duets": 0,
+      "grand": 0,
+      "branches": 2,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 1,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 0,
+            "seeds": 0,
+            "blocks": 0,
+            "paired": false
+          },
+          "paired": false,
+          "shape": "7927de4f90aa"
+        }
+      ],
+      "investment": "tools"
+    },
+    {
+      "round": 3,
+      "order": "51237-3",
+      "actions": 16,
+      "seen": [
+        "Bloom three seeds 1/3",
+        "Bloom three seeds 2/3",
+        "Wake the lab",
+        "Verify at the crystal",
+        "Deliver at the Ω gate",
+        "Choose your upgrade"
+      ],
+      "score": "184765",
+      "net": "171784",
+      "activeMs": 4524,
+      "loops": 0,
+      "newborn": 0,
+      "stolen": 6,
+      "duets": 0,
+      "grand": 0,
+      "branches": 2,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 1,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 4,
+            "seeds": 0,
+            "blocks": 0,
+            "paired": false
+          },
+          "paired": false,
+          "shape": "7927de4f90aa"
+        }
+      ],
+      "investment": "mind"
+    },
+    {
+      "round": 4,
+      "order": "51237-4",
+      "actions": 25,
+      "seen": [
+        "Bloom three seeds 1/3",
+        "Bloom three seeds 2/3",
+        "Dash through the crown",
+        "Wake the lab",
+        "Find a witness",
+        "Verify at the crystal",
+        "Deliver at the Ω gate",
+        "Crown captured!"
+      ],
+      "score": "2451735",
+      "net": "2266970",
+      "activeMs": 7768,
+      "loops": 2,
+      "newborn": 3,
+      "stolen": 10,
+      "duets": 0,
+      "grand": 0,
+      "branches": 3,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 1,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 4,
+            "seeds": 0,
+            "blocks": 0,
+            "paired": false
+          },
+          "paired": false,
+          "shape": "7927de4f90aa"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "requests": [],
+  "engine": "143.0.7499.0",
+  "renderer": "p5",
+  "hatch": 2140,
+  "restored": {
+    "score": "12981",
+    "life": "9f87e06e99bf89640e94a056c7a805c78ba9cd2299fd10eb30ca15eab62660a6",
+    "receiptUnchanged": true
+  },
+  "card": {
+    "bytes": 1186938,
+    "sha256": "6fe9e5db072c065ce377e4bc0d60f2239f743e7e72d60e132ca81f643f403e67"
+  },
+  "error": "AssertionError [ERR_ASSERTION]: pupil failed to work independently\n    at play (tests/living-play.cjs:95:2)"
+}
