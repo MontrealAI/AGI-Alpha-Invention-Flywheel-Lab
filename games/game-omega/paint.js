@@ -154,7 +154,7 @@ function Illustrator(b,D,hero,sky,L){
    if(friend)bot(538,522,33,m,true,false,.28)
   }else{b.save();b.translate(0,154);drawPath(p,z,m,low);b.restore()}
   text(L('Circle the stars','Entoure les étoiles'),360,872,47,light,640,0,8);
-  text(friend?L('Can you beat the Echo you received?','Peux-tu battre l’Écho reçu?'):L('Your first loop comes back to beat you.','Ta première boucle va te défier.'),360,928,25,'#efdcff',638);
+  text(friend?L('Can you beat the Echo you received?','Peux-tu battre l’Écho reçu?'):L('Outscore the rival you create.','Bats le rival que tu crées.'),360,928,25,'#efdcff',638);
   text(v.tip||L('Draw anywhere around them. Lift to close.','Trace une boucle. Lève le doigt pour la fermer.'),360,982,23,v.tip?rose:gold,646,0,4);
  }
  function drawPath(p,z,t,low){
@@ -193,14 +193,18 @@ function Illustrator(b,D,hero,sky,L){
   const p=v.drag,check=p&&D.inspect(p,s.visible,s.traps),cues=[];
   for(const a of [s.ai,s.wing]){
    if(!a)continue;
-   const f=bound((s.t-a.start)/(a.end-a.start),0,1),k=f*(a.p.length-1),soon=a.end-s.t<=.6,c=soon?cyan:hot;
+   const f=bound((s.t-a.start)/(a.end-a.start),0,1),k=f*(a.p.length-1),soon=a.end-s.t<=.6,c=soon?cyan:a.borrowed?gold:hot;
    const pts=a.p.slice(0,floor(k)+1);
    const u=pts.at(-1),w=a.p[(floor(k)+1)%a.p.length],tip={x:u.x+(w.x-u.x)*(k%1),y:u.y+(w.y-u.y)*(k%1)};
    pts.push(tip);
    b.beginPath();b.moveTo(a.p[0].x,a.p[0].y);for(const q of a.p)b.lineTo(q.x,q.y);
-   b.closePath();b.fillStyle=soon?'#32ecec31':'#f5269625';b.fill();
+   b.closePath();b.fillStyle=soon?'#32ecec31':a.borrowed?'#ffcc3823':'#f5269625';b.fill();
    dash(a.p,c,3,7,9,true);streak(pts,c,7,low);
-   if(soon)ovalLabel(L('STEAL!','VOLE!'),a.c.x,max(32,a.c.y-108),mint,104,34);
+   if(a.borrowed){
+    const cx=bound(a.c.x,126,594),y=a.c.y<140?a.c.y+105:a.c.y-100;
+    const contested=s.traps.some(q=>D.has(a.p,q));
+    ovalLabel(soon?(contested?L('STEAL!','VOLE!'):L('TAKE ALL!','PRENDS TOUT!')):L('YOUR LOOP','TA BOUCLE'),cx,bound(y,38,760),soon?mint:gold,197,38)
+   }else if(soon)ovalLabel(L('STEAL!','VOLE!'),a.c.x,max(32,a.c.y-108),mint,104,34);
    cues.push({tip,c})
   }
   for(const q of s.visible)gem(q,m,check?.hit.includes(q),[s.ai,s.wing].some(a=>a?.ids.includes(q.id)));
@@ -213,7 +217,7 @@ function Illustrator(b,D,hero,sky,L){
   }
   for(const e of s.events){
    let f=(s.t-e.t)/.82;if(f<0||f>1)continue;
-   const bad=!e.points,enemy=e.k==='echo',flash=e.k==='steal',color=enemy?rose:bad?hot:flash?cyan:gold;
+   const bad=!e.points,enemy=e.k==='echo',flash=e.k==='steal',color=e.k==='turn'?cyan:enemy?rose:bad?hot:flash?cyan:gold;
    b.save();b.globalAlpha=bound(1.47-f*1.53,0,1);
    if(e.path&&f<.40){b.globalAlpha=1-f*2.5;streak(e.path.concat(e.path[0]),color,7,low);b.globalAlpha=1}
    if(e.points&&!low){
@@ -222,19 +226,22 @@ function Illustrator(b,D,hero,sky,L){
     }
    }
    const x=bound(e.x,94,626),y=bound(e.y-26-(low?0:f*81),39,760);
-   if(e.points)text((flash?L('SNATCH ','VOL '):'')+'+'+e.points,x,y,flash?41:39,color,flash?226:147,-.09,9);
-   else if(e.k!=='twin'&&e.k!=='evade')text(failure(e.k),x,y,29,light,212,0,6);
+   if(e.k==='redirect')text(L('REROUTE','DÉTOUR'),x,y+40,21,rose,132,0,5);
+   else if(e.points)text((flash?L('SNATCH ','VOL '):'')+'+'+e.points,x,y,flash?41:39,color,flash?226:147,-.09,9);
+   else if(e.k!=='twin'&&e.k!=='evade'&&e.k!=='turn')text(failure(e.k),x,y,29,light,212,0,6);
    b.restore();
   }
   if(p)drawPath(p,check,m,low);
   else if(v.focus&&s.t-v.focus.at<.9){const q=v.focus;bot(q.x,q.y,34,m,false,q.ok,.17)}
   b.restore();
-  if(s.t<1.15||s.t>=11&&s.t<12||s.t>=18&&s.t<18.88){
+  if((!s.returning&&s.t<1.15)||s.t>=11&&s.t<12||s.t>=18&&s.t<18.88){
    const msg=s.t<1.15?L('IT’S ALIVE!','IL EST VIVANT!'):s.t<12?L('IT SPLIT!','DEUX ÉCHOS!'):L('DOUBLE!','LE DOUBLE!');
    title(msg,360,559,56,445,s.t>=18?gold:mint)
   }
-  const notice=v.tip||(late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop any stars. Leave × outside.','Entoure les étoiles. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
+  const borrow=s.ai?.borrowed;
+  const notice=v.tip||(borrow?L('Catch one on mint to turn your loop.','Au vert, récupère ta boucle en un coup.'):late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop more stars than Echo. Avoid ×.','Prends plus d’étoiles qu’Écho. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
   text(notice,360,978,25,v.tip?rose:late?gold:light,656,0,5);
+  if(s.pace!==undefined&&!p)text(L('Last round  ','Dernier duel  ')+s.pace,360,1019,20,cream,520);
   if(p){let q=bound(check.len/D.limit,0,1);line([{x:149,y:1010},{x:571,y:1010}],'#221233',9);line([{x:149,y:1010},{x:149+q*422,y:1010}],q>=1?hot:gold,7)}
  }
  function failure(k){return ({short:L('Keep going','Continue'),empty:L('Miss','Raté'),long:L('Too wide','Trop large'),trap:L('Ouch!','Aïe!')})[k]||''}

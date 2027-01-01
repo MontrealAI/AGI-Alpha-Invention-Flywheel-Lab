@@ -59,6 +59,13 @@ small{font-size:12px;line-height:1.4;color:#cbbdeb}
 @media(max-aspect-ratio:4/5){#arcade{width:100vw;background:linear-gradient(#170d37,#250e46 64%,#110622)}#tint{background:#0e0723}#wall{visibility:hidden}}
 @media(max-height:600px) and (orientation:landscape){#rail{left:100%;right:auto;width:55px;padding:0 5px;bottom:20%;flex-direction:column}#status{display:none}#inside{padding:14px}#cover{height:70px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.strokeCard{display:block;width:100%;height:clamp(58px,10dvh,88px);object-fit:contain;margin:10px auto 0;border-radius:20px;background:radial-gradient(ellipse at top,#542063,#260e44);border:1px solid #935aa669}
+#heading:focus{outline:none}.row>.solar{background:linear-gradient(108deg,#ffec97,#ffbb40);color:var(--ink);font-size:16px;min-height:49px}
+.row>.alt{font-weight:900}.cue{margin:10px 0 15px;line-height:1.33}
+.under{display:block;margin:13px 0 0;color:#e0c8ee}
+.receipt{user-select:text;word-break:break-word;text-align:left;font-size:13px;color:var(--mint)}
+@media(max-width:415px){.row>button{padding:10px 6px}.row{gap:6px}#inside{padding:18px 14px}}
+@media(max-height:625px){.strokeCard{display:none}.cue{font-size:14px}.row{margin-top:7px}.score{font-size:30px}}
 </style></head>
 <body>
 <img id="wall" alt="" draggable="false"><div id="tint"></div>

@@ -59,6 +59,13 @@ small{font-size:12px;line-height:1.4;color:#cbbdeb}
 @media(max-aspect-ratio:4/5){#arcade{width:100vw;background:linear-gradient(#170d37,#250e46 64%,#110622)}#tint{background:#0e0723}#wall{visibility:hidden}}
 @media(max-height:600px) and (orientation:landscape){#rail{left:100%;right:auto;width:55px;padding:0 5px;bottom:20%;flex-direction:column}#status{display:none}#inside{padding:14px}#cover{height:70px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.strokeCard{display:block;width:100%;height:clamp(58px,10dvh,88px);object-fit:contain;margin:10px auto 0;border-radius:20px;background:radial-gradient(ellipse at top,#542063,#260e44);border:1px solid #935aa669}
+#heading:focus{outline:none}.row>.solar{background:linear-gradient(108deg,#ffec97,#ffbb40);color:var(--ink);font-size:16px;min-height:49px}
+.row>.alt{font-weight:900}.cue{margin:10px 0 15px;line-height:1.33}
+.under{display:block;margin:13px 0 0;color:#e0c8ee}
+.receipt{user-select:text;word-break:break-word;text-align:left;font-size:13px;color:var(--mint)}
+@media(max-width:415px){.row>button{padding:10px 6px}.row{gap:6px}#inside{padding:18px 14px}}
+@media(max-height:625px){.strokeCard{display:none}.cue{font-size:14px}.row{margin-top:7px}.score{font-size:30px}}
 </style></head>
 <body>
 <img id="wall" alt="" draggable="false"><div id="tint"></div>
@@ -163,8 +170,39 @@ function Duel(){
    return at(c,a,r*(.32+.68*((1-u)*g.r[q]+u*g.r[(q+1)%12])/16))
   })
  }
+ // On a rematch Echo borrows up to three of the last player's actual successful strokes.
+ // Keep their full silhouettes and vertex order, testing a translation only if necessary.
+ function encore(s,visible,spots){
+  const card=s.encore?.[s.used||0];
+  if(!card||s.t<card.at)return null;
+  const centers=[card.c,...s.nodes,...visible.slice(0,4)];
+  let best=null;
+  for(const c of centers){
+   const p=card.p.map(v=>({x:v.x-card.c.x+c.x,y:v.y-card.c.y+c.y}));
+   if(p.some(v=>v.x<0||v.x>720||v.y<0||v.y>825))continue;
+   const test=inspect(p,visible,spots);
+   if(test.error)continue;
+   if(!best||test.hit.length>best.ids.length)best={p,c:{x:c.x,y:c.y},ids:test.hit.map(v=>v.id)};
+   if(c===card.c&&test.hit.length>=2)break
+  }
+  if(!best)return null;
+  s.used=(s.used||0)+1;
+  return {...best,start:s.t,end:s.t+(s.t<1?3:2.35),borrowed:true}
+ }
+ function memories(s){
+  const ranked=(s.catches||[]).slice().sort((a,b)=>b.points-a.points||a.time-b.time);
+  const out=[];
+  for(const z of ranked){
+   if(out.length===3)break;
+   if(out.some(v=>dist(v.c,z.c)<124))continue;
+   out.push({...z,at:[0,7,15][out.length]})
+  }
+  return out
+ }
  function plan(s,wing=false){
   const other=wing?s.ai:s.wing, g=wing?(s.mirror||s.learner):s.learner,visible=active(s).filter(v=>!other?.ids.includes(v.id)),spots=thorns(s),rnd=random(s.seed+991*s.turn);
+  const borrow=!wing&&s.encore&&encore(s,visible,spots);
+  if(borrow)return borrow;
   const target=65+g.reach*2.25;
   let best=null,trialCount=0;
   const candidates=s.nodes.slice();
@@ -207,18 +245,44 @@ function Duel(){
    post(s,z.error,z.mine||p.at(-1)||hatch,0,p);return z
   }
   const center={x:z.hit.reduce((a,b)=>a+b.x,0)/z.hit.length,y:z.hit.reduce((a,b)=>a+b.y,0)/z.hit.length};
+  const approach=[s.ai,s.wing].find(a=>a&&a.end-s.t>.6&&z.hit.some(v=>a.ids.includes(v.id)));
   const target=[s.ai,s.wing].find(a=>a&&a.end-s.t<=.6&&z.hit.some(v=>a.ids.includes(v.id)));
   const steal=!!target;
+  // One mint interception can turn the whole borrowed path. Every added target must still
+  // be present, unclaimed, inside the live outline and free of thorns. Pay each star once.
+  const flip=target?.borrowed&&!thorns(s).some(v=>has(target.p,v));
+  const extra=flip?active(s).filter(v=>target.ids.includes(v.id)&&!z.hit.includes(v)&&has(target.p,v)):[];
+  const collected=z.hit.concat(extra);
+  if(!steal&&approach)s.early=Math.min(s.early??Infinity,approach.end-s.t-.6);
   s.streak=(s.t-s.last<2.7?s.streak:0)+1;s.peak=max(s.peak,s.streak);s.last=s.t;
   s.genes=teach(s.genes,imprint(p,z.hit,time,steal));
   // A visitor faces the transmitted pupil. New learning still trains the next challenger.
   if(!s.visitor)s.learner=s.genes;
-  const points=(take(s,z.hit)+min(s.streak-1,4)*3+(steal?20:0))*(s.t>=18?2:1);
-  s.moves++;s.claimed+=z.hit.length;s.me+=points;s.previous=center;s.ready=s.t+.21;
+  const points=(take(s,collected)+min(s.streak-1,4)*3+(steal?20:0))*(s.t>=18?2:1);
+  s.moves++;s.claimed+=collected.length;
+  if(flip){s.turned=(s.turned||0)+1;s.extra=(s.extra||0)+extra.length}
+  if(!s.catches)s.catches=[];
+  s.catches.push({c:center,p:p.map(v=>({x:v.x,y:v.y})),points,time:s.t,steal});s.me+=points;s.previous=center;s.ready=s.t+.21;
   if(steal){s.flips++;if(target===s.ai){s.ai=null;s.freeze=s.t+.25}else{s.wing=null;s.waitWing=s.t+.25}}
+  // In a rematch a completely emptied pink target prompts a visible reroute.
+  // A properly timed interception still cancels the move, including its remaining flight.
+  const cleared=s.encore&&!steal&&approach&&!approach.ids.some(id=>active(s).some(v=>v.id===id));
+  const repeated=cleared&&s.t-(s.lastRush??-10)<4.1;
+  if(cleared)s.lastRush=s.t;
+  if(repeated){
+   const wing=approach===s.wing,key=wing?'wing':'ai';
+   s.turn++;
+   const replacement=plan(s,wing);
+   if(replacement){
+    replacement.end=s.t+1.65;
+    s[key]=replacement;s.reroutes=(s.reroutes||0)+1;
+    post(s,'redirect',approach.c);
+   }
+  }
   s.lessons.push({t:round(s.t*100),code:code(s.seed,s.genes),points,steal});
+  if(flip)post(s,'turn',target.c,0,target.p);
   post(s,steal?'steal':z.hit.some(v=>v.crown)?'crown':'score',center,points,p);
-  return {...z,points,steal}
+  return {...z,points,steal,extra:extra.length,flip:!!flip}
  }
  function tick(s,dt){
   if(s.over)return;
@@ -243,7 +307,7 @@ function Duel(){
   if(s.mirror&&!s.wing&&s.t>=s.waitWing){s.turn++;s.wing=plan(s,true);if(!s.wing)s.waitWing=s.t+.24}
  }
  function tier(g){return g.cut>=9?3:g.crown>=10?2:g.reach>=20?1:0}
- return {TAU,at,dist,list,bound,random,has,winding,inspect,outline,imprint,teach,active,thorns,code,parse,arena,tick,stroke,plan,limit,seconds,intro,hatch,tier}
+ return {TAU,memories,at,dist,list,bound,random,has,winding,inspect,outline,imprint,teach,active,thorns,code,parse,arena,tick,stroke,plan,limit,seconds,intro,hatch,tier}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=Duel;
 
@@ -537,7 +601,7 @@ function Illustrator(b,D,hero,sky,L){
    if(friend)bot(538,522,33,m,true,false,.28)
   }else{b.save();b.translate(0,154);drawPath(p,z,m,low);b.restore()}
   text(L('Circle the stars','Entoure les étoiles'),360,872,47,light,640,0,8);
-  text(friend?L('Can you beat the Echo you received?','Peux-tu battre l’Écho reçu?'):L('Your first loop comes back to beat you.','Ta première boucle va te défier.'),360,928,25,'#efdcff',638);
+  text(friend?L('Can you beat the Echo you received?','Peux-tu battre l’Écho reçu?'):L('Outscore the rival you create.','Bats le rival que tu crées.'),360,928,25,'#efdcff',638);
   text(v.tip||L('Draw anywhere around them. Lift to close.','Trace une boucle. Lève le doigt pour la fermer.'),360,982,23,v.tip?rose:gold,646,0,4);
  }
  function drawPath(p,z,t,low){
@@ -576,14 +640,18 @@ function Illustrator(b,D,hero,sky,L){
   const p=v.drag,check=p&&D.inspect(p,s.visible,s.traps),cues=[];
   for(const a of [s.ai,s.wing]){
    if(!a)continue;
-   const f=bound((s.t-a.start)/(a.end-a.start),0,1),k=f*(a.p.length-1),soon=a.end-s.t<=.6,c=soon?cyan:hot;
+   const f=bound((s.t-a.start)/(a.end-a.start),0,1),k=f*(a.p.length-1),soon=a.end-s.t<=.6,c=soon?cyan:a.borrowed?gold:hot;
    const pts=a.p.slice(0,floor(k)+1);
    const u=pts.at(-1),w=a.p[(floor(k)+1)%a.p.length],tip={x:u.x+(w.x-u.x)*(k%1),y:u.y+(w.y-u.y)*(k%1)};
    pts.push(tip);
    b.beginPath();b.moveTo(a.p[0].x,a.p[0].y);for(const q of a.p)b.lineTo(q.x,q.y);
-   b.closePath();b.fillStyle=soon?'#32ecec31':'#f5269625';b.fill();
+   b.closePath();b.fillStyle=soon?'#32ecec31':a.borrowed?'#ffcc3823':'#f5269625';b.fill();
    dash(a.p,c,3,7,9,true);streak(pts,c,7,low);
-   if(soon)ovalLabel(L('STEAL!','VOLE!'),a.c.x,max(32,a.c.y-108),mint,104,34);
+   if(a.borrowed){
+    const cx=bound(a.c.x,126,594),y=a.c.y<140?a.c.y+105:a.c.y-100;
+    const contested=s.traps.some(q=>D.has(a.p,q));
+    ovalLabel(soon?(contested?L('STEAL!','VOLE!'):L('TAKE ALL!','PRENDS TOUT!')):L('YOUR LOOP','TA BOUCLE'),cx,bound(y,38,760),soon?mint:gold,197,38)
+   }else if(soon)ovalLabel(L('STEAL!','VOLE!'),a.c.x,max(32,a.c.y-108),mint,104,34);
    cues.push({tip,c})
   }
   for(const q of s.visible)gem(q,m,check?.hit.includes(q),[s.ai,s.wing].some(a=>a?.ids.includes(q.id)));
@@ -596,7 +664,7 @@ function Illustrator(b,D,hero,sky,L){
   }
   for(const e of s.events){
    let f=(s.t-e.t)/.82;if(f<0||f>1)continue;
-   const bad=!e.points,enemy=e.k==='echo',flash=e.k==='steal',color=enemy?rose:bad?hot:flash?cyan:gold;
+   const bad=!e.points,enemy=e.k==='echo',flash=e.k==='steal',color=e.k==='turn'?cyan:enemy?rose:bad?hot:flash?cyan:gold;
    b.save();b.globalAlpha=bound(1.47-f*1.53,0,1);
    if(e.path&&f<.40){b.globalAlpha=1-f*2.5;streak(e.path.concat(e.path[0]),color,7,low);b.globalAlpha=1}
    if(e.points&&!low){
@@ -605,19 +673,22 @@ function Illustrator(b,D,hero,sky,L){
     }
    }
    const x=bound(e.x,94,626),y=bound(e.y-26-(low?0:f*81),39,760);
-   if(e.points)text((flash?L('SNATCH ','VOL '):'')+'+'+e.points,x,y,flash?41:39,color,flash?226:147,-.09,9);
-   else if(e.k!=='twin'&&e.k!=='evade')text(failure(e.k),x,y,29,light,212,0,6);
+   if(e.k==='redirect')text(L('REROUTE','DÉTOUR'),x,y+40,21,rose,132,0,5);
+   else if(e.points)text((flash?L('SNATCH ','VOL '):'')+'+'+e.points,x,y,flash?41:39,color,flash?226:147,-.09,9);
+   else if(e.k!=='twin'&&e.k!=='evade'&&e.k!=='turn')text(failure(e.k),x,y,29,light,212,0,6);
    b.restore();
   }
   if(p)drawPath(p,check,m,low);
   else if(v.focus&&s.t-v.focus.at<.9){const q=v.focus;bot(q.x,q.y,34,m,false,q.ok,.17)}
   b.restore();
-  if(s.t<1.15||s.t>=11&&s.t<12||s.t>=18&&s.t<18.88){
+  if((!s.returning&&s.t<1.15)||s.t>=11&&s.t<12||s.t>=18&&s.t<18.88){
    const msg=s.t<1.15?L('IT’S ALIVE!','IL EST VIVANT!'):s.t<12?L('IT SPLIT!','DEUX ÉCHOS!'):L('DOUBLE!','LE DOUBLE!');
    title(msg,360,559,56,445,s.t>=18?gold:mint)
   }
-  const notice=v.tip||(late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop any stars. Leave × outside.','Entoure les étoiles. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
+  const borrow=s.ai?.borrowed;
+  const notice=v.tip||(borrow?L('Catch one on mint to turn your loop.','Au vert, récupère ta boucle en un coup.'):late?L('Last light   ×2','Dernière lueur   ×2'):s.t<5?L('Loop more stars than Echo. Avoid ×.','Prends plus d’étoiles qu’Écho. Évite les ×.'):L('Steal when the pink ring turns mint.','Quand le rose vire au vert, vole les étoiles.'));
   text(notice,360,978,25,v.tip?rose:late?gold:light,656,0,5);
+  if(s.pace!==undefined&&!p)text(L('Last round  ','Dernier duel  ')+s.pace,360,1019,20,cream,520);
   if(p){let q=bound(check.len/D.limit,0,1);line([{x:149,y:1010},{x:571,y:1010}],'#221233',9);line([{x:149,y:1010},{x:149+q*422,y:1010}],q>=1?hot:gold,7)}
  }
  function failure(k){return ({short:L('Keep going','Continue'),empty:L('Miss','Raté'),long:L('Too wide','Trop large'),trap:L('Ouch!','Aïe!')})[k]||''}
@@ -853,6 +924,35 @@ function Showcase({D,S,stage,wall,sky,L,pic,song,buttons,language,sound,low}){
  refresh();requestAnimationFrame(loop)
 }
 
+// One opportunity per playtest page. No persistence, fingerprinting, uploads or identity.
+function ReplayTrial(arm){
+ const enabled=['plain','echo'].includes(arm);
+ const r={arm:enabled?arm:null,eligible:false,firstOutcome:null,choice:null,latencyMs:null,secondActive:false,secondComplete:false,reason:null,interrupted:false};
+ let phase=0,shown=0,firstValid=null;
+ function present(s,ms){
+  if(!enabled)return;
+  if(!phase&&s.over){
+   phase=1;shown=ms;
+   r.eligible=s.moves>0;r.firstOutcome=!s.moves?'no catch':s.me>s.them?'win':s.me===s.them?'tie':'loss'
+  }else if(phase===2&&s.over){r.secondComplete=true;phase=3}
+ }
+ function choose(action,ms){
+  if(!enabled||phase!==1)return;
+  r.choice=action;r.latencyMs=r.interrupted?null:Math.max(0,Math.round(ms-shown));
+  phase=['repeat','fresh'].includes(action)?2:3
+ }
+ function catchAt(time){
+  if(phase!==2)return;
+  if(firstValid===null)firstValid=time;
+  if(time-firstValid>=1)r.secondActive=true
+ }
+ function interrupt(){if(phase===1)r.interrupted=true}
+ function answer(reason){if(r.choice&&r.reason===null&&['own','asked','unsure'].includes(reason))r.reason=reason}
+ function summary(){return {...r,unprompted:r.eligible&&r.secondActive&&r.reason==='own',
+  immediate:r.eligible&&r.secondActive&&r.reason==='own'&&r.latencyMs!==null&&r.latencyMs<=5000}}
+ return {enabled,present,choose,catchAt,interrupt,answer,summary}
+}
+
 (()=>{
  const D=Duel(),S=Swarm(D),$=id=>document.getElementById(id),stage=$('stage'),sheet=$('sheet'),song=$('song'),wall=$('wall'),sky=new Image();
  const home='https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/';
@@ -875,7 +975,7 @@ function Showcase({D,S,stage,wall,sky,L,pic,song,buttons,language,sound,low}){
   $('pause').innerHTML=u?'Ω':'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
   label($('pause'),u?L('Civilization and lineage','Civilisation et lignée'):L('Pause','Pause'));
   label(stage,u?L('Draw an arc through stars around the sun','Trace un arc autour du soleil'):s?L('Loop stars and avoid crosses','Entoure les étoiles et évite les croix'):L('Draw around the stars or press Space','Entoure les étoiles ou appuie sur Espace'));
-  $('status').textContent=u?L('Your civilization','Ta civilisation'):s?L('Steal the mint ring','Vole l’anneau vert'):rival?names(rival):'GAME Ω v8.8.8 ∞'
+  $('status').textContent=u?L('Your civilization','Ta civilisation'):s?L('Outscore Echo','Bats Écho'):rival?names(rival):'GAME Ω v8.8.8 ∞'
  }
  function music(){
   if(on&&!menu&&!document.hidden){try{song.play().catch(()=>{})}catch{}}else song.pause()
@@ -897,14 +997,30 @@ function Showcase({D,S,stage,wall,sky,L,pic,song,buttons,language,sound,low}){
  const cancel=()=>{drag=null;hand=null};
  function dispose(){capturing++;if(url){URL.revokeObjectURL(url);url=null}}
  function back(){dispose();menu='';if(sheet.open)sheet.close();stamp=0;bank=0;stage.focus({preventScroll:true});music();buttons()}
+ const clock=()=>typeof performance==='undefined'?Date.now():performance.now();
+ const trial=ReplayTrial(args.get('trial')),echoMode=args.get('trial')!=='plain';
+ function againNow(fresh){
+  if(!s?.over||menu!=='result')return;
+  trial.choose(fresh?'fresh':'repeat',clock());
+  const before=s;
+  if(fresh){seed=(Math.imul(seed,1664525)+1013904223)>>>0;rival=null;
+   try{history.replaceState(null,'',location.pathname+'?lang='+L('en','fr')+(trial.enabled?'&trial='+trial.summary().arm:''))}catch{}}
+  const g=before.first;
+  s=D.arena(seed,g,rival);s.first=g;
+  if(!fresh){s.pace=before.me;if(echoMode)s.encore=D.memories(before)}
+  s.returning=true;D.tick(s,0);
+  cancel();focus=null;pick=-1;tip='';endAt=0;tape=[];u=null;back();
+  say(s.ai?.borrowed?L('Your loop is back. Steal on mint.','Ta boucle revient. Vole au vert.'):L('New duel. Circle stars.','Nouveau duel. Entoure les étoiles.'));
+  ping(340,1170,.22);paint()
+ }
  function restart(fresh=false){
   if(fresh){seed=Math.random()*4294967296>>>0;rival=null;try{history.replaceState(null,'',location.pathname+'?lang='+L('en','fr'))}catch{}}
-  cancel();s=null;u=null;focus=null;pick=-1;tip='';endAt=0;tape=[];back()
+  say('');cancel();s=null;u=null;focus=null;pick=-1;tip='';endAt=0;tape=[];back()
  }
  function join(world=1){
   const parent=u?.genome;
   const past=u?[...(u.past||[]),{world:u.world,origin:u.origin,rounds:u.rounds,earned:u.earned,spent:u.spent}]:[];
-  u=S.begin(s,world,parent);u.past=past;cancel();focus=null;pick=-1;tip='';endAt=0;back();ping(274,878,.47)
+  u=S.begin(s,world,parent);u.past=past;say('0 / 4096');cancel();focus=null;pick=-1;tip='';endAt=0;back();ping(274,878,.47)
  }
  function finish(p,seconds){
   if(!p.length||menu)return;
@@ -923,7 +1039,7 @@ function Showcase({D,S,stage,wall,sky,L,pic,song,buttons,language,sound,low}){
   const result=D.stroke(s,p,seconds);
   focus={...p.at(-1),at:s.t,ok:!result.error};
   if(result.error){if(result.error!=='rest'){ping(242,87);hint(({empty:L('Get a star inside','Entoure une étoile'),trap:L('Leave the red × outside','Évite les × rouges'),long:L('Try a tighter loop','Essaie une petite boucle'),short:L('Circle a star','Entoure une étoile')})[result.error],.88)}}
-  else{tip='';ping(result.steal?620:350,result.steal?1710:720+40*s.streak,result.steal?.29:.15);say((result.steal?L('Steal! ','Vol! '):'')+s.me+' / '+s.them)}
+  else{trial.catchAt(s.t);tip='';if(result.flip){hint(L('You turned your loop!','Boucle récupérée!'),.86);ping(457,1500,.39)}ping(result.steal?620:350,result.steal?1710:720+40*s.streak,result.steal?.29:.15);say((result.steal?L('Steal! ','Vol! '):'')+s.me+' / '+s.them)}
  }
  function pos(e){
   const r=stage.getBoundingClientRect();
@@ -976,8 +1092,9 @@ function Showcase({D,S,stage,wall,sky,L,pic,song,buttons,language,sound,low}){
   }else if(s&&!s.over){
    const n=s.them;D.tick(s,1/30);
    if(s.them>n)ping(395,192,.18);
+   if(s.ai?.borrowed&&s.ai.end-s.t<=.6&&s.signal!==s.ai.start){s.signal=s.ai.start;ping(730,1050,.12)}
    if(Math.floor(s.t*15)>tape.length&&tape.length<360)tape.push(snapshot());
-   if(s.over){cancel();endAt=now+.43;ping(400,s.me>s.them?1300:172,.4)}
+   if(s.over){say(L('Final score ','Score final ')+s.me+' / '+s.them);cancel();endAt=now+.28;ping(400,s.me>s.them?1300:172,.4)}
   }
  }
  function paint(){
@@ -1049,14 +1166,15 @@ function Showcase({D,S,stage,wall,sky,L,pic,song,buttons,language,sound,low}){
  function closePanel(){
   if(menu==='help'&&u?.done||menu==='lineage'&&u?.done){panel('star');return}
   if(menu==='share'||menu==='media'||menu==='image'){panel(u?.done?'star':'result');return}
-  if(menu==='result'){panel('pause');return}
+  if(menu==='done'){panel('result');return}
+  if(menu==='result'){trial.choose('stop',clock());panel('done');return}
   if(menu==='star'){back();return}
   back()
  }
  function panel(page){
   dispose();cancel();menu=page;music();
   const root=$('content');root.replaceChildren();
-  if(['star','result','share'].includes(page)){
+  if(['star','share'].includes(page)){
    const img=write('img','',null,root);img.alt='';img.id='cover';img.src=wall.src;
    if(page==='star'&&location.protocol==='https:'){img.style.objectPosition='50% 78%';img.src='city.png'}
   }
@@ -1069,14 +1187,56 @@ function Showcase({D,S,stage,wall,sky,L,pic,song,buttons,language,sound,low}){
   const again=L('Rematch','Revanche'),share=L('Challenge a friend','Défier un ami');
   const backLabel=L('Back','Retour');
   if(page==='result'){
-   const win=s.me>s.them,draw=s.me===s.them;
-   head(names(s.learner)+'   ·   24 s',draw?L('Perfect tie.','Égalité parfaite.'):win?L('You beat the Echo!','Écho est battu!'):rival?L('Their Echo won.','Son Écho a gagné.'):L('Your pupil won.','Ton élève a gagné.'));
+   const win=s.me>s.them,draw=s.me===s.them,best=D.memories(s)[0],n=Math.abs(s.me-s.them);
+   const atRisk=best&&echoMode,delta=s.pace===undefined?null:s.me-s.pace;
+   const verdict=draw?L('A tie!','Égalité!'):win?L('You win by ','Tu gagnes de ')+n:L('Echo wins by ','Écho gagne de ')+n;
+   head(names(s.learner)+'   ·   24 s',verdict);
    const score=el('div',s.me+'   /   ','score');el('b',s.them,'',score);
-   el('small',L('You   /   Echo','Toi   /   Écho')+'    ·    '+s.flips+L(' steals',' vols')+'    ·    '+s.peak+L(' in a row',' de suite'));
-   el('p',L('You were fighting over stars. Together you can power a whole civilization.','Vous vous disputiez les étoiles. Ensemble, vous pouvez alimenter toute une civilisation.'));
-   btn(L('Power a city together','Alimenter une cité à deux'),()=>join(),'primary');
-   const a=row();btn(again,()=>restart(),' ',a);btn(share,()=>panel('share'),'alt',a);
-   const r=row();btn(L('New sky','Autre ciel'),()=>restart(true),'',r);btn(L('Best moment','Moment fort'),()=>panel('media'),'',r)
+   el('small',L('You  /  Echo','Toi  /  Écho')+'   ·   '+s.flips+L(' steals',' vols')+'   ·   '+(delta===null?s.peak+L(' in a row',' de suite'):(delta>0?'+':'')+delta+L(' vs last',' vs avant')));
+   if(best){
+    const strip=el('canvas',null,'strokeCard');strip.width=660;strip.height=142;
+    const z=strip.getContext('2d'),a=Atelier(z,{T:D.TAU,pt:D.at,list:D.list,rng:D.random});
+    const R=Math.max(24,...best.p.map(v=>D.dist(v,best.c)));
+    const path=best.p.map(v=>({x:90+57*(v.x-best.c.x)/R,y:72+57*(v.y-best.c.y)/R}));
+    a.glow(90,71,94,'#823cdf');a.line(path,'#ffc64577',12,true);a.line(path,'#ffdc6b',5,true);
+    a.bot(90,78,24,1.1,false,true,.17);
+    a.bot(575,82,45,.4,true,false,-.12);
+    z.textAlign='center';z.textBaseline='middle';z.font='850 24px system-ui';
+    z.fillStyle='#ffdf78';z.fillText(L('BEST LOOP','MEILLEURE BOUCLE'),326,37,286);
+    z.font='950 53px system-ui';z.fillStyle='#fff9df';z.fillText('+'+best.points,328,91);
+    label(strip,L('Best loop, ','Meilleure boucle, ')+best.points+L(' points',' points'));
+   }
+   const insight=!s.moves?L('Circle one gold star. Lift to score.','Entoure une étoile dorée. Relâche pour marquer.'):
+    s.early>0&&s.early<.33?L('One catch was ','Une prise était ')+(s.early.toFixed(2).replace('.',L('.',',')))+L(' s early. Lift on mint to steal.',' s trop tôt. Relâche au vert pour voler.'):
+    !s.flips?L('Lift as pink turns mint for a 20-point steal.','Relâche quand le rose vire au vert pour voler 20 points.'):
+    s.extra?L('Your old loop caught ','Ton ancienne boucle a capté ')+s.extra+L(' extra stars.',' étoiles de plus.'):
+    L('Your fastest chain reached ','Ta meilleure série compte ')+s.peak+L(' catches.',' prises.');
+   el('p',atRisk?L('Echo will fly your best loop. Steal one star on mint to take the rest.','Écho reprend ta meilleure boucle. Au vert, vole une étoile pour toutes les prendre.'):insight,'cue');
+   const choices=row();
+   btn(L('Rematch','Revanche'),()=>againNow(false),'alt',choices);
+   btn(L('New sky','Autre ciel'),()=>againNow(true),'',choices);
+   btn(L('Done','Terminer'),()=>{trial.choose('stop',clock());panel('done')},'',choices);
+   btn(L('Power a city together','Alimenter une cité à deux'),()=>{trial.choose('sun',clock());join()},'solar',row());
+   const opt=row();btn(share,()=>{trial.choose('share',clock());panel('share')},'',opt);btn(L('Best moment','Moment fort'),()=>{trial.choose('clip',clock());panel('media')},'',opt);
+   if(atRisk)el('small',insight,'under');
+   trial.present(s,clock());
+  }else if(page==='done'){
+   head('GAME Ω v8.8.8 ∞',L('Round complete','Partie terminée'));
+   el('p',L('Your sky is at rest. You can close this tab.','Ton ciel se repose. Tu peux fermer cet onglet.'));
+   if(trial.enabled){
+    const show=()=>{
+     const data=trial.summary();
+     const box=el('p',JSON.stringify(data),'receipt');box.tabIndex=0;
+     el('small',L('Test notes stay in this tab. Nothing is sent.','Ces notes restent dans cet onglet. Aucun envoi.'));
+    };
+    if(!trial.summary().reason){
+     el('p',L('Optional · What led to your first choice after the duel?','Facultatif · Pourquoi ton premier choix après le duel?'));
+     for(const [key,en,f] of [['own','I chose for myself','Mon propre choix'],['asked','Someone asked me','On me l’a demandé'],['unsure','Other / skip','Autre / passer']]){
+      btn(L(en,f),()=>{trial.answer(key);panel('done')},'',row())
+     }
+    }else show()
+   }
+   btn(L('Back to score','Retour au score'),()=>panel('result'),'',row())
   }else if(page==='star'){
    head('GAME Ω v8.8.8 ∞   ·   TYPE II',L('From one little loop.','Tout a commencé par une boucle.'));
    const skyart=el('canvas',null);skyart.id='clip';skyart.width=720;skyart.height=1120;skyart.style.maxHeight='26vh';
@@ -1133,14 +1293,16 @@ function Showcase({D,S,stage,wall,sky,L,pic,song,buttons,language,sound,low}){
      rule('⟲','Draw around stars and lift. Your loop shapes the rival.','Entoure les étoiles et relâche. Ta boucle façonne ton rival.');
      rule('★','Gold earns 10. Mint earns 30. Chain loops. Keep red crosses out.','Or, 10 points. Vert, 30. Enchaîne les boucles. Évite les croix rouges.');
      rule('◎','When pink turns mint, capture one of its targets to steal 20 extra points. The last six seconds count double.','Quand le rose vire au vert, vole une cible pour 20 points de plus. Les six dernières secondes comptent double.');
+     if(echoMode)rule('↺','On a rematch, Echo flies your best loops. When a gold outline turns mint, catch one target to take the other stars still inside. A red cross blocks the bonus.','En revanche, Écho reprend tes meilleures boucles. Quand le tracé doré vire au vert, attrape une cible pour prendre les autres encore dedans. Une croix bloque ce bonus.');
      rule('☀','After the duel, build a civilization with the rival you trained.','Après le duel, bâtis une civilisation avec le rival que tu as formé.')
     }
     el('small',L('Keyboard · Arrows select. Space draws. P pauses.','Clavier · Flèches pour choisir. Espace pour tracer. P pour la pause.'))
    }
    btn(u?.done?L('Star complete','Étoile achevée'):L('Play','Jouer'),()=>{if(u?.done)panel('star');else if(!u&&s?.over)panel('result');else back()},'primary');
    if(u)btn(L('Ω  Lineage & economy','Ω  Lignée et économie'),()=>panel('lineage'),'alt',row());
-   if(s)btn(L('Duel again','Rejouer le duel'),()=>restart(),'',row());
+   if((s&&!s.over)||u)btn(L('Duel again','Rejouer le duel'),()=>restart(),'',row());
    if(page==='help'){
+    link(row(),L('Original duel · 8.8.8','Duel original · 8.8.8'),home+'echo-888/?lang='+L('en','fr'));
     const filmLink=location.href.split('#')[0].split('?')[0]+'?film=1&lang='+L('en','fr');
     link(row(),L('Watch 36 seconds of play','Regarder 36 secondes de jeu'),filmLink);
     el('h2',L('Earlier editions','Éditions précédentes'));
@@ -1150,12 +1312,13 @@ function Showcase({D,S,stage,wall,sky,L,pic,song,buttons,language,sound,low}){
     const a=row();link(a,L('Source','Code'),'https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/tree/main/games/game-omega');link(a,'SOVEREIGN Ω','https://github.com/MontrealAI/CRYPTOGENESIS')
    }
   }
-  if(!sheet.open)sheet.showModal();sheet.scrollTop=0
+  if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
+  if(page==='result'||page==='done'){$('heading').tabIndex=-1;$('heading').focus({preventScroll:true})}
  }
  $('pause').onclick=()=>panel(u?'lineage':s?.over?'result':'pause');
  $('help').onclick=()=>panel('help');
  sheet.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
- function suspend(){cancel();if(!menu&&s&&(u?!u.done:!s.over))panel('pause');else if(document.hidden)song.pause()}
+ function suspend(){trial.interrupt();cancel();if(!menu&&s&&(u?!u.done:!s.over))panel('pause');else if(document.hidden)song.pause()}
  window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else music()});
  buttons();paint();requestAnimationFrame(anim)
 })();

@@ -13,7 +13,7 @@ function smoke(html,lang='en'){
  }
  const document={getElementById:k=>registry[k]??(registry[k]=new Element(k)),createElement:k=>new Element(k),documentElement:{},addEventListener:(k,f)=>{handlers[k]=f}};
  const window={addEventListener:(k,f)=>handlers[k]=f},location={hash:'',search:'?lang='+lang};
- const testenv={document,window,location,Image:class extends Element{constructor(){super('img')}},navigator:{},matchMedia:()=>({matches:false}),requestAnimationFrame:f=>{raf=f},URLSearchParams:class{get(k){return lang}}};
+ const testenv={document,window,location,Image:class extends Element{constructor(){super('img')}},navigator:{},matchMedia:()=>({matches:false}),requestAnimationFrame:f=>{raf=f},URLSearchParams:class{get(k){return k==='trial'?'echo':lang}}};
  let js=html.split('<script>')[1].split('</script>')[0].replace('buttons();paint();requestAnimationFrame(anim)','buttons();paint();requestAnimationFrame(anim);return {getS:()=>s,getU:()=>u,getMenu:()=>menu,back,panel,S,D,join,snapshot,shareURL,finish}').replace('(()=>{\n const D=Duel()', 'return (()=>{\n const D=Duel()');
  const app=Function(...Object.keys(testenv),js)(...Object.values(testenv)),p=registry.stage.events;
  const ok=(x,msg)=>{if(!x)throw Error(msg)};let ms=0;
@@ -26,6 +26,22 @@ function smoke(html,lang='en'){
  handlers.blur();const t=s.t;pump(16);ok(t===s.t&&app.getMenu()==='pause','pause');app.back();
  handlers.keydown({key:'ArrowLeft',preventDefault:no});pump(31);handlers.keydown({key:' ',preventDefault:no});pump(733);
  ok(app.getMenu()==='result','result');
+ const findButton=(text,n=registry.content)=>{if(n.textContent===text)return n;for(const c of n.children){const a=findButton(text,c);if(a)return a}};
+ const tap=text=>{const button=findButton(text);if(!button?.onclick)throw Error('missing '+text);button.onclick()};
+ const L=(en,fr)=>lang==='fr'?fr:en;
+ const firstId=s.seed;
+ const rematch=L('Rematch','Revanche'),stop=L('Done','Terminer');
+ tap(rematch);
+ const second=app.getS();ok(second!==s&&second.t===0&&second.seed===firstId&&second.ai.borrowed,'rematch');
+ pump(15);drag(D.list(28,i=>D.at(second.nodes[0],i*D.TAU/28,93)));pump(48);
+ drag(D.list(28,i=>D.at(second.nodes[6],i*D.TAU/28,93)));pump(688);
+ ok(app.getMenu()==='result','second result');
+ tap(stop);tap(L('I chose for myself','Mon propre choix'));
+ ok(JSON.stringify(registry.content.children).includes('"unprompted":true')||registry.content.children[0].children.some(e=>String(e.textContent).includes('"unprompted":true')),'voluntary classification');
+ tap(L('Back to score','Retour au score'));
+ tap(L('New sky','Autre ciel'));
+ ok(app.getS().seed!==firstId&&app.getS().t===0&&!app.getS().encore,'new sky');
+ pump(742);
  app.panel('share');ok(registry.outlink.value===app.shareURL(),'share');
  app.join();pump(4);const u=app.getU();
  for(let n=0;n<150&&!u.done;n++){
