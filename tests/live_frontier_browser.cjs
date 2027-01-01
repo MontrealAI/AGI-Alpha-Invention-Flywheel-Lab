@@ -4534,7 +4534,7 @@ async function economyPage(page, path, language) {
 }
 
 async function productiveEconomy(browser) {
-  await economyInventory('productive-economy', '5dbb0c1f11d4cd1fcdc934dbde3e9e94fe060d3483bffea1a83ef269e6f0afd7', 6);
+  await economyInventory('productive-economy', '416620c2d2e1bdce450d7a6b31ed8b671a362dd6ad1a9ecde754006cc125a561', 6);
   for (const language of ['en', 'fr']) for (const width of [1440, 390]) {
     const page = await browser.newPage({viewport:dimensions(width), reducedMotion:'reduce'});
     const errors = [];
