@@ -1,0 +1,37 @@
+name: GAME Ω · bilingual X trailer
+on:
+  push:
+    branches: ['media/game-omega-x-888']
+    paths:
+      - '.github/workflows/game-omega-trailers.yml'
+      - 'games/game-omega/trailers/**'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            games/game-omega
+            games/first-star/assets
+            docs/research/infinite-evolution/city.png
+            docs/research/infinite-evolution/echo.png
+      - name: Set up renderer and verify source replay
+        working-directory: games/game-omega/trailers
+        run: |
+          set -euo pipefail
+          node -v
+          npm install --no-save --ignore-scripts --no-audit --no-fund @napi-rs/canvas@0.1.80
+          if ! command -v ffmpeg || ! command -v sox; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install -y ffmpeg sox
+          fi
+          node -e "const D=require('../duel.js')(),S=require('../swarm.js')(D); console.log(require('../premiere.js')(D,S).summary);console.log(require('@napi-rs/canvas').GlobalFonts.families.slice(0,5))"
+          ffprobe -v error -show_entries format=duration ../../first-star/assets/leaf.mp3
+          fc-list : family | sort -u | head -n 30 || true
+          ffmpeg -hide_banner -i ../../first-star/assets/leaf.mp3 -filter:a ebur128 -f null - 2>&1 | tail -n 14
