@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0418">
+<title>Star Thief · GAME Ω VIII</title>
+<meta name="description" content="Steal Nyx’s stars. Lift to race home. Rewind one moment and change the ending.">
+<meta property="og:title" content="GAME Ω VIII · Star Thief / Voleur d’étoiles">
+<meta property="og:image" content="https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/star-thief/EN.webp">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;color:#fff9ef;background:#090515;font:500 16px/1.46 system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+body{--gold:#ffda55;--rose:#ff72ba;--cyan:#90fff5;position:relative;isolation:isolate;background:radial-gradient(ellipse at 76% 15%,#39155e77,transparent 47%),radial-gradient(ellipse at 13% 76%,#43116555,transparent 40%),#090515}
+main{max-width:1250px;height:100%;height:100dvh;display:flex;align-items:center;justify-content:center;margin:auto;gap:clamp(22px,5vw,93px);padding:max(12px,env(safe-area-inset-top)) 18px max(12px,env(safe-area-inset-bottom))}
+aside{width:min(34vw,385px)}.brand{display:flex;gap:.7em;align-items:center;color:var(--gold);font-weight:850;letter-spacing:.15em;font-size:13px}.brand span{color:#dec5ff}
+h1{font:1000 italic clamp(50px,7.8vw,108px)/.85 'Arial Black',Arial,sans-serif;letter-spacing:-.065em;text-transform:uppercase;color:var(--gold);text-shadow:0 .038em #bc541c,0 .083em #401845;transform:skewY(-5deg);margin:.46em 0 .5em -.04em}
+html[lang=fr] h1{font-size:clamp(36px,5.7vw,78px)}
+.tag{color:#e5daff;font-size:clamp(16px,1.8vw,22px);max-width:21em;letter-spacing:-.018em;margin:0 0 1.1em}
+b,strong{color:var(--gold)}.pink{color:var(--rose)}
+button,a{color:inherit;font:inherit;font-size:14px;font-weight:750;text-decoration:none;cursor:pointer;background:#231439;border:1px solid #78649088;border-radius:17px;padding:10px 15px;min-height:44px;touch-action:manipulation}
+button:hover,a:hover{filter:brightness(1.26)}:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}button:active{transform:translateY(1px)}button:disabled{opacity:.6;cursor:default}
+nav,.row,.rail{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.rail{margin-top:22px;border-top:1px solid #856a9c55;padding-top:15px}.rail button,.rail a{color:#e4d5f9;background:none;border:none;padding:7px 5px}
+#arena{position:relative;flex-shrink:0;aspect-ratio:720/1216;height:min(96dvh,calc(100dvh - 36px),94vw);max-height:100%;max-width:100%;box-shadow:0 0 0 1px #9162a452,0 12px 80px #180833,0 0 80px #8069ff16;border-radius:32px;overflow:hidden;background:#100824}
+canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;width:100%;height:100%}canvas:focus-visible{outline-offset:-4px}
+#branchBar{position:absolute;top:87.2%;left:0;width:100%;display:flex;align-items:center;justify-content:center;gap:7px;pointer-events:none}#branchBar button{pointer-events:auto;box-shadow:0 4px 18px #140a39da;min-height:42px;font-size:clamp(12px,2.5vw,16px);padding:8px 13px}
+[hidden]{display:none!important}.cta,.row .cta{color:#18082c;border-color:#fff5ac;background:linear-gradient(135deg,#fff7a2,#ffc941 75%);box-shadow:0 4px 0 #99441d;font-weight:900}.alt{color:var(--cyan);background:#1e163b;border-color:#79e5e999}
+dialog{padding:0;margin:auto;width:min(93vw,415px);border:1px solid #c896587d;border-radius:29px;color:#fff7ed;background:radial-gradient(ellipse at top right,#4d2165aa,transparent 56%),#120924f7;box-shadow:0 20px 70px #03020e;max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#05021570;backdrop-filter:blur(4px)}#sheet{padding:24px;display:grid;gap:12px}dialog button,dialog a{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}dialog button.cta{min-height:53px;font-size:17px;margin-bottom:5px}
+h2{font-size:clamp(25px,5vw,34px);line-height:1;letter-spacing:-.035em;margin:0}p{margin:0}small{font-size:13px;color:#d4c3ea}.score{display:flex;justify-content:center;gap:20px;font-size:54px;line-height:1;font-weight:950;letter-spacing:-.03em}
+.center{text-align:center}.kicker{font-weight:850;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}.smalltitle{display:none}
+input{width:100%;min-width:0;background:#09051d;border:1px solid #cdbafe77;border-radius:13px;font-size:16px;color:var(--cyan);padding:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#msg{position:absolute;z-index:3;top:14%;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:16px;background:#18082bf2;color:var(--gold);white-space:nowrap;pointer-events:none}
+@media(max-width:810px),(max-height:565px){
+ main{flex-direction:column;padding:max(3px,env(safe-area-inset-top)) 0 max(3px,env(safe-area-inset-bottom));gap:6px}
+ aside{width:min(98%,600px);display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+ .brand,h1,.tag,.rail{display:none}.smalltitle{display:block;font-size:clamp(13px,4vw,22px);font-weight:950;color:var(--gold);font-style:italic;line-height:1.05;letter-spacing:-.035em;max-width:43%}
+ nav{gap:4px;flex-wrap:nowrap}nav button{padding:6px 10px;font-size:13px}
+ #arena{height:min(calc(100dvh - 60px - env(safe-area-inset-bottom) - env(safe-area-inset-top)),168.8889vw);border-radius:16px}
+}
+@media(orientation:landscape) and (max-height:565px){
+ main{flex-direction:row}aside{flex-direction:column;width:min(210px,35%);gap:16px}.smalltitle{max-width:100%;font-size:22px}nav{flex-wrap:wrap;justify-content:center}#arena{height:97dvh}#branchBar{top:auto;bottom:0}
+}
+@media(max-width:415px){nav button{padding:6px 8px;font-size:12px}.smalltitle{max-width:34%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><main>
+<aside>
+<div class="brand">GAME Ω <span>VIII</span></div>
+<h1 id="title"></h1><div id="compact" class="smalltitle"></div>
+<p class="tag" id="tag"></p>
+<nav><button id="help">?</button><button id="sound" aria-pressed="false">♫</button><button id="language">FR</button></nav>
+<div class="rail"><button id="movie"></button><a id="arcade" href="../arcade/index.html">Arcade ↗</a></div>
+</aside>
+<section id="arena"><canvas id="field" tabindex="0" width="720" height="1216" aria-describedby="rules" role="application"></canvas>
+<div class="sr" id="rules"></div><div class="sr" role="status" id="status"></div><div id="msg" hidden></div>
+<div id="branchBar" hidden><button id="watch" class="alt"></button><button id="origin"></button></div>
+</section></main>
+<dialog id="panel" aria-labelledby="heading"><div id="sheet"></div></dialog>
+<script>
+/*__CODE__*/
+</script></body></html>

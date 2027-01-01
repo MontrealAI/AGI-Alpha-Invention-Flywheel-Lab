@@ -1,0 +1,11 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),G=require('./engine')(),F=require('./tape')(G),K=require('./fork')(G,F);
+const {q,s}=require('./qualify.cjs').race(20,'thumb'),{fork,solution}=K.seek(s,q,4);
+const score=w=>w.bots.map(a=>a.bank.length);
+const film={sky:q.seed,tick:fork*3,lost:F.pack(q,fork),won:F.pack(solution,fork)};
+const a=F.unpack(film.lost),b=F.unpack(film.won);
+assert.deepEqual(F.replay(a),s);
+assert.deepEqual(F.replay(a,film.tick),F.replay(b,film.tick));
+assert.deepEqual(score(F.replay(a)),[5,9]);assert.deepEqual(score(F.replay(b)),[8,7]);
+if(process.argv.includes('--write'))fs.writeFileSync('film.json',JSON.stringify(film)+'\n');
+else assert.deepEqual(film,require('./film.json'));
+console.log(film.sky,film.tick,score(s),score(F.replay(solution)));
