@@ -35,3 +35,4 @@ jobs:
           ffprobe -v error -show_entries format=duration ../../first-star/assets/leaf.mp3
           fc-list : family | sort -u | head -n 30 || true
           ffmpeg -hide_banner -i ../../first-star/assets/leaf.mp3 -filter:a ebur128 -f null - 2>&1 | tail -n 14
+          node stage.cjs
