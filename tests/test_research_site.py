@@ -1026,7 +1026,7 @@ class InfiniteEvolutionTests(unittest.TestCase):
                                      'infinite-evolution/living/index.html', 'infinite-evolution/living/poster.webp',
                                      'infinite-evolution/first-star/index.html',
                                      'infinite-evolution/first-star/poster.webp',
-                                     'infinite-evolution/echo.png'})
+                                     'infinite-evolution/echo.png', 'infinite-evolution/city.png'})
         folder = ROOT / 'docs/research/infinite-evolution'
         first = folder / 'first-star'
         self.assertEqual(hashlib.sha256((first / 'index.html').read_bytes()).hexdigest(),
@@ -1037,7 +1037,7 @@ class InfiniteEvolutionTests(unittest.TestCase):
         html = (folder / 'index.html').read_text(encoding='utf-8')
         src = ROOT / 'games/game-omega'
         frame = (src / 'frame.html').read_text(encoding='utf-8')
-        for key, files in [('RULES', ['duel.js', 'swarm.js']), ('PAINT', ['paint.js']), ('PLAY', ['play.js'])]:
+        for key, files in [('RULES', ['duel.js', 'swarm.js']), ('PAINT', ['paint.js']), ('PLAY', ['premiere.js', 'play.js'])]:
             frame = frame.replace('/*' + key + '*/', '\n'.join((src / f).read_text(encoding='utf-8') for f in files))
         for key, path, mime in [('hero', folder / 'echo.png', 'image/png'),
                                 ('music', ROOT / 'games/first-star/assets/leaf.mp3', 'audio/mpeg'),

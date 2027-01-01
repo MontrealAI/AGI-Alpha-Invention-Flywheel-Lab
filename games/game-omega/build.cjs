@@ -7,7 +7,7 @@ const asset=(p,mime)=>'data:'+mime+';base64,'+fs.readFileSync(abs(p)).toString('
 const html=read('frame.html')
  .replace('/*RULES*/',()=>read('duel.js')+'\n'+read('swarm.js'))
  .replace('/*PAINT*/',()=>read('paint.js'))
- .replace('/*PLAY*/',()=>read('play.js'))
+ .replace('/*PLAY*/',()=>read('premiere.js')+'\n'+read('play.js'))
  .replace('@@hero@@',()=>asset(pub+'echo.png','image/png'))
  .replace('@@music@@',()=>asset('../first-star/assets/leaf.mp3','audio/mpeg'))
  .replace('@@sky@@',()=>asset('../first-star/assets/sky.webp','image/webp'));

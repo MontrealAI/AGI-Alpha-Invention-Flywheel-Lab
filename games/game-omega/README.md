@@ -1,6 +1,6 @@
 # GAME Ω v8.8.8 ∞ · Beat My Echo / Défie mon Écho
 
-[Play](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=en) · [Jouer](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=fr) · [Offline HTML](../../docs/research/infinite-evolution/index.html) · [First Star Ω](../../docs/research/infinite-evolution/first-star/)
+[Watch 36 seconds](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?film=1&lang=en) · [Voir la bande-annonce](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?film=1&lang=fr) · [Play](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=en) · [Jouer](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=fr) · [Offline HTML](../../docs/research/infinite-evolution/index.html) · [First Star Ω](../../docs/research/infinite-evolution/first-star/)
 
 ![A single star contested by two small pilots](../../docs/research/infinite-evolution/echo.png)
 
@@ -26,6 +26,7 @@ From this directory using Node 20+ and the repository's Python environment, run
 node build.cjs --check
 node tests.cjs
 node smoke.cjs
+node transfer.cjs
 python3 ../../tests/test_research_site.py InfiniteEvolutionTests
 ```
 
@@ -46,3 +47,31 @@ Use `node build.cjs` to rebuild the single file. All rendered actors and trails 
 The solar suite alternates two factory and lab preferences on 24 separate seeds across three world settings. It includes invalid strokes, duplicate submission, endpoints, hazards, accounting, replay, idle time and full installation. In 410 matched eligible states on the research path we also score a feasible return as one plus additional stars, a blocked return as zero. The inherited relay search earned 3,019 versus 2,662 for direct full-curve search and 3,051 for a relay resetting the preferred handoff to the midpoint. There were 201 wins and 52 losses against direct search, with two returns where direct search failed. Candidate counts match. Fragment ranking takes extra work and elapsed CPU is not matched. Samples share histories, use states reached by the inherited arm and do not establish superiority over a strong unrestricted optimizer. The reset control is better in aggregate. No claim of general intelligence follows.
 
 [Earlier evidence and negative results](../first-star/README.md) remain separate. To playtest, send someone just a challenge link. Watch whether they can start unaided, intercept a star, complete a joint orbit and voluntarily send a return challenge. Ask what they think their Echo learned. Record failures and time to first action with consent. No automatic telemetry.
+
+## A second transfer check
+
+`transfer.json` is a follow-up on 36 separate seeds with a mixed starting policy. All 36 reach the modeled destination. On the 459 eligible frozen states, the inherited planner scored 3,376. Direct curves scored 3,046, a midpoint-reset relay 3,394, a circular profile 3,381, and the reset of offset, exploration width and handoff 3,640. The last control retains the silhouette and the enabled action set. The data suggest that access to relay construction is more useful here than carrying every learned setting forward. The full reset of those settings leads in every reported generation band. This is a negative transfer finding and a starting point for better controllers.
+
+## Premiere
+
+The optional 36-second bilingual film replays directed inputs through the actual game engine on seed 31547. It cuts forward in the duel and accelerates construction. Each handoff, interception and installation comes from the same simulation used in play. Tap the stage to face the demonstrated rival. A hosted edition can also load the new end image. The single offline file uses the simulated solar finale without needing a network. Sound is opt-in. In reduced motion, press Play to start the film.
+
+**English post**
+
+I drew a loop. It came back and stole my stars.
+
+24 seconds later, we were building a civilization together.
+
+Can you beat the little machine from the trailer? 🌌♾️
+
+https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=en#e1.ocb.gggggggggggg0ola3ta
+
+**Publication en français**
+
+J’ai tracé une boucle. Elle a pris vie et m’a volé mes étoiles.
+
+24 secondes plus tard, on bâtissait une civilisation ensemble.
+
+Peux-tu battre le petit robot de la bande-annonce? 🌌♾️
+
+https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=fr#e1.ocb.gggggggggggg0ola3ta

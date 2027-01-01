@@ -36,6 +36,9 @@
  }
  $('sound').onclick=()=>{on=!on;if(on)try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch{}music();buttons();ping(350,930)};
  $('lang').onclick=()=>{fr=!fr;tip='';buttons()};
+ if(args.get('film')==='1'){
+  Showcase({D,S,stage,wall,sky,L,pic,song,buttons,language:()=>{fr=!fr},sound:()=>on,low});return
+ }
  const cancel=()=>{drag=null;hand=null};
  function dispose(){capturing++;if(url){URL.revokeObjectURL(url);url=null}}
  function back(){dispose();menu='';if(sheet.open)sheet.close();stamp=0;bank=0;stage.focus({preventScroll:true});music();buttons()}
@@ -199,7 +202,8 @@
   dispose();cancel();menu=page;music();
   const root=$('content');root.replaceChildren();
   if(['star','result','share'].includes(page)){
-   const img=write('img','',null,root);img.alt='';img.id='cover';img.src=wall.src
+   const img=write('img','',null,root);img.alt='';img.id='cover';img.src=wall.src;
+   if(page==='star'&&location.protocol==='https:'){img.style.objectPosition='50% 78%';img.src='city.png'}
   }
   const body=write('div','',null,root);body.id='inside';
   const el=(tag,txt,c='',parent=body)=>write(tag,c,txt,parent);
@@ -282,6 +286,8 @@
    if(u)btn(L('Ω  Lineage & economy','Ω  Lignée et économie'),()=>panel('lineage'),'alt',row());
    if(s)btn(L('Duel again','Rejouer le duel'),()=>restart(),'',row());
    if(page==='help'){
+    const filmLink=location.href.split('#')[0].split('?')[0]+'?film=1&lang='+L('en','fr');
+    link(row(),L('Watch 36 seconds of play','Regarder 36 secondes de jeu'),filmLink);
     el('h2',L('Earlier editions','Éditions précédentes'));
     for(const pair of [[['first-star','First Star Ω'],['living','Living Game']],[['stellar','Stellar Ascension'],['nova','NOVA']]]){
      const a=row();for(const [key,name] of pair)link(a,name,home+key+'/?lang='+L('en','fr'))

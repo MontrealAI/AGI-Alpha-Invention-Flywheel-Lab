@@ -225,7 +225,7 @@ FILES += (GAME_PAGE, GAME_POSTER, GAME_ARCHIVE, 'infinite-evolution/nova/poster.
           GAME_STELLAR, 'infinite-evolution/stellar/poster.webp',
           GAME_LIVING, 'infinite-evolution/living/poster.webp',
           GAME_FIRST, 'infinite-evolution/first-star/poster.webp',
-          'infinite-evolution/echo.png')
+          'infinite-evolution/echo.png', 'infinite-evolution/city.png')
 
 POSSIBILITY_INPUT = 'frontier-omega-alpha/possibility-shifts.json'
 POSSIBILITY_PAGES = frozenset({'frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html'})
