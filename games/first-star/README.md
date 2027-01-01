@@ -1,8 +1,8 @@
 # Infinite Evolution Arcade · The First Star Ω
 
-[Play](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=en) · [Jouer](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/?lang=fr) · [Offline HTML](../../docs/research/infinite-evolution/index.html) · [The Living Game](../../docs/research/infinite-evolution/living/) · [Stellar Ascension](../../docs/research/infinite-evolution/stellar/) · [NOVA](../../docs/research/infinite-evolution/nova/)
+[Play](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/first-star/?lang=en) · [Jouer](https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/first-star/?lang=fr) · [Offline HTML](../../docs/research/infinite-evolution/first-star/index.html) · [The Living Game](../../docs/research/infinite-evolution/living/) · [Stellar Ascension](../../docs/research/infinite-evolution/stellar/) · [NOVA](../../docs/research/infinite-evolution/nova/)
 
-![Luma and her first pupil](../../docs/research/infinite-evolution/poster.webp)
+![Luma and her first pupil](../../docs/research/infinite-evolution/first-star/poster.webp)
 
 Draw a circle around the golden seed. The little pilot stretches that shape to catch a diamond you missed. When you see two colours, draw half the ring and lift. The pilot solves the missing part. Catch the diamonds, keep × outside, then reverse the spin the rival has learned. See the paths, costs and parentage behind each invention under Ω.
 
@@ -18,7 +18,7 @@ Run from this directory with Node 24. The standalone embeds all its media. The g
 
 ```sh
 node build.cjs /tmp/first-star.html
-cmp /tmp/first-star.html ../../docs/research/infinite-evolution/index.html
+cmp /tmp/first-star.html ../../docs/research/infinite-evolution/first-star/index.html
 node tests/prototypes.cjs
 node tests/worlds.cjs
 node tests/saves.cjs
