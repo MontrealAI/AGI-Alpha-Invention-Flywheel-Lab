@@ -1,0 +1,77 @@
+name: Owner-pinned audit correction delivery 320
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/owner-audit-delivery320.yml'
+      - 'research/cli_audit_snapshot303/owner320-capital-audit.py'
+permissions:
+  contents: read
+jobs:
+  source-handoff:
+    if: github.event.pull_request.number == 642
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Record job execution start
+        run: echo "AGI_JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 12e0d31393bd1551999d6c01fb7ecb2be26b5b7f
+          persist-credentials: false
+          path: handoff
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ced6c1cb004887dcdafaea59a2976020be649f8e
+          persist-credentials: false
+          path: owner-source
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Qualify actual delivery command and negative input controls
+        run: |
+          test "$(git -C handoff rev-parse HEAD)" = 12e0d31393bd1551999d6c01fb7ecb2be26b5b7f
+          test "$(git -C owner-source rev-parse HEAD)" = ced6c1cb004887dcdafaea59a2976020be649f8e
+          python -B - <<'PY'
+          import hashlib, json, pathlib, resource, subprocess, sys, tempfile, time
+          start, cpu = time.monotonic(), time.process_time()
+          initial = resource.getrusage(resource.RUSAGE_CHILDREN)
+          tool = pathlib.Path('handoff/research/cli_audit_snapshot303/owner320-capital-audit.py').resolve()
+          source = pathlib.Path('owner-source/connected_enterprise/capital.py').resolve()
+          sha = lambda data: hashlib.sha256(data).hexdigest()
+          blob = lambda data: hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+          original = source.read_bytes()
+          report = {'schema':'agi-alpha/owner-audit-delivery320/v1', 'source_commit':'ced6c1cb004887dcdafaea59a2976020be649f8e',
+                    'delivery_commit':'12e0d31393bd1551999d6c01fb7ecb2be26b5b7f', 'native_qualification_job':152230821158,
+                    'cases':[], 'actual_billing':None, 'accepted':False}
+          def invoke(label, path, valid):
+              t = time.monotonic()
+              b = resource.getrusage(resource.RUSAGE_CHILDREN)
+              p = subprocess.run([sys.executable, '-B', str(tool), str(path)], capture_output=True)
+              a = resource.getrusage(resource.RUSAGE_CHILDREN)
+              report['cases'].append({'label':label, 'exit':p.returncode, 'stdout_sha256':sha(p.stdout),
+                  'stderr_sha256':sha(p.stderr), 'wall_seconds':time.monotonic()-t,
+                  'waited_child_cpu_seconds':a.ru_utime+a.ru_stime-b.ru_utime-b.ru_stime})
+              if valid:
+                  assert p.returncode == 0
+                  assert sha(p.stdout) == '2dc873060a0ca31b2cadd9381b236789316d73a62e81ee5021f6dee907e72c4a'
+              else:
+                  assert p.returncode != 0 and not p.stdout and b'OWNER_CAPITAL_INPUT_NOT_PINNED' in p.stderr
+              return p.stdout
+          try:
+              assert blob(tool.read_bytes()) == 'f1875ee35bdf70e2e4078f4ed515aebec663c08e'
+              assert blob(original) == '97192ea6562f34ee36da8c994020563856373f0a'
+              result = invoke('exact-source', source, True)
+              with tempfile.TemporaryDirectory() as tmp:
+                  path = pathlib.Path(tmp)/'capital.py'
+                  path.write_bytes(original+b'\n')
+                  invoke('modified-source', path, False)
+                  path.write_bytes(result)
+                  invoke('already-corrected-source', path, False)
+              assert source.read_bytes() == original
+              report['accepted'] = True
+          finally:
+              a = resource.getrusage(resource.RUSAGE_CHILDREN)
+              report.update(wall_seconds=time.monotonic()-start, self_cpu_seconds=time.process_time()-cpu,
+                  waited_child_cpu_seconds=a.ru_utime+a.ru_stime-initial.ru_utime-initial.ru_stime)
+              print(json.dumps(report,sort_keys=True),flush=True)
+          PY
