@@ -1,0 +1,536 @@
+{
+  "exploratory": {
+    "lineages": 36,
+    "arenasPerArm": 1728,
+    "meanPoints": {
+      "replay": 15.429,
+      "direct": 31.128,
+      "reset": 29.054,
+      "inherited": 28.924
+    },
+    "note": "Prior version without a fixed challenger or saturation check. Historical summary only."
+  },
+  "lineages": 48,
+  "rounds": 7,
+  "probes": 10,
+  "repeats": 12,
+  "arenasPerArm": 2304,
+  "proposalEvaluationsPerOptimizedArm": 3360,
+  "boardScoresPerOptimizedArm": 28896,
+  "promotions": 197,
+  "rejections": 139,
+  "rejectedAfterTrainingGain": 66,
+  "policyChangesProposals": 280,
+  "methods": {
+    "shape": 117,
+    "role": 14,
+    "tempo": 31,
+    "lead": 19,
+    "duet": 13,
+    "splice": 1,
+    "aim": 2
+  },
+  "depths": [
+    4,
+    3,
+    5,
+    4,
+    6,
+    3,
+    3,
+    4,
+    5,
+    5,
+    4,
+    3,
+    3,
+    4,
+    2,
+    2,
+    3,
+    4,
+    6,
+    5,
+    5,
+    4,
+    5,
+    3,
+    2,
+    6,
+    5,
+    5,
+    4,
+    6,
+    5,
+    7,
+    4,
+    4,
+    4,
+    2,
+    4,
+    5,
+    3,
+    4,
+    3,
+    5,
+    3,
+    4,
+    4,
+    4,
+    3,
+    6
+  ],
+  "arenas": {
+    "cluster": {
+      "replay": {
+        "points": 10221,
+        "regret": 2672,
+        "worseThanReplay": 0,
+        "focusHits": 1233,
+        "paired": 209
+      },
+      "direct": {
+        "points": 21367,
+        "regret": 856,
+        "worseThanReplay": 5,
+        "focusHits": 2485,
+        "paired": 212
+      },
+      "reset": {
+        "points": 20112,
+        "regret": 888,
+        "worseThanReplay": 4,
+        "focusHits": 2430,
+        "paired": 207
+      },
+      "inherited": {
+        "points": 20087,
+        "regret": 1050,
+        "worseThanReplay": 8,
+        "focusHits": 2426,
+        "paired": 210
+      },
+      "radiusOnly": {
+        "points": 17685,
+        "regret": 2845,
+        "worseThanReplay": 13,
+        "focusHits": 2180,
+        "paired": 202
+      }
+    },
+    "rails": {
+      "replay": {
+        "points": 10005,
+        "regret": 2312,
+        "worseThanReplay": 0,
+        "focusHits": 1286,
+        "paired": 71
+      },
+      "direct": {
+        "points": 19938,
+        "regret": 598,
+        "worseThanReplay": 1,
+        "focusHits": 2446,
+        "paired": 81
+      },
+      "reset": {
+        "points": 19039,
+        "regret": 871,
+        "worseThanReplay": 4,
+        "focusHits": 2378,
+        "paired": 69
+      },
+      "inherited": {
+        "points": 19131,
+        "regret": 817,
+        "worseThanReplay": 3,
+        "focusHits": 2372,
+        "paired": 71
+      },
+      "radiusOnly": {
+        "points": 16650,
+        "regret": 2926,
+        "worseThanReplay": 11,
+        "focusHits": 2107,
+        "paired": 57
+      }
+    },
+    "edge": {
+      "replay": {
+        "points": 6549,
+        "regret": 2112,
+        "worseThanReplay": 0,
+        "focusHits": 656,
+        "paired": 54
+      },
+      "direct": {
+        "points": 10757,
+        "regret": 336,
+        "worseThanReplay": 26,
+        "focusHits": 1015,
+        "paired": 77
+      },
+      "reset": {
+        "points": 10191,
+        "regret": 437,
+        "worseThanReplay": 30,
+        "focusHits": 973,
+        "paired": 89
+      },
+      "inherited": {
+        "points": 10245,
+        "regret": 462,
+        "worseThanReplay": 34,
+        "focusHits": 971,
+        "paired": 84
+      },
+      "radiusOnly": {
+        "points": 8614,
+        "regret": 1798,
+        "worseThanReplay": 74,
+        "focusHits": 821,
+        "paired": 63
+      }
+    },
+    "reverse": {
+      "replay": {
+        "points": 9671,
+        "regret": 3514,
+        "worseThanReplay": 0,
+        "focusHits": 1197,
+        "paired": 209
+      },
+      "direct": {
+        "points": 19785,
+        "regret": 2631,
+        "worseThanReplay": 12,
+        "focusHits": 2375,
+        "paired": 215
+      },
+      "reset": {
+        "points": 18052,
+        "regret": 3222,
+        "worseThanReplay": 19,
+        "focusHits": 2294,
+        "paired": 195
+      },
+      "inherited": {
+        "points": 18167,
+        "regret": 3260,
+        "worseThanReplay": 26,
+        "focusHits": 2284,
+        "paired": 199
+      },
+      "radiusOnly": {
+        "points": 17976,
+        "regret": 2938,
+        "worseThanReplay": 13,
+        "focusHits": 2209,
+        "paired": 202
+      }
+    }
+  },
+  "comparisons": {
+    "replay": {
+      "meanPoints": 15.819,
+      "inheritedMinusArm": 13.535,
+      "pairedLineageSE": 0.658,
+      "wins": 48,
+      "ties": 0,
+      "losses": 0
+    },
+    "direct": {
+      "meanPoints": 31.184,
+      "inheritedMinusArm": -1.83,
+      "pairedLineageSE": 0.306,
+      "wins": 4,
+      "ties": 0,
+      "losses": 44
+    },
+    "reset": {
+      "meanPoints": 29.251,
+      "inheritedMinusArm": 0.102,
+      "pairedLineageSE": 0.158,
+      "wins": 23,
+      "ties": 3,
+      "losses": 22
+    },
+    "inherited": {
+      "meanPoints": 29.353,
+      "inheritedMinusArm": 0,
+      "pairedLineageSE": 0,
+      "wins": 0,
+      "ties": 48,
+      "losses": 0
+    },
+    "radiusOnly": {
+      "meanPoints": 26.443,
+      "inheritedMinusArm": 2.91,
+      "pairedLineageSE": 0.274,
+      "wins": 47,
+      "ties": 0,
+      "losses": 1
+    }
+  },
+  "trace": [
+    {
+      "key": 588972032,
+      "feedback": {
+        "paired": true,
+        "stars": 1,
+        "seeds": 0,
+        "blocks": 1
+      },
+      "train": [
+        66,
+        165
+      ],
+      "exam": [
+        90,
+        255
+      ],
+      "accepted": true,
+      "method": "shape",
+      "policy": [
+        14,
+        7,
+        5,
+        4,
+        4,
+        6,
+        3
+      ],
+      "counts": [
+        2,
+        3,
+        0,
+        1,
+        0,
+        4,
+        0
+      ]
+    },
+    {
+      "key": 588972033,
+      "feedback": {
+        "paired": false,
+        "stars": 8,
+        "seeds": 0,
+        "blocks": 4
+      },
+      "train": [
+        186,
+        219
+      ],
+      "exam": [
+        297,
+        351
+      ],
+      "accepted": true,
+      "method": "shape",
+      "policy": [
+        22,
+        5,
+        5,
+        4,
+        4,
+        6,
+        2
+      ],
+      "counts": [
+        5,
+        2,
+        0,
+        0,
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "key": 588972034,
+      "feedback": {
+        "paired": false,
+        "stars": 8,
+        "seeds": 2,
+        "blocks": 0
+      },
+      "train": [
+        168,
+        186
+      ],
+      "exam": [
+        312,
+        333
+      ],
+      "accepted": true,
+      "method": "shape",
+      "policy": [
+        31,
+        5,
+        5,
+        3,
+        3,
+        6,
+        3
+      ],
+      "counts": [
+        7,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 588972035,
+      "feedback": {
+        "paired": false,
+        "stars": 10,
+        "seeds": 2,
+        "blocks": 0
+      },
+      "train": [
+        207,
+        207
+      ],
+      "exam": [
+        372,
+        366
+      ],
+      "accepted": false,
+      "method": "aim",
+      "policy": [
+        31,
+        5,
+        5,
+        3,
+        3,
+        6,
+        3
+      ],
+      "counts": [
+        0,
+        2,
+        0,
+        4,
+        2,
+        2,
+        0
+      ]
+    },
+    {
+      "key": 588972036,
+      "feedback": {
+        "paired": false,
+        "stars": 10,
+        "seeds": 2,
+        "blocks": 0
+      },
+      "train": [
+        234,
+        237
+      ],
+      "exam": [
+        357,
+        345
+      ],
+      "accepted": false,
+      "method": "lead",
+      "policy": [
+        31,
+        5,
+        5,
+        3,
+        3,
+        6,
+        3
+      ],
+      "counts": [
+        0,
+        1,
+        4,
+        2,
+        0,
+        2,
+        1
+      ]
+    },
+    {
+      "key": 588972037,
+      "feedback": {
+        "paired": false,
+        "stars": 5,
+        "seeds": 2,
+        "blocks": 4
+      },
+      "train": [
+        216,
+        219
+      ],
+      "exam": [
+        351,
+        348
+      ],
+      "accepted": false,
+      "method": "role",
+      "policy": [
+        31,
+        5,
+        5,
+        3,
+        3,
+        6,
+        3
+      ],
+      "counts": [
+        0,
+        2,
+        2,
+        1,
+        0,
+        4,
+        1
+      ]
+    },
+    {
+      "key": 588972038,
+      "feedback": {
+        "paired": true,
+        "stars": 7,
+        "seeds": 1,
+        "blocks": 2
+      },
+      "train": [
+        207,
+        216
+      ],
+      "exam": [
+        333,
+        336
+      ],
+      "accepted": true,
+      "method": "role",
+      "policy": [
+        26,
+        4,
+        6,
+        2,
+        3,
+        12,
+        1
+      ],
+      "counts": [
+        0,
+        1,
+        1,
+        2,
+        1,
+        3,
+        2
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+#raceClock{position:absolute;pointer-events:none;right:var(--g);top:79px;text-align:right;white-space:nowrap;letter-spacing:.02em;color:#b9fff7;font:800 15px Round,sans-serif;background:#100939d9;border:1px solid #a3b7f669;border-radius:8px;padding:4px 10px}
+#raceClock[hidden]{display:none}
+#fork #sprintResult{display:grid;justify-items:center;gap:10px;line-height:1.28}
+#sprintResult p{margin:2px 0;color:#ebddff}
+#sprintResult .raceMedal{width:74px;filter:drop-shadow(0 0 12px #ffad5196)}
+#fork #sprintResult button{width:min(320px,94%);display:block;text-align:center;min-height:43px;padding:9px}
+#fork #sprintResult h2{margin:0}
+#fork #sprintResult .primary{background:linear-gradient(#fff5ae,#ffca4c);color:#2b1135;border-color:#fff6ce}
+@media(orientation:portrait){#raceClock{top:auto;bottom:120px;left:auto;right:7px;font-size:11px;padding:3px 6px}}
+@media(orientation:landscape) and (max-height:580px){#raceClock{top:53px;right:6px;font-size:11px}#sprintResult .raceMedal{width:40px}#fork #sprintResult{gap:5px}}
+#fork .lineage{color:#97ffdf;font:bold 1em Round,sans-serif;display:inline-block}

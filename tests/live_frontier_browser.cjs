@@ -4485,6 +4485,121 @@ async function licenceDenominations(browser, language) {
   }
 }
 
+// Compare downloaded bytes to a pinned inventory before driving the readers.
+// The live job uses a sparse checkout, so this cannot rely on local PDFs.
+async function economyInventory(folder, pin, count, archivePin) {
+  const root = new URL('../' + folder + '/', base);
+  async function download(name) {
+    const response = await fetch(new URL(name, root), {
+      headers: {'Cache-Control': 'no-cache'}, signal: AbortSignal.timeout(120000)
+    });
+    assert.equal(response.status, 200, folder + '/' + name);
+    return Buffer.from(await response.arrayBuffer());
+  }
+  const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+  const manifest = await download('SHA256SUMS');
+  assert.equal(digest(manifest), pin, folder + ' inventory');
+  const rows = manifest.toString('ascii').trimEnd().split('\n');
+  assert.equal(rows.length, count);
+  const archive = createHash('sha256');
+  const verified = {};
+  for (const row of rows) {
+    const [hash, name] = row.split('  ');
+    const bytes = await download(name);
+    assert.equal(digest(bytes), hash, folder + '/' + name);
+    verified[name] = hash;
+    if (name.startsWith('Proof-56.part')) archive.update(bytes);
+  }
+  if (archivePin) assert.equal(archive.digest('hex'), archivePin);
+  checks.push({test: 'productive economy inventory', root: root.href, pin, verified, archivePin});
+}
+
+async function economyPage(page, path, language) {
+  const response = await page.goto(new URL('../' + path, base).href);
+  assert.equal(response.status(), 200);
+  assert.equal(await page.locator('html').getAttribute('lang'), language === 'fr' ? 'fr-CA' : 'en');
+  await page.keyboard.press('Tab');
+  const skip = page.locator('#skip:focus');
+  assert.equal(await skip.textContent({timeout:5000}), language === 'fr' ? 'Aller au contenu' : 'Skip to content');
+  assert.ok((await skip.boundingBox()).y >= 0);
+  await page.keyboard.press('Enter');
+  await page.locator('main#main:focus').waitFor({state:'attached', timeout:5000});
+  assert.ok(await page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollWidth <= root.clientWidth && matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      getComputedStyle(root).scrollBehavior === 'auto' &&
+      [...document.querySelectorAll('button, a')].every(el => getComputedStyle(el).animationName === 'none' &&
+        getComputedStyle(el).transitionDuration === '0s');
+  }), path + ' overflow or motion');
+}
+
+async function productiveEconomy(browser) {
+  await economyInventory('productive-economy', '416620c2d2e1bdce450d7a6b31ed8b671a362dd6ad1a9ecde754006cc125a561', 6);
+  for (const language of ['en', 'fr']) for (const width of [1440, 390]) {
+    const page = await browser.newPage({viewport:dimensions(width), reducedMotion:'reduce'});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+      const file = language === 'fr' ? 'fr.html' : 'index.html';
+      await economyPage(page, 'productive-economy/' + file, language);
+      await page.locator('button.range[data-id="1"]').focus();
+      await page.keyboard.press('Space');
+      assert.equal(await page.locator('button.range:focus[aria-pressed=true]').getAttribute('data-id'), '1');
+      assert.equal(await page.locator('#receipt button.order[aria-pressed=true]').getAttribute('data-id'), '1');
+      await page.locator('#search').fill('H42');
+      assert.equal(await page.locator('#matches details').count(), 1);
+      const repair = await page.locator('#batch a[href^="Restore-H15"]').getAttribute('href');
+      assert.equal(repair, 'Restore-H15.html' + (language === 'fr' ? '#fr' : ''));
+      await economyPage(page, 'productive-economy/' + repair, language);
+      await page.locator('button[data-batch="H15"]').focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('button[data-batch="H15"]:focus[aria-pressed=true]').count(), 1);
+      assert.deepEqual(errors, []);
+      checks.push({test:'H42 receipts, H15 recovery controls, keyboard and reduced motion', language, width});
+    } finally {
+      await page.close();
+    }
+  }
+}
+
+async function productiveEconomyII(browser) {
+  await economyInventory('productive-economy-2',
+    '84c8ef46e2019a0658e0aa86d98b5f5cf6d7bf383bf01bfe3b9ccdccb6e96c1a', 10,
+    '8cd20b08843f7cb860387dc6d88e6ebb0c00e59cf84277520c4e6dc305560fde');
+  for (const language of ['en', 'fr']) for (const width of [1440, 390]) {
+    const page = await browser.newPage({viewport:dimensions(width), reducedMotion:'reduce'});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+      const file = language === 'fr' ? 'fr.html' : 'index.html';
+      await economyPage(page, 'productive-economy-2/' + file, language);
+      await page.locator('#run').press('Enter');
+      await page.locator('#restored .good').waitFor();
+      assert.equal(await page.locator('#restored code').count(), 2);
+      for (const [origin, heights] of [['42',[5,16,29]], ['56',[10,29,56]]]) {
+        await page.locator('#origins button[data-key="' + origin + '"]').press('Space');
+        assert.equal(await page.locator('#origins :focus').getAttribute('data-key'), origin);
+        for (const [index, height] of heights.entries()) {
+          await page.locator('#batches button[data-key="' + index + '"]').press('Enter');
+          await page.locator('#verify').press('Enter');
+          assert.ok((await page.locator('#outcome.good').textContent()).includes('H' + height + ' '));
+          const id = await page.locator('#expected').inputValue();
+          await page.locator('#expected').fill('0' + id);
+          await page.locator('#verify').press('Enter');
+          await page.locator('#outcome.bad').waitFor();
+          await page.locator('#reset').press('Enter');
+          assert.equal(await page.locator('#expected').inputValue(), id);
+          assert.equal(await page.locator('#outcome').textContent(), '');
+        }
+      }
+      assert.deepEqual(errors, []);
+      checks.push({test:'two-file repair, six original receipts and six refusals', language, width});
+    } finally {
+      await page.close();
+    }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.FRONTIER_CHROME ?? '/usr/bin/google-chrome' });
   try {
@@ -4511,6 +4626,8 @@ async function licenceDenominations(browser, language) {
       await terminalSourceRecovery(browser);
       await futureEconomySourceVersion(browser);
     } else for (const language of ['en', 'fr']) {
+      if (language === 'en') await productiveEconomy(browser);
+      if (language === 'en') await productiveEconomyII(browser);
       await licenceDenominations(browser,language);
       for (const width of [1440,390]) {
         await publicAtlas(browser, language, width);

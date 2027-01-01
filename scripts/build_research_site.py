@@ -213,6 +213,15 @@ EXTERNAL_RESEARCH_REFERENCES = frozenset({
 })
 
 
+# The game is a standalone application with its own offline checks. Subject it
+# to the same source, staged link and verbatim-copy checks as the research pages.
+GAME_PAGE = 'infinite-evolution/index.html'
+GAME_POSTER = 'infinite-evolution/poster.webp'
+GAME_ARCHIVE = 'infinite-evolution/nova/index.html'
+GAME_STELLAR = 'infinite-evolution/stellar/index.html'
+FILES += (GAME_PAGE, GAME_POSTER, GAME_ARCHIVE, 'infinite-evolution/nova/poster.webp',
+          GAME_STELLAR, 'infinite-evolution/stellar/poster.webp')
+
 POSSIBILITY_INPUT = 'frontier-omega-alpha/possibility-shifts.json'
 POSSIBILITY_PAGES = frozenset({'frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html'})
 POSSIBILITY_MARKER = '<!-- FRONTIER_POSSIBILITY_RECORDS -->'
@@ -479,7 +488,7 @@ def validate(source, *, staged=False):
             raise ValueError(f'Not a regular publication file: {name}')
     economy = source / 'productive-economy'
     inventory = (economy / 'SHA256SUMS').read_bytes()
-    if hashlib.sha256(inventory).hexdigest() != '5dbb0c1f11d4cd1fcdc934dbde3e9e94fe060d3483bffea1a83ef269e6f0afd7':
+    if hashlib.sha256(inventory).hexdigest() != '416620c2d2e1bdce450d7a6b31ed8b671a362dd6ad1a9ecde754006cc125a561':
         raise ValueError('Changed productive economy inventory')
     for entry in inventory.decode('ascii').splitlines():
         digest, name = entry.split('  ')
@@ -499,7 +508,7 @@ def validate(source, *, staged=False):
             raise ValueError(f'PDF integrity mismatch: {item["file"]}')
     records = None if staged else read_possibilities(source)
     parsed = {}
-    for name in PAGES:
+    for name in PAGES + (GAME_PAGE, GAME_ARCHIVE, GAME_STELLAR):
         parser = Links()
         page = (source / name).read_text()
         if name == CONCLAVE_PAGE:

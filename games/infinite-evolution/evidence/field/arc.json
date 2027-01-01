@@ -1,0 +1,349 @@
+{
+  "arm": "duet",
+  "lang": "en",
+  "seed": 1609368422,
+  "sha256": "27bd8f6923c4f02e0aba6add8c4220f823ce7662b4164393a77dcbc8c715ec98",
+  "fileSHA": "27bd8f6923c4f02e0aba6add8c4220f823ce7662b4164393a77dcbc8c715ec98",
+  "pass": true,
+  "flights": [
+    {
+      "round": 1,
+      "order": "1609368422-1",
+      "actions": 22,
+      "seen": [
+        "Catch the star!",
+        "Circle the stars",
+        "Close the loop!",
+        "Loop caught!",
+        "One more seed!",
+        "Wake the lab",
+        "Prove it works",
+        "Deliver at Ω",
+        "Choose your upgrade"
+      ],
+      "score": "1278",
+      "net": "1278",
+      "activeMs": 6150,
+      "loops": 1,
+      "newborn": 1,
+      "stolen": 0,
+      "duets": 0,
+      "grand": 0,
+      "branches": 1,
+      "rejects": 0,
+      "wings": [],
+      "investment": "energy"
+    },
+    {
+      "round": 2,
+      "order": "1609368422-2",
+      "actions": 19,
+      "seen": [
+        "Bloom three seeds  2/3",
+        "Loop the little sun!",
+        "Wake the lab",
+        "Verify at the crystal",
+        "Deliver at the Ω gate",
+        "Choose your upgrade"
+      ],
+      "score": "11456",
+      "net": "10178",
+      "activeMs": 8063,
+      "loops": 3,
+      "newborn": 2,
+      "stolen": 0,
+      "duets": 0,
+      "grand": 0,
+      "branches": 2,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 1,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 12,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": false
+          },
+          "paired": false,
+          "shape": "a5e5475e39c6"
+        }
+      ],
+      "investment": "mind"
+    },
+    {
+      "round": 3,
+      "order": "1609368422-3",
+      "actions": 18,
+      "seen": [
+        "Bloom three seeds 1/3",
+        "Bloom three seeds 2/3",
+        "Loop the little sun!",
+        "Wake the lab",
+        "Verify at the crystal",
+        "Deliver at the Ω gate",
+        "Choose your upgrade"
+      ],
+      "score": "91032",
+      "net": "79576",
+      "activeMs": 6249,
+      "loops": 1,
+      "newborn": 4,
+      "stolen": 9,
+      "duets": 1,
+      "grand": 0,
+      "branches": 4,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 3,
+          "depth": 1,
+          "parent": 1,
+          "change": "shape",
+          "exam": [
+            183,
+            276
+          ],
+          "caught": {
+            "stars": 12,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "430d5e446f59"
+        },
+        {
+          "id": 2,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 2,
+            "seeds": 0,
+            "blocks": 0,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "2eb7d3f6a933"
+        }
+      ],
+      "investment": "tools"
+    },
+    {
+      "round": 4,
+      "order": "1609368422-4",
+      "actions": 20,
+      "seen": [
+        "Bloom three seeds 2/3",
+        "Loop the little sun!",
+        "Wake the lab",
+        "Find a witness",
+        "Verify at the crystal",
+        "Deliver at the Ω gate",
+        "Choose your upgrade"
+      ],
+      "score": "1065687",
+      "net": "974655",
+      "activeMs": 7749,
+      "loops": 2,
+      "newborn": 6,
+      "stolen": 0,
+      "duets": 2,
+      "grand": 5,
+      "branches": 7,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 5,
+          "depth": 2,
+          "parent": 3,
+          "change": "shape",
+          "exam": [
+            240,
+            273
+          ],
+          "caught": {
+            "stars": 18,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "02c25e22a49d"
+        },
+        {
+          "id": 4,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 5,
+            "seeds": 0,
+            "blocks": 0,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "4525a45edaea"
+        }
+      ],
+      "investment": "mind"
+    },
+    {
+      "round": 5,
+      "order": "1609368422-5",
+      "actions": 22,
+      "seen": [
+        "Bloom three seeds 1/3",
+        "Bloom three seeds 2/3",
+        "Loop the little sun!",
+        "Wake the lab",
+        "Verify at the crystal",
+        "Deliver at the Ω gate",
+        "Recover the receipt",
+        "Choose your upgrade"
+      ],
+      "score": "8218689",
+      "net": "7153002",
+      "activeMs": 6278,
+      "loops": 2,
+      "newborn": 9,
+      "stolen": 8,
+      "duets": 2,
+      "grand": 5,
+      "branches": 9,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 8,
+          "depth": 3,
+          "parent": 5,
+          "change": "shape",
+          "exam": [
+            303,
+            309
+          ],
+          "caught": {
+            "stars": 3,
+            "seeds": 0,
+            "blocks": 1,
+            "paired": false
+          },
+          "paired": false,
+          "shape": "c3e23693f4a0"
+        },
+        {
+          "id": 6,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 4,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": false
+          },
+          "paired": false,
+          "shape": "05303f8e1626"
+        }
+      ],
+      "investment": "tools"
+    },
+    {
+      "round": 6,
+      "order": "1609368422-6",
+      "actions": 15,
+      "seen": [
+        "Bloom three seeds 1/3",
+        "Bloom three seeds 2/3",
+        "Loop the little sun!",
+        "Wake the lab",
+        "Verify at the crystal",
+        "Deliver at the Ω gate",
+        "Choose your upgrade"
+      ],
+      "score": "69323289",
+      "net": "61104600",
+      "activeMs": 4798,
+      "loops": 1,
+      "newborn": 11,
+      "stolen": 7,
+      "duets": 3,
+      "grand": 5,
+      "branches": 11,
+      "rejects": 0,
+      "wings": [
+        {
+          "id": 10,
+          "depth": 1,
+          "parent": 6,
+          "change": "shape",
+          "exam": [
+            171,
+            324
+          ],
+          "caught": {
+            "stars": 12,
+            "seeds": 1,
+            "blocks": 0,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "0856d9f250eb"
+        },
+        {
+          "id": 9,
+          "depth": 0,
+          "parent": 0,
+          "change": "root",
+          "exam": [
+            0,
+            0
+          ],
+          "caught": {
+            "stars": 5,
+            "seeds": 0,
+            "blocks": 0,
+            "paired": true
+          },
+          "paired": true,
+          "shape": "916fd1cf1ded"
+        }
+      ],
+      "investment": "compute"
+    }
+  ],
+  "errors": [],
+  "requests": [],
+  "engine": "143.0.7499.0",
+  "renderer": "p5",
+  "hatch": 1990,
+  "restored": {
+    "score": "11456",
+    "life": "5affc68f450b2dc3c5fc2ad7e1e47a245962e9d734dc0313af0d584ed9328c54",
+    "receiptUnchanged": true
+  },
+  "card": {
+    "bytes": 1189803,
+    "sha256": "85afd073506efe45e8a0d136e47da739e365efcc5561db275089fef722dc629a"
+  }
+}

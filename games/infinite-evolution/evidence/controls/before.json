@@ -1,0 +1,178 @@
+{
+  "passed": false,
+  "scope": "Offline Chromium, real clock, keyboard only. No save injection. Each requested number differs from the focused card.",
+  "profiles": [
+    {
+      "query": "?sprint=51237&lang=en",
+      "passed": false,
+      "selections": [
+        {
+          "number": 1,
+          "passed": false,
+          "guideInputs": 26,
+          "generation": 1,
+          "receipt": "51237-1",
+          "net": "1216",
+          "score": "1216",
+          "options": [
+            "compute",
+            "mind",
+            "tools"
+          ],
+          "requested": "compute",
+          "reloadExact": true,
+          "extraEnterFocus": "mind",
+          "tabs": 0,
+          "focused": "mind",
+          "hint": "Press 1, 2 or 3 to fly again",
+          "pending": true,
+          "selected": null,
+          "panelVisible": true,
+          "focusAfter": "mind",
+          "elapsedMs": 6567,
+          "failure": "Number 1 left 51237-1 pending while mind had focus"
+        },
+        {
+          "number": 2,
+          "passed": false,
+          "guideInputs": 0,
+          "generation": 1,
+          "receipt": "51237-1",
+          "net": "1216",
+          "score": "1216",
+          "options": [
+            "compute",
+            "mind",
+            "tools"
+          ],
+          "requested": "mind",
+          "reloadExact": true,
+          "tabs": 8,
+          "focused": "tools",
+          "hint": "Press 1, 2 or 3 to fly again",
+          "pending": true,
+          "selected": null,
+          "panelVisible": true,
+          "focusAfter": "tools",
+          "elapsedMs": 1036,
+          "failure": "Number 2 left 51237-1 pending while tools had focus"
+        },
+        {
+          "number": 3,
+          "passed": false,
+          "guideInputs": 0,
+          "generation": 1,
+          "receipt": "51237-1",
+          "net": "1216",
+          "score": "1216",
+          "options": [
+            "compute",
+            "mind",
+            "tools"
+          ],
+          "requested": "tools",
+          "reloadExact": true,
+          "extraEnterFocus": "mind",
+          "tabs": 11,
+          "focused": "compute",
+          "hint": "Press 1, 2 or 3 to fly again",
+          "pending": true,
+          "selected": null,
+          "panelVisible": true,
+          "focusAfter": "compute",
+          "elapsedMs": 1374,
+          "failure": "Number 3 left 51237-1 pending while compute had focus"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "query": "?sprint=51238&lang=fr",
+      "passed": false,
+      "selections": [
+        {
+          "number": 1,
+          "passed": false,
+          "guideInputs": 25,
+          "generation": 1,
+          "receipt": "51238-1",
+          "net": "1219",
+          "score": "1219",
+          "options": [
+            "relay",
+            "mind",
+            "shield"
+          ],
+          "requested": "relay",
+          "reloadExact": true,
+          "extraEnterFocus": "relay",
+          "tabs": 1,
+          "focused": "mind",
+          "hint": "Appuie sur 1, 2 ou 3 pour repartir",
+          "pending": true,
+          "selected": null,
+          "panelVisible": true,
+          "focusAfter": "mind",
+          "elapsedMs": 6248,
+          "failure": "Number 1 left 51238-1 pending while mind had focus"
+        },
+        {
+          "number": 2,
+          "passed": false,
+          "guideInputs": 0,
+          "generation": 1,
+          "receipt": "51238-1",
+          "net": "1219",
+          "score": "1219",
+          "options": [
+            "relay",
+            "mind",
+            "shield"
+          ],
+          "requested": "mind",
+          "reloadExact": true,
+          "tabs": 8,
+          "focused": "shield",
+          "hint": "Appuie sur 1, 2 ou 3 pour repartir",
+          "pending": true,
+          "selected": null,
+          "panelVisible": true,
+          "focusAfter": "shield",
+          "elapsedMs": 1069,
+          "failure": "Number 2 left 51238-1 pending while shield had focus"
+        },
+        {
+          "number": 3,
+          "passed": false,
+          "guideInputs": 0,
+          "generation": 1,
+          "receipt": "51238-1",
+          "net": "1219",
+          "score": "1219",
+          "options": [
+            "relay",
+            "mind",
+            "shield"
+          ],
+          "requested": "shield",
+          "reloadExact": true,
+          "extraEnterFocus": "relay",
+          "tabs": 0,
+          "focused": "relay",
+          "hint": "Appuie sur 1, 2 ou 3 pour repartir",
+          "pending": true,
+          "selected": null,
+          "panelVisible": true,
+          "focusAfter": "relay",
+          "elapsedMs": 836,
+          "failure": "Number 3 left 51238-1 pending while relay had focus"
+        }
+      ],
+      "errors": [],
+      "external": []
+    }
+  ],
+  "sha256": "7e63aabee97e531cb5882242a2b1ceef4280603941a0420cf0819be7fbef87e3",
+  "browser": "143.0.7499.0"
+}

@@ -1,0 +1,207 @@
+{
+  "artifact": "Nova-Compatibility.html",
+  "sha256": "57297c007d125ae7ee02fc581fd9f8f14be5fcacba28e70065a40a36d3bffba7",
+  "profiles": {
+    "desktop": {
+      "width": 1024,
+      "height": 720,
+      "lang": "en",
+      "touch": false,
+      "reduce": false,
+      "rounds": 2,
+      "pass": true,
+      "errors": [],
+      "requests": [],
+      "controls": [
+        "game notice",
+        "language",
+        "pause/resume",
+        "ArrowRight",
+        "click seed"
+      ],
+      "flights": [
+        {
+          "wave": 1,
+          "gen": "Gen 01   ✦   Tiny lab",
+          "pulses": 13,
+          "goals": [
+            "Bloom three seeds 1/3",
+            "Bloom three seeds 2/3",
+            "Wake the lab",
+            "Verify at the crystal",
+            "Deliver at the Ω gate",
+            "Choose your upgrade"
+          ],
+          "pendingWaitMs": 0,
+          "flightMs": 3391,
+          "power": 45,
+          "crown": 0,
+          "loops": 0,
+          "hits": 0,
+          "parries": 1,
+          "receipt": "3840651209-1",
+          "units": "1",
+          "revenue": "1800",
+          "cost": "505",
+          "net": "1295",
+          "score": "1295",
+          "displayed": "$1.29k",
+          "menu": [
+            "shield",
+            "compute",
+            "relay"
+          ],
+          "restoredWaitMs": 12,
+          "input": "click",
+          "picked": "compute",
+          "invested": "1024",
+          "capital": "1024",
+          "cash": "271"
+        },
+        {
+          "wave": 2,
+          "gen": "Gen 02   ✦   Tiny lab",
+          "pulses": 18,
+          "goals": [
+            "Bloom three seeds 0/3",
+            "Bloom three seeds 1/3",
+            "Bloom three seeds 2/3",
+            "Wake the lab",
+            "Verify at the crystal",
+            "Deliver at the Ω gate",
+            "Choose your upgrade"
+          ],
+          "pendingWaitMs": 0,
+          "flightMs": 4434,
+          "power": 52,
+          "crown": 0,
+          "loops": 1,
+          "hits": 0,
+          "parries": 1,
+          "receipt": "3840651209-2",
+          "units": "13",
+          "revenue": "23101",
+          "cost": "5409",
+          "net": "17692",
+          "score": "18987",
+          "displayed": "$19k",
+          "menu": [
+            "relay",
+            "mind",
+            "tools"
+          ],
+          "input": "1",
+          "picked": "relay",
+          "invested": "12302",
+          "capital": "13326",
+          "cash": "5661"
+        }
+      ],
+      "images": [],
+      "renderer": "p5",
+      "seed": 3840651209
+    },
+    "phone": {
+      "width": 390,
+      "height": 844,
+      "lang": "fr-CA",
+      "touch": true,
+      "reduce": true,
+      "rounds": 2,
+      "pass": true,
+      "errors": [],
+      "requests": [],
+      "controls": [
+        "game notice",
+        "language",
+        "pause/resume",
+        "ArrowRight",
+        "tap seed"
+      ],
+      "flights": [
+        {
+          "wave": 1,
+          "gen": "Gén. 01   ✦   Mini-labo",
+          "pulses": 13,
+          "goals": [
+            "Fais éclore 3 graines 1/3",
+            "Fais éclore 3 graines 2/3",
+            "Réveille le labo",
+            "Fais vérifier ton invention",
+            "Livre au portail Ω",
+            "Choisis ton amélioration"
+          ],
+          "pendingWaitMs": 0,
+          "flightMs": 3570,
+          "power": 43,
+          "crown": 0,
+          "loops": 0,
+          "hits": 1,
+          "parries": 0,
+          "receipt": "3306966740-1",
+          "units": "1",
+          "revenue": "1797",
+          "cost": "584",
+          "net": "1213",
+          "score": "1213",
+          "displayed": "1,21k $",
+          "menu": [
+            "mind",
+            "tools",
+            "shield"
+          ],
+          "restoredWaitMs": 7,
+          "input": "tap",
+          "picked": "tools",
+          "invested": "935",
+          "capital": "935",
+          "cash": "278"
+        },
+        {
+          "wave": 2,
+          "gen": "Gén. 02   ✦   Mini-labo",
+          "pulses": 18,
+          "goals": [
+            "Fais éclore 3 graines 0/3",
+            "Fais éclore 3 graines 1/3",
+            "Fais éclore 3 graines 2/3",
+            "Attrape les étoiles 10/14",
+            "Attrape les étoiles 12/14",
+            "Réveille le labo",
+            "Fais vérifier ton invention",
+            "Livre au portail Ω",
+            "Choisis ton amélioration"
+          ],
+          "pendingWaitMs": 0,
+          "flightMs": 4252,
+          "power": 37,
+          "crown": 0,
+          "loops": 3,
+          "hits": 2,
+          "parries": 2,
+          "receipt": "3306966740-2",
+          "units": "8",
+          "revenue": "13352",
+          "cost": "4104",
+          "net": "9248",
+          "score": "10461",
+          "displayed": "10,5k $",
+          "menu": [
+            "compute",
+            "relay",
+            "mind"
+          ],
+          "input": "1",
+          "picked": "compute",
+          "invested": "7584",
+          "capital": "8519",
+          "cash": "1942"
+        }
+      ],
+      "images": [],
+      "renderer": "p5",
+      "seed": 3306966740
+    }
+  },
+  "firefox": "153.0"
+}

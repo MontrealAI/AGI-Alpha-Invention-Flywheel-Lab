@@ -272,9 +272,15 @@ class ResearchSiteTests(unittest.TestCase):
             site.validate(self.source)
 
     def test_productive_economy_integrity_and_fallbacks(self):
-        for page in ('index.html', 'fr.html'):
+        for page, locale, skip, edition in [('index.html', 'en', 'Skip to content', 'EN'),
+                                            ('fr.html', 'fr-CA', 'Aller au contenu', 'FR')]:
             text = (self.source / 'productive-economy' / page).read_text()
-            self.assertIn('href="#main"', text)
+            self.assertIn(f'<html lang="{locale}">', text)
+            self.assertIn(f'<body><a class="skip" href="#main" id="skip">{skip}</a>', text)
+            self.assertIn('.skip:focus{transform:none}', text)
+            self.assertIn('@media(prefers-reduced-motion:reduce)', text)
+            self.assertIn('animation:none!important;transition:none!important', text)
+            self.assertIn(f'data="Productive-Economy-{edition}.pdf"', text)
             self.assertIn('<main id="main" tabindex="-1">', text)
             self.assertNotIn('<script src=', text)
             for target in ('Productive-Economy-EN.pdf', 'Productive-Economy-FR.pdf', 'Evidence.zip', 'SHA256SUMS'):
@@ -1009,6 +1015,53 @@ console.log('11 wallet qualification checks and both workspace open/lock fixture
         with self.assertRaisesRegex(ValueError, 'regular'):
             site.validate(self.source)
 
+
+
+class InfiniteEvolutionTests(unittest.TestCase):
+    def test_standalone_game_and_share_card(self):
+        published = {name for name in site.FILES if name.startswith('infinite-evolution/')}
+        self.assertEqual(published, {'infinite-evolution/index.html', 'infinite-evolution/poster.webp',
+                                     'infinite-evolution/nova/index.html', 'infinite-evolution/nova/poster.webp',
+                                     'infinite-evolution/stellar/index.html', 'infinite-evolution/stellar/poster.webp'})
+        nova = ROOT / 'docs/research/infinite-evolution/nova'
+        self.assertEqual(hashlib.sha256((nova / 'index.html').read_bytes()).hexdigest(),
+                         'd4d9ad92c0ae4cf8e036f33ea913c5e72e44cfc3361eded9f799bad4dac9a02b')
+        self.assertEqual(hashlib.sha256((nova / 'poster.webp').read_bytes()).hexdigest(),
+                         '9f29433d03758a4c0b441da22fa3eab9bced1a734e8b942784bddf79e3b1141d')
+        stellar = ROOT / 'docs/research/infinite-evolution/stellar'
+        self.assertEqual(hashlib.sha256((stellar / 'index.html').read_bytes()).hexdigest(),
+                         '00b3e05183f4fd42a7b05cf7ca87dcdf5e11b34390c077807a3f3327c3e54afb')
+        self.assertEqual(hashlib.sha256((stellar / 'poster.webp').read_bytes()).hexdigest(),
+                         '57bf7f77fb52b63bc28c585c76d8447d50f1037199b13b82b5bb46d13a85477e')
+        source = ROOT / 'docs/research'
+        html = (source / site.GAME_PAGE).read_text(encoding='utf-8')
+        poster = (source / site.GAME_POSTER).read_bytes()
+        self.assertEqual(poster[:4], b'RIFF')
+        self.assertEqual(poster[8:12], b'WEBP')
+        self.assertEqual(int.from_bytes(poster[4:8], 'little') + 8, len(poster))
+
+        class GameMarkup(site.Links):
+            def handle_starttag(self, tag, attrs):
+                super().handle_starttag(tag, attrs)
+                tags.append((tag, dict(attrs)))
+
+        tags = []
+        markup = GameMarkup()
+        markup.feed(html)
+        markup.close()
+        self.assertTrue(any(tag == 'canvas' for tag, attrs in tags))
+        self.assertTrue(any(attrs.get('name') == 'viewport' for tag, attrs in tags if tag == 'meta'))
+        self.assertIn('prefers-reduced-motion', html)
+        self.assertIn('https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab', html)
+        self.assertIn('https://github.com/MontrealAI/CRYPTOGENESIS', html)
+        self.assertIn(site.PUBLIC_SITE + site.GAME_POSTER,
+                      [attrs.get('content') for tag, attrs in tags
+                       if tag == 'meta' and attrs.get('property') == 'og:image'])
+        for tag, attrs in tags:
+            if tag in ('script', 'img', 'iframe', 'source', 'video', 'audio'):
+                self.assertNotIn('src', attrs, tag)
+            if tag == 'link':
+                self.assertNotIn('stylesheet', attrs.get('rel', '').split())
 
 
 if __name__ == '__main__':
