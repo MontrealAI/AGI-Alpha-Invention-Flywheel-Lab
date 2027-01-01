@@ -1725,5 +1725,221 @@
         "active": 4.033
       }
     }
+  },
+  "responses": {
+    "trainingBase": 2767650816,
+    "train": 24,
+    "testBase": 1553530880,
+    "test": 32,
+    "rounds": 32,
+    "seedStride": 65537,
+    "summary": {
+      "ideas": {
+        "earlyB": 10.598,
+        "agi": 40.09,
+        "annual": 38.657,
+        "active": 0,
+        "copied": 23.344,
+        "localRegretPct": 16.579,
+        "exactBestPct": 1.21,
+        "minusLearned": -11.572,
+        "pairedSE": 0.23,
+        "beatsLearned": 0,
+        "tiesLearned": 0,
+        "annualGapToBestTested": 14.13
+      },
+      "power": {
+        "earlyB": 7.503,
+        "agi": 30.685,
+        "annual": 27.312,
+        "active": 7.688,
+        "copied": 23.313,
+        "localRegretPct": 26.213,
+        "exactBestPct": 0.403,
+        "minusLearned": -22.916,
+        "pairedSE": 0.338,
+        "beatsLearned": 0,
+        "tiesLearned": 0,
+        "annualGapToBestTested": 25.475
+      },
+      "links": {
+        "earlyB": 2.479,
+        "agi": 23.241,
+        "annual": 34.903,
+        "active": 7.656,
+        "copied": 23.344,
+        "localRegretPct": 25.666,
+        "exactBestPct": 0.202,
+        "minusLearned": -15.326,
+        "pairedSE": 0.341,
+        "beatsLearned": 0,
+        "tiesLearned": 0,
+        "annualGapToBestTested": 17.884
+      },
+      "service": {
+        "earlyB": 12.266,
+        "agi": 50.585,
+        "annual": 49.668,
+        "active": 10.438,
+        "copied": 0,
+        "localRegretPct": 2.942,
+        "exactBestPct": 38.206,
+        "minusLearned": -0.561,
+        "pairedSE": 0.096,
+        "beatsLearned": 4,
+        "tiesLearned": 0,
+        "annualGapToBestTested": 3.12
+      },
+      "learned": {
+        "earlyB": 11.683,
+        "agi": 48.953,
+        "annual": 50.228,
+        "active": 10.281,
+        "copied": 5.938,
+        "localRegretPct": 2.981,
+        "exactBestPct": 39.113,
+        "minusLearned": 0,
+        "pairedSE": 0,
+        "beatsLearned": 0,
+        "tiesLearned": 32,
+        "annualGapToBestTested": 2.559
+      },
+      "greedy": {
+        "earlyB": 12.893,
+        "agi": 53.502,
+        "annual": 52.666,
+        "active": 6.656,
+        "copied": 3.625,
+        "localRegretPct": 0,
+        "exactBestPct": 100,
+        "minusLearned": 2.437,
+        "pairedSE": 0.154,
+        "beatsLearned": 31,
+        "tiesLearned": 0,
+        "annualGapToBestTested": 0.122
+      },
+      "twoSales": {
+        "earlyB": 12.857,
+        "agi": 53.218,
+        "annual": 52.701,
+        "active": 7.125,
+        "copied": 2.594,
+        "localRegretPct": 0.911,
+        "exactBestPct": 77.621,
+        "minusLearned": 2.472,
+        "pairedSE": 0.149,
+        "beatsLearned": 32,
+        "tiesLearned": 0,
+        "annualGapToBestTested": 0.087
+      }
+    },
+    "responses": {
+      "compute": {
+        "states": 186,
+        "flags": {
+          "coop": 11,
+          "research": 175
+        },
+        "fields": {
+          "102": 46,
+          "111": 22,
+          "120": 3,
+          "201": 107,
+          "210": 8
+        },
+        "copyFeasible": 166,
+        "copyOptimal": 34
+      },
+      "energy": {
+        "states": 154,
+        "flags": {
+          "coop": 80,
+          "research": 70,
+          "security": 4
+        },
+        "fields": {
+          "102": 1,
+          "111": 104,
+          "120": 8,
+          "210": 6,
+          "012": 19,
+          "021": 16
+        },
+        "copyFeasible": 138,
+        "copyOptimal": 22
+      },
+      "shield": {
+        "states": 181,
+        "flags": {
+          "security": 155,
+          "coop": 26
+        },
+        "fields": {
+          "102": 79,
+          "111": 26.5,
+          "120": 6,
+          "201": 38.5,
+          "210": 2,
+          "021": 9,
+          "012": 20
+        },
+        "copyFeasible": 163,
+        "copyOptimal": 0
+      },
+      "relay": {
+        "states": 153,
+        "flags": {
+          "coop": 149,
+          "security": 4
+        },
+        "fields": {
+          "102": 83,
+          "111": 15.667,
+          "120": 4,
+          "201": 36.667,
+          "210": 3.667,
+          "012": 10
+        },
+        "copyFeasible": 145,
+        "copyOptimal": 0
+      },
+      "tools": {
+        "states": 156,
+        "flags": {
+          "security": 144,
+          "coop": 12
+        },
+        "fields": {
+          "102": 19,
+          "111": 76,
+          "120": 12,
+          "201": 19,
+          "210": 23,
+          "012": 6,
+          "021": 1
+        },
+        "copyFeasible": 141,
+        "copyOptimal": 1
+      },
+      "mind": {
+        "states": 162,
+        "flags": {
+          "research": 146,
+          "coop": 16
+        },
+        "fields": {
+          "102": 41,
+          "111": 15,
+          "120": 7,
+          "201": 90,
+          "210": 9
+        },
+        "copyFeasible": 145,
+        "copyOptimal": 21
+      }
+    },
+    "design": "Exact shipped ledger, matched seed, event, damage, offered keys and garden choices. Fixed specialists prefer one input, boost and upgrade family. Service uses public terms. Learned uses normalized quote results on separate training seeds and the Service investment rule. Greedy and twoSales have privileged exact prices and future damage. Greedy takes the best current quote and picks an upgrade for next net. twoSales maximizes two-sale total and replans. Unequal computation. No piloting, no universal optimum.",
+    "units": "earlyB = game billions at sale 8. AGI cumulative %, annual = mean ASI % at sales 25–32. active and copied in flights. localRegretPct = mean % of current best feasible net forgone at the same state, sales 2–32. exactBestPct includes ties. Paired comparisons and gap to best tested on each seed use annual percentage points.",
+    "responseKey": "On Service states only, best current quote counts by public event. Ties split. Fields are counts of Ideas, Power, Links. copyOptimal counts states with any tied best repeat. Rival behavior is endogenous. No strategic equilibrium claim."
   }
 }

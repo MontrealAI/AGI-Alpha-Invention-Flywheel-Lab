@@ -475,7 +475,7 @@ function paint(dt){
   }
   if(three&&(glStamp<0||phase>=3||model.round>1&&!bonus||!retro))try{three.render(z)}catch{three=null;rendererName()}
   celebrate=max(0,celebrate-dt);aurora(z);if(arcade)drawTracks(z);if(sprint)Sprint.draw(z);gardenBack(z);props(z);
-  if(arcade){paintRivals(z);Takeoff.paint(z)}
+  if(arcade){paintRivals(z);Living.draw(z);Takeoff.paint(z)}
   for(const a of storms){
     if(retro){orb(a.x,a.y,a.r*2,'#ff0638');sprite('storm',a.x,a.y,a.r*1.48,z);continue}
     ctx.save();ctx.translate(a.x,a.y);ctx.rotate(z*2.3+a.i);
@@ -496,7 +496,7 @@ function paint(dt){
   for(const a of texts){a.t-=dt;a.y-=low?0:dt*43*u;ctx.globalAlpha=clamp(0,a.t*3,1);// Leave a clear view of the pilot when a loop triggers several catches.
     const clear=max(32,67*u),close=abs(a.x-px)<max(97,120*u)&&abs(a.y-py)<clear;
     const yy=close?(py>clear+(narrow?161:97)?py-clear:py+clear):a.y;
-    tag(a.x,max(22,yy),a.str,a.c,true,17);ctx.globalAlpha=1}
+    tag(a.x,max(arcade&&abs(a.x-w/2)<min(w/2,280*u)?(short?95:narrow?177:min(194,115*u+55)):22,yy),a.str,a.c,true,17);ctx.globalAlpha=1}
   texts=texts.filter(a=>a.t>0);
   if(flash>0&&!low)circle(px,py,(.7-flash)*unit*1.1,'#ffdb8c7d',flash*7);
   $('dash').style.setProperty('--charge',clamp(0,1-cool/cooldown(),1))

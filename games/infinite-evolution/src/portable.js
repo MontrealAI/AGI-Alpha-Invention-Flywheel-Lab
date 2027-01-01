@@ -78,6 +78,7 @@ function readCheckpoint(data){
       check(!a.bow||curve(a.bow)&&a.bow.length<=12);
       if(z.kind==='titan'&&z.mask!==undefined)a.mask=z.mask;
     }
+    if(q.life!==undefined)check(Living.valid(q.life)&&!q.life.stolen.some(i=>q.gone.includes(i)));
     if(q.rsi!==undefined)check(typeof Recursion!=='undefined'&&Recursion.valid(q.rsi)&&q.rsi.round===m.round&&q.memory);
     if(q.anchor!==undefined)check(nat(q.anchor)&&q.anchor<110);
     if(q.memory!==undefined)check(typeof FlightSchool!=='undefined'&&FlightSchool.valid(q.memory));

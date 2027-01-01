@@ -1,0 +1,24 @@
+#sheet:has(#lineage){width:min(570px,96vw);touch-action:pan-x pan-y}
+#lineage{font-size:14px;overflow-wrap:anywhere}
+.linName{color:var(--gold);font-size:19px}
+.linSummary{font-size:13px;margin:4px 0 12px;color:#ded0fa}
+.linMap{max-height:235px;overflow:auto;scrollbar-width:thin;scrollbar-color:#b399fc70 transparent;background:radial-gradient(ellipse at 50% 20%,#412b72,transparent 85%),#100d2b;border:1px solid #dcc2ff47;border-radius:12px;touch-action:pan-x pan-y}
+.linPlot{position:relative;margin:auto}
+.linPlot>svg{position:absolute;inset:0;pointer-events:none}
+#sheet #lineage .linPlot button{position:absolute;width:56px;height:54px;line-height:15px;padding:2px 0 4px;font-size:12px;background:#241842;border:1px solid #9e89cd;box-shadow:0 2px #0d0829}
+#sheet #lineage .linPlot button:is(:hover,[aria-pressed=true]){background:#483378;border:2px solid var(--gold);box-shadow:0 0 13px #ffcc6273}
+#sheet #lineage .linPlot button svg{width:29px;height:29px;display:block;margin:auto;stroke:currentColor;stroke-width:7}
+.linDetail{display:flex;align-items:center;text-align:left;gap:14px;margin:12px 0;line-height:1.55;font-size:13px;color:#e4d9ff}
+.linStroke{width:26%;max-width:106px;flex:none;text-align:center}
+.linStroke svg{display:block;width:100%}
+#sheet #lineage .linStroke button{padding:3px;width:100%;font-size:13px;color:var(--gold)}
+.linText strong{color:#fff6df;font-size:16px}
+.linStats{color:var(--cyan)}
+.linTools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:9px;margin:12px 0}
+#sheet #lineage .linTools button{padding:8px 4px;font-size:14px}
+#sheet #lineage .linTools button:first-child{background:linear-gradient(#ffebae,#ffba58);color:#27123c;border-color:#ffeca4;box-shadow:inset 0 -4px #d58737}
+#lineage [role=status]{color:var(--cyan)}
+@keyframes linDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){html:not(.low) .linInk.playing{stroke-dasharray:1;animation:linDraw 1.8s linear both}}
+@media(max-height:570px){.linMap{max-height:156px}}
+.linHint{font-size:12px;color:var(--cyan);margin:0 0 5px}

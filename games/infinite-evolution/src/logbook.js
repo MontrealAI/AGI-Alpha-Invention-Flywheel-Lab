@@ -28,9 +28,9 @@ function hud(){
   const title=t('Infinite Evolution Arcade','Évolution infinie Arcade');
   document.documentElement.classList.toggle('arcade',arcade);
   msg('fiction',t('GAME ONLY · Fictional US$ and SOV · No cash value','JEU · $ US et SOV fictifs · Aucune valeur monétaire'));
-  document.title=title+(sprintMenu?' · '+raceTitle():training?' · '+trainingName():t(' · Stellar Ascension',' · Ascension stellaire'));document.querySelector('h1').textContent=title;
+  document.title=title+(sprintMenu?' · '+raceTitle():training?' · '+trainingName():t(' · The Living Game',' · Le jeu vivant'));document.querySelector('h1').textContent=title;
   msg('skip',t('Play','Jouer'));canvas.ariaLabel=t('Fly Luma','Pilote Luma');
-  msg('edition',sprintMenu?'♛ '+raceTitle():training?'✦ '+trainingName():daily?'★ '+daily:arcade?t('STELLAR ASCENSION','ASCENSION STELLAIRE'):t('INTELLIGENCE FIELD Ω','CHAMP D’INTELLIGENCE Ω'));
+  msg('edition',sprintMenu?'♛ '+raceTitle():training?'✦ '+trainingName():daily?'★ '+daily:arcade?t('THE LIVING GAME','LE JEU VIVANT'):t('INTELLIGENCE FIELD Ω','CHAMP D’INTELLIGENCE Ω'));
   msg('daymark',daily?'★ '+daily:'');
   control('sound',icon(quiet?'mute':'sound'),quiet?t('Enable sounds','Activer les sons'):t('Mute','Couper le son'));
   control('lang',t('FR','EN'),t('Français','English'));control('guide',icon('guide'),t('How to play','Comment jouer'));
@@ -101,7 +101,7 @@ function purchases(){
    (r.round>=5?act('delegate',delegate?t('Helper on · one leaf','Assistant actif · une feuille'):t('Delegate one leaf','Confier une feuille'),'linkBtn'):'')+
    '<div class="inline">'+act('book',t('Receipt','Reçu'),'linkBtn')+act('share',t('Share','Partager'),'linkBtn')+act('pause',t('Settings','Réglages'),'linkBtn')+'</div>'
 }
-const practiceSlot='infinite-evolution-stellar-practice';
+const practiceSlot='infinite-evolution-living-practice';
 function orbitBadge(){
   const stars=[[5,23],[16,6],[35,7],[44,26],[26,41]];
   return '<svg class="orbitBadge" aria-hidden="true" viewBox="0 0 50 48" shape-rendering="crispEdges">'+
@@ -140,7 +140,7 @@ function sprintEntry(){
   if(!arcade||daily||training||sprintMenu)return '';
   let status=t('Four deliveries. One crown. Race the clock.','Quatre livraisons. Une couronne. Bats le chrono.');
   try{
-    const stored=JSON.parse(localStorage.getItem('infinite-evolution-stellar-sprint-'+menuCourse));
+    const stored=JSON.parse(localStorage.getItem('infinite-evolution-living-sprint-'+menuCourse));
     const n=stored?.e?.log?.length;
     if(stored?.e?.seed===menuCourse&&(n||stored.f?.flightTime)){
       status=n===4?t('See your result or race again.','Vois ton résultat ou rejoue le sprint.'):
@@ -214,12 +214,13 @@ function switchFlight(id,confirmed=false){
   p.set('lang',fr?'fr':'en');nav.hash='';location.assign(nav.href)
 }
 function openPage(id){
+  Tree.stop();
   if(sprintMenu&&(id==='restart'||id==='buy'))id='pause';
   if(!page){stop();save()}
   if(id==='buy'&&!e.pending)return;
   if(id!=='book'||page!=='book')receiptOffset=0;
   page=id;
-  const heading={atlas:t('Evolution atlas','Atlas de l’évolution'),guide:t('How to fly','Comment voler'),book:t('Flight log','Carnet de vol'),pause:t('Paused','Pause'),
+  const heading={tree:t('My living tree','Ma lignée'),atlas:t('Evolution atlas','Atlas de l’évolution'),guide:t('How to fly','Comment voler'),book:t('Flight log','Carnet de vol'),pause:t('Paused','Pause'),
     notice:t('Game notice','Avis sur le jeu'),restart:t('New flight?','Recommencer ?'),licenses:t('Credits & licences','Crédits et licences'),share:t('Share your flight','Partage ton vol')};
   if(sprintMenu){
     heading.pause=raceTitle();
@@ -227,11 +228,12 @@ function openPage(id){
     heading.retrySprint=t('Restart this sprint?','Recommencer ce sprint ?')
   }
   let html=id==='buy'?purchases():closeBtn()+label('α × Ω = ∞')+'<h2 id="heading">'+heading[id]+'</h2>';
-  if(id==='pause'){
+  if(id==='tree')html+=Tree.view();
+  else if(id==='pause'){
     const resume=raceComplete()?t('View result','Voir le résultat'):
       phase===5?t('Choose an upgrade','Choisir une amélioration'):t('Resume','Reprendre');
     html+='<div class="runStats"><span>'+(training?trainingName():daily?'★ '+daily:model.world)+' <b>'+money(e.score)+'</b></span><span>'+(sprintMenu?t('Best net earnings','Meilleur bénéfice net'):t('Personal best','Record personnel'))+' <b>'+money(best)+'</b></span></div>'+
-     act('resume',resume,'primary')+(sprintMenu?racePanel():practiceCard(false)+sprintEntry())+
+     act('resume',resume,'primary')+(arcade?act('tree',t('✦ My living tree','✦ Ma lignée'),'openTree'):'')+(sprintMenu?racePanel():practiceCard(false)+sprintEntry())+
      (arcade?'<div class="prefs modeRow">'+act('atlas',t('Evolution atlas','Atlas de l’évolution'),'atlasBtn')+
        (sprintMenu?act(raceComplete()?'rematch':'retrySprint',raceComplete()?t('Rematch','Rejouer le sprint'):t('Restart sprint','Recommencer le sprint'),'retryBtn'):
          act('day',daily?t('Back to campaign','Retour à la partie'):t('Daily sky','Ciel du jour'),'dayBtn'))+'</div>':'')+challenge()+
@@ -274,12 +276,13 @@ function openPage(id){
   }
   sheet.className=id;sheet.innerHTML=html;
   if(id==='licenses')sheet.querySelector('pre').textContent=$('notices').content.textContent;
-  if(id==='share')sheet.querySelector('textarea').value=sprintMenu&&typeof Sprint!=='undefined'?Sprint.share():t('Infinite Evolution Arcade · Fictional $ and SOV, no cash value.','Évolution infinie Arcade · $ et SOV fictifs, sans valeur monétaire.')+' ✦ '+stats.count+(stats.count===1?t(' verified delivery · ',' livraison vérifiée · '):t(' verified deliveries · ',' livraisons vérifiées · '))+money(e.score)+t(' simulated net value.',' de bénéfice fictif.')+' '+stats.world+(e.orbit?.active?' · Type II ☀':'')+(eight!=='0'?t(' · First eight flights ',' · Huit premiers vols ')+money(eight):'')+(arcade&&run.memory?.learned?' · '+run.memory.learned+(run.memory.learned===1?t(' loop taught',' boucle enseignée'):t(' loops taught',' boucles enseignées')):'')+(arcade&&run?.rsi?.full?t(' · ∞ Full RSI',' · ∞ Autoamélioration complète'):'')+(training?' · '+trainingName():daily?' · ★ '+daily:'')+' · α × Ω = ∞\n'+HOME+(fr?'?lang=fr':'?lang=en')+(training?'&practice=1':daily?'&sky='+daily:'');
+  if(id==='share')sheet.querySelector('textarea').value=sprintMenu&&typeof Sprint!=='undefined'?Sprint.share():t('Infinite Evolution Arcade · Fictional $ and SOV, no cash value.','Évolution infinie Arcade · $ et SOV fictifs, sans valeur monétaire.')+' ✦ '+stats.count+(stats.count===1?t(' verified delivery · ',' livraison vérifiée · '):t(' verified deliveries · ',' livraisons vérifiées · '))+money(e.score)+t(' simulated net value.',' de bénéfice fictif.')+' '+stats.world+(e.orbit?.active?' · Type II ☀':'')+(eight!=='0'?t(' · First eight flights ',' · Huit premiers vols ')+money(eight):'')+(arcade&&run.memory?.learned?' · '+run.memory.learned+(run.memory.learned===1?t(' loop taught',' boucle enseignée'):t(' loops taught',' boucles enseignées')):'')+(arcade&&run?.life?.grand?t(' · My pupil taught a pupil!',' · Mon élève a formé un élève !'):'')+(training?' · '+trainingName():daily?' · ★ '+daily:'')+' · α × Ω = ∞\n'+HOME+(fr?'?lang=fr':'?lang=en')+(training?'&practice=1':daily?'&sky='+daily:'');
   if(id==='pause'&&typeof bindPortable==='function')bindPortable();
-  if(!sheet.open)sheet.showModal();
+  if(!sheet.open)sheet.showModal();if(id==='tree')Tree.mount();
   sheet.scrollTop=0;sheet.querySelector('button')?.focus({preventScroll:true})
 }
 function closePage(){
+  Tree.stop();
   if(phase===5&&e.pending&&!arcade){openPage('buy');return}
   sheet.close();page='';previous=0;canvas.focus({preventScroll:true})
 }
@@ -309,7 +312,7 @@ function buy(key){
   const text=full?t('Type II · A star for everyone','Type II · Une étoile pour tous'):fieldSlots()>slots?t('Parallel field unlocked!','Champ parallèle débloqué !'):oldScenario!==stats.scenario?t('ASI · Each flight is one year','SIA · Un an par vol'):
     evolved?('✦ '+stats.world+' ✦'):t('Capacity · ','Capacité · ')+num(stats.units)+' lots';
   const trial=arcade&&run.rsi?.history.at(-1);
-  const learned=trial&&trial.round===model.round&&trial.accepted&&run.memory.mode!=='off';
+  const learned=!run?.life?.lead&&trial&&trial.round===model.round&&trial.accepted&&run.memory.mode!=='off';
   flash=.65;pop(learned&&!evolved?t('Pupil trials','Essais de l’élève')+' '+trial.before+' → '+trial.after+' ★':gained&&!evolved?(FlightSchool.ready()?t('Loop learned · Echo ready','Boucle apprise · Écho prêt'):t('Loop learned','Boucle apprise')):text,evolved||fieldSlots()>slots||gained||learned?1.65:1.16);burst(px,py,'#fff69b',54);
   if(evolved){celebrate=full?2.6:1.7;for(let i=1;i<=6;i++)burst(w*i/7,h*(.35+.28*(i%2)),i%2?'#ffcb61':'#fdb5ff',40)}
 }
@@ -321,6 +324,7 @@ sheet.addEventListener('keydown',ev=>{if(ev.repeat&&['Enter',' '].includes(ev.ke
 sheet.addEventListener('cancel',ev=>{ev.preventDefault();closePage()});
 sheet.addEventListener('click',async ev=>{
   const btn=ev.target.closest('button');if(!btn)return;
+  if(btn.hasAttribute('data-tree')||btn.hasAttribute('data-node'))return;
   const id=btn.dataset.act;unlock();
   if(btn.dataset.buy)return buy(btn.dataset.buy);
   if(btn.dataset.tune){

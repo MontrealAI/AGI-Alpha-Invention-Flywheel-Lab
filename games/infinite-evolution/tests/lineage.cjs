@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {pathToFileURL}=require('node:url'),{createHash}=require('node:crypto');
 const {chromium}=(()=>{try{return require('playwright')}catch{return require('playwright-core')}})();
 const hash=b=>createHash('sha256').update(b).digest('hex'),B=BigInt;
-const camp='infinite-evolution-stellar',cards='#fork:not([hidden]) button[data-pick]';
+const camp='infinite-evolution-living',cards='#fork:not([hidden]) button[data-pick]';
 const lang=process.env.GAME_LANG||'en';
 const report={passed:false,lang,flights:[],interruptions:[],pageErrors:[],external:[],
   scope:'Offline desktop Chromium. Fresh campaign. Keyboard guidance with Enter, reinvestment with key 1. One naturally seeded run, six to ten paid flights. Times are active flight and elapsed wall milliseconds including recovery. Simulated balances only.'};
@@ -44,12 +44,13 @@ function reinvest(e,k){
   counterparties+=sov;audit(e);return {key:k,usd:String(usd),microSov:String(sov)}
 }
 function lineage(saved){
-  const r=saved.f.weave.rsi;
-  if(!r)return null;
-  assert(Number.isSafeInteger(r.depth)&&r.depth>=0);
-  assert(Number.isSafeInteger(r.hits)&&r.hits>=0);
-  assert(Array.isArray(r.history));
-  assert(Array.isArray(r.path)&&r.path.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
+  const r=saved.f.weave.life;
+  assert(r&&r.nodes.length<=24);
+  for(const n of r.nodes){
+    assert(Number.isSafeInteger(n.p.depth)&&n.p.depth>=0);
+    assert(n.p.path.length===16&&n.p.path.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
+    if(n.parent)assert(n.after>n.before&&n.parent<n.id);
+  }
   return r
 }
 async function main(){
@@ -95,7 +96,7 @@ async function main(){
     for(let n=1;n<=10;n++){
       const start=Date.now(),before=await read(),parent=lineage(before);
       assert(!before.e.pending);assert.equal(before.e.log.length,n-1);audit(before.e);
-      const row={round:n,keys:0,goals:[],startDepth:parent?.depth??null};
+      const row={round:n,keys:0,goals:[],startDepth:Math.max(0,...parent.nodes.map(q=>q.p.depth))};
       report.flights.push(row);await focus();
       let archive=null;
       for(;;){
@@ -130,15 +131,15 @@ async function main(){
       if(n%5===0){assert(archive);assert.deepEqual(paid.e,archive);row.archivePaidOnce=true}
       Object.assign(row,{id:r.id,profit:r.net,score:paid.e.score,activeMs:Math.round(1000*paid.f.flightTime),
         observedMs:Date.now()-start,hits:paid.f.hits,stars:paid.f.weave.power,loops:paid.f.weave.loops,
-        rsiOnDelivery:live});
-      if(parent&&live){
-        row.newRsiHits=live.hits-parent.hits;
-        if(parent.depth>=2&&live.full&&row.newRsiHits>0&&!activeRound)activeRound=n
-      }
-      if(n===activeRound&&live?.full){
-        row.award=await L('#fork .lineage').innerText();
-        assert.match(row.award,/Full RSI|Autoamélioration complète/);
-        if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,'rsi-'+lang+'.png')});
+        actors:live.wings.map(a=>({id:a.id,h:a.h})),rejectedExams:live.rejects,linked:live.duets});
+      if(live.grand&&!activeRound){
+        const champion=live.nodes.find(q=>q.id===live.grand);
+        const turn=live.wings.find(a=>a.id===live.grand);
+        assert(champion&&champion.p.depth>=2&&turn&&turn.closed);
+        assert(champion.duel.value>champion.duel.reference);
+        assert.equal(champion.duel.value,turn.h.stars+turn.h.blocks*4+turn.h.seeds*6);
+        row.liveWin=champion.duel;activeRound=n;
+        if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,'rsi-'+lang+'.png')})
       }
       if(n===3){await check('Paid before reinvestment',n);await L(cards).nth(2).waitFor()}
       const k=await L(cards).first().getAttribute('data-pick');
@@ -146,10 +147,10 @@ async function main(){
       const next=await read(),child=lineage(next);
       assert.equal(next.e.log.length,n);assert(!next.e.pending);assert.equal(next.e.log.at(-1)[2],k);
       assert.equal(next.f.phase,0);assert.equal(next.e.score,paid.e.score);
-      row.investment=reinvest(next.e,k);row.rsiAfterPurchase=child;
+      row.investment=reinvest(next.e,k);row.rsiAfterPurchase=hash(JSON.stringify(child));
       assert(await p.evaluate(()=>Econ.valid(JSON.parse(localStorage.getItem(storeKey)).e)));
       if(child){
-        for(const h of child.history)if(h.accepted)promotions.add(h.round)
+        for(const h of child.nodes)if(h.parent&&h.after>h.before)promotions.add(h.round)
       }
       if(n>=6&&activeRound&&promotions.size>=2)break
     }
@@ -159,7 +160,7 @@ async function main(){
       ...Object.fromEntries(fields.map(k=>[k,end.e[k]])),counterpartyMicroSov:String(counterparties)};
     assert.equal(receipts.size,n);assert(n>=6);
     assert(promotions.size>=2,'Fewer than two accepted lineage improvements');
-    assert(activeRound,'No live hit from a twice-improved path');
+    assert(activeRound,'No independent live win by a twice-improved path');
     assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.external,[]);
     assert.equal(hash(fs.readFileSync(file)),report.sha256,'Candidate changed during test');
     report.passed=true

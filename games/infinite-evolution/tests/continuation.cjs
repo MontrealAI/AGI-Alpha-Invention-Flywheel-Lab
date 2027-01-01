@@ -7,7 +7,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=(()=>{try{return require('playwright')}catch{return require('playwright-core')}})();
 const file=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
 assert(fs.statSync(file).isFile() && /\.html?$/i.test(file),'Expected a local HTML game file');
-const url=pathToFileURL(file), key='infinite-evolution-stellar';
+const url=pathToFileURL(file), key='infinite-evolution-living';
 const report={artifact:path.basename(file),sha256:require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex'),
   test:'Cancel every subsequent page animation callback at payment and throw on modal open. Use real inputs. Restore by ordinary reload.',
   profiles:[]};

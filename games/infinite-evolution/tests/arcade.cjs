@@ -28,7 +28,7 @@ const args = env.BRAVE ? [] : env.WEBGL==='1' ?
   ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist',
    '--disable-gpu-compositing','--disable-accelerated-2d-canvas'] :
   ['--disable-webgl','--disable-gpu'];
-const saveKey=env.NOVA?'infinite-evolution-v1':'infinite-evolution-stellar';
+const saveKey=env.NOVA?'infinite-evolution-v1':'infinite-evolution-living';
 const picks='#fork:not([hidden]) button[data-pick]';
 const seeds='.target[data-active="true"][data-id^="idea"]';
 const money = s => {

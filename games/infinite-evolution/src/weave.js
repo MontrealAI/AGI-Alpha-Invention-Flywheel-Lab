@@ -6,7 +6,7 @@ const fromField=(a)=>({x:(a.x-arcBounds.l)/arcBounds.w,y:(a.y-arcBounds.t)/arcBo
 const lumaPt=()=>({x:px,y:py});
 const starGoal=()=>min(33,12+2*(model.round-1)+model.stage);
 const chargeOK=()=>run.power>=starGoal();
-const charged=()=>chargeOK()&&run.crown<=0;
+const charged=()=>chargeOK()&&run.crown<=0&&!Living.needs();
 function prepareRun(f){
   const old=run?.id===e.seed+'-'+(model.round-1)?run:null;
   const prev=old?.capture?.length?old.capture:old?.echo||[];
@@ -30,7 +30,8 @@ function prepareRun(f){
       for(const a of run.pack)if(a.kind==='titan')a.mask=pack[a.i].mask
     }
   if(typeof FlightSchool!=='undefined')FlightSchool.init(old,q);
-  if(typeof Pupil!=='undefined')Pupil.restore(old,q);
+  Living.init(old,q);
+  if(typeof Pupil!=='undefined'&&(!run.life.lead||run===q))Pupil.restore(old,q);
   zaps=[];lastMeter='';autoBoss=false;historyPath=[];ghostPath=[];
 }
 function layTracks(first){
@@ -46,9 +47,10 @@ function layTracks(first){
   const order=[0,1,2,3,7],rot=r===1?0:(Math.floor((r-1)/2)+o*2+e.seed%5)%5;
   const assign=(a,idx)=>Object.assign(a,pt(...shape[idx]));
   leaves.forEach((a,i)=>assign(a,order[(i+rot)%5]));
+  if(r===1)Object.assign(leaves[0],narrow?pt(.62,.453):pt(.362,.49));
   towers.forEach((a,i)=>assign(a,4+(i+(r===1?0:(e.seed+r)%3))%3));
   if(r>1)boosts.forEach((a,i)=>Object.assign(a,pt(...(narrow?[[.884,.79],[.115,.45],[.50,.27]]:[[.451,.51],[.55,.766],[.096,.17]])[(r+i)%3])));
-  if(first){const p=narrow?pt(.17,.47):pt(.067,.50);px=p.x;py=p.y;flip=1}
+  if(first){const p=r===1?(narrow?pt(.21,.48):pt(.157,.51)):narrow?pt(.17,.47):pt(.067,.50);px=p.x;py=p.y;flip=1}
   archive.x=leaves[1].x;archive.y=leaves[1].y;
   if(hypot(archive.x-towers[2].x,archive.y-towers[2].y)<.25*unit)Object.assign(archive,pt(.49,.46));
   tracks=null;rails=[];sparks=[];
@@ -70,7 +72,7 @@ function layTracks(first){
       const q=point(TAU*(j+.23)/n,k);
       const idx=sparks.length;
       sparks.push({...q,idx,kind:'mote',id:'mote'+idx,col:'#ffdc50',
-        special:!k&&(j===8||j===44),alive:!run.gone.includes(idx)})
+        special:!k&&(j===8||j===44),alive:!run.gone.includes(idx)&&!run.life.stolen.includes(idx)})
     }
   }
   ghostPath=run.echo.map(foePixel);historyPath=run.route.map(foePixel);
@@ -78,6 +80,7 @@ function layTracks(first){
   autoBoss=false;
 }
 function nextCharge(){
+  if(Living.needs())return Living.heart();
   if(!chargeOK())return closest(sparks.filter(a=>a.alive));
   const b=run.pack.find(a=>a.kind==='titan');
   if(b)return {...foePixel(b),id:'crown',col:'#ff7871',kind:'boss',boss:true};
@@ -129,7 +132,10 @@ function ignite(path,echo=false){
   if(!echo){
     run.loops++;run.justClosed=clock+.35;run.comet=max(run.comet,clock+.52);
     run.capture=path.map(fromField);
-    if(run.memory)FlightSchool.sample(path,run.power-n+6*(done.length-g)+4*(parries-blocks));
+    if(run.memory){
+      const card=FlightSchool.sample(path,run.power-n+6*(done.length-g)+4*(parries-blocks));
+      Living.learn(card,path,{stars:run.power-n,seeds:done.length-g,blocks:parries-blocks,paired:false})
+    }
     if(phase===1&&charged()&&inside(towers[0]))collect(towers[0])
   }
   ping(echo?'echo':'loop',0,path[0].x/w);float(path[0],(echo?t('Echo','Écho'):t('Loop','Boucle'))+(run.power===n?' ✦':'  +'+(run.power-n)+' ★'));
@@ -139,7 +145,7 @@ function weaveTrail(){
   // A guided lesson starts at the ring. The flight to its entry may cut across
   // the demonstration circle. Freehand routes always keep their own history.
   if(typeof Takeoff!=='undefined'&&Takeoff.launching()){historyPath=[];run.route=[];return}
-  const end=lumaPt(),last=historyPath.at(-1),spacing=max(4,unit*.012);
+  const end={...lumaPt(),at:clock},last=historyPath.at(-1),spacing=max(4,unit*.012);
   if(last&&dist(last)<spacing)return;
   const trim=2.05+.50*e.levels.mind/(e.levels.mind+2);
   let len=0,area=0;
@@ -148,7 +154,11 @@ function weaveTrail(){
     len+=hypot(a.x-b.x,a.y-b.y);
     area+=(a.x-px)*(b.y-py)-(b.x-px)*(a.y-py);
     if(len>trim*unit){historyPath.splice(0,j+1);run.route.splice(0,j+1);break}
-    if(len>unit*.31&&abs(area)>.011*unit*unit&&dist(a)<max(13,unit*.048)){
+    if(len>.21*unit&&abs(area)>.0056*unit*unit&&j<historyPath.length-3){
+      const k=Living.cross(a,b,last,end);
+      if(k&&abs(area-((a.x-px)*(k.y-py)-(k.x-px)*(a.y-py)))>.0056*unit*unit){const loop=[{...k,at:a.at},...historyPath.slice(j+1),k];historyPath=[];run.route=[];ignite(loop);break}
+    }
+    if(len>unit*.285&&abs(area)>.009*unit*unit&&dist(a)<max(13,unit*.046)){
       const loop=historyPath.slice(j).concat(end);historyPath=[];run.route=[];ignite(loop);break
     }
   }
@@ -165,13 +175,14 @@ function weaveStep(dt){
     if(run.ghost>=1){run.ghostDone=true;ignite(ghostPath,true)}
   }
   if(run.memory?.volley.length)FlightSchool.tick(dt);
-  if(run.rsi)Pupil.tick();
-  weaveTrail();
+  if(run.rsi&&!run.life.lead)Pupil.tick();
+  Living.tick(dt);weaveTrail();
   const sweep=fieldReach()*(rush>0?1.08:.61);
   for(const a of sparks)if(a.alive&&dist(a)<sweep)hitStar(a);
   for(const a of run.pack){
     const boss=a.kind==='titan',p=foePixel(a);
     if(boss&&!run.crown||(run.ban[a.i]||0)>clock)continue;
+    if(Living.dawn()||Takeoff.orbit())continue;
     if(a.warning&&a.warning<=.001+dt/a.wind+1e-8)ping(boss?'boss':'warn',0,p.x/w);
     const d=dist(p);
     if(boss&&autoBoss&&phase===1&&chargeOK()){
@@ -196,10 +207,11 @@ function weaveStep(dt){
     }else float(p,shielded?t('Shielded','Bouclier'):t('Hit!','Choc !'));
     burst(px,py,'#ff6680',23);ping('hit');save();break
   }
-  const key=[run.power,run.armor,run.crown,phase,run.comet>clock,!!run.loops,run.streak>3&&clock-run.last<.32].join();
+  const key=[run.power,run.armor,run.crown,run.life.seal,phase,run.comet>clock,!!run.loops,run.streak>3&&clock-run.last<.32].join();
   if(lastMeter!==key){lastMeter=key;arcadeHud()}
 }
 function drawTracks(z){
+  if(Living.dawn())return;
   if(!tracks){
     const layer=document.createElement('canvas');layer.width=canvas.width;layer.height=canvas.height;
     const c=layer.getContext('2d');c.scale(ratio,ratio);c.lineCap='round';c.lineJoin='round';
@@ -241,7 +253,7 @@ function drawTracks(z){
     const p=pen.at(-1);circle(p.x,p.y,11*u,'#ffe672',2*u)
   }
   if(run.memory)FlightSchool.paint(z,trace);
-  if(run.rsi)Pupil.paint(z,trace);
+  if(run.rsi&&!run.life.lead)Pupil.paint(z,trace);
   if(ghostPath.length&&!run.ghostDone){
     const n=Math.min(ghostPath.length-1,Math.floor(run.ghost*ghostPath.length));
     trace(ghostPath.slice(0,n+1),'#58fff5',max(2,u*4));
@@ -267,6 +279,7 @@ function bossName(){
   return [t('Flare','Flamme'),'Halo',t('Prism','Prisme')][(model.round/4-1)%3]||t('Crown','Couronne')
 }
 function paintRivals(z){
+  if(Living.dawn()||Takeoff.orbit())return;
   if(phase>=4)return;
   for(const a of run.pack){
     const titan=a.kind==='titan';
@@ -317,7 +330,7 @@ function weaveGuide(){
    'Réinvestis après chaque livraison en touchant une option ou avec les touches 1, 2 et 3. Le vol suivant commence aussitôt. Les détails restent dans ton carnet. Active ton assistant dans Pause après cinq vols.')+'</p>'
 }
 function arcadeHud(){
-  try{updateArcadeHud()}finally{if(typeof Takeoff!=="undefined")Takeoff.hud();if(sprint)Sprint.title()}
+  try{updateArcadeHud()}finally{if(typeof Takeoff!=="undefined")Takeoff.hud();Living.hud();if(sprint)Sprint.title()}
 }
 function updateArcadeHud(){
   if(!run)return;
@@ -364,27 +377,28 @@ function showFork(){
   const key=e.last.id+(fr?'fr':'en');
   $('call').classList.remove('show');toast=0;
   msg('goal',t('Choose your upgrade','Choisis ton amélioration'));
-  msg('clue',run.rsi&&Pupil.caption()||'+'+money(e.last.net)+' · '+Econ.receipt(e,fr).name);
+  msg('clue',Living.caption()||!run.life.lead&&run.rsi&&Pupil.caption()||'+'+money(e.last.net)+' · '+Econ.receipt(e,fr).name);
   msg('controls',t('Tap an upgrade or press 1, 2 or 3 to fly on','Touche une option ou appuie sur 1, 2 ou 3 pour continuer'));
   $('meter').textContent='';
   if(!panel.hidden&&panel.dataset.for===key&&panel.querySelectorAll('[data-pick]').length===3)return;
   const options=Econ.options(e,fr);forkArmed=false;forkIndex=max(0,options.findIndex(o=>o.priority));
-  const r=Econ.receipt(e,fr),lesson=run.rsi&&Pupil.caption();
+  const r=Econ.receipt(e,fr),lesson=Living.caption()||!run.life.lead&&run.rsi&&Pupil.caption();
   panel.dataset.for=key;
   panel.innerHTML='<div class="income">'+(r.round%5===0?t('Original receipt restored','Reçu d’origine retrouvé'):t('Verified delivery','Livraison vérifiée'))+' · '+r.buyer+'</div>'+
     '<strong>+'+money(r.net)+'</strong><div class="payout">'+r.name+' · '+Econ.sov(r.sov,fr)+' · '+(lesson?'<b class="lineage">'+lesson+'</b>':(run.loops?t('Loops ','Boucles ')+run.loops:t('Stars ','Étoiles ')+run.power))+'</div>'+
     '<h2>'+t('Reinvest & fly','Réinvestis et vole')+'  →</h2>'+
     '<div class="tapnow">'+(typeof Takeoff==='undefined'?t('Choose one','Choisis une carte'):Takeoff.pick())+'</div>'+
-    (lesson&&run.rsi.full&&run.rsi.depth===2?'<div class="fuelTip">'+Pupil.lesson()+'</div>':
+    (lesson&&run.rsi?.full&&run.rsi.depth===2?'<div class="fuelTip">'+Pupil.lesson()+'</div>':
       options[0].effect?'<div class="fuelTip">'+t('Next flight · Match the seed to activate the bonus','Prochain vol · La graine indiquée active le bonus')+'</div>':'')+
     '<div class="launches">'+options.map((o,i)=>'<button data-pick="'+o.key+'" title="'+(o.risk||o.desc)+'"><span class="slot">'+(i+1)+'</span>'+icon(o.key)+'<b>'+o.name+(o.priority?' ✦':'')+'</b><span>'+o.desc+'</span>'+(o.effect?'<span class="bonusLine" style="color:'+fieldColors[o.fuel]+'">'+o.effect+' · '+o.capacity+'</span>':'')+'<em>'+money(o.cost)+(o.orbit?' · ☀ '+o.orbit.sectors+'/12':'')+'</em></button>').join('')+'</div>'+
     (model.round===8?challenge():'')+
-    '<div class="footnote">'+t('Game only · Fictional dollars and SOV · No cash value','Jeu · Dollars et SOV fictifs · Aucune valeur monétaire')+'</div>';
+    (run.life?.last?'<button id="lineageMap">'+t('✦ My living tree','✦ Ma lignée')+'</button>':'')+'<div class="footnote">'+t('Game only · Fictional dollars and SOV · No cash value','Jeu · Dollars et SOV fictifs · Aucune valeur monétaire')+'</div>';
   for(const [i,b] of panel.querySelectorAll('[data-pick]').entries()){
     b.setAttribute('aria-keyshortcuts',String(i+1));
     b.onfocus=()=>{forkIndex=i;highlightFork()};
     b.onclick=()=>{if(!page)buy(b.dataset.pick)}
   }
+  if($('lineageMap'))$('lineageMap').onclick=()=>openPage('tree');
   panel.hidden=false;panel.scrollTop=0;document.documentElement.classList.add('choosing');
   canvas.focus({preventScroll:true});highlightFork();
 }

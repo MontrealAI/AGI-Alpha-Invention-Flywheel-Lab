@@ -65,7 +65,8 @@ const FlightSchool=(()=>{
     if(!pivot)return;
     const card={path:pts.map(p=>({x:(p.x-pivot.x)/unit,y:(p.y-pivot.y)/unit})),area:abs(area)/(2*unit*unit),
       length:len/unit,round:model.round,tries:zeros(8),hits:zeros(8),gain};
-    if(shape(card)&&(!run.memory.pending||run.memory.pending.gain<=gain))run.memory.pending=card
+    if(shape(card)&&(!run.memory.pending||run.memory.pending.gain<=gain))run.memory.pending=card;
+    return card
   }
   function ready(){
     const m=run?.memory;

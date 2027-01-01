@@ -10,7 +10,7 @@ const {pathToFileURL}=require('node:url'),crypto=require('node:crypto');
 const {chromium}=(()=>{try{return require('playwright')}catch{return require('playwright-core')}})();
 const file=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
 const out=path.resolve(process.argv[3]||process.env.SHOTS||'first-flight-shots');
-const campaign='infinite-evolution-stellar',practice=campaign+'-practice';
+const campaign='infinite-evolution-living',practice=campaign+'-practice';
 const cards='#fork:not([hidden]) [data-pick]';
 const profiles={
   'desktop-en':{input:'keyboard',lang:'en',reduce:false},
@@ -123,7 +123,7 @@ async function run(name,row){
       assert.match(copy,fr?/graine|germe|pousse|fleur/i:/seed|sprout|bloom/i);
       assert.match(copy,fr?/boucle|cercle|tour|encercle/i:/loop|circle|arc|turn/i);
       const cues=traces.map(t=>t.cue).join(' ');
-      assert.match(cues,fr?/demi-tour.*boucle.*inventer.*vérifier.*livrer/i:
+      assert.match(cues,fr?/demi-cercle.*boucle.*inventer.*vérifier.*livrer/i:
         /half circle.*loop.*invent.*verify.*deliver/i,'Missing or out-of-order first flight cues')
     }
     // An actual pointer stroke across the middle of the visible star tracks.

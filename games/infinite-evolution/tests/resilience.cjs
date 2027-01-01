@@ -5,7 +5,7 @@ const file=path.resolve(process.argv[2]||'index.html');
 const url=require('node:url').pathToFileURL(file);
 url.searchParams.set('mode','garden');
 const result={htmlSha256:require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex'),tested:[],errors:[],requests:[]};
-const key='infinite-evolution-stellar-garden';
+const key='infinite-evolution-living-garden';
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--disable-accelerated-2d-canvas','--disable-gpu-compositing','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  result.version=browser.version();

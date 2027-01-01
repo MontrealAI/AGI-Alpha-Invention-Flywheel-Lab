@@ -38,7 +38,7 @@ async function check(engine,lang){
       return {x:r.x+r.width/2,y:r.y+r.height/2};
     };
     const save=async()=>p.evaluate(()=>{
-      const data=JSON.parse(localStorage.getItem('infinite-evolution-stellar-garden'));
+      const data=JSON.parse(localStorage.getItem('infinite-evolution-living-garden'));
       return data?.e;
     });
     const start=async()=>{

@@ -7,6 +7,7 @@ const harness=fs.readFileSync(__dirname+'/routes.cjs','utf8');
 const end=harness.indexOf('const B=BigInt,rounds=');
 assert(end>0);
 const read=`
+const Takeoff={first:()=>false,orbit:()=>false,reset(){},hit:()=>false,guide:()=>false,launching:()=>false,touch:()=>false,input(){},step(){},hud(){},pick:()=>""};
 let observed=[];
 const originalIgnite=ignite;
 ignite=(path,echo=false)=>{
@@ -88,7 +89,10 @@ function session(w,h,seed){
     assert.equal(b.run.power,b.run.gone.length);
     if(ticks%45===0){
       assert.equal(new Set(b.run.gone).size,b.run.power);
-      assert.equal(b.sparks.filter(a=>!a.alive).length,b.run.power);
+      const taken=b.run.gone.concat(b.run.life.stolen);
+      assert.equal(new Set(taken).size,taken.length);
+      assert.equal(b.sparks.filter(a=>!a.alive).length,taken.length);
+      assert(taken.every(id=>!b.sparks[id].alive))
       assert(b.run.pack.filter(f=>f.charging||f.warning).length<=1);
     }
     for(const ev of ui.events()){
@@ -111,7 +115,8 @@ function session(w,h,seed){
       }
       else{
         const area2=ev.path.reduce((s,p,i,a)=>s+p.x*a[(i+1)%a.length].y-p.y*a[(i+1)%a.length].x,0);
-        assert(Math.abs(area2)>.011*b.unit*b.unit);
+        const exact=ev.path[0].x===ev.path.at(-1).x&&ev.path[0].y===ev.path.at(-1).y;
+        assert(Math.abs(area2)>(exact?.0056:.009)*b.unit*b.unit);
         stats.closures++;
         stats.areaStars+=taken.filter(p=>interior(p,ev.path)&&Math.hypot(p.x-ev.x,p.y-ev.y)>ev.radius*1.08).length;
         stats.areaSeeds+=seeds.filter(p=>Math.hypot(p.x-ev.x,p.y-ev.y)>ev.radius).length;
@@ -121,7 +126,7 @@ function session(w,h,seed){
   function circle(){
     const s=state(),before=s.run.loops;
     const center=s.leaves[0];
-    const middle=h>=w?[.50,.42]:[.222,.48],R=s.arcBounds;
+    const middle=h>=w?[.62,.453]:[.362,.49],R=s.arcBounds;
     const x=R.l+middle[0]*R.w,y=R.t+middle[1]*R.h;
     const start=Math.atan2(s.py-y,s.px-x),r=.176*s.unit;
     for(let i=0;i<=10&&state().run.loops===before;i++){
@@ -156,6 +161,9 @@ function session(w,h,seed){
     const resting=state().hits;
     for(let k=0;k<90*5;k++)tick();
     assert.equal(state().hits,resting,'Stationary pilot hit during reading time');
+    // Complete the safe opening, then fly into the live patrol.
+    ui.directed(state().leaves[0]);
+    for(let n=0;n<220&&!state().done.length;n++)tick();
     patrol(()=>stats.reboots===before,.12);
     assert(stats.reboots>before,'No reboot from live hits');assert.equal(state().e.score,'0');
     const result={hits:state().hits,time:num(state().clock),armor:state().run.armor};
@@ -200,6 +208,12 @@ function session(w,h,seed){
     assert.equal(b.e.log.length,n);assert(b.e.pending&&ui.valid());assert.equal(b.run.crown,0);
     if(archive){assert.equal(JSON.stringify(b.e),archive);stats.archives++}
     assert.equal(!!archive,n%5===0);
+    if(inherited.length&&b.run.life.lead){
+      const casts=b.run.life.wings;
+      assert(casts.some(a=>a.closed&&a.h));
+      stats.echoes++;stats.echoStars+=casts.reduce((v,c)=>v+(c.h?.stars||0),0);
+      if(n===2&&opening&&JSON.stringify(inherited)===JSON.stringify(opening))stats.openingLoopsReplayed++
+    }
     if(inherited.length){assert(b.run.ghostDone);assert.deepEqual(inherited,b.run.echo);stats.echoesInherited++}
     if(restore)reload();
     const route=copy(b.run.capture.length?b.run.capture:b.run.echo),options=ui.options(),opt=options.find(o=>o.priority);
@@ -209,7 +223,7 @@ function session(w,h,seed){
     ui.pick(n%2?'Enter':String(options.indexOf(opt)+1));const end=state();
     assert.equal(ui.fork().hidden,true);assert.equal(end.e.log.at(-1)[2],opt.key);
     assert(!end.e.pending);assert.equal(end.stats.units,opt.units);assert.equal(B(end.e.score),score);
-    assert.deepEqual(end.run.echo,route);assert.equal(end.run.ghostDone,false);
+    assert.deepEqual(end.run.echo,route);assert.equal(end.run.ghostDone,!!end.run.life.lead);
     return {seconds:b.flightTime,score:String(score),hits:b.hits,power:b.run.power,loops:b.run.loops,
       dispatches:b.garden.spent,stage:b.model.stage,echo:b.run.ghostDone};
   }

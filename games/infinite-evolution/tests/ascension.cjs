@@ -1,19 +1,19 @@
 'use strict';
-// node tests/ascension.cjs NOVA.html Stellar.html > ascension.json
+// node tests/ascension.cjs NOVA.html Living.html > ascension.json
 // Supply the actual published NOVA bytes and the candidate. One loopback URL, no
 // fixture saves, simulated clock or game-state writes. Only the controller is mocked.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'), http=require('node:http'), crypto=require('node:crypto');
 const {chromium}=(()=>{try{return require('playwright')}catch{return require('playwright-core')}})();
 const sha=data=>crypto.createHash('sha256').update(data).digest('hex');
-const original='infinite-evolution-v1',campaign='infinite-evolution-stellar';
+const original=process.env.STELLAR?'infinite-evolution-stellar':'infinite-evolution-v1',campaign='infinite-evolution-living';
 const seed='.target[data-active="true"][data-id^="idea"]',cards='#fork:not([hidden]) button[data-pick]';
 const report={passed:false,flights:[],pageErrors:[],external:[]};
 async function run(){
   assert.equal(process.argv.length,4,'Expected NOVA.html and Stellar.html');
   const [nova,stellar]=process.argv.slice(2).map(f=>fs.readFileSync(f));
-  report.sha256={nova:sha(nova),stellar:sha(stellar)};
-  assert.notEqual(report.sha256.nova,report.sha256.stellar);
+  report.originalSlot=original;report.sha256={original:sha(nova),candidate:sha(stellar)};
+  assert.notEqual(report.sha256.original,report.sha256.candidate);
   let current=nova,browser;
   const route='/infinite-evolution/';
   const server=http.createServer((req,res)=>{
@@ -133,7 +133,7 @@ async function run(){
       await action('close');
     }
     let response=await p.goto(url);
-    assert.equal(sha(await response.body()),report.sha256.nova);
+    assert.equal(sha(await response.body()),report.sha256.original);
     await ready(p,original);
     assert.equal(await L('html').getAttribute('lang'),'fr-CA');
     await L(seed).first().tap();
@@ -144,11 +144,11 @@ async function run(){
     assert.equal(await raw(campaign),null);
     current=stellar;
     response=await p.reload();
-    assert.equal(sha(await response.body()),report.sha256.stellar);
+    assert.equal(sha(await response.body()),report.sha256.candidate);
     await ready(p,campaign);
     assert.equal(p.url(),url);
     const migrated=await read();
-    assert.deepEqual(migrated.e,{...legacy.e,ascend:3});
+    assert.deepEqual(migrated.e,process.env.STELLAR?legacy.e:{...legacy.e,ascend:3});
     assert.equal(migrated.best,legacy.best);assert.equal(await raw(original),legacyBytes);
     assert.match(await L('#gen').innerText(),/03/);
     report.migration={sameRoute:true,generation:3,seed:migrated.e.seed,portfolioExact:true,
