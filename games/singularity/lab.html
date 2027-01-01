@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#100c23;color:white;text-align:center;font:600 18px system-ui}canvas{display:block;background:#1c143b;width:min(100vw,65vh);margin:auto;touch-action:none}button{margin:3px;background:#504680;border:0;border-radius:20px;color:white;padding:8px;cursor:pointer}</style>
+<div><button>Direct</button><button>Lens</button><button>Swing</button><button>Bank</button> <output></output></div>
+<canvas width="720" height="1000"></canvas><script src="physics.js"></script><script>
+const c=document.querySelector('canvas'),b=c.getContext('2d'),D=Orbits(),o=document.querySelector('output');
+let seed=801,mode=0,v=D.field(seed),a=null,go=0,s,score=0;
+document.querySelectorAll('button').forEach((e,i)=>e.onclick=()=>{mode=i;seed=801;score=0;v=D.field(seed);s=null;a=null;go=0});
+function dot(p,r,k){b.fillStyle=k;b.beginPath();b.arc(p.x,p.y,r,0,7);b.fill()}
+const aim=e=>{const r=c.getBoundingClientRect();if(!go){a=D.finger((e.clientX-r.x)*720/r.width,(e.clientY-r.y)*1000/r.height);s=D.test(v,a,mode)}};
+c.onpointermove=aim;c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);aim(e)};
+c.onpointerup=e=>{if(!go){aim(e);go=performance.now();score+=s.gems.length}};
+function draw(t){b.clearRect(0,0,720,1000);dot(v.core,57,'#9475e6');const f=go?Math.min(1,(t-go)/700):0;
+ for(const z of v.stars)dot(z,s?.gems.some(g=>g.id===z.id)?31:19,s?.gems.some(g=>g.id===z.id)?'#ffca38':'#fff2b4');
+ if(a){dot(a,28,'#20d7ab');for(let p of s.path)dot(p,go&&p.d<=f*s.d?9:3,'#f580ff')}
+ dot(s?s.path.find(p=>p.d>=s.d*f)||s.path[72]:{x:360,y:935},26,'white');o.textContent=['A','B','C','D'][mode]+'   '+score;
+ if(f===1){go=0;v=D.field(++seed);a=null;s=null}requestAnimationFrame(draw)}draw(0)
+</script>

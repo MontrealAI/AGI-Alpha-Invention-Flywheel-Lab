@@ -226,7 +226,9 @@ GAME_ONE_MORE = 'infinite-evolution/one-more-round/index.html'
 GAME_ARCADE_PAGES = ('infinite-evolution/arcade/index.html', 'infinite-evolution/arcade/fr.html')
 GAME_ARCADE_REGISTRY = 'infinite-evolution/arcade/editions.json'
 # Version-specific routes are append-only. A future edition must never overwrite these bytes.
+GAME_SINGULARITY = 'infinite-evolution/singularity/index.html'
 GAME_ARCHIVE_HASHES = {
+    GAME_SINGULARITY: 'f86e7398e34a39c39572f088578d0dd1cd482cd7707563b6ca63d2f6a1cca9d0',
     'infinite-evolution/one-more-round/index.html': '1092afd0ff6fb8766a65069ab0bc99ccb1d72edb8be105b8454f2d200e3d16cb',
     'infinite-evolution/echo-888/index.html': '67fa73b4cb91c2e0b4b6039710221aae833f10d9e36b2643365487019098bbb2',
     'infinite-evolution/first-star/index.html': 'b24c5b636c028fdea88c4be56c9fee6aa7acfc319d5811640966447bb9abfcb9',
@@ -240,6 +242,8 @@ FILES += (GAME_PAGE, GAME_POSTER, GAME_ARCHIVE, 'infinite-evolution/nova/poster.
           GAME_FIRST, 'infinite-evolution/first-star/poster.webp',
           GAME_ECHO, 'infinite-evolution/echo-888/city.png',
           'infinite-evolution/echo.png', 'infinite-evolution/city.png',
+          GAME_SINGULARITY, 'infinite-evolution/singularity/EN.webp',
+          'infinite-evolution/singularity/FR.webp',
           GAME_ONE_MORE, *GAME_ARCADE_PAGES, GAME_ARCADE_REGISTRY)
 
 POSSIBILITY_INPUT = 'frontier-omega-alpha/possibility-shifts.json'

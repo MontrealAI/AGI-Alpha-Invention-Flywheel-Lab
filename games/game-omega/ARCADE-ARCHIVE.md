@@ -1,6 +1,8 @@
 # INFINITE EVOLUTION GAME Ω ARCADE
 
-The bilingual arcade is published at `/infinite-evolution/arcade/index.html` and `/infinite-evolution/arcade/fr.html`. The general `/infinite-evolution/index.html` route continues to be the latest game; old links and fragments remain intact.
+The bilingual arcade is published at `/infinite-evolution/arcade/index.html` and `/infinite-evolution/arcade/fr.html`. The general `/infinite-evolution/index.html` route retains ONE MORE ROUND (VI); old links and fragments remain intact.
+
+Edition VII lives only at `/infinite-evolution/singularity/index.html` with the same language queries.
 
 Every archived edition is an exact, standalone snapshot, playable with `?lang=en` or `?lang=fr`. Registry: `docs/research/infinite-evolution/arcade/editions.json`. SHA-256 values are checked by the Pages builder and research-site tests. Future editions must **append** a fresh version-specific route, preserve every archived HTML verbatim, extend the registry and checks, and update both galleries together. Do not overwrite old edition routes or replace old saves. Use existing GitHub Pages infrastructure, no new paid dependencies.
 

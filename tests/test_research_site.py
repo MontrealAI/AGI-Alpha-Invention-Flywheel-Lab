@@ -1022,8 +1022,8 @@ class InfiniteEvolutionTests(unittest.TestCase):
         import json
         source = ROOT / 'docs/research'
         registry = json.loads((source / site.GAME_ARCADE_REGISTRY).read_text())
-        self.assertEqual([row['generation'] for row in registry['editions']], [6, 5, 4, 3, 2, 1])
-        self.assertEqual(len(site.GAME_ARCHIVE_HASHES), 6)
+        self.assertEqual([row['generation'] for row in registry['editions']], [7, 6, 5, 4, 3, 2, 1])
+        self.assertEqual(len(site.GAME_ARCHIVE_HASHES), 7)
         for page, locale in zip(site.GAME_ARCADE_PAGES, ('en', 'fr')):
             html = (source / page).read_text()
             self.assertIn(f'<html lang="{locale}">', html)
@@ -1038,6 +1038,41 @@ class InfiniteEvolutionTests(unittest.TestCase):
                     self.assertIn(row[lang], parser.links)
             self.assertIn(f'../index.html?lang={locale}', parser.links)
 
+    def test_singularity_self_contained_and_film_replay(self):
+        import base64
+        import subprocess
+        src = ROOT / 'games/singularity'
+
+        def read_game(name):
+            path = src / name
+            if path.is_file():
+                return path.read_bytes()
+            # Source and staged site must refer to the same commit in sparse Pages builds.
+            rel = path.relative_to(ROOT).as_posix()
+            return subprocess.check_output(['git', 'cat-file', 'blob', 'HEAD:' + rel], cwd=ROOT)
+
+        game = ROOT / 'docs/research' / site.GAME_SINGULARITY
+        source = ['physics.js', 'engine.js', 'paint.js', 'assist.js', 'app.js']
+        script = '\n'.join(read_game(name).decode('utf-8') for name in source)
+        html = read_game('frame.html').decode('utf-8').replace('/*__CODE__*/', script)
+        for key, name in [('__NIGHT__', 'night.webp'), ('__PULSE__', 'pulse.mp3')]:
+            html = html.replace(key, base64.b64encode(read_game(name)).decode('ascii'))
+        self.assertTrue(html.encode('utf-8') == game.read_bytes(), 'Edition VII differs from source')
+        for lang in ('EN', 'FR'):
+            self.assertEqual((game.parent / (lang + '.webp')).read_bytes()[8:12], b'WEBP')
+        if shutil.which('node'):
+            version = subprocess.check_output(['node', '-p', 'process.versions.node'], text=True)
+            if int(version.split('.')[0]) >= 18:
+                temp = tempfile.TemporaryDirectory()
+                self.addCleanup(temp.cleanup)
+                fixture = Path(temp.name) / 'flight'
+                (fixture / 'evidence').mkdir(parents=True)
+                for name in ('physics.js', 'engine.js', 'assist.js', 'feature.cjs'):
+                    (fixture / name).write_bytes(read_game(name))
+                subprocess.run(['node', 'feature.cjs'], cwd=fixture, check=True, capture_output=True)
+                self.assertEqual((fixture / 'evidence/feature.json').read_bytes(),
+                                 read_game('evidence/feature.json'))
+
     def test_standalone_game_and_share_card(self):
         published = {name for name in site.FILES if name.startswith('infinite-evolution/')}
         self.assertEqual(published, {'infinite-evolution/index.html', 'infinite-evolution/poster.webp',
@@ -1048,6 +1083,9 @@ class InfiniteEvolutionTests(unittest.TestCase):
                                      'infinite-evolution/first-star/poster.webp',
                                      'infinite-evolution/echo-888/index.html', 'infinite-evolution/echo-888/city.png',
                                      'infinite-evolution/echo.png', 'infinite-evolution/city.png',
+                                     'infinite-evolution/singularity/index.html',
+                                     'infinite-evolution/singularity/EN.webp',
+                                     'infinite-evolution/singularity/FR.webp',
                                      'infinite-evolution/one-more-round/index.html',
                                      'infinite-evolution/arcade/index.html', 'infinite-evolution/arcade/fr.html',
                                      'infinite-evolution/arcade/editions.json'})
