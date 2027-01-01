@@ -192,6 +192,8 @@ ECONOMIC_LAB_ASSETS = tuple('frontier-omega-alpha/economic-lab/' + name for name
 PAGES += ECONOMIC_LAB_PAGES
 ASSETS += ECONOMIC_LAB_ASSETS
 ECONOMIC_LAB_FILES = ECONOMIC_LAB_PAGES + ECONOMIC_LAB_ASSETS
+PAGES += ('productive-economy/index.html', 'productive-economy/fr.html', 'productive-economy/Restore-H15.html')
+ASSETS += ('productive-economy/Productive-Economy-EN.pdf', 'productive-economy/Productive-Economy-FR.pdf', 'productive-economy/Evidence.zip', 'productive-economy/SHA256SUMS')
 FILES = PAPERS + PAGES + ASSETS + ('publication-manifest.json',)
 PUBLIC_SITE = 'https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/'
 EXTERNAL_RESEARCH_REFERENCES = frozenset({
@@ -467,6 +469,14 @@ def validate(source, *, staged=False):
         path = source / name
         if path.is_symlink() or not path.is_file() or path.resolve() != source.resolve() / name:
             raise ValueError(f'Not a regular publication file: {name}')
+    economy = source / 'productive-economy'
+    inventory = (economy / 'SHA256SUMS').read_bytes()
+    if hashlib.sha256(inventory).hexdigest() != '416620c2d2e1bdce450d7a6b31ed8b671a362dd6ad1a9ecde754006cc125a561':
+        raise ValueError('Changed productive economy inventory')
+    for entry in inventory.decode('ascii').splitlines():
+        digest, name = entry.split('  ')
+        if hashlib.sha256((economy / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f'Changed productive economy file {name}')
     three = 'frontier-omega-alpha/three-0.160.1.min.mjs'
     if hashlib.sha256((source / three).read_bytes()).hexdigest() != '3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6':
         raise ValueError('Pinned Three.js asset changed')
