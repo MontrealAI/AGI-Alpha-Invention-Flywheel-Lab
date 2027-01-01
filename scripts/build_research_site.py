@@ -222,12 +222,25 @@ GAME_STELLAR = 'infinite-evolution/stellar/index.html'
 GAME_ECHO = 'infinite-evolution/echo-888/index.html'
 GAME_FIRST = 'infinite-evolution/first-star/index.html'
 GAME_LIVING = 'infinite-evolution/living/index.html'
+GAME_ONE_MORE = 'infinite-evolution/one-more-round/index.html'
+GAME_ARCADE_PAGES = ('infinite-evolution/arcade/index.html', 'infinite-evolution/arcade/fr.html')
+GAME_ARCADE_REGISTRY = 'infinite-evolution/arcade/editions.json'
+# Version-specific routes are append-only. A future edition must never overwrite these bytes.
+GAME_ARCHIVE_HASHES = {
+    'infinite-evolution/one-more-round/index.html': '1092afd0ff6fb8766a65069ab0bc99ccb1d72edb8be105b8454f2d200e3d16cb',
+    'infinite-evolution/echo-888/index.html': '67fa73b4cb91c2e0b4b6039710221aae833f10d9e36b2643365487019098bbb2',
+    'infinite-evolution/first-star/index.html': 'b24c5b636c028fdea88c4be56c9fee6aa7acfc319d5811640966447bb9abfcb9',
+    'infinite-evolution/living/index.html': '80b43c4efbf312c490644ce01ddb935ba7c2275b7a4445feea3af75e34ad0f74',
+    'infinite-evolution/stellar/index.html': '00b3e05183f4fd42a7b05cf7ca87dcdf5e11b34390c077807a3f3327c3e54afb',
+    'infinite-evolution/nova/index.html': 'd4d9ad92c0ae4cf8e036f33ea913c5e72e44cfc3361eded9f799bad4dac9a02b',
+}
 FILES += (GAME_PAGE, GAME_POSTER, GAME_ARCHIVE, 'infinite-evolution/nova/poster.webp',
           GAME_STELLAR, 'infinite-evolution/stellar/poster.webp',
           GAME_LIVING, 'infinite-evolution/living/poster.webp',
           GAME_FIRST, 'infinite-evolution/first-star/poster.webp',
           GAME_ECHO, 'infinite-evolution/echo-888/city.png',
-          'infinite-evolution/echo.png', 'infinite-evolution/city.png')
+          'infinite-evolution/echo.png', 'infinite-evolution/city.png',
+          GAME_ONE_MORE, *GAME_ARCADE_PAGES, GAME_ARCADE_REGISTRY)
 
 POSSIBILITY_INPUT = 'frontier-omega-alpha/possibility-shifts.json'
 POSSIBILITY_PAGES = frozenset({'frontier-omega-alpha/index.html', 'frontier-omega-alpha/fr.html'})
@@ -493,6 +506,13 @@ def validate(source, *, staged=False):
         path = source / name
         if path.is_symlink() or not path.is_file() or path.resolve() != source.resolve() / name:
             raise ValueError(f'Not a regular publication file: {name}')
+    registry = json.loads((source / GAME_ARCADE_REGISTRY).read_text())
+    registered = {f"infinite-evolution/{row['slug']}/index.html": row['sha256'] for row in registry['editions']}
+    if registered != GAME_ARCHIVE_HASHES or len(registry['editions']) != len(GAME_ARCHIVE_HASHES):
+        raise ValueError('Game archive registry differs from pinned editions')
+    for name, digest in GAME_ARCHIVE_HASHES.items():
+        if hashlib.sha256((source / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f'Archived game changed: {name}')
     economy = source / 'productive-economy'
     inventory = (economy / 'SHA256SUMS').read_bytes()
     if hashlib.sha256(inventory).hexdigest() != '416620c2d2e1bdce450d7a6b31ed8b671a362dd6ad1a9ecde754006cc125a561':
@@ -515,7 +535,7 @@ def validate(source, *, staged=False):
             raise ValueError(f'PDF integrity mismatch: {item["file"]}')
     records = None if staged else read_possibilities(source)
     parsed = {}
-    for name in PAGES + (GAME_PAGE, GAME_ARCHIVE, GAME_STELLAR, GAME_LIVING, GAME_FIRST, GAME_ECHO):
+    for name in PAGES + GAME_ARCADE_PAGES + (GAME_PAGE, *GAME_ARCHIVE_HASHES):
         parser = Links()
         page = (source / name).read_text()
         if name == CONCLAVE_PAGE:
@@ -534,7 +554,7 @@ def validate(source, *, staged=False):
         if parser.canonical_urls and parser.canonical_urls != [PUBLIC_SITE + name]:
             raise ValueError(f'Canonical URL must identify this published page: {name}')
         for _, alternate in parser.alternate_urls:
-            if alternate not in {PUBLIC_SITE + page_name for page_name in PAGES}:
+            if alternate not in {PUBLIC_SITE + page_name for page_name in PAGES + GAME_ARCADE_PAGES}:
                 raise ValueError(f'Alternate language URL must identify an allowlisted page: {alternate}')
         parsed[name] = parser
     for name, parser in parsed.items():
@@ -580,9 +600,11 @@ def validate(source, *, staged=False):
                         and (url.scheme != 'https' or url.netloc != 'github.com')):
                     raise ValueError(f'Unexpected external link: {link}')
                 continue
-            if url.netloc or url.query:
-                raise ValueError(f'Unexpected relative link: {link}')
             target = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(url.path))) if url.path else name
+            arcade_language = (name in GAME_ARCADE_PAGES and target in (GAME_PAGE, *GAME_ARCHIVE_HASHES)
+                               and url.query in ('lang=en', 'lang=fr'))
+            if url.netloc or (url.query and not arcade_language):
+                raise ValueError(f'Unexpected relative link: {link}')
             if target not in FILES and not (name in POSSIBILITY_PAGES and target in ATLAS_OUTPUTS):
                 raise ValueError(f'Link outside publication: {link}')
             if url.fragment and target in parsed and unquote(url.fragment) not in parsed[target].ids:
