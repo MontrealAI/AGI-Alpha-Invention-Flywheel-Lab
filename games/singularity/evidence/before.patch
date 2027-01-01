@@ -1,0 +1,116 @@
+--- engine.js
++++ engine.js
+@@ -90,8 +90,8 @@
+   for(const z of v.stars){const d=(p.x-z.x)**2+(p.y-z.y)**2;if(d<best){which=z;best=d}}
+   return [which.id,(v.flip?-1:1)*(p.x-which.x),p.y-which.y]
+  }
+- const ops=['scatter','anchor','slide','tune','splice','mirror','tutor','leap','sunshot','thread'];
+- const fresh=()=>({pool:[],rates:[9,12,12,14,9,8,9,10,10,10],tutor:null,gen:0});
++ const ops=['scatter','anchor','slide','tune','splice','mirror','tutor','leap'];
++ const fresh=()=>({pool:[],rates:[9,12,12,14,9,8,9,10],tutor:null,gen:0});
+  const simple=g=>g?g.join(','):'';
+  function variation(op,a,b,teacher,r,v){
+   const n=(s)=>round((r()+r()-1)*s);
+@@ -103,13 +103,6 @@
+    case 4:return [a[0],b[1],r()<.5?b[2]:a[2]];
+    case 5:return [a[0]^1,-a[1],a[2]];
+    case 6:{const t=teacher||b;return [t[0],t[1]+n(42),t[2]+n(24)]}
+-   case 8:return [v.crown,n(62),n(46)];
+-   case 9:{
+-    // Put the hand on a line through a lower star and the prize.
+-    const h=v.stars[int(r,v.crown)],c=v.stars[v.crown];
+-    const f=clamp((c.y-h.y)/(c.y-Y),0,1);
+-    return imprint(v,yard(.52*h.x+.48*(f*360+(1-f)*c.x)+n(29),h.y+n(24)))
+-   }
+    default:return [(a[0]+choose(r,[2,4,12,14]))%16,a[1]+n(50),a[2]]
+   }
+  }
+@@ -138,16 +131,6 @@
+   }
+   const put=(g,op,p1,p2)=>evaluate(g,op,p1,p2);
+   let elite=[];
+-  const seen=new Set();
+-  function commit(g,op,one,two){
+-   const z=target(v,g),key=z.x*1000+z.y;
+-   if(seen.has(key)){
+-    // Spend a duplicate query on a diverse offset from a landmark, never on extra flights.
+-    const h=[int(r,16),round(90*(r()-.5)),round(84*(r()-.5))];
+-    const w=target(v,h);seen.add(w.x*1000+w.y);return put(h,1);
+-   }
+-   seen.add(key);return put(g,op,one,two)
+-  }
+   for(let i=0;i<budget;i++){
+    if(kind==='replay'){const f=keys.replay?.[i%keys.replay.length]||yard(360,500);evaluate(null,0,null,null,f);continue}
+    if(kind==='frozen'){put(keys.slate[i%keys.slate.length],-1);continue}
+@@ -171,23 +154,12 @@
+    let op=lottery(r,weights);
+    if(kind==='noCross'&&op===4)op=2;
+    const child=variation(op,a.g,b.g,prior,r,v);
+-   commit(child,op,op<=1||op>=8||op===6&&prior?null:a,op===4||op===6&&!prior?b:null)
++   put(child,op,op<=1||op===6&&prior?null:a,op===4||op===6&&!prior?b:null)
+   }
+-  const cutoff=agents.map(a=>a.val).sort((a,b)=>b-a)[floor(budget*.20)];
+   const mean=agents.reduce((sum,x)=>sum+x.val,0)/budget;
+-  // A child search learns the distribution of proposals that opened
+-  // new cells or produced distinct competitive contact patterns.
+-  const credit=ops.map(()=>0),bins=new Map();
+-  for(const a of [...agents].sort((a,b)=>b.val-a.val)){
+-   if(a.op<0)continue;
+-   const key=a.flyer.mask;
+-   if(bins.has(key))continue;
+-   bins.set(key,true);
+-   if(a.val>=cutoff)credit[a.op]+=1+3*(a.val>=champ.val-225);
+-  }
+   const nextRates=weights.map((w,i)=>{
+-   const merit=(credit[i]+1)/(used[i]+6);
+-   return clamp(round(.55*w+.45*(2+51*merit)),3,42)
++   const merit=used[i]?gain[i]/used[i]-mean:0;
++   return clamp(round(.76*w+.24*init[i]+merit/67),3,48)
+   });
+   // Elites have all been re-evaluated. Never replace an incumbent with a worse result in its cell.
+   const survivors=cells.filter(Boolean).sort((a,b)=>b.val-a.val);
+@@ -197,14 +169,6 @@
+  function teach(v,team,aim){
+   return {...team.next,tutor:imprint(v,aim)}
+  }
+- function suggest(s,w){
+-  if(!s.rounds.length){
+-   const candidates=w.v.stars.map(z=>resolve(s,w,finger(z.x,z.y)));
+-   const score=m=>m.score.you*2-m.score.them+(m.score.link?3:0)-(m.score.cut?3:0);
+-   return candidates.sort((a,b)=>score(b)-score(a))[0]
+-  }
+-  return s.rounds.at(-1).better?resolve(s,w,w.hint):null
+- }
+  function saga(seed,initial=fresh()){
+   return {seed:seed>>>0,initial,brain:initial,rounds:[],you:0,them:0,power:0,links:0,battery:1040}
+  }
+@@ -223,10 +187,9 @@
+  }
+  function resolve(s,w,aim){
+   const {shot,score}=predict(s,w,aim),{v,team,enemy}=w,c=team.champ,old=team.old;
+-  const parent=max(0,...team.agents.filter(a=>a.op===-1).map(a=>a.flyer.raw));
+-  const better=!!old&&c.op>=0&&enemy.raw>max(parent,shot.raw)&&!s.rounds.some(a=>simple(c.g)===simple(imprint(sky(s.seed,a.stage),a.aim)))&&simple(c.g)!==simple(s.brain.tutor);
++  const better=!!old&&enemy.raw>max(old.flyer.raw,shot.raw)&&simple(c.g)!==simple(s.brain.tutor);
+   const taught=!!s.brain.tutor&&simple(c.g)===simple(s.brain.tutor);
+-  return {g:c.g,aim,shot,enemy,score,better,taught,leader:c.id,previous:parent,op:c.op,stage:v.index,source:c.p1,source2:c.p2,weights:team.weights,offspring:team.next.rates}
++  return {g:c.g,aim,shot,enemy,score,better,taught,leader:c.id,previous:old?.flyer.raw||0,op:c.op,stage:v.index,source:c.p1,source2:c.p2,weights:team.weights,offspring:team.next.rates}
+  }
+  function settle(s,w,f){
+   if(s.rounds.length!==f.stage||s.seed!==w.v.seed||s.rounds.length>=TURNS)throw Error('out of order');
+@@ -249,7 +212,7 @@
+   const [seed,pool,rates,tutor,moves]=q;
+   const valid=g=>arr(g,3)&&num(g[0],0,15)&&num(g[1],-670,670)&&num(g[2],-670,670);
+   if(!num(seed,0,4294967295)||!Array.isArray(pool)||pool.length>8||!pool.every(valid)||
+-   !arr(rates,ops.length)||!rates.every(x=>num(x,3,48))||!(tutor===null||valid(tutor))||!arr(moves,TURNS)||
++   !arr(rates,8)||!rates.every(x=>num(x,3,48))||!(tutor===null||valid(tutor))||!arr(moves,TURNS)||
+    !moves.every(m=>arr(m,2)&&num(m[0],48,672)&&num(m[1],235,905)))return null;
+   return {seed,initial:{pool,rates,tutor,gen:0},moves:moves.map(m=>finger(...m))}
+  }
+@@ -258,6 +221,6 @@
+   for(const aim of c.moves){const w=start(s);settle(s,w,resolve(s,w,aim))}
+   return s
+  }
+- return {suggest,sky,fly,target,imprint,meet,learn,teach,fresh,saga,start,resolve,settle,predict,pack,unpack,replay,mix,capacity,ops,TURNS,FLEET}
++ return {sky,fly,target,imprint,meet,learn,teach,fresh,saga,start,resolve,settle,predict,pack,unpack,replay,mix,capacity,ops,TURNS,FLEET}
+ }
+ if(typeof module!=='undefined')module.exports=Singularity;
