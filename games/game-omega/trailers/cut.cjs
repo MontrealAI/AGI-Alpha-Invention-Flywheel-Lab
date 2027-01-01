@@ -70,21 +70,27 @@ function studio(assets,lang,res=1.5){
  function hook(t){
   const a=out(t/1.04),bloom=e((t-.7)/.46);
   backdrop(t,1-a*.86);
-  const x=360,y=555;
-  glow(x,y,380,'#ff8924');
-  let m=-1.95+T*(.095+.905*(t<.93?e(.16+t*.90):1));
+  const x=360,y=618;
   for(let i=0;i<3;i++){
-   const p=pos(x,y,i*T/3-.69+t*.9,70+9*sin(t*4+i));glow(p.x,p.y,80,'#ffaf26');
+   const arc=D.list(56,j=>pos(x,y,t*1.2+i*2.094+j*.025,277-28*j/56));
+   line(arc,i%2?'#8ffaff62':'#ffcc5480',3);
+   const tip=arc.at(-1);star(tip.x,tip.y,14,pearl,t*3)
+  }
+  glow(x,y,380,'#ff8924');
+  let m=2.42+T*(.102+.898*(t<.93?e(.16+t*.90):1));
+  for(let i=0;i<3;i++){
+   const p=pos(x,y,i*T/3-.69+t*.9,88+9*sin(t*4+i));glow(p.x,p.y,97,'#ffaf26');
    star(p.x,p.y,35+3*sin(t*6+i),gold,.14);star(p.x,p.y,21,pearl,.14)
   }
-  const r=237+6*sin(T*t);
-  const q=D.list(112,i=>pos(x,y,-1.95+(m+1.95)*i/111,r+7*sin(i*.23)));
+  star(x,y,44+9*sin(16*t),pearl,.2);
+  const r=198+9*sin(T*t);
+  const q=D.list(112,i=>pos(x,y,2.42+(m-2.42)*i/111,r+7*sin(i*.23)));
   for(let i=0;i<54;i++){const p=pos(x,y,i*T/54,r);oval(p.x,p.y,3,3,'#ffdc96ab')}
   trail(q,gold,15);
   const h=q.at(-1);
-  const size=159-67*out(t/.35);
+  const size=141-60*out(t/.41);
   bot(h.x,h.y,size,t,false,false,.23*sin(m));
-  if(bloom>0){const p=pos(x,y,m+PI,175*bloom);bot(p.x,p.y,129*bloom,t,true,false,-.25);burst(x,y,(t-.82)/.5,.81)}
+  if(bloom>0){const p=pos(x,y,m+PI,175*bloom);bot(p.x,p.y,116*bloom,t,true,false,-.25);burst(x,y,(t-.82)/.5,.81)}
   headline(L('I DREW','J’AI TRACÉ'),360,142,71,578,pearl);
   headline(L('A LOOP.','UNE BOUCLE.'),360,224,96,616,gold);
   const k=e((t-.62)/.20);
@@ -119,11 +125,11 @@ function studio(assets,lang,res=1.5){
  }
  function endplate(t){
   backdrop(t,.08);const p=assets.city;
-  b.drawImage(p,0,22,720,900);
-  rect(0,815,720,155,blend(0,815,0,945,'#15052a00','#160926','#10051e'));
+  b.drawImage(p,0,65,720,900);
+  rect(0,841,720,126,blend(0,841,0,958,'#15052a00','#160926','#10051e'));
   rect(0,962,720,318,blend(0,962,0,1280,'#10051e','#210b39'));
-  for(let j=0;j<18;j++){const a=T*j/18+t*.12,p=pos(360,387,a,204+10*sin(j+2*t));star(p.x,p.y,2.5+sin(t*5+j)*2,pearl,a)}
-  fire(t,21.28,360,692,.64);
+  for(let j=0;j<18;j++){const a=T*j/18+t*.12,p=pos(360,430,a,204+10*sin(j+2*t));star(p.x,p.y,2.5+sin(t*5+j)*2,pearl,a)}
+  fire(t,21.28,360,736,.64);
   words(t,21.26,L('CAN YOU BEAT','PEUX-TU BATTRE'),L('MY ECHO?','MON ÉCHO?'),gold,948);
   tag(L('24 SECONDS  •  PLAY FREE','24 SECONDES  •  JEU GRATUIT'),1094);
  }
@@ -132,14 +138,14 @@ function studio(assets,lang,res=1.5){
   rect(0,0,720,1280,ink);
   if(t<1.30)hook(t);
   else if(t<3.4){
-   const v=e((t-1.35)/.65),z=1.82+.48*v-.23*e((t-2.10)/.68);
+   const v=e((t-1.35)/.65),z=1.65+.45*v-.23*e((t-2.10)/.68);
    match(4.925+(t-1.3)*.957,t,z,356,565);
    matte();tag(L('24 SECOND DUEL','DUEL DE 24 SECONDES'),153);
    words(t,1.3,L('IT FOUGHT','ELLE M’A'),L('BACK.','DÉFIÉ.'),pink);
    fire(t,2.15,351,575,1.05)
   }else if(t<6.5){
    match(9.9+(t-3.4)*1.064,t,1,360,468);
-   matte();words(t,3.4,L('IT LEARNED','ELLE A APPRIS'),L('MY MOVE.','MON GESTE.'),mint);
+   matte();words(t,3.4,L('IT COPIED','ELLE A COPIÉ'),L('MY MOVE.','MON GESTE.'),mint);
    fire(t,4.14,165,872,.54);
   }else if(t<9.4){
    match(20.25+(t-6.5)*1.22,t,1,360,468);
@@ -148,12 +154,12 @@ function studio(assets,lang,res=1.5){
   }else if(t<11.1)score(t);
   else if(t<14.1){
    const p=(t-11.1)/3;
-   inside(reel.solar(0,p,t),t,1.29-.17*e(p),529);matte();
-   words(t,11.1,L('I DREW','J’AI TRACÉ'),L('HALF.','UN ARC.'),gold);
+   inside(reel.solar(0,p,t),t,1.032-.032*e(p),482);matte();
+   words(t,11.1,L('I STARTED','J’AI TRACÉ'),L('AN ORBIT.','UN ARC.'),gold);
    fire(t,13.75,360,578,.54)
   }else if(t<16.6){
    const p=(t-14.1)/2.50;
-   inside(reel.solar(reel.summary.feature,p,t),t,1.17,535);matte();
+   inside(reel.solar(reel.summary.feature,p,t),t,1.023,482);matte();
    words(t,14.1,L('ECHO CLOSED','ÉCHO A FERMÉ'),L('THE LOOP.','LA BOUCLE.'),mint);
    fire(t,16.34,360,580,.65)
   }else if(t<19.9){
@@ -172,7 +178,7 @@ function studio(assets,lang,res=1.5){
 async function run(){
  const assets=await setup();
  if(process.argv[2]==='proof'){
-  const l=[0,.38,.82,1.18,1.46,2.06,2.28,3.94,4.74,6.2,7.1,8.45,9.74,10.8,11.93,13.55,15.25,17.24,18.91,20.65,22.2,23.97];
+  const l=[0,.16,.28,.42,.54,.70,.86,1.02,1.22,1.55,2.05,2.24,3.96,5.67,7.45,10.3,11.69,13.26,15.25,16.8,18.68,20.57,21.65,23.33];
   for(const lang of ['EN','FR']){
    const frame=studio(assets,lang,.75),w=207,h=368;
    for(let j=0;j<2;j++){

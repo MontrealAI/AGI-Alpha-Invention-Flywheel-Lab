@@ -14,7 +14,9 @@ assert.deepEqual(reel.summary,replay.summary);
 // Keep live actors, HUD, trajectories and payouts. The trailer supplies its own footer.
 const painting=text('paint.js').replace(/  text\(notice,360,978.*$/m,'')
  .replace(/  text\(cue,360,979.*$/m,'').replace(/  text\(L\('Forge ',.*$/m,'')
- .replace('if(s.t<1.15||s.t>=11','if(s.t<1.15||s.t>=11').replaceAll('1000 ', 'bold ').replaceAll('system-ui, sans-serif','"DejaVu Sans", sans-serif');
+ .replace(/for\(let k=0;k<4;k\+\+\)\{b\.quadraticCurveTo.*?b\.rotate\(PI\/2\)\}/,
+ 'b.quadraticCurveTo(.11,-.12,1,0);b.quadraticCurveTo(.11,.12,0,1.28);b.quadraticCurveTo(-.11,.12,-1,0);b.quadraticCurveTo(-.11,-.12,0,-1.28);')
+ .replace("'SNATCH '","'STEAL '").replaceAll('1000 ', 'bold ').replaceAll('system-ui, sans-serif','"DejaVu Sans", sans-serif');
 const {Illustrator,Atelier}=Function('Swarm',painting+'\nreturn {Illustrator,Atelier}')(require('../swarm'));
 const api={T:D.TAU,pt:D.at,list:D.list,rng:D.random};
 async function setup(){
