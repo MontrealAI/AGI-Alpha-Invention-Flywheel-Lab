@@ -11,8 +11,8 @@ const sceneSource=text('premiere.js').split('if(typeof module')[0]
  .replace('if(i%2===0)','if(true)').replace('return {scene,duration','return {frames,orbits,solar,scene,duration');
 const reel=Function(sceneSource+'\nreturn Premier')()(D,S);
 assert.deepEqual(reel.summary,replay.summary);
-const painting=text('paint.js').replaceAll('1000 ', '900 ').replaceAll('system-ui, sans-serif','"DejaVu Sans", sans-serif');
-const {Illustrator,Atelier}=Function(painting+'\nreturn {Illustrator,Atelier}')();
+const painting=text('paint.js').replaceAll('1000 ', 'bold ').replaceAll('system-ui, sans-serif','"DejaVu Sans", sans-serif');
+const {Illustrator,Atelier}=Function('Swarm',painting+'\nreturn {Illustrator,Atelier}')(require('../swarm'));
 const api={T:D.TAU,pt:D.at,list:D.list,rng:D.random};
 async function setup(){
  const folder='../../../docs/research/infinite-evolution/';
