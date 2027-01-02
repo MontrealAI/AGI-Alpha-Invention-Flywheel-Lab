@@ -729,9 +729,12 @@ function Fly(){
    let wrote=JSON.stringify(next);localStorage.setItem(key,wrote);stored=next;raw=wrote
   }catch{safe=false}
  }
+ const decimal=(v,places=2)=>v.toFixed(places).replace('.',fr?',':'.');
+ const counted=(v,en,french)=>v+' '+L(en,french)+((fr?v<2:v===1)?'':'s');
+ const sunCount=n=>fr?counted(n,'sun','soleil')+' sur 6':n+' of 6 suns';
  function score(){
   let n=G.outcome(s);
-  return L(n.suns+' of 6 suns. '+n.solo+' without you. '+n.heads+' pilots.',n.suns+' soleils sur 6. '+n.solo+' sans vous. '+n.heads+' pilotes.')
+  return sunCount(n.suns)+'. '+n.solo+L(' without you. ',' sans vous. ')+counted(n.heads,'pilot','pilote')+'.'
  }
  function labels(){
   document.documentElement.lang=lang();document.title='GAME Ω X · '+title();get('title').textContent=title();
@@ -854,7 +857,7 @@ function Fly(){
    const j=birth.find(e=>e.id===b.id),flight=s.lab.filter(z=>z.id===b.id),pair=j?.learn??s.prior;
    const first=flight.find(z=>z.after);
    const from=j?' ← '+(j.from?'#'+j.from:'Luma')+(j.other>=0?' + #'+j.other:''):'';
-   return '<p><b>'+(j?'#'+b.id:'Luma')+from+' · G'+b.gen+'</b> · ☀ '+b.wins+'<br>'+L('Orbit estimates','Vitesses estimées')+' '+pair.slice(0,2).join(' / ')+' → '+b.mem.slice(0,2).join(' / ')+(first?'<br>'+L('First arrival','Première arrivée')+' · '+first.tries.map(z=>z[0]).join(' → ')+' · '+L('miss','écart')+' '+first.miss.toFixed(1):'')+'</p>'
+   return '<p><b>'+(j?'#'+b.id:'Luma')+from+' · G'+b.gen+'</b> · ☀ '+b.wins+'<br>'+L('Orbit estimates','Vitesses estimées')+' '+pair.slice(0,2).join(' / ')+' → '+b.mem.slice(0,2).join(' / ')+(first?'<br>'+L('First arrival','Première arrivée')+' · '+first.tries.map(z=>z[0]).join(' → ')+' · '+L('miss','écart')+' '+decimal(first.miss,1):'')+'</p>'
   }).join('');
   return '<details><summary>'+L('View the family tree','Voir la lignée')+'</summary><div id="history"><p>'+L('Blue / violet speed in thousandths of a radian per tick. The first arrival shows the rates tested and distance to the centre. A smaller gap is better.','Vitesses bleue et violette en millièmes de radian par pas. La première arrivée indique les vitesses testées et la distance au centre. Un petit écart est préférable.')+'</p>'+rows+'</div></details>'
  }
@@ -873,13 +876,15 @@ function Fly(){
   let variant=end&&fork?F.shift(x):null;
   const shifted=variant?(variant.dt<0?L('⅛ s earlier','⅛ s plus tôt'):L('⅛ s later','⅛ s plus tard')):'';
   const experiment=variant?'<div class="row"><button id="alt">▶ '+shifted+'</button><span>'+variant.n.suns+' / 6 ☀ · '+variant.n.solo+L(' without you',' sans vous')+'</span></div>':'';
-  get('heading').textContent=end?(win?(n.solo===5?L('They lit five.','Cinq sans vous.'):L('A star is born.','Une étoile est née.')):L(n.suns+' of 6 suns',n.suns+' soleils sur 6')):help?L('Teach them to fly','Apprenez-leur à voler'):L('Flight paused','Vol en pause');
+  get('heading').textContent=end?(win?(n.solo===5?L('They lit five.','Cinq sans vous.'):L('A star is born.','Une étoile est née.')):sunCount(n.suns)):help?L('Teach them to fly','Apprenez-leur à voler'):L('Flight paused','Vol en pause');
   get('mode').textContent=replaying?L('Replay','Reprise'):'GAME Ω X';
   let change=action('retry',L('Same sky','Même ciel'))+action('other',L('New sky','Nouveau ciel'));
   let opts='<div class="actions">'+action('tempo',slow?L('Slow · On','Ralenti actif'):L('Slow motion','Ralenti'))+action('motion',quiet?L('Motion reduced','Effets réduits'):L('Reduce motion','Réduire les effets'))+action('locale',fr?'EN':'FR')+'</div>';
   if(end){
-   const advice=!s.wake?L('Follow the gold trail left, then cross the circle. Keep touching until the sun opens.','Suivez l’or vers la gauche, puis traversez le cercle. Attendez que le soleil s’ouvre avant de relâcher.'):!n.solo?L('Lift near a sun you lit. Three links will give your pilot extra range.','Levez le doigt près d’un soleil éveillé. Avec trois maillons, votre pilote ira plus loin.'):L('What if you split one turn earlier?','Et si vous divisiez la chaîne un virage plus tôt ?');
-   info.innerHTML=(win?poster():'')+'<p id="report">'+score()+'</p><p>'+L('Generation ','Génération ')+n.depth+' · '+(s.tick/24).toFixed(2).replace('.',fr?',':'.')+' s · '+n.duets+L(' duets',' duos')+'</p><p>'+advice+'</p>'+action('retry',replaying?L('Your turn','À vous'):L('One more round','Encore une partie'),'gold main')+'<div class="actions">'+action('other',L('New sky','Nouveau ciel'))+(fork?action('fork',L('Change my split','Changer la division')):'')+action('rewatch',L('▶ Replay','▶ Revoir'))+action('share',L('Copy challenge','Copier le défi'))+'</div><div id="copy" role="status"></div>'+experiment+(stored.fast?'<p class="fine">'+L('Best wins','Records de victoire')+' · '+(stored.fast/24).toFixed(2)+' s · '+stored.free+L(' without you',' sans vous')+'</p>':'')+hierarchy()+offer()+status()
+   const advice=variant&&variant.n.suns>s.wake?
+    (variant.dt<0?L('Try lifting just a little earlier.','Essayez de lever le doigt un peu plus tôt.'):L('Try holding on a little longer.','Essayez de garder le doigt posé un peu plus longtemps.')):
+    !s.wake?L('Follow the gold trail left, then cross the circle. Keep touching until the sun opens.','Suivez l’or vers la gauche, puis traversez le cercle. Attendez que le soleil s’ouvre avant de relâcher.'):!n.solo?L('Lift near a sun you lit. Three links will give your pilot extra range.','Levez le doigt près d’un soleil éveillé. Avec trois maillons, votre pilote ira plus loin.'):L('How much can one lift change?','Que peut changer un seul geste ?');
+   info.innerHTML=(win?poster():'')+'<p id="report">'+score()+'</p><p>'+L('Generation ','Génération ')+n.depth+' · '+decimal(s.tick/24)+' s · '+counted(n.duets,'duet','duo')+'</p><p>'+advice+'</p>'+action('retry',replaying?L('Your turn','À vous'):L('One more round','Encore une partie'),'gold main')+'<div class="actions">'+action('other',L('New sky','Nouveau ciel'))+(fork?action('fork',L('Change my split','Changer la division')):'')+action('rewatch',L('▶ Replay','▶ Revoir'))+action('share',L('Copy challenge','Copier le défi'))+'</div><div id="copy" role="status"></div>'+experiment+(stored.fast?'<p class="fine">'+L('Best wins','Records de victoire')+' · '+decimal(stored.fast/24)+' s · '+stored.free+L(' without you',' sans vous')+'</p>':'')+hierarchy()+offer()+status()
   }else{
    let text='<p>'+short()+'</p><p>'+L('Wake six suns in 21 seconds. The green number counts the ones lit entirely by your pilots.','Éveillez six soleils en 21 secondes. Le nombre en vert indique combien vos pilotes en ont éveillés sans vous.')+'</p>';
    info.innerHTML=(help?text:'<p id="report">'+score()+'</p>')+action('back',running?L('Resume','Reprendre'):L('Fly','Décoller'),'main gold')+
