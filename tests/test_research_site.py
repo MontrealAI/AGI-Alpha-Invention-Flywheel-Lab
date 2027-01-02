@@ -1022,8 +1022,8 @@ class InfiniteEvolutionTests(unittest.TestCase):
         import json
         source = ROOT / 'docs/research'
         registry = json.loads((source / site.GAME_ARCADE_REGISTRY).read_text())
-        self.assertEqual([row['generation'] for row in registry['editions']], [9, 8, 7, 6, 5, 4, 3, 2, 1])
-        self.assertEqual(len(site.GAME_ARCHIVE_HASHES), 9)
+        self.assertEqual([row['generation'] for row in registry['editions']], [10, 9, 8, 7, 6, 5, 4, 3, 2, 1])
+        self.assertEqual(len(site.GAME_ARCHIVE_HASHES), 10)
         for page, locale in zip(site.GAME_ARCADE_PAGES, ('en', 'fr')):
             html = (source / page).read_text()
             self.assertIn(f'<html lang="{locale}">', html)
@@ -1037,6 +1037,48 @@ class InfiniteEvolutionTests(unittest.TestCase):
                 for lang in ('en', 'fr'):
                     self.assertIn(row[lang], parser.links)
             self.assertIn(f'../index.html?lang={locale}', parser.links)
+
+    def test_living_singularity_build_and_replay(self):
+        import base64
+        import subprocess
+        src = ROOT / 'games/living-singularity'
+
+        def read_game(name):
+            path = src / name
+            if path.is_file():
+                return path.read_bytes()
+            # Source and staged site must refer to the same commit in sparse Pages builds.
+            rel = path.relative_to(ROOT).as_posix()
+            return subprocess.check_output(['git', 'cat-file', 'blob', 'HEAD:' + rel], cwd=ROOT)
+
+        game = ROOT / 'docs/research' / site.GAME_X
+        source = ['sky.js', 'tape.js', 'paint.js', 'app.js']
+        script = '\n'.join(read_game(name).decode('utf-8') for name in source)
+        html = read_game('frame.html').decode('utf-8').replace('/*__CODE__*/', script)
+        html = html.replace('__FILM__', read_game('film.json').decode().strip())
+        for key, name in [('__MUSIC__', 'orbit.mp3'), ('__ART__', 'fan.webp')]:
+            html = html.replace(key, base64.b64encode(read_game(name)).decode('ascii'))
+        self.assertTrue(html.encode('utf-8') == game.read_bytes(), 'Edition X differs from source')
+        self.assertEqual((game.parent / 'fan.webp').read_bytes()[8:12], b'WEBP')
+        for lang in ('EN', 'FR'):
+            mp4 = (game.parent / (lang + '.mp4')).read_bytes()
+            self.assertEqual(mp4[4:8], b'ftyp')
+            self.assertLess(mp4.index(b'moov'), mp4.index(b'mdat'))
+            self.assertIn(b'avc1', mp4)
+            self.assertIn(b'mp4a', mp4)
+            page = site.GAME_ARCADE_PAGES[int(lang == 'FR')]
+            self.assertIn('../living-singularity/' + lang + '.mp4', (ROOT / 'docs/research' / page).read_text())
+            self.assertIn(page, (ROOT / 'docs/research/index.html').read_text())
+        if shutil.which('node'):
+            version = subprocess.check_output(['node', '-p', 'process.versions.node'], text=True)
+            if int(version.split('.')[0]) >= 18:
+                temp = tempfile.TemporaryDirectory()
+                self.addCleanup(temp.cleanup)
+                fixture = Path(temp.name) / 'flight'
+                (fixture / 'evidence').mkdir(parents=True)
+                for name in ('sky.js', 'tape.js', 'film.json', 'feature.cjs'):
+                    (fixture / name).write_bytes(read_game(name))
+                subprocess.run(['node', 'feature.cjs'], cwd=fixture, check=True, capture_output=True)
 
     def test_first_spark_build_and_replay(self):
         import base64
@@ -1167,6 +1209,10 @@ class InfiniteEvolutionTests(unittest.TestCase):
                                      'infinite-evolution/first-star/poster.webp',
                                      'infinite-evolution/echo-888/index.html', 'infinite-evolution/echo-888/city.png',
                                      'infinite-evolution/echo.png', 'infinite-evolution/city.png',
+                                     'infinite-evolution/living-singularity/index.html',
+                                     'infinite-evolution/living-singularity/fan.webp',
+                                     'infinite-evolution/living-singularity/EN.mp4',
+                                     'infinite-evolution/living-singularity/FR.mp4',
                                      'infinite-evolution/first-spark/index.html',
                                      'infinite-evolution/first-spark/EN.webp',
                                      'infinite-evolution/first-spark/FR.webp',
