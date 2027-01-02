@@ -33,7 +33,7 @@ Les deux exemples ont été choisis après exploration. Au cinquième coup du se
 
 ## Experiments / Expériences
 
-Use Node 18+ in this directory. All scripts use built-ins except the optional browser test. Run retraining commands on a working copy as they rewrite the weight files.
+Use Node 18+ in this directory. All scripts use built-ins except the optional browser tests. Run retraining commands on a working copy as they rewrite the weight files.
 
 ```sh
 node build.cjs --check
@@ -49,6 +49,7 @@ node scout.cjs
 node build.cjs
 # With Playwright and an existing Chromium executable
 CHROMIUM=/path/to/chromium node browser.cjs
+CHROMIUM=/path/to/chromium node arcade.cjs
 ```
 
 - Three playable prototypes use the same boards. The opening wakes 6 with a single cut, 17 with one successor per generation and 18 with the branching rule. In 2,880 simulated games with the longest branch policy, four steering rules and an observation limit of 100 turns, Arcade mean turns for the longest swipe were 4.8, 17.5 and 19.1. Steering to protect tall columns yielded 7.2, 39.3 and 55.5. The branching version lets one gesture defend several threatened columns. This is the design reason for the choice.
@@ -74,7 +75,7 @@ Sur 7 969 situations inédites avec plusieurs choix, la recherche à six essai
 
 The HTML embeds the original generated artwork, instrumental loop and drawn playfield. The adjacent WebP is the gallery and link preview. A challenge fragment encodes a base-36 seed, level and ordered endpoint pairs. Invalid, noncanonical, impossible and over-8,000-character tapes are rejected. Overlength runs share the seed only. Storage is scoped to `game.omega.xi.bloom.1`. Changed or unreadable storage puts the game into session-only mode. Saves occur at completed moves. Earlier editions use their own paths and keys.
 
-Local testing used Playwright 1.62.1 with Linux Chromium 158.0.8127.0 and GPU disabled. It exercised both languages, three executable prototypes, pause, audio, drag, keyboard, touch emulation, orientation, a complete loss, rewind, replay, saved game, damaged and blocked storage, reduced motion and file playback without HTTP requests. No physical phone, Safari, Brave or human panel is represented by this run.
+Local testing used Playwright 1.62.1 with Linux Chromium 158.0.8127.0 and GPU disabled. It exercised both languages, three executable prototypes, pause, audio, drag, keyboard, touch emulation, orientation, a complete loss, rewind, replay, saved game, damaged and blocked storage, reduced motion and file playback without HTTP requests. The gallery test checks the featured links in both languages at six viewport widths from 320 to 1280, then plays 28 advised moves with simulated touches perturbed up to 18 CSS pixels per axis on a 390-pixel screen. It verifies local notes, resumption, a competing save and quota failure. No physical phone, Safari, Brave or human panel is represented by this run.
 
 **Optional playtest / Essai facultatif.** Let someone play unaided and stop whenever they like. Ask which turn they would change. The pause and result panels let them export their own notes and up to 100 session entries without sending anything. Separate independent starts, replays, practice and requested tests before counting voluntary rematches. Participants who leave without exporting are unobserved.
 
