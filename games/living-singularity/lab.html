@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAME Ω X · Flight studies</title>
+<style>body{background:#07091a;color:ivory;text-align:center;font:16px system-ui;margin:6px auto;max-width:620px}button{background:#241e44;color:inherit;min-height:44px;border:1px solid #ffda77;border-radius:12px;padding:6px 12px}button[aria-pressed=true]{color:#06091a;background:#ffd77b}canvas{display:block;max-width:100%;height:min(79vh,155vw);margin:auto;touch-action:none}#desc{max-width:95%;margin:10px auto}</style>
+<button>Bridge · Pont</button>
+<button>Lasso</button>
+<button>Sling · Fronde</button>
+<div id="desc"></div>
+<canvas width="720" height="1220"></canvas>
+<script src="sky.js"></script><script src="experiments.js"></script><script src="paint.js"></script>
+<script>
+const G=Sky(),D=Studies(G),cv=document.querySelector('canvas'),c=cv.getContext('2d'),v=Studio(c,G,(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}));
+const buttons=document.querySelectorAll('button'),note=document.querySelector('#desc');
+let s,running=false,drag=false,inputs=[];
+function restart(rule){
+ s=G.world(703819,187219,G.memory(),rule);inputs=[];drag=running=false;
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===rule));
+ note.textContent=['Cross two lights · Reliez deux phares','Loop around a sun · Encerclez un soleil','Pull back then release · Tirez puis relâchez'][rule];
+ display()
+}
+function display(){
+ v.draw(s,s.tick,{film:true,aim:s.intent});v.print(s.wake+' / 6      ·      '+Math.ceil((s.end-s.tick)/24)+' s',360,74,37);
+ v.print(s.done?'↺  Tap a mode · Choisissez un mode':'↑  Lift to divide · Relâchez pour diviser',360,1080,27)
+}
+buttons.forEach((b,i)=>b.onclick=()=>restart(i));
+function pos(e){let a=cv.getBoundingClientRect();return [1,(e.clientX-a.x)*720/a.width,(e.clientY-a.y)*1220/a.height]}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);running=drag=true;inputs.push(pos(e))};
+cv.onpointermove=e=>{if(drag){if(inputs.length>1&&inputs.at(-1)[0]===1)inputs.pop();inputs.push(pos(e))}};
+cv.onpointerup=cv.onpointercancel=()=>{if(drag)inputs.push([2]);drag=false};
+restart(0);setInterval(()=>{if(running&&!s.done){D.step(s,inputs.shift()||null);display()}},1000/24)
+</script></html>
