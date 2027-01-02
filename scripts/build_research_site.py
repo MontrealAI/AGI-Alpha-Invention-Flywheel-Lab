@@ -230,6 +230,8 @@ GAME_SINGULARITY = 'infinite-evolution/singularity/index.html'
 GAME_THIEF = 'infinite-evolution/star-thief/index.html'
 GAME_SPARK = 'infinite-evolution/first-spark/index.html'
 GAME_X = 'infinite-evolution/living-singularity/index.html'
+GAME_X_ATLAS = 'infinite-evolution/living-singularity/atlas.html'
+GAME_X_ATLAS_SHA256 = '13cb547b17b7b27d4427b4184eef617f7964dd9d9c6d0348f5e59a64748c7bb1'
 GAME_ARCHIVE_HASHES = {
     GAME_X: '405d6100074e31b8336bb1d730e62d3e6e7cb73ebee9cb2c1df52d343eb8fc39',
     GAME_SPARK: '5cae466f55fd8db19686f36d58f95f2fcb8d9251bfc1bb2bc6bedfaac4042d67',
@@ -248,7 +250,7 @@ FILES += (GAME_PAGE, GAME_POSTER, GAME_ARCHIVE, 'infinite-evolution/nova/poster.
           GAME_FIRST, 'infinite-evolution/first-star/poster.webp',
           GAME_ECHO, 'infinite-evolution/echo-888/city.png',
           'infinite-evolution/echo.png', 'infinite-evolution/city.png',
-          GAME_X, 'infinite-evolution/living-singularity/fan.webp',
+          GAME_X_ATLAS, GAME_X, 'infinite-evolution/living-singularity/fan.webp',
           'infinite-evolution/living-singularity/EN.mp4', 'infinite-evolution/living-singularity/FR.mp4',
           GAME_SPARK, 'infinite-evolution/first-spark/EN.webp',
           'infinite-evolution/first-spark/FR.webp', 'infinite-evolution/first-spark/EN.mp4',
@@ -528,7 +530,11 @@ def validate(source, *, staged=False):
     registered = {f"infinite-evolution/{row['slug']}/index.html": row['sha256'] for row in registry['editions']}
     if registered != GAME_ARCHIVE_HASHES or len(registry['editions']) != len(GAME_ARCHIVE_HASHES):
         raise ValueError('Game archive registry differs from pinned editions')
-    for name, digest in GAME_ARCHIVE_HASHES.items():
+    if (registry.get('expansions') != [{
+            'base_generation': 10, 'slug': 'star-atlas', 'en': '../living-singularity/atlas.html?lang=en',
+            'fr': '../living-singularity/atlas.html?lang=fr', 'sha256': GAME_X_ATLAS_SHA256}]):
+        raise ValueError('Unexpected game expansion registry')
+    for name, digest in {**GAME_ARCHIVE_HASHES, GAME_X_ATLAS: GAME_X_ATLAS_SHA256}.items():
         if hashlib.sha256((source / name).read_bytes()).hexdigest() != digest:
             raise ValueError(f'Archived game changed: {name}')
     economy = source / 'productive-economy'
@@ -553,7 +559,7 @@ def validate(source, *, staged=False):
             raise ValueError(f'PDF integrity mismatch: {item["file"]}')
     records = None if staged else read_possibilities(source)
     parsed = {}
-    for name in PAGES + GAME_ARCADE_PAGES + (GAME_PAGE, *GAME_ARCHIVE_HASHES):
+    for name in PAGES + GAME_ARCADE_PAGES + (GAME_PAGE, GAME_X_ATLAS, *GAME_ARCHIVE_HASHES):
         parser = Links()
         page = (source / name).read_text()
         if name == CONCLAVE_PAGE:
@@ -619,7 +625,7 @@ def validate(source, *, staged=False):
                     raise ValueError(f'Unexpected external link: {link}')
                 continue
             target = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(url.path))) if url.path else name
-            arcade_language = (name in GAME_ARCADE_PAGES and target in (GAME_PAGE, *GAME_ARCHIVE_HASHES)
+            arcade_language = (name in GAME_ARCADE_PAGES and target in (GAME_PAGE, GAME_X_ATLAS, *GAME_ARCHIVE_HASHES)
                                and url.query in ('lang=en', 'lang=fr'))
             if url.netloc or (url.query and not arcade_language):
                 raise ValueError(f'Unexpected relative link: {link}')
