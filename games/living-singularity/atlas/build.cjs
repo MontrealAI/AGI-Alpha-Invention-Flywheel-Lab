@@ -9,6 +9,6 @@ const code=[sky,read('../tape.js'),read('routes.js'),read('chart.js'),paint,read
 html=replace(html,'/*__CODE__*/',code);
 html=replace(html,'__FILM__',read('../film.json').trim());
 for(const [key,name] of [['__MUSIC__','orbit.mp3'],['__ART__','fan.webp']])html=replace(html,key,fs.readFileSync('../'+name).toString('base64'));
-if(process.argv.includes('--check'))require('node:assert/strict').equal(html===read(out),true,'Rebuild Star Atlas');
+if(process.argv.includes('--check'))require('node:assert/strict').equal(html===fs.readFileSync(out,'utf8'),true,'Rebuild Star Atlas');
 else {fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,html)}
 console.log(crypto.createHash('sha256').update(html).digest('hex'))

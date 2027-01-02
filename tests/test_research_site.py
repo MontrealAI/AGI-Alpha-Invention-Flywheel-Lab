@@ -1075,6 +1075,13 @@ class InfiniteEvolutionTests(unittest.TestCase):
             subprocess.run(['node', 'build.cjs'], cwd=target, check=True, timeout=60)
             built = Path(tmp) / 'docs/research' / site.GAME_X_ATLAS
             self.assertTrue(game.read_bytes() == built.read_bytes(), 'Star Atlas differs from source')
+            verify = ['node', 'build.cjs', '--check']
+            subprocess.run(verify, cwd=target, check=True, timeout=60)
+            built.write_bytes(b'changed copy')
+            drift = subprocess.run(verify, cwd=target, capture_output=True, timeout=60)
+            self.assertNotEqual(drift.returncode, 0)
+            self.assertIn(b'Rebuild Star Atlas', drift.stderr)
+            self.assertEqual(built.read_bytes(), b'changed copy')
             subprocess.run(['node', 'test.cjs'], cwd=target, check=True, timeout=120)
 
     def test_living_singularity_build_and_replay(self):
