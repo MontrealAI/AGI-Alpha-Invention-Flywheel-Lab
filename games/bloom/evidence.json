@@ -1,0 +1,243 @@
+{
+  "prior": [
+    15,
+    17,
+    13,
+    -3,
+    24,
+    3
+  ],
+  "research": {
+    "start": 630000,
+    "n": 8192,
+    "ambiguous": 7969,
+    "stats": {
+      "long": {
+        "budget": 1,
+        "awake": 107826,
+        "safe": 5500,
+        "spill": 3727,
+        "better": 0,
+        "worse": 898,
+        "lateBetter": 0,
+        "lateWorse": 456
+      },
+      "frozen": {
+        "budget": 1,
+        "awake": 108258,
+        "safe": 5584,
+        "spill": 3550,
+        "better": 0,
+        "worse": 613,
+        "lateBetter": 0,
+        "lateWorse": 319
+      },
+      "random": {
+        "budget": 6,
+        "awake": 107561,
+        "safe": 5635,
+        "spill": 3477,
+        "better": 201,
+        "worse": 756,
+        "lateBetter": 105,
+        "lateWorse": 387
+      },
+      "direct": {
+        "budget": 6,
+        "awake": 108767,
+        "safe": 5679,
+        "spill": 3408,
+        "better": 88,
+        "worse": 200,
+        "lateBetter": 47,
+        "lateWorse": 103
+      },
+      "portfolio": {
+        "budget": 6,
+        "awake": 108929,
+        "safe": 5692,
+        "spill": 3394,
+        "better": 34,
+        "worse": 41,
+        "lateBetter": 23,
+        "lateWorse": 25
+      },
+      "reset": {
+        "budget": 6,
+        "awake": 108977,
+        "safe": 5691,
+        "spill": 3392,
+        "better": 33,
+        "worse": 22,
+        "lateBetter": 16,
+        "lateWorse": 20
+      },
+      "fixed": {
+        "budget": 6,
+        "awake": 108996,
+        "safe": 5693,
+        "spill": 3391,
+        "better": 29,
+        "worse": 16,
+        "lateBetter": 14,
+        "lateWorse": 14
+      },
+      "clone": {
+        "budget": 6,
+        "awake": 108940,
+        "safe": 5687,
+        "spill": 3399,
+        "better": 5,
+        "worse": 24,
+        "lateBetter": 2,
+        "lateWorse": 13
+      },
+      "learn": {
+        "budget": 6,
+        "awake": 108954,
+        "safe": 5690,
+        "spill": 3394,
+        "better": 0,
+        "worse": 0,
+        "lateBetter": 0,
+        "lateWorse": 0
+      }
+    },
+    "changed": 461,
+    "gains": 1,
+    "witness": {
+      "id": 634337,
+      "k": 4220,
+      "p": [
+        5,
+        47
+      ],
+      "inherited": [
+        6,
+        5,
+        2,
+        -18,
+        5,
+        0
+      ],
+      "reset": 15,
+      "transfer": 19
+    }
+  },
+  "rooms": {
+    "drift": {
+      "random": {
+        "rounds": 48,
+        "turns": 372,
+        "awake": 2398,
+        "stars": 2,
+        "reachedCap": 0,
+        "changes": 5,
+        "rescues": 0
+      },
+      "longest": {
+        "rounds": 48,
+        "turns": 1579,
+        "awake": 15326,
+        "stars": 44,
+        "reachedCap": 0,
+        "changes": 20,
+        "rescues": 0
+      },
+      "harvest": {
+        "rounds": 48,
+        "turns": 1781,
+        "awake": 17909,
+        "stars": 42,
+        "reachedCap": 2,
+        "changes": 18,
+        "rescues": 1
+      },
+      "tide": {
+        "rounds": 48,
+        "turns": 3986,
+        "awake": 44158,
+        "stars": 48,
+        "reachedCap": 27,
+        "changes": 45,
+        "rescues": 1
+      }
+    },
+    "bloom": {
+      "random": {
+        "rounds": 48,
+        "turns": 227,
+        "awake": 1463,
+        "stars": 1,
+        "reachedCap": 0,
+        "changes": 6,
+        "rescues": 0
+      },
+      "longest": {
+        "rounds": 48,
+        "turns": 923,
+        "awake": 8642,
+        "stars": 38,
+        "reachedCap": 0,
+        "changes": 12,
+        "rescues": 3
+      },
+      "harvest": {
+        "rounds": 48,
+        "turns": 894,
+        "awake": 8473,
+        "stars": 34,
+        "reachedCap": 0,
+        "changes": 7,
+        "rescues": 0
+      },
+      "tide": {
+        "rounds": 48,
+        "turns": 2672,
+        "awake": 29294,
+        "stars": 48,
+        "reachedCap": 7,
+        "changes": 37,
+        "rescues": 2
+      }
+    },
+    "flare": {
+      "random": {
+        "rounds": 48,
+        "turns": 177,
+        "awake": 1079,
+        "stars": 0,
+        "reachedCap": 0,
+        "changes": 0,
+        "rescues": 1
+      },
+      "longest": {
+        "rounds": 48,
+        "turns": 499,
+        "awake": 4618,
+        "stars": 22,
+        "reachedCap": 0,
+        "changes": 6,
+        "rescues": 1
+      },
+      "harvest": {
+        "rounds": 48,
+        "turns": 701,
+        "awake": 6980,
+        "stars": 33,
+        "reachedCap": 0,
+        "changes": 8,
+        "rescues": 0
+      },
+      "tide": {
+        "rounds": 48,
+        "turns": 1653,
+        "awake": 17916,
+        "stars": 46,
+        "reachedCap": 1,
+        "changes": 16,
+        "rescues": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GAME Ω XI · BLOOM / ÉCLOSION</title>
+<meta name="theme-color" content="#0d0a1f">
+<meta name="description" content="Draw one line. Watch it grow a mind of its own. Tracez une ligne et voyez-la prendre vie.">
+<meta property="og:image" content="https://montrealai.github.io/AGI-Alpha-Invention-Flywheel-Lab/infinite-evolution/bloom/bloom.webp">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark;--paper:#fff4d9;--sun:#ffda77;--tint:#cac2e8;--leaf:#77ffe1;--edge:#cdb2ff38;font:16px/1.45 system-ui,sans-serif;background:#09081a;color:var(--paper)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 27% 42%,#291448,#100c27 47%,#080718 80%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{width:min(94vw,1330px);display:flex;align-items:center;justify-content:center;gap:clamp(30px,6.5vw,125px)}
+button,a,input,summary{font:inherit;touch-action:manipulation;cursor:pointer}
+button,a{color:inherit;display:inline-flex;gap:6px;justify-content:center;align-items:center;font-weight:650;font-size:14px;line-height:1.23;padding:8px 13px;min-height:44px;min-width:44px;background:#191631;border:1px solid var(--edge);border-radius:14px;text-decoration:none;transition:background .12s,transform .11s}
+button:active{transform:scale(.96)}button:hover,a:hover{background:#332451;border-color:#e7c69080}button:disabled{opacity:.44;cursor:default}
+button[aria-pressed=true]{color:var(--leaf);border-color:#77ffe1ac;background:#13303a}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:3px}
+[hidden]{display:none!important}
+.reader{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+aside{flex:1;min-width:0;max-width:610px}
+#keyart{width:100%;aspect-ratio:16/9;display:block;border-radius:22px;border:1px solid #e9c8fe24;box-shadow:0 20px 50px #05041452}
+h1{margin:.22em 0 .16em;font:950 clamp(44px,5.7vw,92px)/1.03 ui-monospace,monospace;color:var(--sun);letter-spacing:-.075em;text-shadow:0 .055em #9f431f,0 .1em #40132b}
+h2{font-size:clamp(24px,4.3vh,38px);line-height:1.1;letter-spacing:-.04em;margin:12px 0 20px;text-wrap:balance}
+em,.caps{font:700 13px/1.3 ui-monospace,monospace;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+aside p{max-width:40ch;margin:12px 0 20px;font-size:clamp(17px,1.44vw,21px);line-height:1.47;color:var(--tint)}
+aside em{display:block;margin-top:24px}p{margin:9px 0 13px}strong{color:var(--sun)}
+.row,nav,.metrics{display:flex;align-items:center;gap:6px}
+.row{flex-wrap:wrap}.row button,.row a{flex:1 1 auto}
+#sideLinks{display:flex;gap:8px;flex-wrap:wrap}
+#console{width:min(96vw,calc((100vh - 226px)*.648),560px);width:min(96vw,calc((100dvh - 226px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.648),560px);min-width:min(96vw,290px);flex:none;padding:7px 0}
+nav{margin-bottom:6px}
+nav button{font-size:16px;padding:6px}#sound{font-size:20px}#lang{font-size:13px}#brand{background:none;border-color:transparent;display:flex;align-items:flex-start;flex-direction:column;padding:0;gap:3px;font-weight:900;letter-spacing:-.05em;color:var(--sun);font-size:clamp(17px,2.45vh,25px);margin-right:auto;line-height:1.06}
+#brand small{display:block;letter-spacing:.05em;font:bold 12px ui-monospace,monospace;color:#e6d9f6}
+#field{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;aspect-ratio:600/926;width:100%;border-radius:19px;background:#120f2b;box-shadow:0 0 0 1px #c9abff40,0 12px 46px #03020a80;cursor:crosshair}
+.metrics{justify-content:space-around;text-align:center;margin:7px 0 10px;line-height:1.13}
+.metrics span{font-size:11px;color:#d5c8ef;font-weight:650;text-transform:uppercase;letter-spacing:.06em}
+.metrics b{display:block;color:var(--paper);font:700 clamp(19px,3vh,30px)/1.08 ui-monospace,monospace}
+.metrics span:first-child b{color:var(--sun)}.metrics span:nth-child(2) b{color:var(--leaf)}
+#msg{display:flex;align-items:center;justify-content:center;line-height:1.27;font-weight:620;font-size:clamp(13px,1.78vh,17px);min-height:3.2em;text-align:center;text-wrap:balance}
+#msg[data-tone=bad]{color:#ff98aa}#msg[data-tone=good]{color:var(--leaf)}
+#tools{flex-wrap:nowrap}#tools button{padding:6px 8px;flex:1;font-size:clamp(12px,1.6vh,15px);min-width:0}
+#tools #inspect{flex:1.48;color:var(--sun)}#tools #inspect.notice{background:#482b38;border-color:#ffc562ba}
+dialog{border:1px solid #8d71ba91;background:linear-gradient(145deg,#24183f,#110f26 70%);border-radius:24px;color:var(--paper);width:min(94vw,476px);padding:clamp(15px,4vw,26px);overflow:auto;max-height:93vh;max-height:93dvh;overscroll-behavior:contain;box-shadow:0 30px 80px #0009}
+dialog::backdrop{background:#050415ba;backdrop-filter:blur(5px)}
+dialog p{font-size:15px;color:#dfdaf4;line-height:1.42}
+#close{border-radius:50%;font-size:21px;float:right;padding:0}
+dialog .row{margin:11px 0}dialog .row button{font-size:14px}
+.hero,.hero:hover{background:linear-gradient(#ffdd83,#ffbd4d);color:#291331;border:none;width:100%;font-size:17px;min-height:48px;margin:7px 0;box-shadow:0 3px #ad5f34}
+#panel .hero:hover{background:#ffedac}
+small,.small{font-size:13px;color:var(--tint)}summary{color:var(--sun);padding:12px 0}
+details{border-top:1px solid var(--edge);margin-top:12px}
+input,textarea{background:#0e0b24;border:1px solid var(--edge);color:var(--paper);font-size:15px;width:100%;padding:10px;border-radius:12px}
+.stats{display:flex;justify-content:space-around;margin:15px 0;text-align:center}
+.stats b{display:block;font:bold 26px monospace;color:var(--leaf)}
+#copy{font-size:14px;color:var(--leaf)}.duo{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.duo canvas{width:100%;border-radius:13px}.duo div{font-size:13px;text-align:center}
+.duo b{color:var(--leaf);display:block;font:bold 22px monospace}
+@media(max-width:870px),(max-height:625px){aside{display:none}body{background:radial-gradient(ellipse at 52% 42%,#231445,#09081b 80%)}main{width:100%}}
+@media(max-width:1030px),(max-height:750px){aside p{font-size:16px}aside em{margin-top:16px}#sideLinks button,#sideLinks a{padding:7px 9px;font-size:13px}}
+@media(max-height:681px){#console{min-width:min(96vw,234px);padding:2px 0;width:min(94vw,calc((100dvh - 162px)*.648))}#brand{font-size:15px}nav{gap:4px;margin:2px 0}nav button{min-width:33px;min-height:34px;padding:3px}#tools button{min-height:36px;padding:5px;font-size:12px}.metrics{margin:3px 0 5px}.metrics b{font-size:17px}.metrics span{font-size:10px}#msg{font-size:12px;min-height:3.4em}}
+@media(max-height:515px) and (min-width:510px){#console{display:grid;width:auto;grid-template-rows:auto auto 1fr auto;grid-template-columns:min(44vw,275px) auto;column-gap:15px;padding:6px}#field{grid-row:1/5;grid-column:2;width:min(48vw,calc((100dvh - 20px)*.648))}nav,.metrics,#tools,#msg{grid-column:1}#msg{font-size:16px}#tools{flex-direction:column}#tools button{width:100%;min-height:37px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
+</style></head>
+<body>
+<main>
+<aside>
+<img id="keyart" alt="">
+<em>GAME Ω &nbsp; / &nbsp; XI &nbsp; ✦ &nbsp; α × Ω = ∞</em>
+<h1 id="word"></h1>
+<p id="intro"></p>
+<div id="sideLinks"><button id="open"></button><button id="invite"></button><a id="hub" href="../arcade/index.html">Arcade ↗</a></div>
+</aside>
+<section id="console">
+<nav><button id="brand"><span id="mark"></span><small id="mode"></small></button><button id="lang"></button><button id="sound">♫</button><button id="help">?</button><button id="pause">Ⅱ</button></nav>
+<div class="metrics"><span><b id="count">0</b><span id="left"></span></span><span><b id="kids">0</b><span id="center"></span></span><span><b id="best">0</b><span id="right"></span></span></div>
+<canvas id="field" width="900" height="1389" tabindex="0" role="application" aria-describedby="keys"></canvas>
+<div id="msg" role="status"></div>
+<div id="tools" class="row"><button id="back"></button><button id="inspect"></button><button id="hint"></button></div>
+<div class="reader" id="keys"></div><div class="reader" role="status" id="live"></div>
+</section>
+</main>
+<dialog id="panel" aria-labelledby="heading"><button id="close">×</button><em id="tag"></em><h2 id="heading"></h2><div id="body"></div></dialog>
+<audio id="song" loop preload="none"></audio>
+<script>
+/*SOURCE*/
+</script></body></html>
