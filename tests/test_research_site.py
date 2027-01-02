@@ -1022,8 +1022,8 @@ class InfiniteEvolutionTests(unittest.TestCase):
         import json
         source = ROOT / 'docs/research'
         registry = json.loads((source / site.GAME_ARCADE_REGISTRY).read_text())
-        self.assertEqual([row['generation'] for row in registry['editions']], [10, 9, 8, 7, 6, 5, 4, 3, 2, 1])
-        self.assertEqual(len(site.GAME_ARCHIVE_HASHES), 10)
+        self.assertEqual([row['generation'] for row in registry['editions']], [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1])
+        self.assertEqual(len(site.GAME_ARCHIVE_HASHES), 11)
         for page, locale in zip(site.GAME_ARCADE_PAGES, ('en', 'fr')):
             html = (source / page).read_text()
             self.assertIn(f'<html lang="{locale}">', html)
@@ -1037,6 +1037,35 @@ class InfiniteEvolutionTests(unittest.TestCase):
                 for lang in ('en', 'fr'):
                     self.assertIn(row[lang], parser.links)
             self.assertIn(f'../index.html?lang={locale}', parser.links)
+
+    def test_bloom_routes_source_and_rules(self):
+        import subprocess
+        source = ROOT / 'docs/research'
+        game = source / site.GAME_XI
+        self.assertEqual(hashlib.sha256(game.read_bytes()).hexdigest(), site.GAME_ARCHIVE_HASHES[site.GAME_XI])
+        for page, locale in zip(site.GAME_ARCADE_PAGES, ('en', 'fr')):
+            hero = (source / page).read_text().split('<div class="grid">')[0]
+            self.assertIn('../bloom/index.html?lang=' + locale, hero)
+            self.assertIn('../bloom/bloom.webp', hero)
+        if not shutil.which('node') or int(subprocess.check_output(
+                ['node', '-p', 'process.versions.node.split(".")[0]'], text=True)) < 18:
+            self.skipTest('Bloom source rebuild needs Node 18 or later')
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path('games/bloom')
+            target = Path(tmp) / src
+            target.mkdir(parents=True)
+            for name in ('build.cjs', 'engine.js', 'minds.js', 'prior.json', 'scouts.json', 'tape.js', 'test.cjs',
+                         'frame.html', 'sketch.js', 'app.js', 'garden.mp3', 'bloom.webp'):
+                path = src / name
+                data = ((ROOT / path).read_bytes() if (ROOT / path).is_file() else
+                        subprocess.check_output(['git', 'cat-file', 'blob', 'HEAD:' + path.as_posix()], cwd=ROOT))
+                (target / name).write_bytes(data)
+            subprocess.run(['node', 'build.cjs'], cwd=target, check=True, timeout=60)
+            built = Path(tmp) / 'docs/research' / site.GAME_XI
+            self.assertTrue(built.read_bytes() == game.read_bytes(), 'Bloom differs from source')
+            self.assertTrue((target / 'bloom.webp').read_bytes() == game.with_name('bloom.webp').read_bytes())
+            subprocess.run(['node', 'build.cjs', '--check'], cwd=target, check=True, timeout=60)
+            subprocess.run(['node', 'test.cjs'], cwd=target, check=True, timeout=120)
 
     def test_star_atlas_routes_and_source(self):
         import json
@@ -1255,6 +1284,8 @@ class InfiniteEvolutionTests(unittest.TestCase):
                                      'infinite-evolution/first-star/poster.webp',
                                      'infinite-evolution/echo-888/index.html', 'infinite-evolution/echo-888/city.png',
                                      'infinite-evolution/echo.png', 'infinite-evolution/city.png',
+                                     'infinite-evolution/bloom/index.html',
+                                     'infinite-evolution/bloom/bloom.webp',
                                      'infinite-evolution/living-singularity/atlas.html',
                                      'infinite-evolution/living-singularity/index.html',
                                      'infinite-evolution/living-singularity/fan.webp',

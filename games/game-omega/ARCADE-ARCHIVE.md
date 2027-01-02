@@ -14,4 +14,6 @@ Every archived edition is an exact, standalone snapshot, playable with `?lang=en
 
 All scores and currencies are fictional. No real financial rights or payments.
 
-Star Atlas / Atlas stellaire expands X at `/infinite-evolution/living-singularity/atlas.html?lang=en` or `?lang=fr`. This is the main play link in both galleries. Use the Classic X links for the original. The expansion has a separate registry entry, content pin, replay format and save key. Both editions play the original film challenge. Atlas also accepts `&map=1` through `&map=8` and `&level=easy`, `&level=arcade` or `&level=expert`. Preserve this route and all earlier snapshots.
+Star Atlas / Atlas stellaire expands X at `/infinite-evolution/living-singularity/atlas.html?lang=en` or `?lang=fr`. Both galleries link to it beside XI. Use the Classic X links for the original. The expansion has a separate registry entry, content pin, replay format and save key. Both editions play the original film challenge. Atlas also accepts `&map=1` through `&map=8` and `&level=easy`, `&level=arcade` or `&level=expert`. Preserve this route and all earlier snapshots.
+
+Edition XI, BLOOM / ÉCLOSION, lives at `/infinite-evolution/bloom/index.html?lang=en` or `?lang=fr`. All game assets are embedded. Its separate storage key is `game.omega.xi.bloom.1`. Share fragments starting with `#b1.` encode a seed, difficulty and ordered gestures. Keep these rules, search weights, resolution order and seed schedule with this edition. See [the bilingual rule and experiments](../bloom/README.md).
