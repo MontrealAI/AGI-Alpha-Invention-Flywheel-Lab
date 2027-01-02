@@ -28,7 +28,7 @@ function run(lang,hash='',storage='ok',size=390,initial=null){
 }
 const part=process.env.X_CASE;
 if(!part){
- for(const id of ['en','fr','bad','full','blocked','cold','cancel','notes'])require('node:child_process').execFileSync(process.execPath,['--expose-gc',__filename],{stdio:'inherit',env:{...process.env,X_CASE:id}});
+ for(const id of ['en','fr','bad','full','blocked','cold','cancel','notes','counts'])require('node:child_process').execFileSync(process.execPath,['--expose-gc',__filename],{stdio:'inherit',env:{...process.env,X_CASE:id}});
  console.log('Offline X · native canvas shim passed. Both languages, keyboard, pointer, reel, retry, split fork, recovery and damaged storage.');
  process.exit(0)
 }
@@ -48,6 +48,25 @@ if(['en','fr'].includes(part)){
  r.hashchange(film.reel);assert(!r.$('panel').open&&!r.$('watch').hidden);
  r.click('watch');r.tick(150);assert(r.$('panel').open);r.click('other');r.click('guide');r.tick(22);
  assert.equal(F.parse(JSON.parse(r.save()).open).seed,5385468+1699)
+}else if(part==='counts'){
+ const test=run('fr',film.reel,'ok',390,JSON.stringify({v:1,fast:262,free:5}));
+ test.click('pause');assert(test.$('info').innerHTML.includes('0 soleil sur 6. 0 sans vous. 1 pilote.'));
+ test.click('locale');assert(test.$('info').innerHTML.includes('0 of 6 suns. 0 without you. 1 pilot.'));
+ test.click('locale');test.click('back');
+ const before=F.shift(F.parse(film.reel)).alt;
+ test.hashchange(F.pack(before));test.click('watch');test.tick(229);
+ assert.equal(test.$('heading').textContent,'1 soleil sur 6');
+ const summary=test.$('info').innerHTML;
+ assert(summary.includes('1 soleil sur 6. 0 sans vous. 2 pilotes.'));
+ assert(summary.includes('21,00 s · 1 duo<'));assert(summary.includes('10,92 s'));
+ assert(!summary.includes(' duos')&&!summary.includes('10.92'));
+ // A sign reversal in the advice is especially misleading when changing a losing release to a win.
+ const x=F.parse('#lx.AQBSLPwAUiz8GBgAAAAFS5UAJReFAEUPgQBk23IAhKdkAKRrUwDEO0QA5Bs7AQPvLgEjqycBQ2shAWMbHQGC1xwBopsaAcJnGAHiMxQCAf8PAiHTCwKwAAA');
+ const shifted=F.shift(x);assert.equal(shifted.n.suns,4);
+ assert.equal(F.shift(shifted.alt).n.suns,6);assert.equal(F.shift(shifted.alt).dt,3);
+ test.hashchange(F.pack(shifted.alt));test.click('watch');test.tick(229);
+ assert(test.$('info').innerHTML.includes('plus longtemps.'));
+ assert(test.$('info').innerHTML.includes('1 duo<'));
 }else if(part==='notes'){
  (async()=>{
   stroke();r.tick(7);r.click('pause');r.$('notes').value='Test 1';
