@@ -231,7 +231,7 @@ GAME_THIEF = 'infinite-evolution/star-thief/index.html'
 GAME_SPARK = 'infinite-evolution/first-spark/index.html'
 GAME_X = 'infinite-evolution/living-singularity/index.html'
 GAME_ARCHIVE_HASHES = {
-    GAME_X: 'b267be82af61af792879c52a1a8ba44b7f3bf42b9a3a82f0031815ccad665394',
+    GAME_X: 'f99ebc285d3b110304d3fc335c16b6aac4ddab1a7a310387f492bcb15c5e9959',
     GAME_SPARK: '5cae466f55fd8db19686f36d58f95f2fcb8d9251bfc1bb2bc6bedfaac4042d67',
     GAME_THIEF: '4b7628afd160d0c8a34623c67bd2150b4d047e9765f6809db7b9a5eff96c2be5',
     GAME_SINGULARITY: 'f86e7398e34a39c39572f088578d0dd1cd482cd7707563b6ca63d2f6a1cca9d0',

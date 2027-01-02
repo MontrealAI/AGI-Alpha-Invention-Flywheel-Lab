@@ -83,8 +83,15 @@ function Fly(){
   })
  }
  function flush(){pointer=null;keys.clear();queue=[]}
+ // Only inputs already consumed by the simulator belong to a trace.
+ function snapshotAttempt(leaving=false){
+  if(!liveRecord||liveRecord.completed)return;
+  liveRecord.trace=F.pack(route);
+  liveRecord.at=s.tick;
+  if(leaving)liveRecord.leftAt=s.tick
+ }
  function prepare(x,how='sky',watch=false,at=0){
-  if(liveRecord&&!liveRecord.completed)liveRecord.leftAt=s.tick;
+  snapshotAttempt(true);
   flush();running=watch;replaying=watch;source=x;route=F.fresh(x.seed,x.climate,x.m);
   if(at){route.rows=x.rows.filter(r=>r[0]<at);s=F.run(route,at)}else s=F.make(x);
   if(!watch)challenge=x.rows.length?x:null;
@@ -141,7 +148,7 @@ function Fly(){
   if(last!==s.pilots[0].body.length)labels();
   if(s.done){
    finish=now;flush();
-   if(liveRecord){liveRecord.completed=G.outcome(s);liveRecord.trace=F.pack(route)}
+   if(liveRecord){snapshotAttempt();liveRecord.completed=G.outcome(s)}
    save(true)
   }else if(!(s.tick%36))save()
  }
@@ -176,7 +183,7 @@ function Fly(){
   const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()
  }
  function menu(mode){
-  if(!s.tick&&running&&!replaying){running=false;labels()}
+  if(!s.tick&&running&&!replaying){snapshotAttempt(true);liveRecord=null;running=false;labels()}
   if(s.done)mode='end';
   flush();view=mode;if(!s.done)save();
   const end=mode==='end',help=mode==='help',n=G.outcome(s),win=n.won,x=replaying?source:route;
@@ -214,6 +221,7 @@ function Fly(){
    catch{node.innerHTML='<textarea readonly rows="2"></textarea>';node.firstChild.value=url;node.firstChild.select()}
   });
   on('export',()=>{
+   snapshotAttempt();
    const url=URL.createObjectURL(new Blob([JSON.stringify({lang:lang(),session,note:get('notes').value})],{type:'application/json'}));
    download('OMEGA-X.json',url);setTimeout(()=>URL.revokeObjectURL(url),3000)
   });
