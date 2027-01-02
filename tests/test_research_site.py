@@ -1038,6 +1038,45 @@ class InfiniteEvolutionTests(unittest.TestCase):
                     self.assertIn(row[lang], parser.links)
             self.assertIn(f'../index.html?lang={locale}', parser.links)
 
+    def test_star_atlas_routes_and_source(self):
+        import json
+        import subprocess
+        source = ROOT / 'docs/research'
+        game = source / site.GAME_X_ATLAS
+        expansion, = json.loads((source / site.GAME_ARCADE_REGISTRY).read_text())['expansions']
+        self.assertEqual(expansion['base_generation'], 10)
+        self.assertEqual(hashlib.sha256(game.read_bytes()).hexdigest(), site.GAME_X_ATLAS_SHA256)
+        self.assertEqual(expansion['sha256'], site.GAME_X_ATLAS_SHA256)
+        for page, locale in zip(site.GAME_ARCADE_PAGES, ('en', 'fr')):
+            html = (source / page).read_text()
+            self.assertIn(expansion[locale], html.split('<div class="grid">')[0])
+            for lang in ('en', 'fr'):
+                self.assertIn(expansion[lang], html)
+                self.assertIn('../living-singularity/index.html?lang=' + lang, html)
+        if not shutil.which('node'):
+            self.skipTest('Source rebuild needs Node 18 or later')
+        version = subprocess.check_output(['node', '-p', 'process.versions.node'], text=True)
+        if int(version.split('.')[0]) < 18:
+            self.skipTest('Source rebuild needs Node 18 or later')
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path('games/living-singularity')
+            target = Path(tmp) / src / 'atlas'
+            target.mkdir(parents=True)
+            names = ['sky.js', 'paint.js', 'tape.js', 'frame.html', 'film.json', 'fan.webp', 'orbit.mp3']
+            names.extend('atlas/' + name for name in (
+                'build.cjs', 'common.cjs', 'hooks.js', 'routes.js', 'chart.js', 'page.html', 'atlas.css',
+                'ui.js', 'test.cjs', 'trial.cjs'))
+            for name in names:
+                path = src / name
+                # The Pages checkout can be sparse. Use the checkout commit for missing sources.
+                data = ((ROOT / path).read_bytes() if (ROOT / path).is_file() else
+                        subprocess.check_output(['git', 'cat-file', 'blob', 'HEAD:' + path.as_posix()], cwd=ROOT))
+                (Path(tmp) / path).write_bytes(data)
+            subprocess.run(['node', 'build.cjs'], cwd=target, check=True, timeout=60)
+            built = Path(tmp) / 'docs/research' / site.GAME_X_ATLAS
+            self.assertTrue(game.read_bytes() == built.read_bytes(), 'Star Atlas differs from source')
+            subprocess.run(['node', 'test.cjs'], cwd=target, check=True, timeout=120)
+
     def test_living_singularity_build_and_replay(self):
         import base64
         import subprocess
@@ -1209,6 +1248,7 @@ class InfiniteEvolutionTests(unittest.TestCase):
                                      'infinite-evolution/first-star/poster.webp',
                                      'infinite-evolution/echo-888/index.html', 'infinite-evolution/echo-888/city.png',
                                      'infinite-evolution/echo.png', 'infinite-evolution/city.png',
+                                     'infinite-evolution/living-singularity/atlas.html',
                                      'infinite-evolution/living-singularity/index.html',
                                      'infinite-evolution/living-singularity/fan.webp',
                                      'infinite-evolution/living-singularity/EN.mp4',
